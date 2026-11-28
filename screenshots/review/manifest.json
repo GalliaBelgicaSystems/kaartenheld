@@ -32,8 +32,8 @@
     },
     {
       "file": "travel-chrome-idle.png",
-      "description": "Journey camp IDLE: hero @ marker at col 2 row 4 (rides OAM 38, advances with trip progress), scenery + markers span cols 2-17, last row DAYS shows trip remainder",
-      "taken_from": "4394aa0d"
+      "description": "Journey camp IDLE: real hero marches row 4 (walk frames 98/99 cycling with trip progress, idle 96 at events), scenery + markers span cols 2-17, last row DAYS shows trip remainder",
+      "taken_from": "a0a60855"
     },
     {
       "file": "travel-chrome-method.png",

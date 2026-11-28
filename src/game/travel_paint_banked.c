@@ -357,14 +357,21 @@ static void tp_strip_cells(const TravelArtStrip *st)
     }
 }
 
-/* Journey progress hero: the '@' hero glyph (font tiles live in the
- * sprite block since boot and nothing restreams sprite ids 0-95, so it
- * survives battles that clobber the 96+ hero frames). Rides OAM slot 38
- * (the overworld hero slot: hidden while journeying, repositioned by
- * the overworld on return), pinned over ground row 4. X tracks distance
- * done: col 2 at departure, col 17 at arrival, proportional in between
- * (bounded repeated subtraction: no SDCC div/mult lib). Adverse events
- * add steps and the marker slides back; shortcuts advance it. */
+/* Journey progress hero: the real hero, exactly like the overworld --
+ * walk frames (OAM 98/99, alternating with distance done) while marching
+ * the road (IDLE view), idle frame 1 (OAM 96) whenever an event, message,
+ * or menu stops the march. Same tiles/prop the overworld uses (prop 0).
+ * Rides OAM slot 38 (the overworld hero slot: hidden while journeying,
+ * repositioned by the overworld on return), pinned over ground row 4. X
+ * tracks distance done: col 2 at departure, col 17 at arrival,
+ * proportional in between (bounded repeated subtraction: no SDCC
+ * div/mult lib). Adverse events add steps and the marker slides back;
+ * shortcuts advance it. The frames are restreamed by ui_restore_ow_oam()
+ * on every journey entry (fixed dispatch in travel_screen.c), so
+ * mid-journey battles that time-share OAM 96+ can never leave pixel
+ * garbage behind the marker. The view arrives staged in g_bk_byte_b
+ * (fixed dispatch reads travel_view(); bodies can never call fixed-bank
+ * functions, AGENTS.md 52.11.1). */
 static void tp_progress_hero(void)
 {
     uint8_t total;
@@ -373,8 +380,11 @@ static void tp_progress_hero(void)
     uint16_t acc;
     uint8_t q;
     uint8_t col;
+    uint8_t view;
+    view = g_bk_byte_b;
     total = g_travel_total;
     left = g_travel_left;
+    done = 0;
     if (left >= total || total == 0) {
         col = 2;
     } else {
@@ -387,7 +397,12 @@ static void tp_progress_hero(void)
         }
         col = (uint8_t)(2 + q);
     }
-    shadow_OAM[PLAYER_SPRITE_NUM].tile = (uint8_t)(ui_font_tile_base + (uint8_t)('@' - ' '));
+    if (view == TRAVEL_VIEW_IDLE) {
+        shadow_OAM[PLAYER_SPRITE_NUM].tile =
+            (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + (uint8_t)(done & 1u));
+    } else {
+        shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
+    }
     shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
     shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)((uint8_t)(col << 3) + 8u);
     shadow_OAM[PLAYER_SPRITE_NUM].y = (uint8_t)(4u * 8u + 16u);

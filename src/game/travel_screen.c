@@ -40,10 +40,20 @@ void travel_screen_render(Game *g)
         g_bk_call_bank = 14;
         g_bk_call_target = (uint16_t)&travel_chrome_load_banked;
         banked_call_run();
+        /* Hero OAM frames (96-99): mid-journey battles stream AP pips /
+         * rider icons over them and nothing on the journey screen puts
+         * them back (the overworld restore only runs on overworld
+         * entry). Re-run the overworld-entry restore here so the
+         * progress marker below shows the real hero after every battle
+         * return (BATTLE -> JOURNEY is always !same_screen). */
+        ui_restore_ow_oam();
     }
     g_bk_call_bank = 13;
     g_bk_call_target = (uint16_t)&travel_paint_banked;
     g_bk_byte_a = same_screen;
+    /* Stage the current view for the paint body (walk-vs-idle marker
+     * frame): bodies cannot call fixed-bank travel_view() themselves. */
+    g_bk_byte_b = travel_view();
     banked_call_run();
     rc->valid = true;
     rc->prev_screen = SCREEN_JOURNEY;
