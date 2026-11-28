@@ -619,9 +619,11 @@ def test_days():
         select_foot(d)
         assert d.total_steps() >= 10, d.total_steps()
         assert d.day() == 180, d.day()
-        assert d.text_has("DAYS:180"), d.rows()
+        trip_total = d.total_steps()
+        assert d.text_has("DAYS:%d" % trip_total), d.rows()
         d.press("b", settle=20)  # advance: step + day (always burns 1)
         assert d.day() == 179, d.day()
+        assert d.text_has("DAYS:%d" % (trip_total - 1)), d.rows()
         for _ in range(6):  # first advance may roll quiet (1/256 at 255)
             if d.text_has("AMBUSH!"):
                 break

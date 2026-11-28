@@ -357,6 +357,42 @@ static void tp_strip_cells(const TravelArtStrip *st)
     }
 }
 
+/* Journey progress hero: the '@' hero glyph (font tiles live in the
+ * sprite block since boot and nothing restreams sprite ids 0-95, so it
+ * survives battles that clobber the 96+ hero frames). Rides OAM slot 38
+ * (the overworld hero slot: hidden while journeying, repositioned by
+ * the overworld on return), pinned over ground row 4. X tracks distance
+ * done: col 2 at departure, col 17 at arrival, proportional in between
+ * (bounded repeated subtraction: no SDCC div/mult lib). Adverse events
+ * add steps and the marker slides back; shortcuts advance it. */
+static void tp_progress_hero(void)
+{
+    uint8_t total;
+    uint8_t left;
+    uint8_t done;
+    uint16_t acc;
+    uint8_t q;
+    uint8_t col;
+    total = g_travel_total;
+    left = g_travel_left;
+    if (left >= total || total == 0) {
+        col = 2;
+    } else {
+        done = (uint8_t)(total - left);
+        acc = (uint16_t)(((uint16_t)done << 4) - (uint16_t)done);
+        q = 0;
+        while (q < 15 && acc >= total) {
+            acc = (uint16_t)(acc - (uint16_t)total);
+            q++;
+        }
+        col = (uint8_t)(2 + q);
+    }
+    shadow_OAM[PLAYER_SPRITE_NUM].tile = (uint8_t)(ui_font_tile_base + (uint8_t)('@' - ' '));
+    shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
+    shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)((uint8_t)(col << 3) + 8u);
+    shadow_OAM[PLAYER_SPRITE_NUM].y = (uint8_t)(4u * 8u + 16u);
+}
+
 static void tp_markers(void)
 {
     tp_chrome_run(s_marker_cells, 20, 0);
@@ -444,15 +480,21 @@ static void tp_frame_init(const char *title)
 }
 
 /* Last row (row 17): empty square, heart, current HP, money with G,
- * DAYS: + days left with no gap ("DAYS:180", cols 10-18 with the pad).
- * The heart is the boot-loaded HUD icon (UI_TILE_TRAVEL_HEART). */
+ * DAYS: + trip days left (steps remaining on this road, not the
+ * global Convergence countdown; the supply view has no trip yet and
+ * keeps the global count). The heart is the boot-loaded HUD icon
+ * (UI_TILE_TRAVEL_HEART). */
 static void tp_lastrow(void)
 {
     int16_t gold;
     int16_t day;
     gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
     if (gold < 0) gold = 0;
-    day = g_game.state.variables.values[VARIABLE_ID_DAY - 1];
+    if (g_travel_total == 0) {
+        day = g_game.state.variables.values[VARIABLE_ID_DAY - 1];
+    } else {
+        day = (int16_t)g_travel_left;
+    }
     if (day < 0) day = 0;
     VBK_REG = 0;
     s_row_used[17] = 1;
@@ -756,6 +798,7 @@ void travel_paint_banked(void)
     tp_markers();
     tp_supplies();
     tp_lastrow();
+    tp_progress_hero();
     if (view == TRAVEL_VIEW_IDLE) {
         tp_hunt_button((uint8_t)(g_travel_choice == TRAVEL_CAMP_HUNT));
         tp_rest_button((uint8_t)(g_travel_choice == TRAVEL_CAMP_REST));
