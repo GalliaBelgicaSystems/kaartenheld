@@ -201,27 +201,61 @@ static void title_draw_menu(uint8_t index)
  * BG glyph bitmaps below, on the first screen of every boot: every menu
  * draws its cursor through the normal text writer, so this one patch
  * restyles the title menu, save/load, shop, quick screen, chuck-a-luck
- * and the overworld choice prompts.  BG copies only, never the 0x8000
- * sprite duplicate -- overworld '>' sprites (exit markers, the staircase
- * actor) keep the classic glyph.  The semantic screen buffer keeps the
- * plain '>' / '^' characters the harness asserts on, and the tilemap
- * keeps the same ids, so no text or vram_row assertion can see the
- * change: only the pixels differ.  Lives in bank 9 (242 B free in the
- * release layout) because bank 5 is full to the brim (14 B free,
- * AGENTS.md 52.18). */
+ * and the overworld choice prompts.  The third paste mirrors cell 0
+ * horizontally (bit-reversed bytes) over the font's '<' (tile 28): the
+ * signpost method row's "< WALK" then shows a finger pointing left,
+ * mirroring the finger pointing right of "CARRIAGE 50G >".  BG copies
+ * only, never the 0x8000 sprite duplicate -- overworld '>' sprites (exit
+ * markers, the staircase actor) keep the classic glyph, and '<' appears
+ * in no other BG text (signpost JSON brackets are stripped by the picker
+ * paint).  The semantic screen buffer keeps the plain '<' / '>' / '^'
+ * characters the harness asserts on, and the tilemap keeps the same ids,
+ * so no text or vram_row assertion can see the change: only the pixels
+ * differ.  Lives in bank 9 (242 B free in the release layout) because
+ * bank 5 is full to the brim (14 B free, AGENTS.md 52.18). */
+static uint8_t title_mirror_byte(uint8_t b)
+{
+    uint8_t r;
+    uint8_t k;
+    r = 0;
+    for (k = 0; k < 8; k++) {
+        r = (uint8_t)((uint8_t)(r << 1) | (uint8_t)(b & 1u));
+        b = (uint8_t)(b >> 1);
+    }
+    return r;
+}
+
 static void title_load_cursor_glyphs(void)
 {
     uint8_t i, j;
     volatile uint8_t *dst;
     const uint8_t *src;
+    uint8_t cell;
+    uint8_t tile;
+    uint8_t mirror;
+    uint8_t v;
 
-    for (i = 0; i < 2; i++) {
-        uint8_t tile = (uint8_t)(i == 0 ? ('>' - ' ') : ('^' - ' '));
-        src = menu_cursor_tiles + ((uint16_t)i << 4);
+    for (i = 0; i < 3; i++) {
+        if (i == 0) {
+            cell = 0;
+            tile = (uint8_t)('>' - ' ');
+            mirror = 0;
+        } else if (i == 1) {
+            cell = 1;
+            tile = (uint8_t)('^' - ' ');
+            mirror = 0;
+        } else {
+            cell = 0;
+            tile = (uint8_t)('<' - ' ');
+            mirror = 1;
+        }
+        src = menu_cursor_tiles + ((uint16_t)cell << 4);
         dst = (volatile uint8_t *)(0x9000u + ((uint16_t)tile << 4));
         VBK_REG = 0;
         for (j = 0; j < 16; j++) {
-            BANKED_VRAM_WRITE(dst, src[j]);
+            v = src[j];
+            if (mirror) v = title_mirror_byte(v);
+            BANKED_VRAM_WRITE(dst, v);
             dst++;
         }
     }
