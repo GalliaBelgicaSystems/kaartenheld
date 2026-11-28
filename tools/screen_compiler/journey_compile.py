@@ -467,7 +467,8 @@ def load_routes(scenes, event_ids, event_acts):
             cost = m.get("cost_gold")
             if not isinstance(cost, int) or not (0 <= cost <= 30000):
                 fail("%s/%s: cost_gold must be 0..30000" % (rid, mid))
-            for key, lo, hi in (("steps", 0, 255), ("frequency", 0, 255)):
+            for key, lo, hi in (("steps", 0, 255), ("frequency", 0, 255),
+                                 ("surprise_frequency", 0, 255)):
                 v = m.get(key)
                 if not isinstance(v, int) or not (lo <= v <= hi):
                     fail("%s/%s: %s must be %d..%d"
@@ -476,27 +477,46 @@ def load_routes(scenes, event_ids, event_acts):
             if not isinstance(pool, list) or len(pool) > TRAVEL_POOL_MAX:
                 fail("%s/%s: pool must list 0..%d entries"
                      % (rid, mid, TRAVEL_POOL_MAX))
-            if m["frequency"] > 0 and not pool:
-                fail("%s/%s: frequency>0 needs a non-empty pool" % (rid, mid))
-            if m["steps"] == 0 and (pool or m["frequency"] > 0):
+            surprise = m.get("surprise_pool")
+            if not isinstance(surprise, list) or \
+                    len(surprise) > TRAVEL_POOL_MAX:
+                fail("%s/%s: surprise_pool must list 0..%d entries"
+                     % (rid, mid, TRAVEL_POOL_MAX))
+            if m["steps"] == 0 and (pool or m["frequency"] > 0 or
+                                    surprise or
+                                    m["surprise_frequency"] > 0):
                 fail("%s/%s: instant (0 steps) methods run no events"
                      % (rid, mid))
-            wsum = 0
-            for entry in pool:
-                if entry.get("event") not in event_ids:
-                    fail("%s/%s: unknown event '%s' in pool"
-                         % (rid, mid, entry.get("event")))
-                if doc["act"] not in event_acts[entry["event"]]:
-                    fail("%s/%s: event '%s' is acts %s, road is act %d"
-                         % (rid, mid, entry["event"],
-                            event_acts[entry["event"]], doc["act"]))
-                wgt = entry.get("weight")
-                if not isinstance(wgt, int) or not (1 <= wgt <= 255):
-                    fail("%s/%s: pool weight must be 1..255" % (rid, mid))
-                wsum += wgt
-            if wsum > 255:
-                fail("%s/%s: pool weights sum to %d (max 255, "
-                     "fixed-bank rejection sampling)" % (rid, mid, wsum))
+            if m["steps"] > 0 and not pool:
+                fail("%s/%s: foot methods need a non-empty marker pool"
+                     % (rid, mid))
+            if m["frequency"] > 0 and not surprise:
+                fail("%s/%s: frequency>0 needs a non-empty surprise_pool"
+                     % (rid, mid))
+
+            def check_pool(entries, label):
+                wsum = 0
+                for entry in entries:
+                    if entry.get("event") not in event_ids:
+                        fail("%s/%s: unknown event '%s' in %s"
+                             % (rid, mid, entry.get("event"), label))
+                    if doc["act"] not in event_acts[entry["event"]]:
+                        fail("%s/%s: event '%s' is acts %s, road is act %d"
+                             % (rid, mid, entry["event"],
+                                event_acts[entry["event"]], doc["act"]))
+                    wgt = entry.get("weight")
+                    if not isinstance(wgt, int) or not (1 <= wgt <= 255):
+                        fail("%s/%s: %s weight must be 1..255"
+                             % (rid, mid, label))
+                    wsum += wgt
+                if wsum > 255:
+                    fail("%s/%s: %s weights sum to %d (max 255, "
+                         "fixed-bank rejection sampling)"
+                         % (rid, mid, label, wsum))
+
+            check_pool(pool, "pool")
+            check_pool(surprise, "surprise_pool")
+            m["surprise_pool"] = surprise
         routes.append(doc)
     if not routes:
         fail("no routes in journeys/routes/")
@@ -569,16 +589,29 @@ def emit(routes, events, scenes, battle_ids):
             if not pool:
                 ev = ", ".join(pad)
                 wt = ", ".join(pad)
+            surprise = m["surprise_pool"]
+            sev = ", ".join(str(event_index[e["event"]]) for e in surprise)
+            swt = ", ".join(str(e["weight"]) for e in surprise)
+            spad = ["0"] * (TRAVEL_POOL_MAX - len(surprise))
+            sev += (", " + ", ".join(spad)) if spad else ""
+            swt += (", " + ", ".join(spad)) if spad else ""
+            if not surprise:
+                sev = ", ".join(spad)
+                swt = ", ".join(spad)
             lines.append("            { /* %s */" % m["id"])
             lines.append("                %s, /* name */" % c_str(m["name"]))
             lines.append("                %d, /* cost_gold */" % m["cost_gold"])
             lines.append("                %d, /* steps (0 = instant) */"
                          % m["steps"])
-            lines.append("                %d, /* frequency */"
+            lines.append("                %d, /* frequency (surprise rolls) */"
                          % m["frequency"])
-            lines.append("                %d, /* pool_count */" % len(pool))
+            lines.append("                %d, /* pool_count (markers) */" % len(pool))
             lines.append("                { %s }, /* pool_event */" % ev)
             lines.append("                { %s }, /* pool_weight */" % wt)
+            lines.append("                %d, /* surprise_count */"
+                         % len(surprise))
+            lines.append("                { %s }, /* surprise_event */" % sev)
+            lines.append("                { %s }, /* surprise_weight */" % swt)
             lines.append("            },")
         for _ in range(TRAVEL_METHODS_MAX - len(doc["methods"])):
             lines.append('            { "", 0, 0, 0, 0, { 0, 0, 0, 0 },'

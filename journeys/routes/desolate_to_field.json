@@ -102,14 +102,16 @@
       "cost_gold": 50,
       "steps": 0,
       "frequency": 0,
-      "pool": []
+      "pool": [],
+      "surprise_pool": [],
+      "surprise_frequency": 0
     },
     {
       "id": "foot",
       "name": "WALK",
       "cost_gold": 0,
       "steps": 10,
-      "frequency": 64,
+      "frequency": 8,
       "pool": [
         {
           "event": "abandoned_camp",
@@ -255,7 +257,70 @@
           "event": "wrong_sign",
           "weight": 3
         }
-      ]
+      ],
+      "surprise_pool": [
+        {
+          "event": "ambush_slimes",
+          "weight": 3
+        },
+        {
+          "event": "skirmish_bats",
+          "weight": 3
+        },
+        {
+          "event": "skirmish_spiders",
+          "weight": 3
+        },
+        {
+          "event": "slime_trio",
+          "weight": 3
+        },
+        {
+          "event": "weak_beast",
+          "weight": 3
+        },
+        {
+          "event": "supply_cache",
+          "weight": 1
+        },
+        {
+          "event": "wild_berries",
+          "weight": 1
+        },
+        {
+          "event": "water_source",
+          "weight": 1
+        },
+        {
+          "event": "old_shrine",
+          "weight": 1
+        },
+        {
+          "event": "battle_signs",
+          "weight": 1
+        },
+        {
+          "event": "strange_light",
+          "weight": 1
+        },
+        {
+          "event": "abandoned_camp",
+          "weight": 1
+        },
+        {
+          "event": "waystone",
+          "weight": 1
+        },
+        {
+          "event": "slime_tree",
+          "weight": 1
+        },
+        {
+          "event": "strange_animals",
+          "weight": 1
+        }
+      ],
+      "surprise_frequency": 8
     }
   ],
   "act": 2

@@ -76,11 +76,13 @@ uint8_t travel_view(void)
 
 /* banked_copy() takes a uint8_t byte count; a larger row is silently
  * truncated (78 bytes kept of a 334-byte route once wiped the second
- * method).  The route row stages in three chunks that each fit, the
- * event rows in one.  Grow a chunk past 255 and the typedefs
+ * method).  The route row stages in chunks that each fit (head, then
+ * per method the marker section and the surprise section), the event
+ * rows in one.  Grow a chunk past 255 and the typedefs
  * below fail the build loudly instead of corrupting the journey. */
 typedef char travel_methods_max_is_2[TRAVEL_METHODS_MAX == 2 ? 1 : -1];
-typedef char travel_method_fits_banked_copy[sizeof(TravelMethod) <= 255 ? 1 : -1];
+typedef char travel_method_head_fits[offsetof(TravelMethod, surprise_count) <= 255 ? 1 : -1];
+typedef char travel_method_tail_fits[sizeof(TravelMethod) - offsetof(TravelMethod, surprise_count) <= 255 ? 1 : -1];
 typedef char travel_event_fits_banked_copy[sizeof(TravelEvent) <= 255 ? 1 : -1];
 typedef char travel_event_fail_fits_banked_copy[sizeof(TravelEventFail) <= 255 ? 1 : -1];
 typedef char travel_route_head_fits_banked_copy[offsetof(TravelRoute, methods) <= 255 ? 1 : -1];
@@ -98,12 +100,26 @@ static void travel_load_route(uint8_t route)
     banked_copy(14, (uint8_t *)&s_route,
                 (const uint8_t *)&g_travel_routes[route],
                 head);
+    /* Per method in two chunks (marker section, then surprise section):
+     * a whole grown method no longer fits banked_copy's uint8_t count.
+     * Constant indices: variable indexing would emit multiply sequences
+     * for the 275-byte stride (fixed bank is full, AGENTS.md 52.18). */
     banked_copy(14, (uint8_t *)&s_route.methods[0],
                 (const uint8_t *)&g_travel_routes[route].methods[0],
-                (uint8_t)sizeof(TravelMethod));
+                (uint8_t)offsetof(TravelMethod, surprise_count));
+    banked_copy(14, (uint8_t *)&s_route.methods[0].surprise_count,
+                (const uint8_t *)&g_travel_routes[route]
+                    .methods[0].surprise_count,
+                (uint8_t)(sizeof(TravelMethod) -
+                          offsetof(TravelMethod, surprise_count)));
     banked_copy(14, (uint8_t *)&s_route.methods[1],
                 (const uint8_t *)&g_travel_routes[route].methods[1],
-                (uint8_t)sizeof(TravelMethod));
+                (uint8_t)offsetof(TravelMethod, surprise_count));
+    banked_copy(14, (uint8_t *)&s_route.methods[1].surprise_count,
+                (const uint8_t *)&g_travel_routes[route]
+                    .methods[1].surprise_count,
+                (uint8_t)(sizeof(TravelMethod) -
+                          offsetof(TravelMethod, surprise_count)));
 }
 
 static void travel_load_event(uint8_t event)
@@ -541,11 +557,11 @@ static void travel_apply_weather(void)
     banked_call_run();
 }
 
-/* Weighted pool pick: masked rejection-sample a byte under the weight
- * sum, walk the cumulative weights.  force != NONE stages that event
- * directly (road-marker hits share the staging tail with roadside
- * rolls); NONE rolls the pool.  Empty pool rolls event 0, exactly like
- * the pre-marker code did. */
+/* Weighted surprise-pool pick: masked rejection-sample a byte under
+ * the weight sum, walk the cumulative weights.  force != NONE stages
+ * that event directly (road-marker hits share the staging tail with
+ * rare roadside rolls); NONE rolls the surprise pool.  Empty pool rolls
+ * event 0, exactly like the pre-marker code did. */
 static void travel_stage_pick(Game *g, uint8_t force)
 {
     const TravelMethod *m;
@@ -559,9 +575,9 @@ static void travel_stage_pick(Game *g, uint8_t force)
     uint8_t sum;
     uint8_t mask;
     m = travel_method_ptr(g_travel_method);
-    weights = m->pool_weight;
-    events = m->pool_event;
-    count = m->pool_count;
+    weights = m->surprise_weight;
+    events = m->surprise_event;
+    count = m->surprise_count;
     ev = force;
     if (ev == TRAVEL_EVENT_NONE) {
         sum = 0;
@@ -664,9 +680,9 @@ static void travel_advance(Game *g)
         travel_stage_pick(g, g_travel_event);
         return;
     }
-    /* On-foot guarantee: the last rollable step forces an event when
-     * nothing has fired yet. */
-    if (g_travel_left == 1 && !g_travel_seen && m->pool_count > 0) {
+    /* On-foot guarantee: the last rollable step forces a surprise when
+     * nothing has fired yet (markers usually cover this already). */
+    if (g_travel_left == 1 && !g_travel_seen && m->surprise_count > 0) {
         travel_stage_pick(g, TRAVEL_EVENT_NONE);
         return;
     }

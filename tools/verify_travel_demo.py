@@ -32,7 +32,8 @@ inside `nix develop` for PyBoy)
            the relic chest grants +1 AP, LEAVE RUINS? YES resumes
            the journey costing one extra day, trip arrives.
   ruins_ignore: same tuning; IGNORE keeps the schedule, no day burn.
-  full:    shipped tuning (35%, mixed pool); asserts arrival only.
+  full:    shipped tuning (rare surprise pool + 3-6 marker dots);
+           asserts arrival only.
   loop:    honest-economy full loop (no pokes): fresh hero walks
            field -> town -> desolate -> field, buying out both
            merchants and hunting/resting on the road; arrival

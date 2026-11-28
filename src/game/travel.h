@@ -75,18 +75,23 @@
 #define TRAVEL_CAMP_REST 1
 #define TRAVEL_CAMP_STUDY 2
 
-/* One way to travel a route: paid instant (steps 0, empty pool) or a
- * slow foot slog with its own event pool.  Fixed-size rows (bank 9,
- * read via banked_copy; no pointers).  Costs/steps validated by
- * journey_compile.py. */
+/* One way to travel a route: paid instant (steps 0, no events) or a
+ * slow foot slog. Two pools: pool_* is the MARKER pool (3-6 dots per
+ * journey pin one weighted event each); surprise_* + frequency is the
+ * rare roadside roll (ambushes + treasure finds only). Fixed-size rows
+ * (bank 14, read via banked_copy; no pointers). Costs/steps/pools
+ * validated by journey_compile.py. */
 typedef struct {
     char name[TRAVEL_NAME_LEN + 1];
     int16_t cost_gold;
     uint8_t steps;     /* 0 = instantaneous, no events */
-    uint8_t frequency;
-    uint8_t pool_count;
+    uint8_t frequency; /* surprise-roll frequency (per step, vs rng low byte) */
+    uint8_t pool_count;     /* marker pool (pinned dots) */
     uint8_t pool_event[TRAVEL_POOL_MAX];
     uint8_t pool_weight[TRAVEL_POOL_MAX];
+    uint8_t surprise_count; /* surprise pool (rare rolls) */
+    uint8_t surprise_event[TRAVEL_POOL_MAX];
+    uint8_t surprise_weight[TRAVEL_POOL_MAX];
 } TravelMethod;
 
 typedef struct {
