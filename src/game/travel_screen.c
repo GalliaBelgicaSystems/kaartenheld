@@ -25,6 +25,7 @@ void travel_screen_render(Game *g)
 {
     RenderCache *rc;
     uint8_t same_screen;
+    uint8_t view;
     if (!g) return;
     rc = &g->render_cache;
     if (rc->valid && rc->prev_screen == SCREEN_JOURNEY) return;
@@ -48,12 +49,16 @@ void travel_screen_render(Game *g)
          * return (BATTLE -> JOURNEY is always !same_screen). */
         ui_restore_ow_oam();
     }
+    /* View first (its dispatch clobbers staging): only after it
+     * returns is the paint dispatch staged, with no calls before
+     * banked_call_run. */
+    view = travel_view();
     g_bk_call_bank = 13;
     g_bk_call_target = (uint16_t)&travel_paint_banked;
     g_bk_byte_a = same_screen;
-    /* Stage the current view for the paint body (walk-vs-idle marker
-     * frame): bodies cannot call fixed-bank travel_view() themselves. */
-    g_bk_byte_b = travel_view();
+    /* The staged view picks the walk-vs-idle marker frame: bodies
+     * cannot call fixed-bank travel_view() themselves. */
+    g_bk_byte_b = view;
     banked_call_run();
     rc->valid = true;
     rc->prev_screen = SCREEN_JOURNEY;

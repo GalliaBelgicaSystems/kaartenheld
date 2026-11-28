@@ -14,6 +14,16 @@
 void battle_card_undo_banked(void)
 {
     Battle *b = (Battle *)g_bk_ptr_a;
+#ifdef TRAVEL_DEMO
+    /* Road ambushes cannot be fled (the journey is one way): block the
+     * empty-combo back-out while a journey is active outside ruins.
+     * Engine bodies must not include game headers (AGENTS.md 55.1),
+     * so the two WRAM flags are declared bare here (WRAM is always
+     * mapped, no banked call needed).  Reports an unselect so the
+     * fixed wrapper plays the back bloup instead of fleeing. */
+    extern uint8_t g_travel_active;
+    extern uint8_t g_travel_in_ruins;
+#endif
     if (!b) return;
     g_bk_byte_c = 0;
     if (b->phase != BATTLE_PHASE_PLAYER_SELECT && b->phase != BATTLE_PHASE_PLAYER_DEFEND) {
@@ -30,6 +40,12 @@ void battle_card_undo_banked(void)
          * bloup only when a card left the combo (not on flee). */
         g_bk_byte_c = 1;
     } else if (b->phase == BATTLE_PHASE_PLAYER_SELECT) {
+#ifdef TRAVEL_DEMO
+        if (g_travel_active && !g_travel_in_ruins) {
+            g_bk_byte_c = 1;
+            return;
+        }
+#endif
         g_bk_byte_c = 0;
         b->result = BATTLE_RESULT_FLED;
         b->phase = BATTLE_PHASE_RESULT;

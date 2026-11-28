@@ -151,20 +151,42 @@ static const ChromeCell s_wash_ground_cells[] = {
     { 18, 4, 0xFF }, { 19, 4, 0xFF }
 };
 
-/* Static progress markers (row 5, cols 2-17): start, then four
- * (empty, empty, step) groups plus a final pair, ending with the flag
- * at col 17. Cols 0-1 and 18-19 stay blank. All brown tops (slot 3). */
-static const ChromeCell s_marker_cells[] = {
-    { 0, 5, 0xFF }, { 1, 5, 0xFF },
-    { 2, 5, 32 },
-    { 3, 5, 33 }, { 4, 5, 33 }, { 5, 5, 34 },
-    { 6, 5, 33 }, { 7, 5, 33 }, { 8, 5, 34 },
-    { 9, 5, 33 }, { 10, 5, 33 }, { 11, 5, 34 },
-    { 12, 5, 33 }, { 13, 5, 33 }, { 14, 5, 34 },
-    { 15, 5, 33 }, { 16, 5, 33 },
-    { 17, 5, 35 },
-    { 18, 5, 0xFF }, { 19, 5, 0xFF }
-};
+/* Progress markers (row 5, cols 2-17): start dot, end flag, and the
+ * journey's random road markers (white step dots at the generated
+ * cols, empty elsewhere). Cols 0-1 and 18-19 stay blank. Painted
+ * dynamically every repaint: a consumed marker's dot vanishes (empty
+ * id 33), an unconsumed one shows the step id 34. All brown tops
+ * (slot 3). Static WRAM cells (never stack locals, AGENTS.md 52.14). */
+static ChromeCell s_marker_cells[16];
+
+static void tp_chrome_run(const ChromeCell *cells, uint8_t n, uint8_t selected);
+static uint8_t tp_marker_dot(uint8_t x)
+{
+    uint8_t i;
+    for (i = g_travel_mdone; i < g_travel_mcount; i++) {
+        if (g_travel_mpos[i] == x) return 34;
+    }
+    return 33;
+}
+
+static void tp_markers(void)
+{
+    uint8_t i;
+    uint8_t x;
+    for (i = 0; i < 16; i++) {
+        x = (uint8_t)(2 + i);
+        s_marker_cells[i].x = x;
+        s_marker_cells[i].y = 5;
+        if (x == 2) {
+            s_marker_cells[i].idx = 32;
+        } else if (x == 17) {
+            s_marker_cells[i].idx = 35;
+        } else {
+            s_marker_cells[i].idx = tp_marker_dot(x);
+        }
+    }
+    tp_chrome_run(s_marker_cells, 16, 0);
+}
 
 /* HUNT button (cols 2-6): bow icon + H/UN/T label. Bow sits at col 4;
  * gap col 1 blanked (button starts at col 2). */
@@ -403,14 +425,15 @@ static void tp_progress_hero(void)
     } else {
         shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
     }
+    /* Road-marker anchor: never display past the next unconsumed dot.
+     * Clamp only (never boost): detour wobble below the marker shows
+     * the true col, and the dot vanishes on consume. */
+    if (g_travel_mdone < g_travel_mcount && col > g_travel_mpos[g_travel_mdone]) {
+        col = g_travel_mpos[g_travel_mdone];
+    }
     shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
     shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)((uint8_t)(col << 3) + 8u);
     shadow_OAM[PLAYER_SPRITE_NUM].y = (uint8_t)(4u * 8u + 16u);
-}
-
-static void tp_markers(void)
-{
-    tp_chrome_run(s_marker_cells, 20, 0);
 }
 
 static void tp_hunt_button(uint8_t selected)

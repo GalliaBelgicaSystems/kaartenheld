@@ -33,6 +33,12 @@ uint16_t g_travel_rng;
 uint8_t g_travel_failed;
 uint8_t g_travel_weather;
 uint8_t g_travel_weather_left;
+uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX];
+uint8_t g_travel_mevt[TRAVEL_MARKERS_MAX];
+uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX];
+uint8_t g_travel_mcount;
+uint8_t g_travel_mdone;
+uint8_t g_travel_mpending;
 TravelEventFail s_event_fail;
 
 /* Staged table rows: copied from bank 14 on stage, read by logic
@@ -46,22 +52,26 @@ static void travel_arrive(Game *g);
 void travel_abandon(Game *g);
 static void travel_add_steps(uint8_t delay);
 static void travel_clear_state(void);
+static void travel_marker_done(void);
 static void travel_show_msg(Game *g, uint8_t msg, uint8_t sfx);
 static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down);
+void travel_view_banked(void);
+void travel_markers_gen_banked(void);
+void travel_marker_step_banked(void);
+void travel_clear_state_banked(void);
 
+/* Current journey view for the renderer (banked body: frees fixed-bank
+ * ROM, 52.18).  Reports through g_bk_byte_b; render stages it for the
+ * paint.  NOTE: this dispatch must complete BEFORE the paint staging
+ * below (never stage bank/target, call something, then run): the call
+ * overwrites the staging globals, so a paint dispatch staged first
+ * would re-run this body instead of the paint. */
 uint8_t travel_view(void)
 {
-    if (g_travel_supply) return TRAVEL_VIEW_SUPPLY;
-    if (g_travel_msg != TRAVEL_MSG_NONE) return TRAVEL_VIEW_MSG;
-    if (g_travel_event == TRAVEL_EVENT_NONE) return TRAVEL_VIEW_IDLE;
-    if (s_event.kind == TRAVEL_EVENT_BATTLE) return TRAVEL_VIEW_AMBUSH;
-    if (s_event.kind == TRAVEL_EVENT_RUINS) return TRAVEL_VIEW_RUINS;
-    return TRAVEL_VIEW_HELP;
-}
-
-uint8_t travel_steps_done(void)
-{
-    return (uint8_t)(g_travel_total - g_travel_left);
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_view_banked;
+    banked_call_run();
+    return g_bk_byte_b;
 }
 
 /* banked_copy() takes a uint8_t byte count; a larger row is silently
@@ -145,6 +155,11 @@ void travel_start_method(uint8_t route, uint8_t method)
      * journey; nonzero seeds can never hit the xorshift fixed point). */
     g_travel_rng = rng_next();
     if (!g_travel_rng) g_travel_rng = 0xACE1;
+    /* Roll the road markers (bank-11 body: positions, events,
+     * thresholds from the journey stream seeded above). */
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_markers_gen_banked;
+    banked_call_run();
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_active = 1;
     screen_change(g, SCREEN_JOURNEY);
@@ -437,6 +452,7 @@ static void travel_resolve_help(Game *g)
         g_travel_left = (uint8_t)(g_travel_left - (uint8_t)save);
         g_travel_total = (uint8_t)(g_travel_total - (uint8_t)save);
     }
+    travel_marker_done();
     travel_show_msg(g, is_opt1 ? TRAVEL_MSG_HELPED : TRAVEL_MSG_IGNORED,
                     gold > 0 ? SFX_CASH : SFX_CONFIRM);
 }
@@ -453,22 +469,13 @@ static void travel_add_steps(uint8_t delay)
 }
 
 /* Clear the transient journey counters.  Route, method and active
- * stay site-owned. */
+ * stay site-owned.  Banked body (frees fixed-bank ROM, 52.18); markers
+ * zero with the rest. */
 static void travel_clear_state(void)
 {
-    g_travel_total = 0;
-    g_travel_left = 0;
-    g_travel_event = TRAVEL_EVENT_NONE;
-    g_travel_msg = TRAVEL_MSG_NONE;
-    g_travel_choice = 0;
-    g_travel_seen = 0;
-    g_travel_in_ruins = 0;
-    g_travel_amount = 0;
-    g_travel_extra = 0;
-    g_travel_noprov = 0;
-    g_travel_failed = 0;
-    g_travel_weather = TRAVEL_WEATHER_NONE;
-    g_travel_weather_left = 0;
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_clear_state_banked;
+    banked_call_run();
 }
 
 /* Show a result line: stage the message, blip, repaint. */
@@ -535,47 +542,73 @@ static void travel_apply_weather(void)
 }
 
 /* Weighted pool pick: masked rejection-sample a byte under the weight
- * sum, walk the cumulative weights, and stage the picked event
- * with the alert. */
-static void travel_stage_pick(Game *g)
+ * sum, walk the cumulative weights.  force != NONE stages that event
+ * directly (road-marker hits share the staging tail with roadside
+ * rolls); NONE rolls the pool.  Empty pool rolls event 0, exactly like
+ * the pre-marker code did. */
+static void travel_stage_pick(Game *g, uint8_t force)
 {
     const TravelMethod *m;
+    const uint8_t *weights;
+    const uint8_t *events;
+    uint8_t count;
     uint8_t pick;
+    uint8_t ev;
     uint8_t i;
     uint8_t cum;
     uint8_t sum;
     uint8_t mask;
     m = travel_method_ptr(g_travel_method);
-    sum = 0;
-    for (i = 0; i < m->pool_count; i++) {
-        sum = (uint8_t)(sum + m->pool_weight[i]);
-    }
-    if (sum <= 1) {
+    weights = m->pool_weight;
+    events = m->pool_event;
+    count = m->pool_count;
+    ev = force;
+    if (ev == TRAVEL_EVENT_NONE) {
+        sum = 0;
+        for (i = 0; i < count; i++) {
+            sum = (uint8_t)(sum + weights[i]);
+        }
         pick = 0;
-    } else {
-        mask = 1;
-        while (mask < (uint8_t)(sum - 1)) {
-            mask = (uint8_t)((mask << 1) | 1);
+        if (sum > 1) {
+            mask = 1;
+            while (mask < (uint8_t)(sum - 1)) {
+                mask = (uint8_t)((mask << 1) | 1);
+            }
+            do {
+                pick = (uint8_t)((uint8_t)rng_next() & mask);
+            } while (pick >= sum);
         }
-        do {
-            pick = (uint8_t)((uint8_t)rng_next() & mask);
-        } while (pick >= sum);
-    }
-    cum = 0;
-    g_travel_event = 0;
-    for (i = 0; i < m->pool_count; i++) {
-        cum = (uint8_t)(cum + m->pool_weight[i]);
-        if (pick < cum) {
-            g_travel_event = m->pool_event[i];
-            break;
+        ev = 0;
+        cum = 0;
+        for (i = 0; i < count; i++) {
+            cum = (uint8_t)(cum + weights[i]);
+            if (pick < cum) {
+                ev = events[i];
+                break;
+            }
         }
     }
-    travel_load_event(g_travel_event);
+    g_travel_event = ev;
+    travel_load_event(ev);
     travel_apply_weather();
     g_travel_choice = 0;
     g_travel_seen = 1;
     audio_play_sfx(SFX_ALERT);
     g->render_cache.valid = false;
+}
+
+/* Consume the staged road marker once its event fully resolves
+ * (dismissed choice, explored ruins, won battle).  Identity-guarded:
+ * pool/starve victories while a marker sits unstaged must not eat it.
+ * The dot vanishes on the next repaint and the hero walks on. */
+static void travel_marker_done(void)
+{
+    if (g_travel_mpending != TRAVEL_EVENT_NONE &&
+        g_travel_mpending == g_travel_mdone &&
+        g_travel_mdone < g_travel_mcount) {
+        g_travel_mdone++;
+        g_travel_mpending = TRAVEL_EVENT_NONE;
+    }
 }
 
 /* Advance one step: roll weather + burn step days, arrive on zero,
@@ -620,10 +653,21 @@ static void travel_advance(Game *g)
             return;
         }
     }
+    /* Road markers: distance done vs the next marker's threshold
+     * (bank-11 body, pure WRAM).  On a hit the marker's event stages
+     * like a pool pick; pool rolls and the guarantee wait for later
+     * steps.  Starving keeps precedence (checked above). */
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_marker_step_banked;
+    banked_call_run();
+    if (g_bk_byte_b) {
+        travel_stage_pick(g, g_travel_event);
+        return;
+    }
     /* On-foot guarantee: the last rollable step forces an event when
      * nothing has fired yet. */
     if (g_travel_left == 1 && !g_travel_seen && m->pool_count > 0) {
-        travel_stage_pick(g);
+        travel_stage_pick(g, TRAVEL_EVENT_NONE);
         return;
     }
     if ((uint8_t)roll >= m->frequency) {
@@ -632,7 +676,7 @@ static void travel_advance(Game *g)
         g->render_cache.valid = false;
         return;
     }
-    travel_stage_pick(g);
+    travel_stage_pick(g, TRAVEL_EVENT_NONE);
 }
 
 static void travel_enter_ruins(Game *g);
@@ -648,9 +692,14 @@ static void travel_resolve_ruins(Game *g, uint8_t explore)
         g_travel_msg = TRAVEL_MSG_NONE;
         g_travel_event = TRAVEL_EVENT_NONE;
         g_travel_choice = 0;
+        /* Consume now: the journey screen stays hidden inside the
+         * ruins, so the dot vanishes the moment you go in; resume
+         * needs no second consume (its call below is a no-op). */
+        travel_marker_done();
         travel_enter_ruins(g);
         return;
     }
+    travel_marker_done();
     travel_show_msg(g, TRAVEL_MSG_IGNORED, SFX_CONFIRM);
 }
 
@@ -694,6 +743,7 @@ void travel_resume_from_ruins(Game *g)
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_choice = 0;
     g_travel_failed = 0;
+    travel_marker_done();
     audio_play_sfx(SFX_CONFIRM);
     audio_play_music(MUSIC_OVERWORLD);
     screen_change(g, SCREEN_JOURNEY);
@@ -797,6 +847,7 @@ void travel_on_victory(void)
         game_variable_add(&g_game.state, VARIABLE_ID_PROVISIONS,
                           (int16_t)s_event.victory_provisions);
     }
+    travel_marker_done();
     travel_burn(&g_game, s_event.victory_days, 0);
     g_travel_failed = 0;
     g_travel_msg = TRAVEL_MSG_WON;

@@ -218,6 +218,22 @@ extern uint8_t g_travel_extra;   /* camp detour size (extra steps added) */
 extern uint8_t g_travel_noprov;  /* consecutive starving days (no provisions) */
 extern uint16_t g_travel_rng;    /* camp-action RNG stream (banked bodies) */
 extern uint8_t g_travel_failed;  /* last choice failed its risk roll */
+/* Random road markers (white step dots, travel-tileset.csv "step
+ * marker"): 3-6 per journey at distinct track cols 4-15, each pinning
+ * one random pool event. The hero anchors at the next marker until its
+ * event resolves (consumed), then walks on; pool rolls still fire as
+ * surprises between markers. Done-thresholds (mthr) are distance-done
+ * values, immune to detour/shortcut total wobble; the paint clamps the
+ * displayed col with min(true, marker) so the marker never boosts. */
+#define TRAVEL_MARKERS_MAX 6
+#define TRAVEL_MARKER_COL_MIN 4
+#define TRAVEL_MARKER_COL_MAX 15
+extern uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX]; /* marker track cols */
+extern uint8_t g_travel_mevt[TRAVEL_MARKERS_MAX]; /* marker event ids */
+extern uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX]; /* reach thresholds */
+extern uint8_t g_travel_mcount; /* markers placed this journey */
+extern uint8_t g_travel_mdone;  /* markers consumed (ordered prefix) */
+extern uint8_t g_travel_mpending; /* staged-but-unresolved marker, or NONE */
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + days left.
  * BSS zero boots CLEAR with no days left; the burn body rolls a fresh
  * condition whenever the counter hits zero, and travel_clear_state

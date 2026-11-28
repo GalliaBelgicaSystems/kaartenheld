@@ -324,3 +324,188 @@ void travel_burn_banked(void)
         tb_set(VARIABLE_ID_LORD_POWER, 1);
     }
 }
+
+/* ── Random road markers, bank-11 ────────────────────────────────
+ * 3-6 white step dots at distinct track cols 4-15, each pinning one
+ * random pool event (same weighted odds as roadside rolls).  Runs once
+ * per journey from the fixed start dispatch; the pool rows live in
+ * WRAM s_route already and randomness comes from the journey stream
+ * (seeded from the shared RNG at start, so scenario seeds pin the
+ * layout).  Pure WRAM + own-bank consts: no fixed calls, no
+ * banked_copy, no di/ei (AGENTS.md 52.11.1/52.11.3).  Distinct (not
+ * gapped) cols: 12 slots always fit 6, so placement always terminates.
+ * Reach thresholds are distance-done values (col loop, same math as
+ * the paint), immune to detour/shortcut total wobble. */
+
+/* First done value whose displayed col reaches c (col is monotone in
+ * done; col(total) == 17 >= any marker col, so this terminates). */
+static uint8_t tb_marker_threshold(uint8_t c, uint8_t total)
+{
+    uint8_t d;
+    uint16_t acc;
+    uint8_t q;
+    for (d = 0; d < total; d++) {
+        acc = (uint16_t)(((uint16_t)d << 4) - (uint16_t)d);
+        q = 0;
+        while (q < 15 && acc >= total) {
+            acc = (uint16_t)(acc - (uint16_t)total);
+            q++;
+        }
+        if ((uint8_t)(2 + q) >= c) return d;
+    }
+    return total;
+}
+
+void travel_markers_gen_banked(void)
+{
+    uint8_t m;
+    uint8_t count;
+    uint8_t n;
+    uint8_t guard;
+    uint8_t c;
+    uint8_t i;
+    uint8_t j;
+    uint8_t tmp;
+    uint8_t pool_count;
+    uint16_t sum;
+    uint16_t mask;
+    uint16_t r16;
+    uint16_t cum;
+    m = g_travel_method;
+    if (m >= TRAVEL_METHODS_MAX) m = 0;
+    pool_count = s_route.methods[m].pool_count;
+    g_travel_mcount = 0;
+    g_travel_mdone = 0;
+    if (pool_count == 0) return;
+    count = (uint8_t)(3 + tb_roll(0, 3));
+    /* Random pass: distinct cols. */
+    n = 0;
+    for (guard = 0; guard < 50 && n < count; guard++) {
+        c = tb_roll(TRAVEL_MARKER_COL_MIN, TRAVEL_MARKER_COL_MAX);
+        for (i = 0; i < n; i++) {
+            if (g_travel_mpos[i] == c) break;
+        }
+        if (i < n) continue;
+        g_travel_mpos[n] = c;
+        n++;
+    }
+    /* Deterministic fill: ascending first-fit always completes (12
+     * slots, at most 6 wanted, priors distinct). */
+    for (c = TRAVEL_MARKER_COL_MIN; c <= TRAVEL_MARKER_COL_MAX && n < count; c++) {
+        for (i = 0; i < n; i++) {
+            if (g_travel_mpos[i] == c) break;
+        }
+        if (i < n) continue;
+        g_travel_mpos[n] = c;
+        n++;
+    }
+    /* Insertion sort ascending (ordered prefix = consumed). */
+    for (i = 1; i < n; i++) {
+        tmp = g_travel_mpos[i];
+        j = i;
+        while (j > 0 && g_travel_mpos[j - 1] > tmp) {
+            g_travel_mpos[j] = g_travel_mpos[j - 1];
+            j--;
+        }
+        g_travel_mpos[j] = tmp;
+    }
+    /* One weighted pool event per marker (same odds as roadside). */
+    sum = 0;
+    for (j = 0; j < pool_count; j++) {
+        sum = (uint16_t)(sum + s_route.methods[m].pool_weight[j]);
+    }
+    for (i = 0; i < n; i++) {
+        if (sum <= 1) {
+            g_travel_mevt[i] = s_route.methods[m].pool_event[0];
+        } else {
+            mask = 1;
+            while (mask < (uint16_t)(sum - 1)) {
+                mask = (uint16_t)((mask << 1) | 1);
+            }
+            do {
+                tb_rng_step();
+                r16 = (uint16_t)((uint16_t)g_travel_rng & mask);
+            } while (r16 >= sum);
+            cum = 0;
+            g_travel_mevt[i] = s_route.methods[m].pool_event[0];
+            for (j = 0; j < pool_count; j++) {
+                cum = (uint16_t)(cum + s_route.methods[m].pool_weight[j]);
+                if (r16 < cum) {
+                    g_travel_mevt[i] = s_route.methods[m].pool_event[j];
+                    break;
+                }
+            }
+        }
+        g_travel_mthr[i] = tb_marker_threshold(g_travel_mpos[i], g_travel_total);
+    }
+    g_travel_mcount = n;
+}
+
+/* Per-step marker reach check (fixed advance dispatches this before
+ * the pool roll): distance done vs the next marker's threshold.  On a
+ * hit the marker's event id lands in g_travel_event and g_bk_byte_b
+ * reports 1 so fixed side stages through the shared pick tail (which
+ * plays the alert). */
+void travel_marker_step_banked(void)
+{
+    uint8_t done;
+    g_bk_byte_b = 0;
+    if (g_travel_mdone >= g_travel_mcount) return;
+    done = (uint8_t)(g_travel_total - g_travel_left);
+    if (done < g_travel_mthr[g_travel_mdone]) return;
+    g_travel_event = g_travel_mevt[g_travel_mdone];
+    g_travel_mpending = g_travel_mdone;
+    g_travel_choice = 0;
+    g_travel_seen = 1;
+    g_bk_byte_b = 1;
+}
+
+/* Journey state reset (banked: frees fixed-bank ROM, 52.18).  Markers
+ * zero with the rest; the fixed wrapper keeps the call sites. */
+void travel_clear_state_banked(void)
+{
+    uint8_t i;
+    g_travel_total = 0;
+    g_travel_left = 0;
+    g_travel_event = TRAVEL_EVENT_NONE;
+    g_travel_msg = TRAVEL_MSG_NONE;
+    g_travel_choice = 0;
+    g_travel_seen = 0;
+    g_travel_in_ruins = 0;
+    g_travel_amount = 0;
+    g_travel_extra = 0;
+    g_travel_noprov = 0;
+    g_travel_failed = 0;
+    g_travel_weather = TRAVEL_WEATHER_NONE;
+    g_travel_weather_left = 0;
+    g_travel_mcount = 0;
+    g_travel_mdone = 0;
+    g_travel_mpending = TRAVEL_EVENT_NONE;
+    for (i = 0; i < TRAVEL_MARKERS_MAX; i++) {
+        g_travel_mpos[i] = 0;
+        g_travel_mevt[i] = TRAVEL_EVENT_NONE;
+        g_travel_mthr[i] = 0;
+    }
+}
+
+/* Current journey view for the renderer (banked: frees fixed-bank
+ * ROM, 52.18).  Reports through g_bk_byte_b; the fixed wrapper
+ * returns it. */
+void travel_view_banked(void)
+{
+    uint8_t v;
+    if (g_travel_supply) {
+        v = TRAVEL_VIEW_SUPPLY;
+    } else if (g_travel_msg != TRAVEL_MSG_NONE) {
+        v = TRAVEL_VIEW_MSG;
+    } else if (g_travel_event == TRAVEL_EVENT_NONE) {
+        v = TRAVEL_VIEW_IDLE;
+    } else if (s_event.kind == TRAVEL_EVENT_BATTLE) {
+        v = TRAVEL_VIEW_AMBUSH;
+    } else if (s_event.kind == TRAVEL_EVENT_RUINS) {
+        v = TRAVEL_VIEW_RUINS;
+    } else {
+        v = TRAVEL_VIEW_HELP;
+    }
+    g_bk_byte_b = v;
+}

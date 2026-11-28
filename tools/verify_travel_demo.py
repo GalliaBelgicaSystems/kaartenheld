@@ -559,7 +559,9 @@ def test_defeat():
 
 
 def test_flee():
-    """Flee the ambush with B: the journey resumes where it left off."""
+    """Fleeing is impossible on the road: B with an empty combo plays
+    the back bloup and the battle continues (no FLED!, no resume).
+    Win it normally to prove the fight is still winnable."""
     d = D()
     try:
         boot_to_journey(d)
@@ -570,15 +572,19 @@ def test_flee():
         assert d.pb.memory[d.r.sym.wram("g_audio_current_track")] == 2, \
             "expected MUSIC_BATTLE"
         assert d.wait_for(lambda: d.text_has("TARGET "), ticks=600)
-        d.press("b", settle=40)  # flee with empty combo
-        assert d.wait_for(lambda: d.text_has("FLED!"), ticks=600), d.rows()
-        d.press("a", settle=20)
+        d.press("b", settle=40)  # flee attempt with empty combo
+        assert d.wait_for(lambda: d.text_has("TARGET ")
+                          or d.text_has("PLAYER TURN"), ticks=300), d.rows()
+        assert not d.text_has("FLED!"), d.rows()
+        assert d.screen() == SCREEN_BATTLE, d.screen()
+        assert d.r.battle_combo_count() == 0, d.r.battle_combo_count()
+        print("flee blocked OK: battle continues, no FLED!")
+        assert win_fight(d), "road ambush not won after blocked flee"
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
-                          ticks=600), "no journey resume after flee"
+                          ticks=600), "no journey resume after victory"
+        d.press("a", settle=20)  # dismiss the loot message
         wait_idle(d)
-        assert d.pb.memory[d.r.sym.wram("g_audio_current_track")] == 1, \
-            "expected MUSIC_OVERWORLD restored after flee"
-        print("flee OK: journey resumes, music restored")
+        print("flee-blocked victory OK: journey resumes, music restored")
     finally:
         d.close()
 

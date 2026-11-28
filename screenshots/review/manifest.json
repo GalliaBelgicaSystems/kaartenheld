@@ -32,8 +32,8 @@
     },
     {
       "file": "travel-chrome-idle.png",
-      "description": "Journey camp IDLE: real hero marches row 4 (walk frames 98/99 cycling with trip progress, idle 96 at events), scenery + markers span cols 2-17, last row DAYS shows trip remainder",
-      "taken_from": "56c6fcff"
+      "description": "Journey camp IDLE: real hero marches row 4 (walk frames 98/99 cycling with trip progress, idle 96 at events); 3-6 random road-marker dots on the row-5 track, last row DAYS shows trip remainder",
+      "taken_from": "81d60baa"
     },
     {
       "file": "travel-chrome-method.png",
