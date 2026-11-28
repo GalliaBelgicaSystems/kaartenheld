@@ -249,19 +249,14 @@ void travel_update(struct Game *g);
 void travel_paint_banked(void);
 
 /* ── Journey scenery strips (travel_art_content.c, ROM bank 13) ───
- * Per-route 16-wide grove+vista art for rows 2-3 (screen cols 2-17),
- * emitted by travel_art_compile.py.  use_strip is 1 when the strip's
- * world ramps fit the journey CRAM window (at most 3 distinct ramps:
- * slots 4/6/7 are the only free ones -- text/box/floors/markers/heart
- * own 0-3/5); otherwise the paint keeps the wash.  cells[] indexes
- * travel_art_tiles (inlined 8x8 bytes, same bank); pals[] indexes the
- * strip's own ramps[] (slot order 4/6/7).  Mirror of the generator's
- * TravelArtStrip -- keep in sync when the emit changes. */
+ * Per-route 16-wide grove+vista art for rows 2-3 (screen cols 2-17).
+ * All strips paint (extra ramps share the free CRAM slots 4/6/7
+ * cyclically, so those render approximately -- text/box/floors/
+ * markers/heart own 0-3/5). Mirror of the generator's TravelArtStrip
+ * -- keep in sync when the emit changes. */
 typedef struct {
     uint8_t origin_tileset;
     uint8_t dest_tileset;
-    uint8_t use_strip;
-    uint8_t ramp_count;
     uint8_t cells[32];
     uint8_t pals[32];
     uint8_t ramps[24];

@@ -87,8 +87,6 @@ static void tp_sync_write(volatile uint8_t *dst, uint8_t tile)
     BANKED_VRAM_WRITE(dst, tile);
 }
 
-void travel_chrome_load_banked(void);
-
 /* CRAM slot per chrome tile (travel set programmed on journey entry):
  * 1 box/labels/icons, 2 floors, 3 brown markers (+heart), 4 grey. */
 static uint8_t tp_chrome_slot(uint8_t idx)
@@ -141,24 +139,6 @@ typedef struct {
  * Table indices are TCHROME_* (travel.h) in CSV row-major order. */
 #define CHROME_CURSOR_CELL 0xFEu
 #define CHROME_BLANK_CELL 0xFFu
-
-/* Placeholder scenery wash, tree rows only (rows 2-3, cols 2-17).
- * Stamped only when the route has no strip (wash fallback); strip
- * routes paint travel_art_content.c art here instead. */
-static const ChromeCell s_wash_top_cells[] = {
-    { 0, 2, 0xFF }, { 1, 2, 0xFF },
-    { 2, 2, 4 }, { 3, 2, 4 }, { 4, 2, 4 }, { 5, 2, 4 },
-    { 6, 2, 4 }, { 7, 2, 4 }, { 8, 2, 4 }, { 9, 2, 4 },
-    { 10, 2, 4 }, { 11, 2, 4 }, { 12, 2, 4 }, { 13, 2, 4 },
-    { 14, 2, 4 }, { 15, 2, 4 }, { 16, 2, 4 }, { 17, 2, 4 },
-    { 18, 2, 0xFF }, { 19, 2, 0xFF },
-    { 0, 3, 0xFF }, { 1, 3, 0xFF },
-    { 2, 3, 4 }, { 3, 3, 4 }, { 4, 3, 4 }, { 5, 3, 4 },
-    { 6, 3, 4 }, { 7, 3, 4 }, { 8, 3, 4 }, { 9, 3, 4 },
-    { 10, 3, 4 }, { 11, 3, 4 }, { 12, 3, 4 }, { 13, 3, 4 },
-    { 14, 3, 4 }, { 15, 3, 4 }, { 16, 3, 4 }, { 17, 3, 4 },
-    { 18, 3, 0xFF }, { 19, 3, 0xFF }
-};
 
 /* Ground row (row 4, cols 2-17): forest-floor texture, always chrome
  * (the strip layouts name these same travel-sheet icons). */
@@ -281,11 +261,6 @@ static void tp_chrome_run(const ChromeCell *cells, uint8_t n, uint8_t selected)
     }
 }
 
-static void tp_wash_top(void)
-{
-    tp_chrome_run(s_wash_top_cells, 40, 0);
-}
-
 static void tp_wash_ground(void)
 {
     tp_chrome_run(s_wash_ground_cells, 20, 0);
@@ -301,9 +276,10 @@ static const uint8_t s_strip_slots[3] = {4, 6, 7};
  * journeying; the overworld tileset reload restores it on exit). */
 #define TP_STRIP_VRAM_BASE 128u
 
-/* Current route's strip, or 0 when the wash fallback applies
- * (unknown route or ramp_count over budget). Pointer-bump lookup:
- * indexing the struct array would multiply (SDCC mult lib in fixed). */
+/* Current route's strip (every route paints; extra ramps share CRAM
+ * slots cyclically so those cells render approximately).
+ * Pointer-bump lookup: indexing the struct array would multiply
+ * (SDCC mult lib in fixed). */
 static const TravelArtStrip *tp_strip_row(void)
 {
     const TravelArtStrip *st;
@@ -315,8 +291,6 @@ static const TravelArtStrip *tp_strip_row(void)
         st++;
         n--;
     }
-    if (st->use_strip == 0) return 0;
-    if (st->ramp_count > 3) return 0;
     return st;
 }
 
@@ -340,7 +314,7 @@ static void tp_strip_load(const TravelArtStrip *st)
             src++;
         }
     }
-    for (i = 0; i < st->ramp_count; i++) {
+    for (i = 0; i < 3; i++) {
         BCPS_REG = (uint8_t)(0x80 | (s_strip_slots[i] << 3));
         for (c = 0; c < 8; c++) {
             tp_sync_write(&BCPD_REG, st->ramps[(uint8_t)((uint8_t)(i << 3) + c)]);
@@ -772,17 +746,12 @@ void travel_paint_banked(void)
     }
     if (!same_screen) {
         tp_frame_init("TRAVELING...");
-        travel_chrome_load_banked();
         tp_strip_load(st);
     } else {
         s_row_used[0] = 1;
         s_row_used[1] = 1;
     }
-    if (st != 0) {
-        tp_strip_cells(st);
-    } else {
-        tp_wash_top();
-    }
+    tp_strip_cells(st);
     tp_wash_ground();
     tp_markers();
     tp_supplies();

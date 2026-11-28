@@ -392,14 +392,13 @@ def emit_c(routes, strips, pool, blob_hex):
     L.append(" * rows 0-1 in cells, row 2")
     L.append(" * (ground) in floor_o/floor_d as TCHROME_* indices.")
     L.append(" * Parallel to g_travel_routes (route declaration order).")
-    L.append(" * Where a strip fits the journey CRAM window (at most 3")
-    L.append(" * distinct world ramps: STRIP_RAMP_BUDGET), the emit also")
-    L.append(" * carries the used 8x8 tile bytes (travel_art_tiles pool,")
-    L.append(" * parsed from the built gfx .inc files) plus the ramp CRAM")
-    L.append(" * bytes (ramps, in CRAM slot order 4/6/7) and per-cell pool")
-    L.append(" * + ramp indices (cells/pals), and use_strip is 1.  Strips")
-    L.append(" * needing more ramps emit use_strip 0 and the paint keeps")
-    L.append(" * the wash for them (with a WARNING at compile time).")
+    L.append(" * The emit also carries the used 8x8 tile bytes")
+    L.append(" * (travel_art_tiles pool, parsed from the built gfx .inc")
+    L.append(" * files) plus the first 3 ramps' CRAM bytes (ramps, in CRAM")
+    L.append(" * slot order 4/6/7) and per-cell pool + slot indices")
+    L.append(" * (cells/pals; extra ramps share slots cyclically, so")
+    L.append(" * those strips render approximately -- a WARNING names")
+    L.append(" * them for a later art trim).")
     L.append(" */")
     L.append("")
     L.append('#include "scene.h"')
@@ -409,8 +408,6 @@ def emit_c(routes, strips, pool, blob_hex):
     L.append("typedef struct {")
     L.append("    uint8_t origin_tileset;")
     L.append("    uint8_t dest_tileset;")
-    L.append("    uint8_t use_strip;")
-    L.append("    uint8_t ramp_count;")
     L.append("    uint8_t cells[32];")
     L.append("    uint8_t pals[32];")
     L.append("    uint8_t ramps[24];")
@@ -429,13 +426,12 @@ def emit_c(routes, strips, pool, blob_hex):
     L.append("")
     L.append("const TravelArtStrip travel_art_strips[] = {")
     for r, s in strips:
-        if s["use_strip"]:
-            L.append("    /* %s: %s -> %s */" % (r["id"], r["origin_biome"], r["destination_biome"]))
-        else:
-            L.append("    /* %s: %s -> %s (wash fallback: needs %d ramps) */"
+        if len(s["ramp_list"]) > STRIP_RAMP_BUDGET:
+            L.append("    /* %s: %s -> %s (approximate: needs %d ramps, slots cycle) */"
                      % (r["id"], r["origin_biome"], r["destination_biome"], len(s["ramp_list"])))
-        L.append("    { %s, %s, %d, %d, {" % (s["origin_tileset"], s["dest_tileset"],
-                                             s["use_strip"], len(s["ramp_list"])))
+        else:
+            L.append("    /* %s: %s -> %s */" % (r["id"], r["origin_biome"], r["destination_biome"]))
+        L.append("    { %s, %s, {" % (s["origin_tileset"], s["dest_tileset"]))
         cells = s["pool_cells"]
         assert len(cells) == 32, (r["id"], len(cells))
         for i in range(0, len(cells), 6):
@@ -559,11 +555,8 @@ def main():
             if (ts, ramp) not in ramp_list:
                 ramp_list.append((ts, ramp))
         if len(ramp_list) > STRIP_RAMP_BUDGET:
-            print("WARNING: %s needs %d world ramps (max %d): wash fallback"
+            print("WARNING: %s needs %d world ramps (max %d exact): painting approximate"
                   % (r["id"], len(ramp_list), STRIP_RAMP_BUDGET))
-            use_strip = 0
-        else:
-            use_strip = 1
         # Ground rows (row 2): travel-sheet floor icons only. The paint
         # stages these from the chrome window, not the world tileset.
         floor_o, floor_o_names = resolve_floors(
@@ -574,26 +567,20 @@ def main():
                            "dest_tileset": tileset_syms[d],
                            "cells": cells,
                            "ramp_list": ramp_list,
-                           "use_strip": use_strip,
                            "floor_o": floor_o,
                            "floor_o_names": floor_o_names,
                            "floor_d": floor_d,
                            "floor_d_names": floor_d_names}))
-    # Global blob pool over passing strips only, sorted for determinism.
-    pool = sorted({(ts, slot) for _, s in strips if s["use_strip"] for (ts, slot, _) in s["cells"]})
+    # Global blob pool, sorted for determinism.
+    pool = sorted({(ts, slot) for _, s in strips for (ts, slot, _) in s["cells"]})
     pool_index = {t: i for i, t in enumerate(pool)}
     blob_hex = [["0x%02X" % v for v in blobs[ts][slot]] for (ts, slot) in pool]
     for _, s in strips:
-        if not s["use_strip"]:
-            s["pool_cells"] = [0] * 32
-            s["pal_cells"] = [0] * 32
-            s["ramp_bytes"] = ["0x00"] * 24
-            continue
         ramp_index = {key: i for i, key in enumerate(s["ramp_list"])}
         s["pool_cells"] = [pool_index[(ts, slot)] for (ts, slot, _) in s["cells"]]
-        s["pal_cells"] = [ramp_index[(ts, ramp)] for (ts, _, ramp) in s["cells"]]
+        s["pal_cells"] = [ramp_index[(ts, ramp)] % 3 for (ts, _, ramp) in s["cells"]]
         rb = []
-        for (ts, ramp) in s["ramp_list"]:
+        for (ts, ramp) in s["ramp_list"][:STRIP_RAMP_BUDGET]:
             rb.extend("0x%02X" % v for v in resolve_ramp_bytes(ts, ramp, meta))
         rb.extend(["0x00"] * (24 - len(rb)))
         s["ramp_bytes"] = rb

@@ -37,9 +37,9 @@ def main():
         d.press("a", settle=30)
         assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
                           ticks=300), "no DIALOGUE (screen=%d)" % d.screen()
-        pick_pages_to(d, "< FIELD ROAD >")
+        pick_pages_to(d, "FIELD ROAD")
         confirm_dest(d)  # destination confirmed -> method row
-        assert d.wait_for(lambda: d.text_has("< WALK >"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("< WALK"), ticks=300), d.rows()
         shot(d, "travel-chrome-method.png")
         d.press("a", settle=20)  # WALK (default) -> camp IDLE
         assert d.wait_for(lambda: d.text_has("SUPPLIES:"), ticks=300), d.rows()

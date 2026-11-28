@@ -36,12 +36,11 @@ when a route names it, and fails loudly otherwise.
   `"travel.forest_floor_icon_1"` etc. (only the 3 floor icons, cycled
   across the 8 cols). Trees always use `"<tileset>.<tile_id>"` from
   the layout's own tileset.
-- CRAM budget: a strip may use at most 3 distinct world ramps
-  (STRIP_RAMP_BUDGET in the compiler). The journey screen keeps 5
-  CRAM slots live (text/box/floors/markers/heart); only slots 4/6/7
-  are free, so a strip needing more keeps the wash fallback with a
-  compile WARNING (not an error -- the road still works). Trim the
-  layout's tiles to light the strip up.
+- CRAM budget: every strip paints, cycling its distinct world ramps
+  over CRAM slots 4/6/7 (the only free ones: text/box/floors/markers/
+  heart own 0-3/5). The compiler warns per route over the 3-ramp
+  budget; those strips render approximately, which shows exactly what
+  needs trimming. Trim a layout's tiles to light it up exactly.
 
 ## How a layout is used
 

@@ -1,16 +1,18 @@
 #include "travel.h"
 #include "banked.h"
 
-/* ── Travel chrome tile data (travel-demo ROM only, bank 13) ───────
+/* ── Travel chrome tile data (travel-demo ROM only, bank 14) ───────
  * assets/travel-tile.png via tools/png2gb.py --shade-map
  * assets/travel-chrome-shades.json (see Makefile gfx rule).  Lives in
- * the same bank as the paint body (AGENTS.md 52.11.1: a banked body
- * may only read same-bank data).  Stamped at
+ * bank 14 next to the journey tables (bank 13 is full); the fixed
+ * journey dispatcher streams it before the bank-13 paint on every
+ * first entry (two sequential trampoline calls from fixed code --
+ * never nested, AGENTS.md 52.18).  Stamped at
  * UI_TILE_TRAVEL_CHROME_BASE + sheet index (sheet row-major =
  * assets/travel-tileset.csv order = TCHROME_* order).
  */
 
-#pragma bank 13
+#pragma bank 14
 
 const uint8_t travel_chrome_tiles[640] = {
 #include "gfx/travel_chrome_tiles.inc"
