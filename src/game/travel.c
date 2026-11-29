@@ -650,9 +650,15 @@ static void travel_advance(Game *g)
         return;
     }
     roll = rng_next();
-    /* Starving parties draw trouble: pick a battle from the pool in
-     * bank 14 without 64x banked_copy calls. */
-    if (game_variable_get(&g->state, VARIABLE_ID_PROVISIONS) <= 0) {
+    /* Starving parties draw trouble (bank 14 picks a battle from the
+     * pool without 64x banked_copy calls) -- but not every step, or an
+     * empty belly with net-zero victories locks the road into an
+     * endless fight/walk/fight loop with no way forward.  Battles stage
+     * on odd starving days only (noprov just ticked up in the burn
+     * above, so the first hungry step always draws trouble); even days
+     * walk on with the usual hunger HP toll, so the trip advances. */
+    if (game_variable_get(&g->state, VARIABLE_ID_PROVISIONS) <= 0 &&
+        (g_travel_noprov & 1u)) {
         g_bk_call_bank = 14;
         g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
         g_bk_byte_a = g_travel_route;

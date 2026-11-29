@@ -756,7 +756,10 @@ def test_supply():
 
 
 def test_starve():
-    """Starving (no provisions) forces an ambush even at frequency 0."""
+    """Starving (no provisions) draws an ambush on the first hungry
+    step; thereafter battles come every other starving day (even days
+    walk on with the hunger HP toll) so an empty belly with net-zero
+    victories can never lock the road into an endless fight loop."""
     d = D()
     try:
         boot_to_journey(d)
@@ -773,7 +776,20 @@ def test_starve():
         assert d.prov() == 0, d.prov()
         d.press("b", settle=20)  # advance: quiet roll is 0, hunger forces battle
         assert d.wait_for(lambda: d.text_has("[A] FIGHT"), ticks=300), d.rows()
-        print("starve OK: 100% ambush with empty belly")
+        print("starve OK: ambush on the first hungry step")
+        d.press("a", settle=30)  # fight
+        assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
+        assert win_fight(d), "starve ambush not won?"
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                          ticks=600)
+        d.press("a", settle=20)  # dismiss loot
+        # Even starving days walk on: the next B must advance the trip
+        # (left drops) instead of forcing another battle.
+        left0 = d.pb.memory[d.r.sym.wram("g_travel_left")]
+        d.press("b", settle=20)
+        left1 = d.pb.memory[d.r.sym.wram("g_travel_left")]
+        assert left1 == left0 - 1, (left0, left1)
+        print("starve OK: trip advances on the next step, no lock")
     finally:
         d.close()
 
