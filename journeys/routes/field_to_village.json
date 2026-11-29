@@ -39,14 +39,14 @@
   },
   "weather": {
     "clear": {
-      "weight": 90,
+      "weight": 115,
       "days_min": 1,
       "days_max": 2,
       "provisions": 0,
       "hunt": 10
     },
     "rain": {
-      "weight": 35,
+      "weight": 45,
       "days_min": 1,
       "days_max": 2,
       "provisions": -1,
@@ -60,14 +60,14 @@
       "hunt": -20
     },
     "heat": {
-      "weight": 30,
+      "weight": 15,
       "days_min": 1,
       "days_max": 3,
       "provisions": 1,
       "hunt": -10
     },
     "cold": {
-      "weight": 20,
+      "weight": 0,
       "days_min": 1,
       "days_max": 2,
       "provisions": 1,
@@ -81,14 +81,14 @@
       "hunt": -5
     },
     "snow": {
-      "weight": 15,
+      "weight": 0,
       "days_min": 1,
       "days_max": 2,
       "provisions": 2,
       "hunt": -15
     },
     "fog": {
-      "weight": 20,
+      "weight": 35,
       "days_min": 1,
       "days_max": 1,
       "provisions": 0,
@@ -126,19 +126,11 @@
           "weight": 3
         },
         {
-          "event": "slime_trio",
-          "weight": 4
-        },
-        {
           "event": "convergence_talk",
           "weight": 3
         },
         {
           "event": "dangerous_shortcut",
-          "weight": 3
-        },
-        {
-          "event": "landslide",
           "weight": 3
         },
         {
@@ -155,10 +147,6 @@
         },
         {
           "event": "pack_breaks",
-          "weight": 3
-        },
-        {
-          "event": "passage_guard",
           "weight": 3
         },
         {
@@ -198,6 +186,10 @@
           "weight": 3
         },
         {
+          "event": "slime_trio",
+          "weight": 4
+        },
+        {
           "event": "spoiled_food",
           "weight": 3
         },
@@ -223,6 +215,10 @@
         },
         {
           "event": "supply_cache",
+          "weight": 3
+        },
+        {
+          "event": "supply_merchant",
           "weight": 3
         },
         {

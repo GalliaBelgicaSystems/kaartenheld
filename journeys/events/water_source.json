@@ -1,26 +1,26 @@
 {
   "id": "water_source",
   "kind": "choice",
-  "text": "PROVISIONS FOUND.",
-  "opt1": "TAKE",
+  "text": "FRESH SPRING AHEAD.",
+  "opt1": "DRINK",
   "opt1_effects": {
-    "text": "PACKED AWAY.",
+    "text": "COOL AND FRESH.",
     "risk": 50,
     "heal": 2,
+    "provisions": 2,
     "fail": {
-      "text": "STALE PACK.",
-      "provisions": 2
-    },
-    "provisions": 2
+      "text": "MUDDY TASTE.",
+      "provisions": 1
+    }
   },
   "opt2": "FILL UP",
   "opt2_effects": {
-    "text": "SKINS BULGING.",
+    "text": "FLASK PACKED FULL.",
     "risk": 50,
+    "provisions": 5,
     "fail": {
-      "text": "LEAKY SKIN.",
-      "provisions": 3
-    },
-    "provisions": 6
+      "text": "SLOW TRICKLE.",
+      "provisions": 2
+    }
   }
 }

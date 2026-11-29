@@ -23,7 +23,7 @@
       "rain": {"hurt": 1}
     },
     "fail": {
-      "text": "STRUCK BY HAIL.",
+      "text": "CAUGHT IN THE GALE.",
       "hurt": 8
     }
   }

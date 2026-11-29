@@ -39,14 +39,14 @@
   },
   "weather": {
     "clear": {
-      "weight": 90,
+      "weight": 95,
       "days_min": 1,
       "days_max": 2,
       "provisions": 0,
       "hunt": 10
     },
     "rain": {
-      "weight": 35,
+      "weight": 30,
       "days_min": 1,
       "days_max": 2,
       "provisions": -1,
@@ -60,35 +60,35 @@
       "hunt": -20
     },
     "heat": {
-      "weight": 30,
+      "weight": 35,
       "days_min": 1,
       "days_max": 3,
       "provisions": 1,
       "hunt": -10
     },
     "cold": {
-      "weight": 20,
+      "weight": 15,
       "days_min": 1,
       "days_max": 2,
       "provisions": 1,
       "hunt": -10
     },
     "wind": {
-      "weight": 25,
+      "weight": 35,
       "days_min": 1,
       "days_max": 1,
       "provisions": 1,
       "hunt": -5
     },
     "snow": {
-      "weight": 15,
+      "weight": 0,
       "days_min": 1,
       "days_max": 2,
       "provisions": 2,
       "hunt": -15
     },
     "fog": {
-      "weight": 20,
+      "weight": 25,
       "days_min": 1,
       "days_max": 1,
       "provisions": 0,
@@ -124,10 +124,6 @@
         {
           "event": "battle_signs",
           "weight": 3
-        },
-        {
-          "event": "slime_trio",
-          "weight": 4
         },
         {
           "event": "convergence_talk",
@@ -170,10 +166,6 @@
           "weight": 3
         },
         {
-          "event": "river_crossing",
-          "weight": 3
-        },
-        {
           "event": "ruined_monument",
           "weight": 3
         },
@@ -196,6 +188,10 @@
         {
           "event": "slime_tree",
           "weight": 3
+        },
+        {
+          "event": "slime_trio",
+          "weight": 4
         },
         {
           "event": "spoiled_food",
@@ -226,15 +222,15 @@
           "weight": 3
         },
         {
+          "event": "supply_merchant",
+          "weight": 3
+        },
+        {
           "event": "traveler_help",
           "weight": 6
         },
         {
           "event": "watched",
-          "weight": 3
-        },
-        {
-          "event": "water_source",
           "weight": 3
         },
         {
@@ -285,10 +281,6 @@
         },
         {
           "event": "wild_berries",
-          "weight": 1
-        },
-        {
-          "event": "water_source",
           "weight": 1
         },
         {

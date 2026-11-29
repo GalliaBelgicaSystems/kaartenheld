@@ -248,14 +248,20 @@ void travel_camp_banked(void)
     g_bk_byte_b = TRAVEL_CAMP_RES_MSG;
     g_bk_byte_c = SFX_CONFIRM;
     if (action == TRAVEL_CAMP_HUNT) {
+        uint8_t hungry;
+        uint8_t ambush_cut;
+        uint8_t hurt_cut;
+        hungry = (uint8_t)(tb_get(VARIABLE_ID_PROVISIONS) <= 0);
+        ambush_cut = hungry ? 14 : 10;
+        hurt_cut = hungry ? 40 : 25;
         roll = tb_roll(1, 100);
-        if (roll <= 10) {
-            /* Rare wildlife ambush: fixed side picks an act-appropriate
-             * road battle (winning pays gold + provisions and burns its day). */
+        if (roll <= ambush_cut) {
+            /* Wildlife ambush (slightly riskier when weak and hungry):
+             * fixed side picks an act-appropriate road battle. */
             g_bk_byte_b = TRAVEL_CAMP_RES_AMBUSH;
             return;
         }
-        if (roll <= 25) {
+        if (roll <= hurt_cut) {
             /* Negative hunt event: slip with knife (-2 HP, no haul). */
             tb_burn_days(1, 0);
             if (g_game.state.party.members[0].hp == 0) return;
@@ -268,10 +274,14 @@ void travel_camp_banked(void)
             return;
         }
         /* Successful hunt: provisions added before day's burn so a
-         * starving hero eats what they caught; jackpot shifted by weather. */
+         * starving hero eats what they caught; jackpot shifted by weather
+         * and weakened when hunting on an empty stomach. */
         chance = (int16_t)s_route.hunt_jackpot_chance;
         if (g_travel_weather != TRAVEL_WEATHER_NONE) {
             chance += (int16_t)s_route.weather_hunt[g_travel_weather];
+        }
+        if (hungry) {
+            chance = (int16_t)(chance - 10);
         }
         if (chance < 0) chance = 0;
         if (chance > 100) chance = 100;

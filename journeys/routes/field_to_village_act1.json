@@ -39,42 +39,42 @@
   },
   "weather": {
     "clear": {
-      "weight": 130,
+      "weight": 135,
       "days_min": 1,
       "days_max": 2,
       "provisions": 0,
       "hunt": 10
     },
     "rain": {
-      "weight": 30,
+      "weight": 40,
       "days_min": 1,
       "days_max": 2,
       "provisions": -1,
       "hunt": -10
     },
     "storm": {
-      "weight": 5,
+      "weight": 10,
       "days_min": 1,
       "days_max": 1,
       "provisions": 1,
       "hunt": -20
     },
     "heat": {
-      "weight": 15,
-      "days_min": 1,
-      "days_max": 2,
-      "provisions": 1,
-      "hunt": -10
-    },
-    "cold": {
       "weight": 10,
       "days_min": 1,
       "days_max": 2,
       "provisions": 1,
       "hunt": -10
     },
+    "cold": {
+      "weight": 0,
+      "days_min": 1,
+      "days_max": 2,
+      "provisions": 1,
+      "hunt": -10
+    },
     "wind": {
-      "weight": 20,
+      "weight": 25,
       "days_min": 1,
       "days_max": 1,
       "provisions": 1,
@@ -88,7 +88,7 @@
       "hunt": -15
     },
     "fog": {
-      "weight": 25,
+      "weight": 30,
       "days_min": 1,
       "days_max": 1,
       "provisions": 0,
@@ -138,10 +138,6 @@
           "weight": 3
         },
         {
-          "event": "depot_parts",
-          "weight": 3
-        },
-        {
           "event": "distress_signal",
           "weight": 3
         },
@@ -158,10 +154,6 @@
           "weight": 3
         },
         {
-          "event": "landslide",
-          "weight": 3
-        },
-        {
           "event": "lost_child",
           "weight": 3
         },
@@ -175,10 +167,6 @@
         },
         {
           "event": "pilgrims",
-          "weight": 3
-        },
-        {
-          "event": "repair_cart",
           "weight": 3
         },
         {
@@ -231,10 +219,6 @@
         },
         {
           "event": "supply_merchant",
-          "weight": 3
-        },
-        {
-          "event": "trade_food_parts",
           "weight": 3
         },
         {

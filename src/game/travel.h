@@ -87,10 +87,12 @@
 #define TRAVEL_CAMP_STUDY 2
 
 /* Auto-march cadence between checkpoints (frames per step/day) and
- * rare starving-ambush odds (out of 256 per starving open-road step). */
+ * contextual open-road roll odds (out of 256 per open-road step). */
 #define TRAVEL_MARCH_FRAMES 16u
 #define TRAVEL_MARCH_SLOW_FRAMES 32u
-#define TRAVEL_STARVE_AMBUSH_CHANCE 8u
+#define TRAVEL_STARVE_AMBUSH_CHANCE 14u
+#define TRAVEL_MERCHANT_LOW_PROV 6
+#define TRAVEL_MERCHANT_CHANCE 24u
 
 /* One way to travel a route: paid instant (steps 0, no events) or a
  * slow foot slog. Two pools: pool_* is the MARKER pool (3-6 dots per

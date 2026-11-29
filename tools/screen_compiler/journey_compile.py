@@ -869,7 +869,7 @@ def emit_wxmod_body(events, event_index):
     return "\n".join(lines)
 
 
-def emit_route_ids(routes):
+def emit_route_ids(routes, events):
     lines = []
     lines.append("#ifndef TRAVEL_ROUTES_GENERATED_H")
     lines.append("#define TRAVEL_ROUTES_GENERATED_H")
@@ -878,6 +878,12 @@ def emit_route_ids(routes):
     for idx, doc in enumerate(routes):
         sym = "TRAVEL_ROUTE_" + re.sub(r"[^A-Z0-9]+", "_", doc["id"].upper()).strip("_")
         lines.append("#define %-32s %d" % (sym, idx))
+    merch_idx = 255
+    for idx, e in enumerate(events):
+        if e["id"] == "supply_merchant":
+            merch_idx = idx
+            break
+    lines.append("#define %-32s %d" % ("TRAVEL_EVENT_SUPPLY_MERCHANT", merch_idx))
     lines.append("")
     lines.append("#endif /* TRAVEL_ROUTES_GENERATED_H */")
     lines.append("")
@@ -921,7 +927,7 @@ def compile_all(out_path):
                                  "road is act %d"
                                  % (eid, ref, by_id[ref]["acts"], r["act"]))
     text = emit(routes, events, scenes, battle_ids)
-    hdr = emit_route_ids(routes)
+    hdr = emit_route_ids(routes, events)
     if out_path is not None:
         out_path.write_text(text, encoding="utf-8")
         (out_path.parent / OUT_IDS_NAME).write_text(hdr, encoding="utf-8")

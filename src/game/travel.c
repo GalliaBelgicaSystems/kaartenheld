@@ -1,4 +1,5 @@
 #include "travel.h"
+#include "travel_routes_generated.h"
 #include "game.h"
 #include <stddef.h>
 #include "screen.h"
@@ -532,18 +533,31 @@ static void travel_advance(Game *g)
         return;
     }
     roll = rng_next();
-    /* Rare starving ambush on open road (~3% per starving step): most
-     * steps still reach the next white checkpoint so the player can hunt. */
-    if (game_variable_get(&g->state, VARIABLE_ID_PROVISIONS) <= 0 &&
-        ((uint8_t)(roll >> 8) < TRAVEL_STARVE_AMBUSH_CHANCE)) {
-        g_bk_call_bank = 14;
-        g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
-        g_bk_byte_a = g_travel_route;
-        g_bk_byte_b = g_travel_method;
-        g_bk_byte_c = (uint8_t)roll;
-        banked_call_run();
-        if (g_bk_byte_a != TRAVEL_EVENT_NONE) {
-            travel_stage_pick(g, g_bk_byte_a);
+    /* Contextual open-road checks:
+     * 1. Starving slightly raises ambush odds (~5.5%/step, still rare).
+     * 2. Running low on provisions boosts odds of a traveling merchant
+     *    selling supplies (~9.4%/step when prov <= 6 and affordable).
+     * 3. Otherwise roll the route's biome-specific rare event pool. */
+    {
+        int16_t prov = game_variable_get(&g->state, VARIABLE_ID_PROVISIONS);
+        uint8_t hi = (uint8_t)(roll >> 8);
+        if (prov <= 0 && hi < TRAVEL_STARVE_AMBUSH_CHANCE) {
+            g_bk_call_bank = 14;
+            g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
+            g_bk_byte_a = g_travel_route;
+            g_bk_byte_b = g_travel_method;
+            g_bk_byte_c = (uint8_t)roll;
+            banked_call_run();
+            if (g_bk_byte_a != TRAVEL_EVENT_NONE) {
+                travel_stage_pick(g, g_bk_byte_a);
+                return;
+            }
+        }
+        if (prov <= TRAVEL_MERCHANT_LOW_PROV &&
+            TRAVEL_EVENT_SUPPLY_MERCHANT != TRAVEL_EVENT_NONE &&
+            currency_get(&g->state, CURRENCY_ID_GOLD) >= 6 &&
+            hi >= (uint8_t)(256u - TRAVEL_MERCHANT_CHANCE)) {
+            travel_stage_pick(g, TRAVEL_EVENT_SUPPLY_MERCHANT);
             return;
         }
     }
