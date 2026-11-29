@@ -14,6 +14,8 @@ inside `nix develop` for PyBoy)
   ignore:  same tuning; ignore keeps the schedule
   defeat:  lose on purpose: captured by kobolds (never a game over
             on the road -- full HP, all cards, wake in the camp)
+  faint:   all four faint outcomes via forced rolls (safe/robbed arrive,
+            origin returns, capture escapes south to the field)
   flee:    fleeing is impossible on the road (B back-out bloups,
            the ambush continues; win it to resume the journey)
   days:    day burn, zero crossing, late-buffed slime (long route
@@ -613,6 +615,123 @@ def test_defeat():
         print("defeat OK: captured, full HP, cards kept, camp, no gold")
     finally:
         d.close()
+
+
+FAINT_SEEDS = {"safe": 2, "robbed": 12, "origin": 1, "capture": 73}
+FAINT_CODES = {"safe": 0, "robbed": 1, "origin": 2, "capture": 3}
+
+
+def _faint_run(seed):
+    """Boot, march, dry the belly, then force the shared-RNG faint roll
+    every frame until the faint message stages. Returns
+    (d, outcome, deck_before, max_hp); the caller owns the session."""
+    d = D()
+    boot_to_journey(d)
+    select_foot(d)
+    import struct
+    paddr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
+    raw = struct.pack("<h", 0)
+    d.pb.memory[paddr] = raw[0]
+    d.pb.memory[paddr + 1] = raw[1]
+    d.tick(2)
+    assert d.prov() == 0, d.prov()
+    max_hp = d.r.hero()["max_hp"]
+    d.poke_php(max_hp)
+    deck_before = d.r.deck_count()
+    d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 0
+    d.press("b", settle=12)  # march off (burn 1, no faint yet)
+    for _ in range(4000):
+        if d.text_has("YOU FAINT") or d.text_has("KOBOLDS TOOK YOU"):
+            return (d, d.pb.memory[d.r.sym.wram("g_travel_faint")],
+                    deck_before, max_hp)
+        _poke_u16(d, "g_rng_state", seed)
+        if d.screen() == SCREEN_BATTLE:
+            assert win_fight(d), "faint-run fight lost"
+            d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
+            continue
+        if d.screen() == SCREEN_JOURNEY:
+            msg = tbyte(d, "g_travel_msg")
+            ev = tbyte(d, "g_travel_event")
+            march = tbyte(d, "g_travel_marching")
+            if msg != 0 and msg != 11:
+                if d.text_has("[A] CONTINUE"):
+                    d.press("a", settle=12)
+                else:
+                    d.tick(5)
+                continue
+            if ev != 0xFF:
+                if d.text_has("[A] FIGHT"):
+                    d.press("a", settle=20)
+                else:
+                    d.press("a", settle=16)
+                continue
+            if march == 0:
+                d.press("b", settle=12)
+                continue
+        d.tick(5)
+    assert False, "no faint staged: %s" % d.rows()
+
+
+def test_faint_all():
+    """All four faint outcomes via forced shared-RNG rolls: safe and
+    robbed arrive at the destination (robbed at 5 HP minus 3 deck
+    cards), origin returns to the field start at 5 HP, capture wakes
+    in the kobold camp at full HP and escapes south to the field."""
+    for name in ("safe", "robbed", "origin", "capture"):
+        d = None
+        try:
+            d, outcome, deck0, max_hp = _faint_run(FAINT_SEEDS[name])
+            assert outcome == FAINT_CODES[name], (name, outcome, d.rows())
+            d.press("a", settle=30)
+            assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                              ticks=600), (name, d.screen())
+            st = d.scene()
+            hero = d.r.hero()
+            if name == "safe":
+                assert st["scene_id"] == SCENE_ACT2_TOWN, st
+                assert hero["hp"] == max_hp, hero
+            elif name == "robbed":
+                assert st["scene_id"] == SCENE_ACT2_TOWN, st
+                assert hero["hp"] == 5, hero
+                assert d.r.deck_count() == deck0 - 3, (deck0,
+                                                      d.r.deck_count())
+            elif name == "origin":
+                assert st["scene_id"] == SCENE_ACT2_FIELD, st
+                assert (st["player_x"], st["player_y"]) == (5, 8), st
+                assert hero["hp"] == 5, hero
+            else:
+                assert st["scene_id"] == SCENE_ACT2_KOBOLD_CAMP, st
+                assert (st["player_x"], st["player_y"]) == (10, 7), st
+                assert hero["hp"] == max_hp, hero
+                assert d.r.deck_count() == deck0, (deck0,
+                                                  d.r.deck_count())
+                # Escape south: the (10,10) guard blocks the column, so
+                # bump it with A, win the fair fight, and walk out.
+                for _ in range(30):
+                    st = d.scene()
+                    if st["scene_id"] == SCENE_ACT2_FIELD:
+                        break
+                    if d.screen() == SCREEN_BATTLE:
+                        assert win_fight(d), "camp guard lost"
+                        d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                                   ticks=600)
+                        continue
+                    assert d.screen() == SCREEN_OVERWORLD, d.screen()
+                    prev_y = d.scene()["player_y"]
+                    d.press("down", settle=12)
+                    if d.scene()["player_y"] == prev_y and \
+                            d.screen() == SCREEN_OVERWORLD:
+                        d.press("a", settle=20)  # engage the blocker
+                st = d.scene()
+                assert st["scene_id"] == SCENE_ACT2_FIELD, st
+                assert (st["player_x"], st["player_y"]) == (5, 7), st
+            assert d.pb.memory[d.r.sym.wram("g_travel_active")] == 0, \
+                (name, "journey not abandoned")
+            print("faint OK: %s outcome=%d scene=%s hp=%s" %
+                  (name, outcome, st, hero))
+        finally:
+            if d is not None:
+                d.close()
 
 
 def test_flee():
@@ -2048,6 +2167,8 @@ if __name__ == "__main__":
         test_help(False)
     elif mode == "defeat":
         test_defeat()
+    elif mode == "faint":
+        test_faint_all()
     elif mode == "flee":
         test_flee()
     elif mode == "premium":

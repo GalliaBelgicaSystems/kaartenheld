@@ -371,7 +371,7 @@
         "gold_reward": 8,
         "reward_currency": "CURRENCY_ID_GOLD",
         "battle": "BATTLE_KOBOLD",
-        "ai": "AI_CHASE"
+        "ai": "AI_NONE"
       }
     },
     {
@@ -398,7 +398,7 @@
         "gold_reward": 8,
         "reward_currency": "CURRENCY_ID_GOLD",
         "battle": "BATTLE_KOBOLD",
-        "ai": "AI_CHASE"
+        "ai": "AI_NONE"
       }
     },
     {
@@ -425,7 +425,7 @@
         "gold_reward": 8,
         "reward_currency": "CURRENCY_ID_GOLD",
         "battle": "BATTLE_KOBOLD",
-        "ai": "AI_CHASE"
+        "ai": "AI_NONE"
       }
     }
   ],

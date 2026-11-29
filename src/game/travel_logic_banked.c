@@ -145,7 +145,8 @@ static void tb_add_steps(uint8_t delay)
 static void tb_starve(uint8_t at_zero)
 {
     /* No HP damage on the road: consecutive turns at zero provisions
-     * faint (fixed-side 5/45/35/15 roll), never a cold game over. */
+     * faint (fixed-side 5/45/35/15 roll), never a cold game over.  A
+     * zero rate asks for nothing, so it never counts. */
     if (at_zero) {
         if (g_travel_noprov < 255) g_travel_noprov++;
     } else {
@@ -205,7 +206,8 @@ static void tb_burn_days(uint8_t n, uint8_t step_mode)
         } else if (prov > 0) {
             tb_set(VARIABLE_ID_PROVISIONS, 0);
         }
-        tb_starve((uint8_t)(tb_get(VARIABLE_ID_PROVISIONS) == 0));
+        tb_starve((uint8_t)(tb_get(VARIABLE_ID_PROVISIONS) == 0 &&
+                               rate > 0));
         if (w != TRAVEL_WEATHER_NONE && g_travel_weather_left > 0) {
             g_travel_weather_left--;
         }
@@ -372,7 +374,7 @@ void travel_resolve_help_banked(void)
         g_travel_event = o->battle;
         g_travel_choice = 0;
         if (o->hurt > 0 && tb_apply_hp(0, o->hurt) == 0) {
-            g_bk_byte_a = TRAVEL_RES_GAMEOVER;
+            g_bk_byte_a = TRAVEL_RES_FAINT;
             return;
         }
         g_bk_byte_a = TRAVEL_RES_BATTLE;
@@ -386,7 +388,7 @@ void travel_resolve_help_banked(void)
     if (o->days > 0) {
         tb_burn_days((uint8_t)o->days, 0);
         if (g_game.state.party.members[0].hp == 0) {
-            g_bk_byte_a = TRAVEL_RES_GAMEOVER;
+            g_bk_byte_a = TRAVEL_RES_FAINT;
             return;
         }
     }
@@ -397,7 +399,7 @@ void travel_resolve_help_banked(void)
         tb_add_prov(o->prov);
     }
     if (tb_apply_hp(o->heal, o->hurt) == 0) {
-        g_bk_byte_a = TRAVEL_RES_GAMEOVER;
+        g_bk_byte_a = TRAVEL_RES_FAINT;
         return;
     }
     if (o->delay > 0) {

@@ -70,13 +70,14 @@
 #define TRAVEL_MSG_REST_SLOW 10
 #define TRAVEL_MSG_FAINTED 11
 
-/* Faint (the road never kills: 0 provisions for 2 turns, or HP
- * hitting zero from any road cause, faints instead of a game over).
- * One travel-stream byte picks the outcome: <13 safe and sound at
- * the destination (5.1%), <128 robbed of cards at the destination in
- * bad shape (44.9%), <218 back at the origin in bad shape (35.2%),
- * else captured by kobolds at full health with all cards (14.8%).
- * Battle defeat while travelling always captures (never game over). */
+/* Faint (the road never kills: 0 provisions for starve_prov_every
+ * consecutive turns, or HP hitting zero from any road cause, faints
+ * instead of a game over). One shared-RNG byte picks the outcome:
+ * <13 safe and sound at the destination (5.1%), <128 robbed of cards
+ * at the destination in bad shape (44.9%), <218 back at the origin in
+ * bad shape (35.2%), else captured by kobolds at full health with all
+ * cards (14.8%). Battle defeat while travelling always captures
+ * (never game over). */
 #define TRAVEL_FAINT_SAFE_ROLL 13u
 #define TRAVEL_FAINT_ROBBED_ROLL 128u
 #define TRAVEL_FAINT_ORIGIN_ROLL 218u
@@ -92,7 +93,7 @@
 
 /* Outcome codes returned by travel_resolve_help_banked() in g_bk_byte_a. */
 #define TRAVEL_RES_MSG 0
-#define TRAVEL_RES_GAMEOVER 1
+#define TRAVEL_RES_FAINT 1
 #define TRAVEL_RES_ARRIVE 2
 #define TRAVEL_RES_BATTLE 3
 
@@ -147,8 +148,12 @@ typedef struct {
     uint8_t hunt_jackpot_min; /* jackpot haul range (big forage payoff) */
     uint8_t hunt_jackpot_max;
     uint8_t hunt_jackpot_chance; /* % chance a hunt pays the jackpot */
-    uint8_t starve_prov_hp;    /* HP lost without provisions ... */
-    uint8_t starve_prov_every; /* ... every N starving days */
+    uint8_t starve_prov_hp;    /* Unused: starvation no longer deals HP
+                                * damage (the road never kills).  Kept so
+                                * the journey compiler schema and all four
+                                * route JSONs stay valid. */
+    uint8_t starve_prov_every; /* Consecutive zero-provision turns before
+                                * the hero faints (all routes use 2). */
     uint8_t hunt_delay_min; /* forage detour range (extra steps) */
     uint8_t hunt_delay_max;
     uint8_t rest_heal;   /* HP restored by resting */

@@ -187,13 +187,10 @@ ScreenId game_screen_after_victory(const Game *g)
     /* Road ambush won: pay the data-driven gold and resume the journey.
      * Ruins fights are ordinary world battles (the journey is only
      * suspended), so they return to the overworld like any other.
-     * A day's toll can still drop a 1-HP victor to zero while
-     * starving -- that faints (never a game over on the road). */
+     * travel_on_victory faints a starved/dropped victor in place, so
+     * the journey screen always has a message waiting here. */
     if (game_travel_active() && !game_travel_in_ruins()) {
         travel_on_victory();
-        if (travel_hero_dead(g)) {
-            travel_do_faint((Game *)g);
-        }
         return SCREEN_JOURNEY;
     }
 #endif

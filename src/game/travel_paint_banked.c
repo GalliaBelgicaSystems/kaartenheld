@@ -733,7 +733,7 @@ static void tp_message_view(const TravelEvent *e)
             tp_text(0, 11, "WOKE AT DEST. LUCKY!", 20);
         } else if (g_travel_faint == TRAVEL_FAINT_ROBBED) {
             tp_text(0, 9, "YOU FAINT...", 20);
-            tp_text(0, 11, "ROBBED! LOST CARDS.", 20);
+            tp_text(0, 11, "ROBBED ON THE ROAD.", 20);
         } else if (g_travel_faint == TRAVEL_FAINT_ORIGIN) {
             tp_text(0, 9, "YOU FAINT...", 20);
             tp_text(0, 11, "DRAGGED BACK HOME.", 20);

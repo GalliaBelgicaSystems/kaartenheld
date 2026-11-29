@@ -92,11 +92,16 @@ void battle_screen_update(Game *g)
                 }
                 world_on_battle_end(g, false);
 #ifdef TRAVEL_DEMO
-                /* The road never kills: defeat means capture by
-                 * kobolds (full health, all cards, escape the camp). */
-                if (game_travel_active()) {
+                /* The road never kills: defeat means capture by kobolds
+                 * (full health, all cards, escape the camp).  Defeat
+                 * inside the camp itself re-captures: cleared guards
+                 * stay cleared, so escape stays possible and the camp
+                 * can never become a game-over trap. */
+                if (game_travel_active() ||
+                    vg->world.map_id == MAP_ACT2_KOBOLD_CAMP) {
                     travel_capture(g);
-                } else {
+                    return;
+                }
 #endif
                 vg->game_over_choice = 0;
                 /* Stop everything: the per-frame tick is gated off on
@@ -104,9 +109,6 @@ void battle_screen_update(Game *g)
                  * from the defeat would drone on under GAME_OVER. */
                 audio_play_music(MUSIC_NONE);
                 screen_change(g, SCREEN_GAME_OVER);
-#ifdef TRAVEL_DEMO
-                }
-#endif
             }
         }
         return;

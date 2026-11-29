@@ -413,9 +413,9 @@ static void travel_faint_apply(Game *g)
     uint8_t f;
     if (!g) return;
     f = g_travel_faint;
-    if (f == TRAVEL_FAINT_NONE) return;
     g_travel_faint = TRAVEL_FAINT_NONE;
     g_travel_msg = TRAVEL_MSG_NONE;
+    if (f == TRAVEL_FAINT_NONE) return;
     if (f == TRAVEL_FAINT_SAFE || f == TRAVEL_FAINT_ROBBED) {
         travel_arrive(g);
     } else if (f == TRAVEL_FAINT_ORIGIN) {
@@ -425,13 +425,16 @@ static void travel_faint_apply(Game *g)
     }
 }
 
-/* Any road death -- 2 turns at zero provisions, event hurt, camp
- * mishap, victory-day toll -- faints.  True when a faint started
- * (the caller must return without further processing). */
+/* Any road death -- starve_prov_every turns at zero provisions, event
+ * hurt, camp mishap, victory-day toll -- faints.  True when a faint
+ * started (the caller must return without further processing). */
 static bool travel_check_faint(Game *g)
 {
+    uint8_t every;
     if (!g) return false;
-    if (g_travel_noprov >= 2 || travel_hero_dead(g)) {
+    every = s_route.starve_prov_every;
+    if (every == 0) every = 2;
+    if (g_travel_noprov >= every || travel_hero_dead(g)) {
         travel_do_faint(g);
         return true;
     }
@@ -469,7 +472,7 @@ static void travel_resolve_help(Game *g)
     banked_call_run();
     res = g_bk_byte_a;
     sfx = g_bk_byte_c;
-    if (res == TRAVEL_RES_GAMEOVER) {
+    if (res == TRAVEL_RES_FAINT) {
         /* Road hurt / day tolls faint (never a game over). */
         travel_do_faint(g);
         return;
@@ -745,6 +748,16 @@ void travel_resume_from_ruins(Game *g)
         game_flag_is_set(&g->state, (FlagId)STORY_FLAG_ID_RUINS_CHEST)) {
         travel_burn(g, 1, 0);
         if (travel_check_faint(g)) {
+            /* The faint message plays on the journey screen, so leave
+             * the ruins first (else the hero sits in the ruins with a
+             * journey message that can never show). */
+            g_travel_in_ruins = 0;
+            g_travel_event = TRAVEL_EVENT_NONE;
+            g_travel_choice = 0;
+            g_travel_failed = 0;
+            g_travel_marching = 1;
+            g_travel_march_tick = 0;
+            screen_change(g, SCREEN_JOURNEY);
             return;
         }
     }
@@ -866,7 +879,9 @@ void travel_update(Game *g)
 }
 
 /* Victory hook (game_screen_after_victory): pays loot, burns victory
- * days, restores road music (if alive), and stages the loot line. */
+ * days, restores road music (if alive), and stages the loot line.  A
+ * day's toll that empties the belly or drops the hero faints here, so
+ * the faint never lags a day behind the victory. */
 void travel_on_victory(void)
 {
     travel_load_event(g_travel_event);
@@ -877,9 +892,10 @@ void travel_on_victory(void)
     }
     travel_marker_done();
     travel_burn(&g_game, s_event.victory_days, 0);
+    if (travel_check_faint(&g_game)) {
+        return;
+    }
     g_travel_failed = 0;
     g_travel_msg = TRAVEL_MSG_WON;
-    if (!travel_hero_dead(&g_game)) {
-        audio_play_music(MUSIC_OVERWORLD);
-    }
+    audio_play_music(MUSIC_OVERWORLD);
 }
