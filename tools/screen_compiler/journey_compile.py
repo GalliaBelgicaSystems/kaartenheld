@@ -4,7 +4,7 @@ journey_compile.py - Travel content JSON to C for the travel-demo ROM.
 
 journeys/routes/*.json + journeys/events/*.json
     -> src/game/travel_content.c
-       (g_travel_routes[] + g_travel_events[] + counts, ROM bank 9)
+       (g_travel_routes[] + g_travel_events[] + counts, ROM bank 14)
 
 The travel-demo ROM links this; the main ROMs exclude it via the
 TRAVEL_SRCS Makefile filter, so journey content can never affect the
@@ -68,6 +68,7 @@ OUT_DEFAULT = REPO_ROOT / "src" / "game" / "travel_content.c"
 OUT_IDS_NAME = "travel_routes_generated.h"
 
 TRAVEL_POOL_MAX = 64
+TRAVEL_SURPRISE_MAX = 32
 TRAVEL_TEXT_LEN = 20
 TRAVEL_NAME_LEN = 11
 TRAVEL_OPT_LEN = 8
@@ -148,6 +149,38 @@ def check_acts(doc, eid):
     return sorted(set(acts))
 
 
+OUTCOME_BOUNDS = (
+    ("gold", -30000, 30000),
+    ("provisions", -30, 30),
+    ("heal", 0, 30),
+    ("hurt", 0, 30),
+    ("delay", 0, 10),
+    ("save", 0, 10),
+    ("days", 0, 10),
+)
+
+
+def validate_outcome(doc, owner_prefix, eid):
+    """Validate one outcome branch (success or fail) of a choice option."""
+    battle_ref = doc.get("battle", None)
+    if battle_ref is not None:
+        # A fight may only combine with ambush hurt (struck on the way in);
+        # everything else belongs to the non-fight path.
+        for key in ("gold", "provisions", "heal", "delay", "save", "days"):
+            if key in doc:
+                fail("%s: %s mixes battle with '%s'" % (eid, owner_prefix, key))
+        v = doc.get("hurt", 0)
+        if not isinstance(v, int) or not (0 <= v <= 30):
+            fail("%s: %s.hurt must be 0..30" % (eid, owner_prefix))
+    else:
+        for key, lo, hi in OUTCOME_BOUNDS:
+            v = doc.get(key, 0)
+            if not isinstance(v, int) or not (lo <= v <= hi):
+                fail("%s: %s.%s must be %d..%d"
+                     % (eid, owner_prefix, key, lo, hi))
+    return battle_ref
+
+
 def load_events(battle_ids):
     events = []
     seen = set()
@@ -205,31 +238,7 @@ def load_events(battle_ids):
                 if risk != 50:
                     fail("%s: %s_effects.risk must be 50 (every scenario "
                          "shares the same success/failure odds)" % (eid, opt))
-                battle_ref = opt_doc.get("battle", None)
-                if battle_ref is not None:
-                    # A fight may only combine with ambush hurt (struck
-                    # on the way in); everything else belongs to the
-                    # non-fight path.
-                    for key in ("gold", "provisions", "heal",
-                                "delay", "save", "days"):
-                        if key in opt_doc:
-                            fail("%s: %s_effects mixes battle with '%s'"
-                                 % (eid, opt, key))
-                    v = opt_doc.get("hurt", 0)
-                    if not isinstance(v, int) or not (0 <= v <= 30):
-                        fail("%s: %s_effects.hurt must be 0..30" % (eid, opt))
-                else:
-                    for key, lo, hi in (("gold", -30000, 30000),
-                                        ("provisions", -30, 30),
-                                        ("heal", 0, 30),
-                                        ("hurt", 0, 30),
-                                        ("delay", 0, 10),
-                                        ("save", 0, 10),
-                                        ("days", 0, 10)):
-                        v = opt_doc.get(key, 0)
-                        if not isinstance(v, int) or not (lo <= v <= hi):
-                            fail("%s: %s_effects.%s must be %d..%d"
-                                 % (eid, opt, key, lo, hi))
+                battle_ref = validate_outcome(opt_doc, opt + "_effects", eid)
                 wx = opt_doc.get("wx", None)
                 if wx is not None:
                     if not isinstance(wx, dict) or not wx:
@@ -259,29 +268,7 @@ def load_events(battle_ids):
                     fail("%s: %s_effects.fail must be an object with "
                          "text + effects" % (eid, opt))
                 check_text(opt + "_fail_text", fail_doc.get("text"), eid)
-                fbattle = fail_doc.get("battle", None)
-                if fbattle is not None:
-                    for key in ("gold", "provisions", "heal",
-                                "hurt", "delay", "save", "days"):
-                        if key in fail_doc and key != "hurt":
-                            fail("%s: %s_effects.fail mixes battle with "
-                                 "'%s'" % (eid, opt, key))
-                    v = fail_doc.get("hurt", 0)
-                    if not isinstance(v, int) or not (0 <= v <= 30):
-                        fail("%s: %s_effects.fail.hurt must be 0..30"
-                             % (eid, opt))
-                else:
-                    for key, lo, hi in (("gold", -30000, 30000),
-                                        ("provisions", -30, 30),
-                                        ("heal", 0, 30),
-                                        ("hurt", 0, 30),
-                                        ("delay", 0, 10),
-                                        ("save", 0, 10),
-                                        ("days", 0, 10)):
-                        v = fail_doc.get(key, 0)
-                        if not isinstance(v, int) or not (lo <= v <= hi):
-                            fail("%s: %s_effects.fail.%s must be %d..%d"
-                                 % (eid, opt, key, lo, hi))
+                validate_outcome(fail_doc, opt + "_effects.fail", eid)
             events.append({"id": eid, "kind": "choice",
                            "text": doc["text"], "doc": doc,
                            "acts": check_acts(doc, eid)})
@@ -400,7 +387,7 @@ def load_routes(scenes, event_ids, event_acts):
         wxrow = {}
         if wx is None:
             wxrow = {n: {"weight": 0, "days_min": 1, "days_max": 1,
-                         "provisions": 0} for n in WEATHER_NAMES}
+                         "provisions": 0, "hunt": 0} for n in WEATHER_NAMES}
         else:
             if not isinstance(wx, dict):
                 fail("%s: weather must be an object keyed by weather "
@@ -479,9 +466,9 @@ def load_routes(scenes, event_ids, event_acts):
                      % (rid, mid, TRAVEL_POOL_MAX))
             surprise = m.get("surprise_pool")
             if not isinstance(surprise, list) or \
-                    len(surprise) > TRAVEL_POOL_MAX:
+                    len(surprise) > TRAVEL_SURPRISE_MAX:
                 fail("%s/%s: surprise_pool must list 0..%d entries"
-                     % (rid, mid, TRAVEL_POOL_MAX))
+                     % (rid, mid, TRAVEL_SURPRISE_MAX))
             if m["steps"] == 0 and (pool or m["frequency"] > 0 or
                                     surprise or
                                     m["surprise_frequency"] > 0):
@@ -490,8 +477,8 @@ def load_routes(scenes, event_ids, event_acts):
             if m["steps"] > 0 and not pool:
                 fail("%s/%s: foot methods need a non-empty marker pool"
                      % (rid, mid))
-            if m["frequency"] > 0 and not surprise:
-                fail("%s/%s: frequency>0 needs a non-empty surprise_pool"
+            if m["surprise_frequency"] > 0 and not surprise:
+                fail("%s/%s: surprise_frequency>0 needs a non-empty surprise_pool"
                      % (rid, mid))
 
             def check_pool(entries, label):
@@ -523,6 +510,22 @@ def load_routes(scenes, event_ids, event_acts):
     if len(routes) > 255:
         fail("too many routes (%d, max 255)" % len(routes))
     return routes
+
+
+def emit_outcome(lines, indent, label, doc, event_index):
+    """Emit one TravelOutcome initializer."""
+    if doc is None:
+        lines.append('%s{ "", 255, 0, 0, 0, 0, 0, 0, 0 },' % indent)
+        return
+    ref = doc.get("battle", None)
+    idx = event_index[ref] if ref is not None else 255
+    lines.append("%s{ /* %s */" % (indent, label))
+    lines.append("%s    %s, /* text */" % (indent, c_str(doc["text"])))
+    lines.append("%s    %d, /* battle or 255 */" % (indent, idx))
+    lines.append("%s    %d, /* gold */" % (indent, doc.get("gold", 0)))
+    for key in ("provisions", "heal", "hurt", "delay", "save", "days"):
+        lines.append("%s    %d, /* %s */" % (indent, doc.get(key, 0), key))
+    lines.append("%s}," % indent)
 
 
 def emit(routes, events, scenes, battle_ids):
@@ -592,7 +595,7 @@ def emit(routes, events, scenes, battle_ids):
             surprise = m["surprise_pool"]
             sev = ", ".join(str(event_index[e["event"]]) for e in surprise)
             swt = ", ".join(str(e["weight"]) for e in surprise)
-            spad = ["0"] * (TRAVEL_POOL_MAX - len(surprise))
+            spad = ["0"] * (TRAVEL_SURPRISE_MAX - len(surprise))
             sev += (", " + ", ".join(spad)) if spad else ""
             swt += (", " + ", ".join(spad)) if spad else ""
             if not surprise:
@@ -604,7 +607,7 @@ def emit(routes, events, scenes, battle_ids):
             lines.append("                %d, /* steps (0 = instant) */"
                          % m["steps"])
             lines.append("                %d, /* frequency (surprise rolls) */"
-                         % m["frequency"])
+                         % m["surprise_frequency"])
             lines.append("                %d, /* pool_count (markers) */" % len(pool))
             lines.append("                { %s }, /* pool_event */" % ev)
             lines.append("                { %s }, /* pool_weight */" % wt)
@@ -614,8 +617,7 @@ def emit(routes, events, scenes, battle_ids):
             lines.append("                { %s }, /* surprise_weight */" % swt)
             lines.append("            },")
         for _ in range(TRAVEL_METHODS_MAX - len(doc["methods"])):
-            lines.append('            { "", 0, 0, 0, 0, { 0, 0, 0, 0 },'
-                         ' { 0, 0, 0, 0 } },')
+            lines.append('            { "", 0, 0, 0, 0, { 0 }, { 0 }, 0, { 0 }, { 0 } },')
         lines.append("        },")
         lines.append("    },")
     lines.append("};")
@@ -636,19 +638,12 @@ def emit(routes, events, scenes, battle_ids):
             lines.append("        %d, /* victory_provisions */" % e["victory_provisions"])
             lines.append("        %d, /* late_enemy_hp */" % e["late_hp"])
             lines.append("        %s, /* text */" % c_str(e["text"]))
-            lines.append('        "", /* text2 (unused) */')
-            lines.append('        "", /* text3 (unused) */')
-            lines.append('        "", /* opt1 (unused) */')
-            lines.append('        "", /* opt2 (unused) */')
-            lines.append("        255, 255, /* opt battles (none) */")
-            lines.append("        0, 0, /* opt risk (unused) */")
-            lines.append("        0, 0, /* opt gold */")
-            lines.append("        0, 0, /* opt prov */")
-            lines.append("        0, 0, /* opt heal */")
-            lines.append("        0, 0, /* opt hurt */")
-            lines.append("        0, 0, /* opt delay */")
-            lines.append("        0, 0, /* opt save */")
-            lines.append("        0, 0, /* opt days */")
+            lines.append('        { "", "" }, /* opt_label (unused) */')
+            lines.append("        { 0, 0 }, /* opt_risk (unused) */")
+            lines.append("        {")
+            emit_outcome(lines, "            ", "opt1", None, event_index)
+            emit_outcome(lines, "            ", "opt2", None, event_index)
+            lines.append("        },")
         elif e["kind"] == "ruins":
             lines.append("        TRAVEL_EVENT_RUINS,")
             lines.append("        0, /* battle */")
@@ -659,19 +654,14 @@ def emit(routes, events, scenes, battle_ids):
             lines.append("        0, /* victory_provisions (unused) */")
             lines.append("        0, /* late_enemy_hp (unused) */")
             lines.append("        %s, /* text */" % c_str(e["text"]))
-            lines.append("        %s, /* explore result */" % c_str(e["help_text"]))
-            lines.append("        %s, /* ignore result */" % c_str(e["ignore_text"]))
-            lines.append('        "", /* opt1 (unused) */')
-            lines.append('        "", /* opt2 (unused) */')
-            lines.append("        255, 255, /* opt battles (none) */")
-            lines.append("        0, 0, /* opt risk (unused) */")
-            lines.append("        0, 0, /* opt gold */")
-            lines.append("        0, 0, /* opt prov */")
-            lines.append("        0, 0, /* opt heal */")
-            lines.append("        0, 0, /* opt hurt */")
-            lines.append("        0, 0, /* opt delay */")
-            lines.append("        0, 0, /* opt save */")
-            lines.append("        0, 0, /* opt days */")
+            lines.append('        { "", "" }, /* opt_label (unused) */')
+            lines.append("        { 0, 0 }, /* opt_risk (unused) */")
+            lines.append("        {")
+            emit_outcome(lines, "            ", "explore",
+                         {"text": e["help_text"]}, event_index)
+            emit_outcome(lines, "            ", "ignore",
+                         {"text": e["ignore_text"]}, event_index)
+            lines.append("        },")
         else:
             lines.append("        TRAVEL_EVENT_CHOICE,")
             lines.append("        0, /* battle */")
@@ -683,27 +673,17 @@ def emit(routes, events, scenes, battle_ids):
             lines.append("        0, /* late_enemy_hp (unused) */")
             lines.append("        %s, /* text */" % c_str(e["text"]))
             doc = e["doc"]
-            for opt in ("opt1", "opt2"):
-                lines.append("        %s, /* %s result */"
-                             % (c_str(doc[opt + "_effects"]["text"]), opt))
-            for opt in ("opt1", "opt2"):
-                lines.append("        %s, /* %s label */"
-                             % (c_str(doc[opt]), opt))
-            for opt in ("opt1", "opt2"):
-                ref = doc[opt + "_effects"].get("battle", None)
-                idx = event_index[ref] if ref is not None else 255
-                lines.append("        %d, /* %s battle event or 255 */"
-                             % (idx, opt))
+            lines.append("        { %s, %s }, /* opt_label */"
+                         % (c_str(doc["opt1"]), c_str(doc["opt2"])))
             vals = [doc[opt + "_effects"]["risk"] * 256 // 100
                     for opt in ("opt1", "opt2")]
-            lines.append("        %d, %d, /* opt risk (50/50 pre-scaled) */"
+            lines.append("        { %d, %d }, /* opt_risk (50/50 pre-scaled) */"
                          % (vals[0], vals[1]))
-            for key in ("gold", "provisions", "heal", "hurt",
-                        "delay", "save", "days"):
-                vals = [doc[opt + "_effects"].get(key, 0)
-                        for opt in ("opt1", "opt2")]
-                lines.append("        %d, %d, /* opt %s */"
-                             % (vals[0], vals[1], key))
+            lines.append("        {")
+            for opt in ("opt1", "opt2"):
+                emit_outcome(lines, "            ", opt + " ok",
+                             doc[opt + "_effects"], event_index)
+            lines.append("        },")
         lines.append("    },")
     lines.append("};")
     lines.append("")
@@ -729,21 +709,20 @@ static int8_t wx_clamp(int16_t v, int16_t lo, int16_t hi)
     return (int8_t)v;
 }
 
+static void wx_apply_outcome(TravelOutcome *o, const TravelWxMod *m)
+{
+    o->hurt = wx_clamp((int16_t)(o->hurt + m->hurt), 0, 30);
+    if (o->battle == 0xFF) {
+        o->delay = wx_clamp((int16_t)(o->delay + m->delay), 0, 10);
+        o->save = wx_clamp((int16_t)(o->save + m->save), 0, 10);
+        o->days = wx_clamp((int16_t)(o->days + m->days), 0, 10);
+        o->prov = wx_clamp((int16_t)(o->prov + m->prov), -30, 30);
+    }
+}
+
 void travel_wx_apply_banked(void)
 {
     uint8_t i;
-    uint8_t battle;
-    uint8_t fbattle;
-    int8_t *hurt;
-    int8_t *delay;
-    int8_t *save;
-    int8_t *days;
-    int8_t *prov;
-    int8_t *fhurt;
-    int8_t *fdelay;
-    int8_t *fsave;
-    int8_t *fdays;
-    int8_t *fprov;
     const TravelWxMod *m;
     if (g_travel_weather == TRAVEL_WEATHER_NONE) return;
     if (s_event.kind != TRAVEL_EVENT_CHOICE) return;
@@ -752,47 +731,11 @@ void travel_wx_apply_banked(void)
         if (m->event != g_travel_event) continue;
         if (m->weather != g_travel_weather) continue;
         if (m->option == 0) {
-            hurt = &s_event.opt1_hurt;
-            delay = &s_event.opt1_delay;
-            save = &s_event.opt1_save;
-            days = &s_event.opt1_days;
-            prov = &s_event.opt1_prov;
-            battle = s_event.opt1_battle;
-            fhurt = &s_event_fail.opt1.hurt;
-            fdelay = &s_event_fail.opt1.delay;
-            fsave = &s_event_fail.opt1.save;
-            fdays = &s_event_fail.opt1.days;
-            fprov = &s_event_fail.opt1.prov;
-            fbattle = s_event_fail.opt1.battle;
+            wx_apply_outcome(&s_event.opt_ok[0], m);
+            wx_apply_outcome(&s_event_fail.opt[0], m);
         } else if (m->option == 1) {
-            hurt = &s_event.opt2_hurt;
-            delay = &s_event.opt2_delay;
-            save = &s_event.opt2_save;
-            days = &s_event.opt2_days;
-            prov = &s_event.opt2_prov;
-            battle = s_event.opt2_battle;
-            fhurt = &s_event_fail.opt2.hurt;
-            fdelay = &s_event_fail.opt2.delay;
-            fsave = &s_event_fail.opt2.save;
-            fdays = &s_event_fail.opt2.days;
-            fprov = &s_event_fail.opt2.prov;
-            fbattle = s_event_fail.opt2.battle;
-        } else {
-            continue;
-        }
-        *hurt = wx_clamp((int16_t)(*hurt + m->hurt), 0, 30);
-        *fhurt = wx_clamp((int16_t)(*fhurt + m->hurt), 0, 30);
-        if (battle == 0xFF) {
-            *delay = wx_clamp((int16_t)(*delay + m->delay), 0, 10);
-            *save = wx_clamp((int16_t)(*save + m->save), 0, 10);
-            *days = wx_clamp((int16_t)(*days + m->days), 0, 10);
-            *prov = wx_clamp((int16_t)(*prov + m->prov), -30, 30);
-        }
-        if (fbattle == 0xFF) {
-            *fdelay = wx_clamp((int16_t)(*fdelay + m->delay), 0, 10);
-            *fsave = wx_clamp((int16_t)(*fsave + m->save), 0, 10);
-            *fdays = wx_clamp((int16_t)(*fdays + m->days), 0, 10);
-            *fprov = wx_clamp((int16_t)(*fprov + m->prov), -30, 30);
+            wx_apply_outcome(&s_event.opt_ok[1], m);
+            wx_apply_outcome(&s_event_fail.opt[1], m);
         }
     }
 }
@@ -865,27 +808,16 @@ def emit_fail_body(events, event_index):
     lines.append("/* Fail branches: same order as g_travel_events. */")
     lines.append("const TravelEventFail g_travel_event_fails[] = {")
     for e in events:
-        lines.append("    { /* %s */" % e["id"])
+        lines.append("    { { /* %s */" % e["id"])
         if e["kind"] == "choice":
             doc = e["doc"]
             for opt in ("opt1", "opt2"):
-                f = doc[opt + "_effects"]["fail"]
-                lines.append("        { /* %s fail */" % opt)
-                lines.append("            %s, /* text */" % c_str(f["text"]))
-                ref = f.get("battle", None)
-                idx = event_index[ref] if ref is not None else 255
-                lines.append("            %d, /* fail battle or 255 */" % idx)
-                lines.append("            %d, /* fail gold */"
-                             % f.get("gold", 0))
-                for key in ("provisions", "heal", "hurt",
-                            "delay", "save", "days"):
-                    lines.append("            %d, /* fail %s */"
-                                 % (f.get(key, 0), key))
-                lines.append("        },")
+                emit_outcome(lines, "        ", opt + " fail",
+                             doc[opt + "_effects"]["fail"], event_index)
         else:
-            for opt in ("opt1", "opt2"):
-                lines.append('        { "", 255, 0, 0, 0, 0, 0, 0, 0 },')
-        lines.append("    },")
+            emit_outcome(lines, "        ", "opt1", None, event_index)
+            emit_outcome(lines, "        ", "opt2", None, event_index)
+        lines.append("    } },")
     lines.append("};")
     lines.append("")
     lines.append("const uint8_t g_travel_event_fail_count = %d;"

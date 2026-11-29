@@ -23,6 +23,7 @@
 #include "screen.h"
 
 #define TRAVEL_POOL_MAX 64
+#define TRAVEL_SURPRISE_MAX 32
 #define TRAVEL_TEXT_LEN 20
 #define TRAVEL_NAME_LEN 11
 #define TRAVEL_OPT_LEN 8
@@ -63,11 +64,16 @@
 #define TRAVEL_MSG_HELPED 1
 #define TRAVEL_MSG_IGNORED 2
 #define TRAVEL_MSG_WON 3
-#define TRAVEL_MSG_NOGOLD 4
 #define TRAVEL_MSG_HUNTED 5
 #define TRAVEL_MSG_RESTED 6
 #define TRAVEL_MSG_STUDIED 7
 #define TRAVEL_MSG_LOST 8
+
+/* Outcome codes returned by travel_resolve_help_banked() in g_bk_byte_a. */
+#define TRAVEL_RES_MSG 0
+#define TRAVEL_RES_GAMEOVER 1
+#define TRAVEL_RES_ARRIVE 2
+#define TRAVEL_RES_BATTLE 3
 
 /* Camp menu options (IDLE view, g_travel_choice order).  Walking on
  * is the B button, never a menu pick. */
@@ -90,8 +96,8 @@ typedef struct {
     uint8_t pool_event[TRAVEL_POOL_MAX];
     uint8_t pool_weight[TRAVEL_POOL_MAX];
     uint8_t surprise_count; /* surprise pool (rare rolls) */
-    uint8_t surprise_event[TRAVEL_POOL_MAX];
-    uint8_t surprise_weight[TRAVEL_POOL_MAX];
+    uint8_t surprise_event[TRAVEL_SURPRISE_MAX];
+    uint8_t surprise_weight[TRAVEL_SURPRISE_MAX];
 } TravelMethod;
 
 typedef struct {
@@ -128,6 +134,19 @@ typedef struct {
     TravelMethod methods[TRAVEL_METHODS_MAX];
 } TravelRoute;
 
+/* One choice outcome branch (shared by success and failure paths). */
+typedef struct {
+    char text[TRAVEL_TEXT_LEN + 1];
+    uint8_t battle; /* battle-event index or 0xFF (non-fight) */
+    int16_t gold;   /* gold delta (floored at zero) */
+    int8_t prov;    /* +/- provisions (floored at zero) */
+    int8_t heal;    /* HP restored (capped at max) */
+    int8_t hurt;    /* HP damage (can kill: cold game over) */
+    int8_t delay;   /* extra steps added (detour) */
+    int8_t save;    /* steps shaved (arrives at zero) */
+    int8_t days;    /* extra days burned (starvation applies) */
+} TravelOutcome;
+
 typedef struct {
     uint8_t kind;
     uint8_t battle;                 /* battle events: BATTLE_* table id */
@@ -138,46 +157,13 @@ typedef struct {
     int8_t victory_provisions;      /* battle: loot provisions on victory */
     uint8_t late_hp;                /* battle: enemy_hp once DAY hits zero */
     char text[TRAVEL_TEXT_LEN + 1]; /* prompt (all kinds) */
-    char text2[TRAVEL_TEXT_LEN + 1];/* opt1 result (choice) */
-    char text3[TRAVEL_TEXT_LEN + 1];/* opt2 result (choice) */
-    char opt1[TRAVEL_OPT_LEN + 1];  /* choice option labels */
-    char opt2[TRAVEL_OPT_LEN + 1];
-    uint8_t opt1_battle; /* choice: battle-event index or 0xFF (fight!) */
-    uint8_t opt2_battle;
-    uint8_t opt1_risk;   /* % chance this option FAILS (always 50) */
-    uint8_t opt2_risk;
-    int16_t opt1_gold;   /* choice effects, applied on confirm */
-    int16_t opt2_gold;
-    int8_t opt1_prov;    /* +/- provisions (floored at zero) */
-    int8_t opt2_prov;
-    int8_t opt1_heal;    /* HP restored (capped at max) */
-    int8_t opt2_heal;
-    int8_t opt1_hurt;    /* HP damage (can kill: cold game over) */
-    int8_t opt2_hurt;
-    int8_t opt1_delay;   /* extra steps added (detour) */
-    int8_t opt2_delay;
-    int8_t opt1_save;    /* steps shaved (arrives at zero) */
-    int8_t opt2_save;
-    int8_t opt1_days;    /* extra days burned (starvation applies) */
-    int8_t opt2_days;
+    char opt_label[2][TRAVEL_OPT_LEN + 1]; /* choice option labels */
+    uint8_t opt_risk[2];            /* % chance option FAILS (pre-scaled) */
+    TravelOutcome opt_ok[2];        /* success branches (opt1, opt2) */
 } TravelEvent;
 
-/* One failed-outcome block (same fields, own result text). */
 typedef struct {
-    char text[TRAVEL_TEXT_LEN + 1];
-    uint8_t battle;
-    int16_t gold;
-    int8_t prov;
-    int8_t heal;
-    int8_t hurt;
-    int8_t delay;
-    int8_t save;
-    int8_t days;
-} TravelEventFailOpt;
-
-typedef struct {
-    TravelEventFailOpt opt1;
-    TravelEventFailOpt opt2;
+    TravelOutcome opt[2];           /* failure branches (opt1, opt2) */
 } TravelEventFail;
 
 /* One weather interaction: additive deltas applied to an option's
@@ -224,12 +210,13 @@ extern uint8_t g_travel_noprov;  /* consecutive starving days (no provisions) */
 extern uint16_t g_travel_rng;    /* camp-action RNG stream (banked bodies) */
 extern uint8_t g_travel_failed;  /* last choice failed its risk roll */
 /* Random road markers (white step dots, travel-tileset.csv "step
- * marker"): 3-6 per journey at distinct track cols 4-15, each pinning
+ * marker"): 4-6 per journey at distinct track cols 4-15, each pinning
  * one random pool event. The hero anchors at the next marker until its
  * event resolves (consumed), then walks on; pool rolls still fire as
  * surprises between markers. Done-thresholds (mthr) are distance-done
  * values, immune to detour/shortcut total wobble; the paint clamps the
  * displayed col with min(true, marker) so the marker never boosts. */
+#define TRAVEL_MARKERS_MIN 4
 #define TRAVEL_MARKERS_MAX 6
 #define TRAVEL_MARKER_COL_MIN 4
 #define TRAVEL_MARKER_COL_MAX 15
@@ -263,9 +250,6 @@ extern TravelRoute s_route;
 extern TravelEvent s_event;
 extern TravelEventFail s_event_fail;
 
-/* Current screen view for the renderer. */
-uint8_t travel_view(void);
-
 /* No-arg banked weather-bake & starve-pick bodies (emitted into
  * travel_content.c, ROM bank 14, next to the tables they read). */
 void travel_wx_apply_banked(void);
@@ -274,7 +258,7 @@ void travel_starve_battle_banked(void);
 /* Per-frame input/logic for the journey screen. */
 void travel_update(struct Game *g);
 
-/* No-arg banked paint body (travel_paint_banked.c, ROM bank 11). */
+/* No-arg banked paint body (travel_paint_banked.c, ROM bank 13). */
 void travel_paint_banked(void);
 
 /* ── Journey scenery strips (travel_art_content.c, ROM bank 13) ───
@@ -297,9 +281,6 @@ extern const uint8_t travel_art_tiles[];
 extern const uint8_t travel_art_tile_count;
 extern const uint8_t travel_art_strip_count;
 extern const TravelArtStrip travel_art_strips[];
-
-/* Steps done (total - left), for the progress row. */
-uint8_t travel_steps_done(void);
 
 /* ── Travel chrome tiles (assets/travel-tile.png, 20x2 sheet) ──────
  * Invariant journey UI: box, icons, label slices, progress markers,
@@ -361,8 +342,7 @@ uint8_t travel_steps_done(void);
 #define TCHROME_STEP_MARKER_GREY_TOP 38u
 #define TCHROME_ENDING_FLAG_MARKER_GREY_TOP 39u
 
-/* One-shot chrome streamer (travel_chrome_content.c, ROM bank 11,
- * same bank as the paint body that calls it). */
+/* One-shot chrome streamer (travel_chrome_content.c, ROM bank 14). */
 void travel_chrome_load_banked(void);
 
 #endif /* TRAVEL_H */

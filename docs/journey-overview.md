@@ -13,7 +13,7 @@ row, then a row of dots, then the camp buttons (HUNT / REST / STUDY),
 supplies, and a last row showing health, gold, and DAYS left.
 
 The dots are the trip's milestones: a start marker on the left, a flag
-on the right, and 3-6 white dots scattered randomly between them. Each
+on the right, and 4-6 white dots scattered randomly between them. Each
 dot hides one surprise event -- a fight, a stranger asking for help,
 ruins on the horizon, a buried cache, that kind of thing.
 

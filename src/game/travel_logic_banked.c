@@ -5,25 +5,21 @@
 #include "banked.h"
 #include "travel.h"
 
-/* ── Travel day-burn body, bank-11 ───────────────────────────────
- * The fixed bank sits hard against 0x8000 (AGENTS.md §52.18), so the
- * pure day-burn arithmetic lives here behind the thin fixed-bank
- * wrapper travel_burn(): the wrapper stages the day count and
- * calls in.  Follows the actor_load_banked.c precedent (same-bank
- * table reads, no banked_copy, no fixed-bank calls).
+/* ── Travel simulation & camp logic (travel-demo ROM only, bank 11) ─
+ * Keeps pure WRAM travel math out of the fixed bank (AGENTS.md 52.18):
+ * day/ration burn, starvation, ambient weather, camp actions (hunt /
+ * rest / study), choice outcome resolution, road-marker generation and
+ * stepping, state clear, and menu cursor cycling.
  *
- * Self-contained: WRAM only (g_game state, g_travel_* staging) plus
- * same-bank ROM (nothing read from ROM here at all).  Never calls a
- * fixed-bank function (AGENTS.md §52.11.1): the two tiny variable
- * accessors below are deliberate local replicas of
- * game_variable_get()/game_variable_set() (src/rpg/state.c) -- KEEP
- * IN SYNC with those if their storage layout ever changes.  No
- * telemetry replica: telemetry_emit() compiles out of the
- * travel-demo ROM (no DEBUG_BUILD), so the plain store is identical.
- * No di/ei anywhere (timer-ISR music-clock rule, AGENTS.md §52.11.3).
+ * Bank discipline (AGENTS.md 52.11.1/52.11.3): self-contained -- WRAM
+ * globals (g_game state, g_travel_* staging, s_route/s_event/s_event_fail)
+ * plus same-bank consts only.  Never calls a fixed-bank function, never
+ * touches di/ei, never uses * / % or struct assignment.  Local variable
+ * and gold helpers mirror src/rpg/state.c and src/rpg/currency_banked.c
+ * (no telemetry replica: travel-demo builds without DEBUG_BUILD).
  */
 
-extern TravelRoute s_route;
+#define TB_GOLD_MAX 9999
 
 static int16_t tb_get(VariableId v)
 {
@@ -37,10 +33,55 @@ static void tb_set(VariableId v, int16_t value)
     g_game.state.variables.values[v - 1] = value;
 }
 
-/* Inline xorshift step on the travel stream (the LOOT_RNG_STEP shape
- * from src/rpg/loot.h, owned here so camp rolls never touch the
- * shared gameplay stream).  Seeded once per journey by the fixed
- * wrapper; nonzero seeds can never hit the zero fixed point. */
+/* Signed provisions delta, floored at zero. */
+static void tb_add_prov(int8_t delta)
+{
+    int16_t v;
+    if (delta == 0) return;
+    v = (int16_t)(tb_get(VARIABLE_ID_PROVISIONS) + (int16_t)delta);
+    if (v < 0) v = 0;
+    tb_set(VARIABLE_ID_PROVISIONS, v);
+}
+
+/* Signed gold delta, saturated to 0..9999 (matches currency_add_banked). */
+static void tb_add_gold(int16_t delta)
+{
+    int16_t v;
+    if (delta == 0) return;
+    if (delta > TB_GOLD_MAX) delta = TB_GOLD_MAX;
+    if (delta < (int16_t)(0 - TB_GOLD_MAX)) delta = (int16_t)(0 - TB_GOLD_MAX);
+    v = (int16_t)(g_game.state.currency.amount[CURRENCY_ID_GOLD - 1] + delta);
+    if (v > TB_GOLD_MAX) v = TB_GOLD_MAX;
+    if (v < 0) v = 0;
+    g_game.state.currency.amount[CURRENCY_ID_GOLD - 1] = v;
+}
+
+/* Apply heal (capped at max_hp) then hurt (floored at 0) to the hero,
+ * syncing party + overworld HP.  Returns the resulting HP. */
+static uint8_t tb_apply_hp(int8_t heal, int8_t hurt)
+{
+    int16_t hp;
+    int16_t max_hp;
+    hp = (int16_t)g_game.state.party.members[0].hp;
+    max_hp = (int16_t)g_game.state.party.members[0].max_hp;
+    if (heal > 0) {
+        hp = (int16_t)(hp + (int16_t)heal);
+        if (hp > max_hp) hp = max_hp;
+    }
+    if (hurt > 0) {
+        if (hp > (int16_t)hurt) {
+            hp = (int16_t)(hp - (int16_t)hurt);
+        } else {
+            hp = 0;
+        }
+    }
+    g_game.state.party.members[0].hp = (uint8_t)hp;
+    g_game.world.player.hp = (uint8_t)hp;
+    return (uint8_t)hp;
+}
+
+/* Inline xorshift step on the travel stream (seeded once per journey by
+ * the fixed wrapper; nonzero seeds can never hit the zero fixed point). */
 static void tb_rng_step(void)
 {
     g_travel_rng ^= (uint16_t)(g_travel_rng << 7);
@@ -48,8 +89,7 @@ static void tb_rng_step(void)
     g_travel_rng ^= (uint16_t)(g_travel_rng << 8);
 }
 
-/* Uniform range roll without % or /: masked rejection-sample a byte
- * under the span, like the fixed-bank pool pick. */
+/* Uniform range roll without % or /: masked rejection-sample under span. */
 static uint8_t tb_roll(uint8_t lo, uint8_t hi)
 {
     uint8_t span;
@@ -69,6 +109,28 @@ static uint8_t tb_roll(uint8_t lo, uint8_t hi)
     return (uint8_t)(lo + r);
 }
 
+/* Weighted index pick over uint8_t weights (compiler enforces sum <= 255).
+ * Returns 0xFF when all weights are zero. */
+static uint8_t tb_pick_weighted(const uint8_t *weights, uint8_t count)
+{
+    uint8_t i;
+    uint8_t sum;
+    uint8_t r;
+    uint8_t cum;
+    sum = 0;
+    for (i = 0; i < count; i++) {
+        sum = (uint8_t)(sum + weights[i]);
+    }
+    if (sum == 0) return 0xFF;
+    r = tb_roll(0, (uint8_t)(sum - 1));
+    cum = 0;
+    for (i = 0; i < count; i++) {
+        cum = (uint8_t)(cum + weights[i]);
+        if (r < cum) return i;
+    }
+    return 0;
+}
+
 /* Grow both journey counters by the same clamped delta so
  * steps_done (total - left) stays invariant at the 255 ceiling. */
 static void tb_add_steps(uint8_t delay)
@@ -80,16 +142,10 @@ static void tb_add_steps(uint8_t delay)
     g_travel_left = (uint8_t)(g_travel_left + delay);
 }
 
-static void tb_starve(uint8_t noprov);
-
 static void tb_starve(uint8_t noprov)
 {
-    uint8_t hp;
-    hp = g_game.state.party.members[0].hp;
-    /* Modulo-free "every Nth" cadence (no % or / anywhere, banked
-     * bodies share the fixed-bank budget rules): count up, pay out
-     * on reaching the beat.  No floor: hunger can kill outright (a
-     * travel death is a cold hard game over, routed by the callers). */
+    /* Modulo-free "every Nth" cadence: count up, pay out on reaching
+     * the beat.  No floor: hunger can kill outright (cold game over). */
     if (noprov) {
         g_travel_noprov++;
         /* Streak days for the ambush cadence (fixed side gates on 1 mod
@@ -99,201 +155,42 @@ static void tb_starve(uint8_t noprov)
         g_travel_sdays++;
         if (g_travel_noprov >= s_route.starve_prov_every) {
             g_travel_noprov = 0;
-            if (hp > s_route.starve_prov_hp) {
-                hp = (uint8_t)(hp - s_route.starve_prov_hp);
-            } else {
-                hp = 0;
-            }
+            tb_apply_hp(0, (int8_t)s_route.starve_prov_hp);
         }
     } else {
         g_travel_noprov = 0;
     }
-    g_game.state.party.members[0].hp = hp;
-    g_game.world.player.hp = hp;
-}
-
-/* Banked camp-action body (bank 11).  Action id arrives in
- * g_bk_byte_a (0 hunt, 1 rest, 2 study); results go straight to
- * WRAM (g_travel_amount/extra/msg, counters, GameState) with
- * the arrive flag in g_bk_byte_b and the sfx id in g_bk_byte_c.
- * Same discipline as travel_burn_banked below: WRAM + same-bank
- * route rows only, inline xorshift on the travel stream (seeded by
- * the fixed wrapper once per journey), local variable replicas,
- * no fixed-bank calls, no di/ei. */
-void travel_burn_banked(void);
-void travel_camp_banked(void)
-{
-    uint8_t action;
-    uint8_t found;
-    uint8_t delay;
-    uint8_t saved;
-    uint8_t lost;
-    uint8_t old_hp;
-    int16_t net;
-    int16_t v;
-    int16_t healed;
-    int16_t chance;
-    action = g_bk_byte_a;
-    g_bk_byte_b = 0;
-    g_bk_byte_c = SFX_CONFIRM;
-    if (action == 0) {
-        /* Hunt/forage: finds provisions before the day's burn so a
-         * starving hero can eat what they just found; may add a
-         * detour (no road event).  A jackpot roll (base chance plus
-         * the active weather's delta, clamped 0..100) pays the big
-         * haul instead of the base yield: clear skies hunt well,
-         * storms and snow barely at all, so the same road feeds
-         * differently under different skies. */
-        chance = (int16_t)s_route.hunt_jackpot_chance;
-        if (g_travel_weather != TRAVEL_WEATHER_NONE) {
-            chance += (int16_t)s_route.weather_hunt[g_travel_weather];
-        }
-        if (chance < 0) chance = 0;
-        if (chance > 100) chance = 100;
-        if (tb_roll(1, 100) <= (uint8_t)chance) {
-            found = tb_roll(s_route.hunt_jackpot_min,
-                            s_route.hunt_jackpot_max);
-        } else {
-            found = tb_roll(s_route.hunt_prov_min, s_route.hunt_prov_max);
-        }
-        delay = tb_roll(s_route.hunt_delay_min, s_route.hunt_delay_max);
-        v = tb_get(VARIABLE_ID_PROVISIONS);
-        tb_set(VARIABLE_ID_PROVISIONS, (int16_t)(v + (int16_t)found));
-        g_bk_byte_a = 1;
-        g_bk_byte_b = 0;
-        travel_burn_banked();
-        if (g_game.state.party.members[0].hp == 0) return;
-        tb_add_steps(delay);
-        g_travel_amount = found;
-        g_travel_extra = delay;
-        g_travel_msg = TRAVEL_MSG_HUNTED;
-        g_bk_byte_c = SFX_CASH;
-        return;
-    }
-    if (action == 1) {
-        /* Rest: a day off that heals and still costs the schedule. */
-        g_bk_byte_a = 1;
-        g_bk_byte_b = 0;
-        travel_burn_banked();
-        if (g_game.state.party.members[0].hp == 0) return;
-        old_hp = g_game.state.party.members[0].hp;
-        healed = (int16_t)old_hp;
-        healed = (int16_t)(healed + (int16_t)s_route.rest_heal);
-        if (healed > (int16_t)g_game.state.party.members[0].max_hp) {
-            healed = (int16_t)g_game.state.party.members[0].max_hp;
-        }
-        g_game.state.party.members[0].hp = (uint8_t)healed;
-        g_game.world.player.hp = (uint8_t)healed;
-        tb_add_steps(s_route.rest_delay);
-        g_travel_amount = (uint8_t)((uint8_t)healed - old_hp);
-        g_travel_extra = s_route.rest_delay;
-        g_travel_msg = TRAVEL_MSG_RESTED;
-        return;
-    }
-    /* Study the map: survey costs extra rations, may shave steps or
-     * add lost ones, and never promises a shortcut. */
-    saved = tb_roll(s_route.study_save_min, s_route.study_save_max);
-    lost = tb_roll(s_route.study_lost_min, s_route.study_lost_max);
-    net = (int16_t)((int16_t)saved - (int16_t)lost);
-    g_bk_byte_a = 1;
-    g_bk_byte_b = 0;
-    travel_burn_banked();
-    if (g_game.state.party.members[0].hp == 0) return;
-    v = tb_get(VARIABLE_ID_PROVISIONS);
-    if (v > (int16_t)s_route.study_prov) {
-        tb_set(VARIABLE_ID_PROVISIONS, (int16_t)(v - (int16_t)s_route.study_prov));
-    } else if (v > 0) {
-        tb_set(VARIABLE_ID_PROVISIONS, 0);
-    }
-    if (net > 0) {
-        g_travel_amount = (uint8_t)net;
-        g_travel_extra = 0;
-        if (net >= g_travel_left) {
-            g_bk_byte_b = 1;
-            return;
-        }
-        g_travel_left = (uint8_t)((int16_t)g_travel_left - net);
-        g_travel_total = (uint8_t)((int16_t)g_travel_total - net);
-        g_travel_msg = TRAVEL_MSG_STUDIED;
-        return;
-    }
-    if (net < 0) {
-        tb_add_steps((uint8_t)(0 - net));
-        g_travel_amount = 0;
-        g_travel_extra = (uint8_t)(0 - net);
-        g_travel_msg = TRAVEL_MSG_LOST;
-        return;
-    }
-    g_travel_amount = 0;
-    g_travel_extra = 0;
-    g_travel_msg = TRAVEL_MSG_STUDIED;
 }
 
 /* Roll the ambient weather for a new day (travel stream).  No-op
- * while a condition is still in force or the road runs no climate
- * (all weights zero keeps old routes weather-free). */
+ * while a condition is still in force or the road runs no climate. */
 static void tb_weather_roll(void)
 {
-    uint8_t i;
-    uint8_t sum;
-    uint8_t mask;
-    uint8_t r;
-    uint8_t cum;
     uint8_t w;
-    w = 0;
     if (g_travel_weather != TRAVEL_WEATHER_NONE &&
         g_travel_weather_left > 0) return;
-    sum = 0;
-    for (i = 0; i < TRAVEL_WEATHER_COUNT; i++) {
-        sum = (uint8_t)(sum + s_route.weather_weight[i]);
-    }
-    if (sum == 0) {
+    w = tb_pick_weighted(s_route.weather_weight, TRAVEL_WEATHER_COUNT);
+    if (w == 0xFF) {
         g_travel_weather = TRAVEL_WEATHER_NONE;
         g_travel_weather_left = 0;
         return;
-    }
-    if (sum == 1) {
-        r = 0;
-    } else {
-        mask = 1;
-        while (mask < (uint8_t)(sum - 1)) {
-            mask = (uint8_t)((mask << 1) | 1);
-        }
-        do {
-            tb_rng_step();
-            r = (uint8_t)((uint8_t)g_travel_rng & mask);
-        } while (r >= sum);
-    }
-    cum = 0;
-    for (i = 0; i < TRAVEL_WEATHER_COUNT; i++) {
-        cum = (uint8_t)(cum + s_route.weather_weight[i]);
-        if (r < cum) {
-            w = i;
-            break;
-        }
     }
     g_travel_weather = w;
     g_travel_weather_left = tb_roll(s_route.weather_days_min[w],
                                     s_route.weather_days_max[w]);
 }
 
-/* No-arg dispatch body: day count arrives staged in g_bk_byte_a,
- * step_mode in g_bk_byte_b (1 = travelled step: roll today's weather
- * first and burn 2 days if SNOW; 0 = explicit n days).  Burns
- * Convergence days, route rations, starvation tallies, and flips the
- * Lord supreme at zero.  The camp body calls it directly (same bank). */
-void travel_burn_banked(void)
+/* Burn Convergence days, route rations, starvation tallies, and flip
+ * the Lord supreme at zero.  step_mode == 1 rolls today's weather first
+ * and burns 2 days in SNOW (1 otherwise); step_mode == 0 burns explicit n. */
+static void tb_burn_days(uint8_t n, uint8_t step_mode)
 {
-    uint8_t n;
-    uint8_t step_mode;
     uint8_t i;
     uint8_t hungry;
     int16_t day;
     int16_t prov;
     int16_t rate;
     uint8_t w;
-    n = g_bk_byte_a;
-    step_mode = g_bk_byte_b;
     if (step_mode) {
         tb_weather_roll();
         n = (g_travel_weather == TRAVEL_WEATHER_SNOW) ? 2 : 1;
@@ -330,40 +227,201 @@ void travel_burn_banked(void)
     }
 }
 
-/* ── Random road markers, bank-11 ────────────────────────────────
- * 3-6 white step dots at distinct track cols 4-15, each pinning one
- * random pool event (same weighted odds as roadside rolls).  Runs once
- * per journey from the fixed start dispatch; the pool rows live in
- * WRAM s_route already and randomness comes from the journey stream
- * (seeded from the shared RNG at start, so scenario seeds pin the
- * layout).  Pure WRAM + own-bank consts: no fixed calls, no
- * banked_copy, no di/ei (AGENTS.md 52.11.1/52.11.3).  Distinct (not
- * gapped) cols: 12 slots always fit 6, so placement always terminates.
- * Reach thresholds are distance-done values (col loop, same math as
- * the paint), immune to detour/shortcut total wobble. */
+void travel_burn_banked(void)
+{
+    tb_burn_days(g_bk_byte_a, g_bk_byte_b);
+}
 
-/* First done value whose displayed col reaches c (col is monotone in
- * done; col(total) == 17 >= any marker col, so this terminates). */
+/* Banked camp-action body (bank 11).  Action id arrives in g_bk_byte_a
+ * (0 hunt, 1 rest, 2 study); results land in WRAM with arrive flag in
+ * g_bk_byte_b and sfx id in g_bk_byte_c. */
+void travel_camp_banked(void)
+{
+    uint8_t action;
+    uint8_t found;
+    uint8_t delay;
+    uint8_t saved;
+    uint8_t lost;
+    uint8_t old_hp;
+    uint8_t new_hp;
+    int16_t net;
+    int16_t chance;
+    action = g_bk_byte_a;
+    g_bk_byte_b = 0;
+    g_bk_byte_c = SFX_CONFIRM;
+    if (action == TRAVEL_CAMP_HUNT) {
+        /* Hunt/forage: finds provisions before the day's burn so a
+         * starving hero can eat what they just found; jackpot chance
+         * shifts with active weather (clamped 0..100). */
+        chance = (int16_t)s_route.hunt_jackpot_chance;
+        if (g_travel_weather != TRAVEL_WEATHER_NONE) {
+            chance += (int16_t)s_route.weather_hunt[g_travel_weather];
+        }
+        if (chance < 0) chance = 0;
+        if (chance > 100) chance = 100;
+        if (tb_roll(1, 100) <= (uint8_t)chance) {
+            found = tb_roll(s_route.hunt_jackpot_min,
+                            s_route.hunt_jackpot_max);
+        } else {
+            found = tb_roll(s_route.hunt_prov_min, s_route.hunt_prov_max);
+        }
+        delay = tb_roll(s_route.hunt_delay_min, s_route.hunt_delay_max);
+        tb_add_prov((int8_t)found);
+        tb_burn_days(1, 0);
+        if (g_game.state.party.members[0].hp == 0) return;
+        tb_add_steps(delay);
+        g_travel_amount = found;
+        g_travel_extra = delay;
+        g_travel_msg = TRAVEL_MSG_HUNTED;
+        g_bk_byte_c = SFX_CASH;
+        return;
+    }
+    if (action == TRAVEL_CAMP_REST) {
+        /* Rest: a day off that heals and still costs the schedule. */
+        tb_burn_days(1, 0);
+        if (g_game.state.party.members[0].hp == 0) return;
+        old_hp = g_game.state.party.members[0].hp;
+        new_hp = tb_apply_hp((int8_t)s_route.rest_heal, 0);
+        tb_add_steps(s_route.rest_delay);
+        g_travel_amount = (uint8_t)(new_hp - old_hp);
+        g_travel_extra = s_route.rest_delay;
+        g_travel_msg = TRAVEL_MSG_RESTED;
+        return;
+    }
+    /* Study the map: survey costs extra rations, may shave steps or
+     * add lost ones, and never promises a shortcut. */
+    saved = tb_roll(s_route.study_save_min, s_route.study_save_max);
+    lost = tb_roll(s_route.study_lost_min, s_route.study_lost_max);
+    net = (int16_t)((int16_t)saved - (int16_t)lost);
+    tb_burn_days(1, 0);
+    if (g_game.state.party.members[0].hp == 0) return;
+    tb_add_prov((int8_t)(0 - (int8_t)s_route.study_prov));
+    if (net > 0) {
+        g_travel_amount = (uint8_t)net;
+        g_travel_extra = 0;
+        if (net >= g_travel_left) {
+            g_bk_byte_b = 1;
+            return;
+        }
+        g_travel_left = (uint8_t)((int16_t)g_travel_left - net);
+        g_travel_total = (uint8_t)((int16_t)g_travel_total - net);
+        g_travel_msg = TRAVEL_MSG_STUDIED;
+        return;
+    }
+    if (net < 0) {
+        tb_add_steps((uint8_t)(0 - net));
+        g_travel_amount = 0;
+        g_travel_extra = (uint8_t)(0 - net);
+        g_travel_msg = TRAVEL_MSG_LOST;
+        return;
+    }
+    g_travel_amount = 0;
+    g_travel_extra = 0;
+    g_travel_msg = TRAVEL_MSG_STUDIED;
+}
+
+/* Resolve the staged choice event (bank 11).
+ * In:  g_bk_byte_a = risk roll byte (from shared rng_next in fixed wrapper).
+ * Out: g_bk_byte_a = TRAVEL_RES_* outcome, g_bk_byte_c = SFX id (for MSG). */
+void travel_resolve_help_banked(void)
+{
+    uint8_t is_opt1;
+    uint8_t failed;
+    const TravelOutcome *o;
+    is_opt1 = (uint8_t)(g_travel_choice == 0);
+    failed = (uint8_t)(g_bk_byte_a <
+        (is_opt1 ? s_event.opt_risk[0] : s_event.opt_risk[1]));
+    g_travel_failed = failed;
+    if (failed) {
+        o = is_opt1 ? &s_event_fail.opt[0] : &s_event_fail.opt[1];
+    } else {
+        o = is_opt1 ? &s_event.opt_ok[0] : &s_event.opt_ok[1];
+    }
+    if (o->battle != 0xFF) {
+        g_travel_event = o->battle;
+        g_travel_choice = 0;
+        if (o->hurt > 0 && tb_apply_hp(0, o->hurt) == 0) {
+            g_bk_byte_a = TRAVEL_RES_GAMEOVER;
+            return;
+        }
+        g_bk_byte_a = TRAVEL_RES_BATTLE;
+        return;
+    }
+    /* Positive provisions apply before multi-day event burns so newly
+     * shared meals feed the party instead of starving first. */
+    if (o->prov > 0) {
+        tb_add_prov(o->prov);
+    }
+    if (o->days > 0) {
+        tb_burn_days((uint8_t)o->days, 0);
+        if (g_game.state.party.members[0].hp == 0) {
+            g_bk_byte_a = TRAVEL_RES_GAMEOVER;
+            return;
+        }
+    }
+    if (o->gold != 0) {
+        tb_add_gold(o->gold);
+    }
+    if (o->prov < 0) {
+        tb_add_prov(o->prov);
+    }
+    if (tb_apply_hp(o->heal, o->hurt) == 0) {
+        g_bk_byte_a = TRAVEL_RES_GAMEOVER;
+        return;
+    }
+    if (o->delay > 0) {
+        tb_add_steps((uint8_t)o->delay);
+    }
+    if (o->save > 0) {
+        if ((uint8_t)o->save >= g_travel_left) {
+            g_bk_byte_a = TRAVEL_RES_ARRIVE;
+            return;
+        }
+        g_travel_left = (uint8_t)(g_travel_left - (uint8_t)o->save);
+        g_travel_total = (uint8_t)(g_travel_total - (uint8_t)o->save);
+    }
+    g_travel_msg = is_opt1 ? TRAVEL_MSG_HELPED : TRAVEL_MSG_IGNORED;
+    g_bk_byte_c = (o->gold > 0) ? SFX_CASH : SFX_CONFIRM;
+    g_bk_byte_a = TRAVEL_RES_MSG;
+}
+
+/* ── Random road markers (white checkpoints), bank-11 ─────────────
+ * Distinct track cols in TRAVEL_MARKER_COL_MIN..MAX, each pinning one
+ * weighted marker-pool event.  Reach thresholds are distance-done
+ * values (immune to detour/shortcut total wobble). */
+
+/* First done value whose displayed col reaches c:
+ * floor(15 * d / total) >= c - 2  <=>  d = ceil((c - 2) * total / 15).
+ * Pure add/subtract (no * or /). */
 static uint8_t tb_marker_threshold(uint8_t c, uint8_t total)
 {
+    uint16_t num;
+    uint8_t i;
     uint8_t d;
-    uint16_t acc;
-    uint8_t q;
-    for (d = 0; d < total; d++) {
-        acc = (uint16_t)(((uint16_t)d << 4) - (uint16_t)d);
-        q = 0;
-        while (q < 15 && acc >= total) {
-            acc = (uint16_t)(acc - (uint16_t)total);
-            q++;
-        }
-        if ((uint8_t)(2 + q) >= c) return d;
+    num = 14;
+    for (i = 2; i < c; i++) {
+        num = (uint16_t)(num + (uint16_t)total);
     }
-    return total;
+    d = 0;
+    while (num >= 15) {
+        num = (uint16_t)(num - 15);
+        d++;
+    }
+    return (d > total) ? total : d;
+}
+
+static uint8_t tb_has_marker_col(uint8_t n, uint8_t c)
+{
+    uint8_t i;
+    for (i = 0; i < n; i++) {
+        if (g_travel_mpos[i] == c) return 1;
+    }
+    return 0;
 }
 
 void travel_markers_gen_banked(void)
 {
-    uint8_t m;
+    const TravelMethod *meth;
     uint8_t count;
     uint8_t n;
     uint8_t guard;
@@ -371,38 +429,25 @@ void travel_markers_gen_banked(void)
     uint8_t i;
     uint8_t j;
     uint8_t tmp;
-    uint8_t pool_count;
-    uint16_t sum;
-    uint16_t mask;
-    uint16_t r16;
-    uint16_t cum;
-    m = g_travel_method;
-    if (m >= TRAVEL_METHODS_MAX) m = 0;
-    pool_count = s_route.methods[m].pool_count;
+    uint8_t pick;
+    meth = (g_travel_method == 0) ? &s_route.methods[0] : &s_route.methods[1];
     g_travel_mcount = 0;
     g_travel_mdone = 0;
-    if (pool_count == 0) return;
-    count = (uint8_t)(3 + tb_roll(0, 3));
+    if (meth->pool_count == 0) return;
+    count = tb_roll(TRAVEL_MARKERS_MIN, TRAVEL_MARKERS_MAX);
     /* Random pass: distinct cols. */
     n = 0;
     for (guard = 0; guard < 50 && n < count; guard++) {
         c = tb_roll(TRAVEL_MARKER_COL_MIN, TRAVEL_MARKER_COL_MAX);
-        for (i = 0; i < n; i++) {
-            if (g_travel_mpos[i] == c) break;
+        if (!tb_has_marker_col(n, c)) {
+            g_travel_mpos[n++] = c;
         }
-        if (i < n) continue;
-        g_travel_mpos[n] = c;
-        n++;
     }
-    /* Deterministic fill: ascending first-fit always completes (12
-     * slots, at most 6 wanted, priors distinct). */
+    /* Deterministic fill: ascending first-fit always completes (12 slots). */
     for (c = TRAVEL_MARKER_COL_MIN; c <= TRAVEL_MARKER_COL_MAX && n < count; c++) {
-        for (i = 0; i < n; i++) {
-            if (g_travel_mpos[i] == c) break;
+        if (!tb_has_marker_col(n, c)) {
+            g_travel_mpos[n++] = c;
         }
-        if (i < n) continue;
-        g_travel_mpos[n] = c;
-        n++;
     }
     /* Insertion sort ascending (ordered prefix = consumed). */
     for (i = 1; i < n; i++) {
@@ -414,43 +459,19 @@ void travel_markers_gen_banked(void)
         }
         g_travel_mpos[j] = tmp;
     }
-    /* One weighted pool event per marker (same odds as roadside). */
-    sum = 0;
-    for (j = 0; j < pool_count; j++) {
-        sum = (uint16_t)(sum + s_route.methods[m].pool_weight[j]);
-    }
+    /* One weighted marker-pool event + reach threshold per marker. */
     for (i = 0; i < n; i++) {
-        if (sum <= 1) {
-            g_travel_mevt[i] = s_route.methods[m].pool_event[0];
-        } else {
-            mask = 1;
-            while (mask < (uint16_t)(sum - 1)) {
-                mask = (uint16_t)((mask << 1) | 1);
-            }
-            do {
-                tb_rng_step();
-                r16 = (uint16_t)((uint16_t)g_travel_rng & mask);
-            } while (r16 >= sum);
-            cum = 0;
-            g_travel_mevt[i] = s_route.methods[m].pool_event[0];
-            for (j = 0; j < pool_count; j++) {
-                cum = (uint16_t)(cum + s_route.methods[m].pool_weight[j]);
-                if (r16 < cum) {
-                    g_travel_mevt[i] = s_route.methods[m].pool_event[j];
-                    break;
-                }
-            }
-        }
+        pick = tb_pick_weighted(meth->pool_weight, meth->pool_count);
+        g_travel_mevt[i] = (pick != 0xFF) ? meth->pool_event[pick]
+                                          : meth->pool_event[0];
         g_travel_mthr[i] = tb_marker_threshold(g_travel_mpos[i], g_travel_total);
     }
     g_travel_mcount = n;
 }
 
-/* Per-step marker reach check (fixed advance dispatches this before
- * the pool roll): distance done vs the next marker's threshold.  On a
- * hit the marker's event id lands in g_travel_event and g_bk_byte_b
- * reports 1 so fixed side stages through the shared pick tail (which
- * plays the alert). */
+/* Per-step marker reach check: distance done vs the next marker's
+ * threshold.  On a hit stages g_travel_event + g_travel_mpending and
+ * reports g_bk_byte_b = 1. */
 void travel_marker_step_banked(void)
 {
     uint8_t done;
@@ -465,8 +486,7 @@ void travel_marker_step_banked(void)
     g_bk_byte_b = 1;
 }
 
-/* Journey state reset (banked: frees fixed-bank ROM, 52.18).  Markers
- * zero with the rest; the fixed wrapper keeps the call sites. */
+/* Journey state reset (markers zero with the rest). */
 void travel_clear_state_banked(void)
 {
     uint8_t i;
@@ -496,32 +516,7 @@ void travel_clear_state_banked(void)
     }
 }
 
-/* Current journey view for the renderer (banked: frees fixed-bank
- * ROM, 52.18).  Reports through g_bk_byte_b; the fixed wrapper
- * returns it. */
-void travel_view_banked(void)
-{
-    uint8_t v;
-    if (g_travel_supply) {
-        v = TRAVEL_VIEW_SUPPLY;
-    } else if (g_travel_msg != TRAVEL_MSG_NONE) {
-        v = TRAVEL_VIEW_MSG;
-    } else if (g_travel_event == TRAVEL_EVENT_NONE) {
-        v = TRAVEL_VIEW_IDLE;
-    } else if (s_event.kind == TRAVEL_EVENT_BATTLE) {
-        v = TRAVEL_VIEW_AMBUSH;
-    } else if (s_event.kind == TRAVEL_EVENT_RUINS) {
-        v = TRAVEL_VIEW_RUINS;
-    } else {
-        v = TRAVEL_VIEW_HELP;
-    }
-    g_bk_byte_b = v;
-}
-
-/* Camp/event menu cursor cycle (banked body: frees fixed-bank ROM,
- * 52.18).  The cursor blip goes through the SFX mailbox so it still
- * plays the same frame (AGENTS.md 52.28); invalidation is a plain WRAM
- * store like the state writes elsewhere in this file. */
+/* Camp/event menu cursor cycle (SFX via same-frame mailbox, 52.28). */
 void travel_cycle_choice_banked(void)
 {
     uint8_t max;
@@ -529,17 +524,11 @@ void travel_cycle_choice_banked(void)
     max = g_bk_byte_a;
     down = g_bk_byte_b;
     if (down) {
-        if (g_travel_choice >= max) {
-            g_travel_choice = 0;
-        } else {
-            g_travel_choice = (uint8_t)(g_travel_choice + 1);
-        }
+        g_travel_choice = (g_travel_choice >= max)
+            ? 0 : (uint8_t)(g_travel_choice + 1);
     } else {
-        if (g_travel_choice == 0) {
-            g_travel_choice = max;
-        } else {
-            g_travel_choice = (uint8_t)(g_travel_choice - 1);
-        }
+        g_travel_choice = (g_travel_choice == 0)
+            ? max : (uint8_t)(g_travel_choice - 1);
     }
     g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
     g_game.render_cache.valid = false;

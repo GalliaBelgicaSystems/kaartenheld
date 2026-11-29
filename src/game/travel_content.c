@@ -49,8 +49,8 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 0, /* surprise_count */
-                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
             { /* foot */
                 "WALK", /* name */
@@ -61,8 +61,8 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 2, 3, 32, 4, 6, 12, 14, 15, 16, 17, 18, 20, 21, 23, 25, 26, 28, 29, 30, 31, 33, 34, 36, 37, 38, 39, 40, 43, 44, 45, 46, 47, 48, 50, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 3, 6, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 4, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 15, /* surprise_count */
-                { 2, 28, 29, 32, 47, 40, 48, 45, 16, 3, 38, 0, 46, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 2, 28, 29, 32, 47, 40, 48, 45, 16, 3, 38, 0, 46, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
     },
@@ -105,8 +105,8 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 0, /* surprise_count */
-                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
             { /* foot */
                 "WALK", /* name */
@@ -117,8 +117,8 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 2, 3, 32, 4, 6, 12, 14, 15, 16, 17, 18, 20, 21, 23, 25, 26, 28, 29, 30, 31, 33, 34, 36, 37, 38, 39, 40, 43, 44, 45, 46, 47, 48, 50, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 3, 6, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 4, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 15, /* surprise_count */
-                { 2, 28, 29, 32, 47, 40, 48, 45, 16, 3, 38, 0, 46, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 2, 28, 29, 32, 47, 40, 48, 45, 16, 3, 38, 0, 46, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
     },
@@ -161,8 +161,8 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 0, /* surprise_count */
-                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
             { /* foot */
                 "WALK", /* name */
@@ -173,8 +173,8 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16, 17, 19, 22, 23, 24, 25, 26, 27, 30, 33, 34, 35, 37, 38, 40, 41, 42, 43, 44, 45, 48, 49, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 9, /* surprise_count */
-                { 2, 40, 48, 45, 16, 3, 38, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 2, 40, 48, 45, 16, 3, 38, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
     },
@@ -217,8 +217,8 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 0, /* surprise_count */
-                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
             { /* foot */
                 "WALK", /* name */
@@ -229,8 +229,8 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 2, 3, 32, 4, 6, 12, 14, 15, 16, 17, 18, 20, 21, 23, 25, 26, 28, 29, 30, 31, 33, 34, 36, 37, 38, 39, 40, 43, 44, 45, 46, 47, 48, 50, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 3, 6, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 4, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 15, /* surprise_count */
-                { 2, 28, 29, 32, 47, 40, 48, 45, 16, 3, 38, 0, 46, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 2, 28, 29, 32, 47, 40, 48, 45, 16, 3, 38, 0, 46, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
     },
@@ -249,20 +249,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "EMPTY CAMP AHEAD.", /* text */
-        "LEFTOVERS FOUND.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "SEARCH", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        5, 0, /* opt gold */
-        2, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "SEARCH", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "LEFTOVERS FOUND.", /* text */
+                255, /* battle or 255 */
+                5, /* gold */
+                2, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* abandoned_village */
         TRAVEL_EVENT_CHOICE,
@@ -274,20 +286,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "EMPTY VILLAGE LOOMS.", /* text */
-        "LEFT IN HASTE.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "SEARCH", /* opt1 label */
-        "PASS BY", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        6, 0, /* opt gold */
-        2, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        1, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "SEARCH", "PASS BY" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "LEFT IN HASTE.", /* text */
+                255, /* battle or 255 */
+                6, /* gold */
+                2, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                1, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* ambush_slimes */
         TRAVEL_EVENT_BATTLE,
@@ -299,19 +323,12 @@ const TravelEvent g_travel_events[] = {
         3, /* victory_provisions */
         16, /* late_enemy_hp */
         "AMBUSH! SLIME ATTACK", /* text */
-        "", /* text2 (unused) */
-        "", /* text3 (unused) */
-        "", /* opt1 (unused) */
-        "", /* opt2 (unused) */
-        255, 255, /* opt battles (none) */
-        0, 0, /* opt risk (unused) */
-        0, 0, /* opt gold */
-        0, 0, /* opt prov */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "", "" }, /* opt_label (unused) */
+        { 0, 0 }, /* opt_risk (unused) */
+        {
+            { "", 255, 0, 0, 0, 0, 0, 0, 0 },
+            { "", 255, 0, 0, 0, 0, 0, 0, 0 },
+        },
     },
     { /* battle_signs */
         TRAVEL_EVENT_CHOICE,
@@ -323,20 +340,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SIGNS OF A BATTLE.", /* text */
-        "PICKED CLEAN-ISH.", /* opt1 result */
-        "NO DAWDLING.", /* opt2 result */
-        "SEARCH", /* opt1 label */
-        "HURRY ON", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        6, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 1, /* opt save */
-        0, 0, /* opt days */
+        { "SEARCH", "HURRY ON" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "PICKED CLEAN-ISH.", /* text */
+                255, /* battle or 255 */
+                6, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "NO DAWDLING.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                1, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* convergence_talk */
         TRAVEL_EVENT_CHOICE,
@@ -348,20 +377,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "TRAVELLER WARNS YOU.", /* text */
-        "ROADS WILL CLOSE.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "LISTEN", /* opt1 label */
-        "WALK ON", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        1, 0, /* opt save */
-        0, 0, /* opt days */
+        { "LISTEN", "WALK ON" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "ROADS WILL CLOSE.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                1, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* cook_meal */
         TRAVEL_EVENT_CHOICE,
@@ -373,20 +414,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "COOK OFFERS A MEAL.", /* text */
-        "HOT AND GOOD.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "EAT", /* opt1 label */
-        "DECLINE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        -5, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        6, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "EAT", "DECLINE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "HOT AND GOOD.", /* text */
+                255, /* battle or 255 */
+                -5, /* gold */
+                0, /* provisions */
+                6, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* dangerous_shortcut */
         TRAVEL_EVENT_CHOICE,
@@ -398,20 +451,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "DARK PATH BECKONS.", /* text */
-        "THORNS AND ALL.", /* opt1 result */
-        "SAFE AND SLOW.", /* opt2 result */
-        "TAKE", /* opt1 label */
-        "STAY", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        5, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        3, 0, /* opt save */
-        0, 0, /* opt days */
+        { "TAKE", "STAY" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "THORNS AND ALL.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                5, /* hurt */
+                0, /* delay */
+                3, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "SAFE AND SLOW.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* depot_parts */
         TRAVEL_EVENT_CHOICE,
@@ -423,20 +488,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "DEPOT FULL OF SCRAP.", /* text */
-        "HEAVY BUT RICH.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "SCRAP", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        9, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "SCRAP", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "HEAVY BUT RICH.", /* text */
+                255, /* battle or 255 */
+                9, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* distress_signal */
         TRAVEL_EVENT_CHOICE,
@@ -448,20 +525,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SIGNAL FIRE BURNS.", /* text */
-        "GRATEFUL SOULS.", /* opt1 result */
-        "KEEP THE PACE.", /* opt2 result */
-        "ANSWER", /* opt1 label */
-        "IGNORE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        8, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        1, 0, /* opt delay */
-        0, 1, /* opt save */
-        0, 0, /* opt days */
+        { "ANSWER", "IGNORE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "GRATEFUL SOULS.", /* text */
+                255, /* battle or 255 */
+                8, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                1, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "KEEP THE PACE.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                1, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* former_enemy */
         TRAVEL_EVENT_CHOICE,
@@ -473,20 +562,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "OLD FOE KNOWS YOU.", /* text */
-        "DEBTS REPAID.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "GREET", /* opt1 label */
-        "AVOID", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        8, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "GREET", "AVOID" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "DEBTS REPAID.", /* text */
+                255, /* battle or 255 */
+                8, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* help_settlement */
         TRAVEL_EVENT_CHOICE,
@@ -498,20 +599,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "VILLAGE NEEDS HANDS.", /* text */
-        "PAID IN KIND.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "HELP", /* opt1 label */
-        "PASS BY", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        10, 0, /* opt gold */
-        4, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        2, 0, /* opt days */
+        { "HELP", "PASS BY" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "PAID IN KIND.", /* text */
+                255, /* battle or 255 */
+                10, /* gold */
+                4, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                2, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* join_journey */
         TRAVEL_EVENT_CHOICE,
@@ -523,20 +636,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "WALK TOGETHER?", /* text */
-        "SHARED MEAL.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "ACCEPT", /* opt1 label */
-        "DECLINE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        5, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        1, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "ACCEPT", "DECLINE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "SHARED MEAL.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                5, /* heal */
+                0, /* hurt */
+                1, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* landslide */
         TRAVEL_EVENT_CHOICE,
@@ -548,20 +673,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SLIDE BLOCKS ROUTE.", /* text */
-        "OVER THE TOP.", /* opt1 result */
-        "LONG WAY ROUND.", /* opt2 result */
-        "CLIMB", /* opt1 label */
-        "DETOUR", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        4, 0, /* opt hurt */
-        0, 2, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "CLIMB", "DETOUR" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "OVER THE TOP.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                4, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "LONG WAY ROUND.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                2, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* lost_child */
         TRAVEL_EVENT_CHOICE,
@@ -573,20 +710,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "LOST CHILD ASKS WAY.", /* text */
-        "SAFE AT LAST.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "GUIDE", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        1, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "GUIDE", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "SAFE AT LAST.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                1, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* night_stalker */
         TRAVEL_EVENT_CHOICE,
@@ -598,20 +747,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "EYES IN THE DARK.", /* text */
-        "LONG NIGHT.", /* opt1 result */
-        "WOKE UP BITTEN.", /* opt2 result */
-        "WATCH", /* opt1 label */
-        "SLEEP", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 5, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        1, 0, /* opt days */
+        { "WATCH", "SLEEP" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "LONG NIGHT.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                1, /* days */
+            },
+            { /* opt2 ok */
+                "WOKE UP BITTEN.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                5, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* occupied_camp */
         TRAVEL_EVENT_CHOICE,
@@ -623,20 +784,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "CAMP IS OCCUPIED.", /* text */
-        "DRAW WEAPONS!", /* opt1 result */
-        "SILENT STEPS.", /* opt2 result */
-        "FIGHT", /* opt1 label */
-        "SNEAK BY", /* opt2 label */
-        28, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 1, /* opt save */
-        0, 0, /* opt days */
+        { "FIGHT", "SNEAK BY" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "DRAW WEAPONS!", /* text */
+                28, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "SILENT STEPS.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                1, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* old_shrine */
         TRAVEL_EVENT_CHOICE,
@@ -648,20 +821,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "OLD SHRINE INVITES.", /* text */
-        "BLESSING REST.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "REST", /* opt1 label */
-        "PASS BY", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        6, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        1, 0, /* opt days */
+        { "REST", "PASS BY" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "BLESSING REST.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                6, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                1, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* pack_breaks */
         TRAVEL_EVENT_CHOICE,
@@ -673,20 +858,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "YOUR PACK TEARS.", /* text */
-        "STITCHED UP.", /* opt1 result */
-        "LIGHTER LOAD.", /* opt2 result */
-        "MEND", /* opt1 label */
-        "DUMP", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, -4, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        1, 0, /* opt days */
+        { "MEND", "DUMP" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "STITCHED UP.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                1, /* days */
+            },
+            { /* opt2 ok */
+                "LIGHTER LOAD.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                -4, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* passage_guard */
         TRAVEL_EVENT_CHOICE,
@@ -698,20 +895,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "BEAST GUARDS PASS.", /* text */
-        "DRAW WEAPONS!", /* opt1 result */
-        "LONG WAY ROUND.", /* opt2 result */
-        "FIGHT", /* opt1 label */
-        "DETOUR", /* opt2 label */
-        29, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 2, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "FIGHT", "DETOUR" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "DRAW WEAPONS!", /* text */
+                29, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "LONG WAY ROUND.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                2, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* pilgrims */
         TRAVEL_EVENT_CHOICE,
@@ -723,20 +932,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "PILGRIMS BLOCK ROAD.", /* text */
-        "THEY PASS ON.", /* opt1 result */
-        "SHOVING THROUGH.", /* opt2 result */
-        "WAIT", /* opt1 label */
-        "PUSH", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 3, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        1, 0, /* opt days */
+        { "WAIT", "PUSH" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "THEY PASS ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                1, /* days */
+            },
+            { /* opt2 ok */
+                "SHOVING THROUGH.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                3, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* powerful_enemy */
         TRAVEL_EVENT_CHOICE,
@@ -748,20 +969,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SLIME PACK LOOMS.", /* text */
-        "DRAW WEAPONS!", /* opt1 result */
-        "LIVE TO WALK.", /* opt2 result */
-        "FIGHT", /* opt1 label */
-        "FLEE", /* opt2 label */
-        32, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 2, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "FIGHT", "FLEE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "DRAW WEAPONS!", /* text */
+                32, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "LIVE TO WALK.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                2, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* protect_caravan */
         TRAVEL_EVENT_CHOICE,
@@ -773,20 +1006,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "GUARDS WANTED.", /* text */
-        "DRAW WEAPONS!", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "GUARD", /* opt1 label */
-        "DECLINE", /* opt2 label */
-        32, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "GUARD", "DECLINE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "DRAW WEAPONS!", /* text */
+                32, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* repair_cart */
         TRAVEL_EVENT_CHOICE,
@@ -798,20 +1043,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "CART BROKE DOWN.", /* text */
-        "FRIEND FOR LIFE.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "REPAIR", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        14, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        2, 0, /* opt days */
+        { "REPAIR", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "FRIEND FOR LIFE.", /* text */
+                255, /* battle or 255 */
+                14, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                2, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* river_crossing */
         TRAVEL_EVENT_CHOICE,
@@ -823,20 +1080,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "RIVER RUNS FAST.", /* text */
-        "COLD AND FAST.", /* opt1 result */
-        "TOLL BRIDGE.", /* opt2 result */
-        "FORD", /* opt1 label */
-        "BRIDGE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, -4, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        3, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "FORD", "BRIDGE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "COLD AND FAST.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                3, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "TOLL BRIDGE.", /* text */
+                255, /* battle or 255 */
+                -4, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* route_info */
         TRAVEL_EVENT_CHOICE,
@@ -848,20 +1117,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "TRAVELER HAS NEWS.", /* text */
-        "SHORTCUTS REVEALED.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "LISTEN", /* opt1 label */
-        "WALK ON", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        1, 0, /* opt save */
-        0, 0, /* opt days */
+        { "LISTEN", "WALK ON" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "SHORTCUTS REVEALED.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                1, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* ruined_monument */
         TRAVEL_EVENT_CHOICE,
@@ -873,20 +1154,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "OLD STONE RECORDS.", /* text */
-        "ANCIENT EVENT...", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "READ", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "READ", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "ANCIENT EVENT...", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* ruins_sight */
         TRAVEL_EVENT_RUINS,
@@ -898,19 +1191,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "YOU SPOT OLD RUINS.", /* text */
-        "YOU ENTER THE RUINS.", /* explore result */
-        "YOU WALK ON.", /* ignore result */
-        "", /* opt1 (unused) */
-        "", /* opt2 (unused) */
-        255, 255, /* opt battles (none) */
-        0, 0, /* opt risk (unused) */
-        0, 0, /* opt gold */
-        0, 0, /* opt prov */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "", "" }, /* opt_label (unused) */
+        { 0, 0 }, /* opt_risk (unused) */
+        {
+            { /* explore */
+                "YOU ENTER THE RUINS.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* ignore */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* share_food */
         TRAVEL_EVENT_CHOICE,
@@ -922,20 +1228,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "HUNGRY FAMILY BEGS.", /* text */
-        "BLESSINGS SHARED.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "SHARE", /* opt1 label */
-        "REFUSE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        6, 0, /* opt gold */
-        -4, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "SHARE", "REFUSE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "BLESSINGS SHARED.", /* text */
+                255, /* battle or 255 */
+                6, /* gold */
+                -4, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* skirmish_bats */
         TRAVEL_EVENT_BATTLE,
@@ -947,19 +1265,12 @@ const TravelEvent g_travel_events[] = {
         3, /* victory_provisions */
         12, /* late_enemy_hp */
         "BAT ATTACKS!", /* text */
-        "", /* text2 (unused) */
-        "", /* text3 (unused) */
-        "", /* opt1 (unused) */
-        "", /* opt2 (unused) */
-        255, 255, /* opt battles (none) */
-        0, 0, /* opt risk (unused) */
-        0, 0, /* opt gold */
-        0, 0, /* opt prov */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "", "" }, /* opt_label (unused) */
+        { 0, 0 }, /* opt_risk (unused) */
+        {
+            { "", 255, 0, 0, 0, 0, 0, 0, 0 },
+            { "", 255, 0, 0, 0, 0, 0, 0, 0 },
+        },
     },
     { /* skirmish_spiders */
         TRAVEL_EVENT_BATTLE,
@@ -971,19 +1282,12 @@ const TravelEvent g_travel_events[] = {
         3, /* victory_provisions */
         18, /* late_enemy_hp */
         "SPIDER ATTACKS!", /* text */
-        "", /* text2 (unused) */
-        "", /* text3 (unused) */
-        "", /* opt1 (unused) */
-        "", /* opt2 (unused) */
-        255, 255, /* opt battles (none) */
-        0, 0, /* opt risk (unused) */
-        0, 0, /* opt gold */
-        0, 0, /* opt prov */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "", "" }, /* opt_label (unused) */
+        { 0, 0 }, /* opt_risk (unused) */
+        {
+            { "", 255, 0, 0, 0, 0, 0, 0, 0 },
+            { "", 255, 0, 0, 0, 0, 0, 0, 0 },
+        },
     },
     { /* slime_letter */
         TRAVEL_EVENT_CHOICE,
@@ -995,20 +1299,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "A DROPPED LETTER.", /* text */
-        "LORD OF SLIMES...", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "READ", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "READ", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "LORD OF SLIMES...", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* slime_tree */
         TRAVEL_EVENT_CHOICE,
@@ -1020,20 +1336,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SLIME COVERS A TREE.", /* text */
-        "VALUABLE GOO.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "SCRAPE", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        4, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "SCRAPE", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "VALUABLE GOO.", /* text */
+                255, /* battle or 255 */
+                4, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* slime_trio */
         TRAVEL_EVENT_BATTLE,
@@ -1045,19 +1373,12 @@ const TravelEvent g_travel_events[] = {
         3, /* victory_provisions */
         20, /* late_enemy_hp */
         "SLIMES ATTACK!", /* text */
-        "", /* text2 (unused) */
-        "", /* text3 (unused) */
-        "", /* opt1 (unused) */
-        "", /* opt2 (unused) */
-        255, 255, /* opt battles (none) */
-        0, 0, /* opt risk (unused) */
-        0, 0, /* opt gold */
-        0, 0, /* opt prov */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "", "" }, /* opt_label (unused) */
+        { 0, 0 }, /* opt_risk (unused) */
+        {
+            { "", 255, 0, 0, 0, 0, 0, 0, 0 },
+            { "", 255, 0, 0, 0, 0, 0, 0, 0 },
+        },
     },
     { /* spoiled_food */
         TRAVEL_EVENT_CHOICE,
@@ -1069,20 +1390,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "PROVISIONS SPOILED.", /* text */
-        "CLEAN PACK.", /* opt1 result */
-        "BAD IDEA.", /* opt2 result */
-        "TOSS IT", /* opt1 label */
-        "RISK IT", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        -3, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 4, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "TOSS IT", "RISK IT" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "CLEAN PACK.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                -3, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "BAD IDEA.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                4, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* storm_shelter */
         TRAVEL_EVENT_CHOICE,
@@ -1094,20 +1427,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "STORM IS COMING.", /* text */
-        "WAIT IT OUT.", /* opt1 result */
-        "BATTERED ON.", /* opt2 result */
-        "SHELTER", /* opt1 label */
-        "PUSH ON", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 5, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        1, 0, /* opt days */
+        { "SHELTER", "PUSH ON" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "WAIT IT OUT.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                1, /* days */
+            },
+            { /* opt2 ok */
+                "BATTERED ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                5, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* stranded_merchant */
         TRAVEL_EVENT_CHOICE,
@@ -1119,20 +1464,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "MERCHANT NEEDS PROV.", /* text */
-        "HE PAYS IN GOLD.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "SHARE", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        12, 0, /* opt gold */
-        -2, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "SHARE", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "HE PAYS IN GOLD.", /* text */
+                255, /* battle or 255 */
+                12, /* gold */
+                -2, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* strange_animals */
         TRAVEL_EVENT_CHOICE,
@@ -1144,20 +1501,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "ANIMALS ACT ODDLY.", /* text */
-        "BERRY TRAIL.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "FOLLOW", /* opt1 label */
-        "AVOID", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        2, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "FOLLOW", "AVOID" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "BERRY TRAIL.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                2, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* strange_fog */
         TRAVEL_EVENT_CHOICE,
@@ -1169,20 +1538,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "FOG CLOSES IN.", /* text */
-        "FOG LIFTS.", /* opt1 result */
-        "LOST TIME.", /* opt2 result */
-        "WAIT", /* opt1 label */
-        "PUSH ON", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 2, /* opt hurt */
-        0, 1, /* opt delay */
-        0, 0, /* opt save */
-        1, 0, /* opt days */
+        { "WAIT", "PUSH ON" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "FOG LIFTS.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                1, /* days */
+            },
+            { /* opt2 ok */
+                "LOST TIME.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                2, /* hurt */
+                1, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* strange_light */
         TRAVEL_EVENT_CHOICE,
@@ -1194,20 +1575,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "LIGHT ON HORIZON.", /* text */
-        "COLD FIRE CACHE.", /* opt1 result */
-        "EARLY REST.", /* opt2 result */
-        "LOOK", /* opt1 label */
-        "CAMP", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        5, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 3, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 1, /* opt days */
+        { "LOOK", "CAMP" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "COLD FIRE CACHE.", /* text */
+                255, /* battle or 255 */
+                5, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "EARLY REST.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                3, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                1, /* days */
+            },
+        },
     },
     { /* strange_noises */
         TRAVEL_EVENT_CHOICE,
@@ -1219,20 +1612,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "NOISES IN THE DARK.", /* text */
-        "DRAW WEAPONS!", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "CHECK", /* opt1 label */
-        "IGNORE", /* opt2 label */
-        29, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "CHECK", "IGNORE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "DRAW WEAPONS!", /* text */
+                29, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* supply_cache */
         TRAVEL_EVENT_CHOICE,
@@ -1244,20 +1649,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "BURIED CACHE HERE.", /* text */
-        "JACKPOT.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "DIG", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        6, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        1, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "DIG", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "JACKPOT.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                6, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                1, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* supply_merchant */
         TRAVEL_EVENT_CHOICE,
@@ -1269,20 +1686,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "MERCHANT HAS GOODS.", /* text */
-        "STOCKED UP.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "BUY", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        -6, 0, /* opt gold */
-        5, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "BUY", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "STOCKED UP.", /* text */
+                255, /* battle or 255 */
+                -6, /* gold */
+                5, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* trade_food_parts */
         TRAVEL_EVENT_CHOICE,
@@ -1294,20 +1723,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SWAP PROV 4 SCRAP?", /* text */
-        "FAIR TRADE.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "TRADE", /* opt1 label */
-        "DECLINE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        8, 0, /* opt gold */
-        -3, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "TRADE", "DECLINE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "FAIR TRADE.", /* text */
+                255, /* battle or 255 */
+                8, /* gold */
+                -3, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* traveler_help */
         TRAVEL_EVENT_CHOICE,
@@ -1319,20 +1760,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "TRAVELER NEEDS HELP.", /* text */
-        "YOU SHARE SUPPLIES.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "HELP", /* opt1 label */
-        "IGNORE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        15, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        1, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "HELP", "IGNORE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "YOU SHARE SUPPLIES.", /* text */
+                255, /* battle or 255 */
+                15, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                1, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* watched */
         TRAVEL_EVENT_CHOICE,
@@ -1344,20 +1797,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "EYES ON THE RIDGE.", /* text */
-        "GONE LIKE SMOKE.", /* opt1 result */
-        "QUICKEN PACE.", /* opt2 result */
-        "CALL OUT", /* opt1 label */
-        "HURRY", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 1, /* opt save */
-        0, 0, /* opt days */
+        { "CALL OUT", "HURRY" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "GONE LIKE SMOKE.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "QUICKEN PACE.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                1, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* water_source */
         TRAVEL_EVENT_CHOICE,
@@ -1369,20 +1834,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "PROVISIONS FOUND.", /* text */
-        "PACKED AWAY.", /* opt1 result */
-        "SKINS BULGING.", /* opt2 result */
-        "TAKE", /* opt1 label */
-        "FILL UP", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        2, 6, /* opt provisions */
-        2, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "TAKE", "FILL UP" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "PACKED AWAY.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                2, /* provisions */
+                2, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "SKINS BULGING.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                6, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* waystone */
         TRAVEL_EVENT_CHOICE,
@@ -1394,20 +1871,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "WAYSTONE FLICKERS.", /* text */
-        "WARMTH SPREADS.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "TOUCH", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        3, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "TOUCH", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "WARMTH SPREADS.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                3, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* weak_beast */
         TRAVEL_EVENT_BATTLE,
@@ -1419,19 +1908,12 @@ const TravelEvent g_travel_events[] = {
         3, /* victory_provisions */
         10, /* late_enemy_hp */
         "WEAK BEAST!", /* text */
-        "", /* text2 (unused) */
-        "", /* text3 (unused) */
-        "", /* opt1 (unused) */
-        "", /* opt2 (unused) */
-        255, 255, /* opt battles (none) */
-        0, 0, /* opt risk (unused) */
-        0, 0, /* opt gold */
-        0, 0, /* opt prov */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "", "" }, /* opt_label (unused) */
+        { 0, 0 }, /* opt_risk (unused) */
+        {
+            { "", 255, 0, 0, 0, 0, 0, 0, 0 },
+            { "", 255, 0, 0, 0, 0, 0, 0, 0 },
+        },
     },
     { /* wild_berries */
         TRAVEL_EVENT_CHOICE,
@@ -1443,20 +1925,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "BERRY BUSHES GROW.", /* text */
-        "SWEET HAUL.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "PICK", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        3, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "PICK", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "SWEET HAUL.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                3, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* wounded_adventurer */
         TRAVEL_EVENT_CHOICE,
@@ -1468,20 +1962,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "HURT FIGHTER ASKS.", /* text */
-        "HE SHARES LOOT.", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "AID", /* opt1 label */
-        "LEAVE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        10, 0, /* opt gold */
-        -2, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "AID", "LEAVE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "HE SHARES LOOT.", /* text */
+                255, /* battle or 255 */
+                10, /* gold */
+                -2, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* wounded_monster */
         TRAVEL_EVENT_CHOICE,
@@ -1493,20 +1999,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "HURT BEAST SNARLS.", /* text */
-        "DRAW WEAPONS!", /* opt1 result */
-        "WIDE BERTH.", /* opt2 result */
-        "FINISH", /* opt1 label */
-        "AVOID", /* opt2 label */
-        47, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        0, 1, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "FINISH", "AVOID" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "DRAW WEAPONS!", /* text */
+                47, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "WIDE BERTH.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                1, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
     { /* wrong_sign */
         TRAVEL_EVENT_CHOICE,
@@ -1518,20 +2036,32 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SIGN LOOKS WRONG.", /* text */
-        "WRONG WAY!", /* opt1 result */
-        "YOU WALK ON.", /* opt2 result */
-        "FOLLOW", /* opt1 label */
-        "IGNORE", /* opt2 label */
-        255, /* opt1 battle event or 255 */
-        255, /* opt2 battle event or 255 */
-        128, 128, /* opt risk (50/50 pre-scaled) */
-        0, 0, /* opt gold */
-        0, 0, /* opt provisions */
-        0, 0, /* opt heal */
-        0, 0, /* opt hurt */
-        2, 0, /* opt delay */
-        0, 0, /* opt save */
-        0, 0, /* opt days */
+        { "FOLLOW", "IGNORE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "WRONG WAY!", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                2, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "YOU WALK ON.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+        },
     },
 };
 
@@ -1539,1134 +2069,1134 @@ const uint8_t g_travel_event_count = 52;
 
 /* Fail branches: same order as g_travel_events. */
 const TravelEventFail g_travel_event_fails[] = {
-    { /* abandoned_camp */
+    { { /* abandoned_camp */
         { /* opt1 fail */
             "PICKED CLEAN.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            1, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            1, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* abandoned_village */
+    } },
+    { { /* abandoned_village */
         { /* opt1 fail */
             "CAVED-IN CELLAR.", /* text */
-            255, /* fail battle or 255 */
-            2, /* fail gold */
-            1, /* fail provisions */
-            0, /* fail heal */
-            1, /* fail hurt */
-            1, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            2, /* gold */
+            1, /* provisions */
+            0, /* heal */
+            1, /* hurt */
+            1, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* ambush_slimes */
+    } },
+    { { /* ambush_slimes */
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
-    },
-    { /* battle_signs */
+    } },
+    { { /* battle_signs */
         { /* opt1 fail */
             "FALSE BOTTOM.", /* text */
-            255, /* fail battle or 255 */
-            2, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            2, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "TWISTED ANKLE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            2, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            2, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* convergence_talk */
+    } },
+    { { /* convergence_talk */
         { /* opt1 fail */
             "TALL TALES.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            1, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            1, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* cook_meal */
+    } },
+    { { /* cook_meal */
         { /* opt1 fail */
             "GRISTLY STEW.", /* text */
-            255, /* fail battle or 255 */
-            -5, /* fail gold */
-            0, /* fail provisions */
-            2, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            -5, /* gold */
+            0, /* provisions */
+            2, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* dangerous_shortcut */
+    } },
+    { { /* dangerous_shortcut */
         { /* opt1 fail */
             "THORN HELL.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            8, /* fail hurt */
-            0, /* fail delay */
-            1, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            8, /* hurt */
+            0, /* delay */
+            1, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "SAFE AND SLOW.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* depot_parts */
+    } },
+    { { /* depot_parts */
         { /* opt1 fail */
             "RUSTED JUNK.", /* text */
-            255, /* fail battle or 255 */
-            3, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            3, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* distress_signal */
+    } },
+    { { /* distress_signal */
         { /* opt1 fail */
             "FALSE ALARM.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            1, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            1, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU HESITATE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* former_enemy */
+    } },
+    { { /* former_enemy */
         { /* opt1 fail */
             "OLD GRUDGES.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            3, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            3, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* help_settlement */
+    } },
+    { { /* help_settlement */
         { /* opt1 fail */
             "POOR HARVEST.", /* text */
-            255, /* fail battle or 255 */
-            4, /* fail gold */
-            2, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            2, /* fail days */
+            255, /* battle or 255 */
+            4, /* gold */
+            2, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            2, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* join_journey */
+    } },
+    { { /* join_journey */
         { /* opt1 fail */
             "HE SNORES.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            2, /* fail heal */
-            0, /* fail hurt */
-            1, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            2, /* heal */
+            0, /* hurt */
+            1, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* landslide */
+    } },
+    { { /* landslide */
         { /* opt1 fail */
             "FALLING ROCKS.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            7, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            7, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "LONG WAY.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            3, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            3, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* lost_child */
+    } },
+    { { /* lost_child */
         { /* opt1 fail */
             "WRONG TURNS.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            2, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            2, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* night_stalker */
+    } },
+    { { /* night_stalker */
         { /* opt1 fail */
             "NO SLEEP.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            2, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            1, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            2, /* hurt */
+            0, /* delay */
+            0, /* save */
+            1, /* days */
         },
         { /* opt2 fail */
             "NEST OF TICKS.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            8, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            8, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* occupied_camp */
+    } },
+    { { /* occupied_camp */
         { /* opt1 fail */
             "THEY WERE READY.", /* text */
-            28, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            2, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            28, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            2, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "TWIG SNAPS.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* old_shrine */
+    } },
+    { { /* old_shrine */
         { /* opt1 fail */
             "RESTLESS DREAMS.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            2, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            1, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            2, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            1, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* pack_breaks */
+    } },
+    { { /* pack_breaks */
         { /* opt1 fail */
             "STILL LEAKS.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            -1, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            1, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            -1, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            1, /* days */
         },
         { /* opt2 fail */
             "LOST MORE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            -6, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            -6, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* passage_guard */
+    } },
+    { { /* passage_guard */
         { /* opt1 fail */
             "FROM BEHIND!", /* text */
-            29, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            3, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            29, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            3, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "RAVINE MAZE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            3, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            3, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* pilgrims */
+    } },
+    { { /* pilgrims */
         { /* opt1 fail */
             "LONG PRAYERS.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            2, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            2, /* days */
         },
         { /* opt2 fail */
             "TRAMPLED.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            5, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            5, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* powerful_enemy */
+    } },
+    { { /* powerful_enemy */
         { /* opt1 fail */
             "THEIR BIG ONE.", /* text */
-            32, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            5, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            32, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            5, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "CUT OFF.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            2, /* fail hurt */
-            3, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            2, /* hurt */
+            3, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* protect_caravan */
+    } },
+    { { /* protect_caravan */
         { /* opt1 fail */
             "AMBUSH ON ROAD.", /* text */
-            32, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            3, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            32, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            3, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* repair_cart */
+    } },
+    { { /* repair_cart */
         { /* opt1 fail */
             "AXLE CRACKS.", /* text */
-            255, /* fail battle or 255 */
-            7, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            3, /* fail days */
+            255, /* battle or 255 */
+            7, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            3, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* river_crossing */
+    } },
+    { { /* river_crossing */
         { /* opt1 fail */
             "SWEPT DOWNSTREAM.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            5, /* fail hurt */
-            1, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            5, /* hurt */
+            1, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "TOLL DOUBLED.", /* text */
-            255, /* fail battle or 255 */
-            -8, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            -8, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* route_info */
+    } },
+    { { /* route_info */
         { /* opt1 fail */
             "BAD RUMORS.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            1, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            1, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* ruined_monument */
+    } },
+    { { /* ruined_monument */
         { /* opt1 fail */
             "ERODED SCRIPT.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* ruins_sight */
+    } },
+    { { /* ruins_sight */
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
-    },
-    { /* share_food */
+    } },
+    { { /* share_food */
         { /* opt1 fail */
             "NOTHING TO GIVE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            -4, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            -4, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* skirmish_bats */
+    } },
+    { { /* skirmish_bats */
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
-    },
-    { /* skirmish_spiders */
+    } },
+    { { /* skirmish_spiders */
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
-    },
-    { /* slime_letter */
+    } },
+    { { /* slime_letter */
         { /* opt1 fail */
             "INK BLURRED.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* slime_tree */
+    } },
+    { { /* slime_tree */
         { /* opt1 fail */
             "STICKY MESS.", /* text */
-            255, /* fail battle or 255 */
-            1, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            1, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* slime_trio */
+    } },
+    { { /* slime_trio */
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
-    },
-    { /* spoiled_food */
+    } },
+    { { /* spoiled_food */
         { /* opt1 fail */
             "SPOILED THE REST.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            -5, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            -5, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "VIOLENTLY ILL.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            7, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            1, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            7, /* hurt */
+            0, /* delay */
+            0, /* save */
+            1, /* days */
         },
-    },
-    { /* storm_shelter */
+    } },
+    { { /* storm_shelter */
         { /* opt1 fail */
             "LEAKY CAVE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            2, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            1, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            2, /* hurt */
+            0, /* delay */
+            0, /* save */
+            1, /* days */
         },
         { /* opt2 fail */
             "STRUCK BY HAIL.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            8, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            8, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* stranded_merchant */
+    } },
+    { { /* stranded_merchant */
         { /* opt1 fail */
             "EMPTY PURSE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            -2, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            -2, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* strange_animals */
+    } },
+    { { /* strange_animals */
         { /* opt1 fail */
             "INTO A BOG.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            2, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            2, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* strange_fog */
+    } },
+    { { /* strange_fog */
         { /* opt1 fail */
             "FOG LINGERS.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            2, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            2, /* days */
         },
         { /* opt2 fail */
             "CLIFF EDGE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            4, /* fail hurt */
-            2, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            4, /* hurt */
+            2, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* strange_light */
+    } },
+    { { /* strange_light */
         { /* opt1 fail */
             "WILL-O-WISP.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            3, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            3, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "RESTLESS NIGHT.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            1, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            1, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            1, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            1, /* days */
         },
-    },
-    { /* strange_noises */
+    } },
+    { { /* strange_noises */
         { /* opt1 fail */
             "THEY HEARD YOU.", /* text */
-            29, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            2, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            29, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            2, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* supply_cache */
+    } },
+    { { /* supply_cache */
         { /* opt1 fail */
             "EMPTY HOLE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            1, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            1, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* supply_merchant */
+    } },
+    { { /* supply_merchant */
         { /* opt1 fail */
             "SHORT WEIGHT.", /* text */
-            255, /* fail battle or 255 */
-            -6, /* fail gold */
-            1, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            -6, /* gold */
+            1, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* trade_food_parts */
+    } },
+    { { /* trade_food_parts */
         { /* opt1 fail */
             "BAD DEAL.", /* text */
-            255, /* fail battle or 255 */
-            4, /* fail gold */
-            -3, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            4, /* gold */
+            -3, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* traveler_help */
+    } },
+    { { /* traveler_help */
         { /* opt1 fail */
             "EMPTY PURSE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            1, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            1, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* watched */
+    } },
+    { { /* watched */
         { /* opt1 fail */
             "IT WAVES BACK.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "DEAD END.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            1, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            1, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* water_source */
+    } },
+    { { /* water_source */
         { /* opt1 fail */
             "STALE PACK.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            2, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            2, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "LEAKY SKIN.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            3, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            3, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* waystone */
+    } },
+    { { /* waystone */
         { /* opt1 fail */
             "COLD STONE.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* weak_beast */
+    } },
+    { { /* weak_beast */
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
         { "", 255, 0, 0, 0, 0, 0, 0, 0 },
-    },
-    { /* wild_berries */
+    } },
+    { { /* wild_berries */
         { /* opt1 fail */
             "SOUR BATCH.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            1, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            1, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* wounded_adventurer */
+    } },
+    { { /* wounded_adventurer */
         { /* opt1 fail */
             "HE DIES SMILING.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            -2, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            -2, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* wounded_monster */
+    } },
+    { { /* wounded_monster */
         { /* opt1 fail */
             "IT LASHES OUT.", /* text */
-            47, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            2, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            47, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            2, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "IT FOLLOWS.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            2, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            2, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
-    { /* wrong_sign */
+    } },
+    { { /* wrong_sign */
         { /* opt1 fail */
             "REALLY WRONG.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            4, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            4, /* delay */
+            0, /* save */
+            0, /* days */
         },
         { /* opt2 fail */
             "YOU WALK ON.", /* text */
-            255, /* fail battle or 255 */
-            0, /* fail gold */
-            0, /* fail provisions */
-            0, /* fail heal */
-            0, /* fail hurt */
-            0, /* fail delay */
-            0, /* fail save */
-            0, /* fail days */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            0, /* days */
         },
-    },
+    } },
 };
 
 const uint8_t g_travel_event_fail_count = 52;
@@ -2776,21 +3306,20 @@ static int8_t wx_clamp(int16_t v, int16_t lo, int16_t hi)
     return (int8_t)v;
 }
 
+static void wx_apply_outcome(TravelOutcome *o, const TravelWxMod *m)
+{
+    o->hurt = wx_clamp((int16_t)(o->hurt + m->hurt), 0, 30);
+    if (o->battle == 0xFF) {
+        o->delay = wx_clamp((int16_t)(o->delay + m->delay), 0, 10);
+        o->save = wx_clamp((int16_t)(o->save + m->save), 0, 10);
+        o->days = wx_clamp((int16_t)(o->days + m->days), 0, 10);
+        o->prov = wx_clamp((int16_t)(o->prov + m->prov), -30, 30);
+    }
+}
+
 void travel_wx_apply_banked(void)
 {
     uint8_t i;
-    uint8_t battle;
-    uint8_t fbattle;
-    int8_t *hurt;
-    int8_t *delay;
-    int8_t *save;
-    int8_t *days;
-    int8_t *prov;
-    int8_t *fhurt;
-    int8_t *fdelay;
-    int8_t *fsave;
-    int8_t *fdays;
-    int8_t *fprov;
     const TravelWxMod *m;
     if (g_travel_weather == TRAVEL_WEATHER_NONE) return;
     if (s_event.kind != TRAVEL_EVENT_CHOICE) return;
@@ -2799,47 +3328,11 @@ void travel_wx_apply_banked(void)
         if (m->event != g_travel_event) continue;
         if (m->weather != g_travel_weather) continue;
         if (m->option == 0) {
-            hurt = &s_event.opt1_hurt;
-            delay = &s_event.opt1_delay;
-            save = &s_event.opt1_save;
-            days = &s_event.opt1_days;
-            prov = &s_event.opt1_prov;
-            battle = s_event.opt1_battle;
-            fhurt = &s_event_fail.opt1.hurt;
-            fdelay = &s_event_fail.opt1.delay;
-            fsave = &s_event_fail.opt1.save;
-            fdays = &s_event_fail.opt1.days;
-            fprov = &s_event_fail.opt1.prov;
-            fbattle = s_event_fail.opt1.battle;
+            wx_apply_outcome(&s_event.opt_ok[0], m);
+            wx_apply_outcome(&s_event_fail.opt[0], m);
         } else if (m->option == 1) {
-            hurt = &s_event.opt2_hurt;
-            delay = &s_event.opt2_delay;
-            save = &s_event.opt2_save;
-            days = &s_event.opt2_days;
-            prov = &s_event.opt2_prov;
-            battle = s_event.opt2_battle;
-            fhurt = &s_event_fail.opt2.hurt;
-            fdelay = &s_event_fail.opt2.delay;
-            fsave = &s_event_fail.opt2.save;
-            fdays = &s_event_fail.opt2.days;
-            fprov = &s_event_fail.opt2.prov;
-            fbattle = s_event_fail.opt2.battle;
-        } else {
-            continue;
-        }
-        *hurt = wx_clamp((int16_t)(*hurt + m->hurt), 0, 30);
-        *fhurt = wx_clamp((int16_t)(*fhurt + m->hurt), 0, 30);
-        if (battle == 0xFF) {
-            *delay = wx_clamp((int16_t)(*delay + m->delay), 0, 10);
-            *save = wx_clamp((int16_t)(*save + m->save), 0, 10);
-            *days = wx_clamp((int16_t)(*days + m->days), 0, 10);
-            *prov = wx_clamp((int16_t)(*prov + m->prov), -30, 30);
-        }
-        if (fbattle == 0xFF) {
-            *fdelay = wx_clamp((int16_t)(*fdelay + m->delay), 0, 10);
-            *fsave = wx_clamp((int16_t)(*fsave + m->save), 0, 10);
-            *fdays = wx_clamp((int16_t)(*fdays + m->days), 0, 10);
-            *fprov = wx_clamp((int16_t)(*fprov + m->prov), -30, 30);
+            wx_apply_outcome(&s_event.opt_ok[1], m);
+            wx_apply_outcome(&s_event_fail.opt[1], m);
         }
     }
 }

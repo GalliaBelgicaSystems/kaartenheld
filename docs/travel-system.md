@@ -653,7 +653,7 @@ is allowed — the fixed-bank wrapper never rolls (AGENTS.md §52.18).
 
 ## Road markers (implemented)
 
-Journeys pin 3–6 random events to visible white step dots on the row-5
+Journeys pin 4–6 random events to visible white step dots on the row-5
 track (distinct cols 4–15, rolled at journey start from the journey RNG
 stream, so scenario seeds pin the layout). Each dot holds one weighted
 pool event. The hero marker anchors at the next dot (display clamps to
