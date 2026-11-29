@@ -68,6 +68,27 @@
 #define TRAVEL_MSG_LOST 8
 #define TRAVEL_MSG_HUNT_HURT 9
 #define TRAVEL_MSG_REST_SLOW 10
+#define TRAVEL_MSG_FAINTED 11
+
+/* Faint (the road never kills: 0 provisions for 2 turns, or HP
+ * hitting zero from any road cause, faints instead of a game over).
+ * One travel-stream byte picks the outcome: <13 safe and sound at
+ * the destination (5.1%), <128 robbed of cards at the destination in
+ * bad shape (44.9%), <218 back at the origin in bad shape (35.2%),
+ * else captured by kobolds at full health with all cards (14.8%).
+ * Battle defeat while travelling always captures (never game over). */
+#define TRAVEL_FAINT_SAFE_ROLL 13u
+#define TRAVEL_FAINT_ROBBED_ROLL 128u
+#define TRAVEL_FAINT_ORIGIN_ROLL 218u
+#define TRAVEL_FAINT_BAD_HP 5u
+#define TRAVEL_FAINT_ROB_COUNT 3u
+
+/* Pending faint outcome (g_travel_faint, NONE when no faint waits). */
+#define TRAVEL_FAINT_NONE 0xFF
+#define TRAVEL_FAINT_SAFE 0
+#define TRAVEL_FAINT_ROBBED 1
+#define TRAVEL_FAINT_ORIGIN 2
+#define TRAVEL_FAINT_CAPTURE 3
 
 /* Outcome codes returned by travel_resolve_help_banked() in g_bk_byte_a. */
 #define TRAVEL_RES_MSG 0
@@ -219,7 +240,11 @@ extern uint8_t g_travel_seen;    /* an event rolled this journey (guarantee) */
 extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=unlooted, 2=already looted) */
 extern uint8_t g_travel_amount;  /* camp result size (provisions/heal/steps saved) */
 extern uint8_t g_travel_extra;   /* camp detour size (extra steps added) */
-extern uint8_t g_travel_noprov;  /* consecutive starving days (no provisions) */
+extern uint8_t g_travel_noprov;  /* consecutive zero-provision days (faint at 2) */
+extern uint8_t g_travel_faint;   /* pending faint outcome (TRAVEL_FAINT_* or NONE) */
+extern uint8_t g_travel_origin_scene; /* journey start (faints may send you back) */
+extern uint8_t g_travel_origin_x;
+extern uint8_t g_travel_origin_y;
 extern uint16_t g_travel_rng;    /* camp-action RNG stream (banked bodies) */
 extern uint8_t g_travel_failed;  /* last choice failed its risk roll */
 /* Random white checkpoints (travel-tileset.csv "step marker"):

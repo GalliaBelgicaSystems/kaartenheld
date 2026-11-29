@@ -122,9 +122,16 @@ bool game_travel_active(void);
 void travel_on_victory(void);
 void travel_resume_from_ruins(struct Game *g);
 bool game_travel_in_ruins(void);
-/* Drop the whole journey state (terminal game over / load / new game). */
+/* Faint (the road never kills): 2 turns at zero provisions, or HP
+ * hitting zero from any road cause, rolls the 5/45/35/15 outcome
+ * (safe/robbed at the destination, back at the origin in bad shape,
+ * or captured by kobolds).  travel_capture also serves road-battle
+ * defeat (always captured, never a game over). */
+void travel_do_faint(struct Game *g);
+void travel_capture(struct Game *g);
+/* Drop the whole journey state (cancel / load / new game / faint). */
 void travel_abandon(struct Game *g);
-/* True when the hero's HP hit zero (starvation or the day's toll). */
+/* True when the hero's HP hit zero (road hurt or the day's toll). */
 bool travel_hero_dead(const struct Game *g);
 #endif
 void game_events_register(void);

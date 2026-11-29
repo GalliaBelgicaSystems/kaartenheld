@@ -10,6 +10,7 @@
 #include "input.h"
 #include "rng.h"
 #include "rpg/currency.h"
+#include "rpg/deck.h"
 #include "rpg/state.h"
 #include "game_ids.h"
 
@@ -30,6 +31,10 @@ uint8_t g_travel_in_ruins;
 uint8_t g_travel_amount;
 uint8_t g_travel_extra;
 uint8_t g_travel_noprov;
+uint8_t g_travel_faint;
+uint8_t g_travel_origin_scene;
+uint8_t g_travel_origin_x;
+uint8_t g_travel_origin_y;
 uint16_t g_travel_rng;
 uint8_t g_travel_failed;
 uint8_t g_travel_weather;
@@ -52,6 +57,7 @@ TravelEvent s_event;
 TravelEventFail s_event_fail;
 
 static void travel_arrive(Game *g);
+static void travel_return_origin(Game *g);
 void travel_abandon(Game *g);
 static void travel_clear_state(void);
 static void travel_marker_done(void);
@@ -129,6 +135,11 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     g_travel_method = method;
     g_travel_choice = 0;
     g_travel_supply = 0;
+    /* Faints may send the hero back here (origin return / capture
+     * escape), so pin the start before the counters reset. */
+    g_travel_origin_scene = g->state.scene.scene_id;
+    g_travel_origin_x = g->state.scene.player_x;
+    g_travel_origin_y = g->state.scene.player_y;
     travel_clear_state();
     if (m->steps == 0) {
         travel_arrive(g);
@@ -280,7 +291,7 @@ static void travel_arrive(Game *g)
     audio_play_music(def ? def->music : MUSIC_OVERWORLD);
 }
 
-/* Drop the whole journey (arrival / cancel / terminal game over / load). */
+/* Drop the whole journey (arrival / cancel / load / faint outcome). */
 void travel_abandon(Game *g)
 {
     (void)g;
@@ -290,18 +301,141 @@ void travel_abandon(Game *g)
     travel_clear_state();
 }
 
+/* Set hero HP in both canonical and engine copies (capped at max). */
+static void travel_set_hp(Game *g, uint8_t hp)
+{
+    uint8_t max_hp;
+    if (!g) return;
+    max_hp = g->state.party.members[0].max_hp;
+    if (hp > max_hp) hp = max_hp;
+    g->state.party.members[0].hp = hp;
+    g->world.player.hp = hp;
+}
+
+/* Faint outcome: back at the starting point in bad shape (HP and
+ * cards were staged by travel_do_faint; the journey ends here). */
+static void travel_return_origin(Game *g)
+{
+    const SceneDefinition *def;
+    uint8_t scene;
+    uint8_t x;
+    uint8_t y;
+    if (!g) return;
+    scene = g_travel_origin_scene;
+    x = g_travel_origin_x;
+    y = g_travel_origin_y;
+    travel_abandon(g);
+    scene_load(g, scene, x, y);
+    screen_change(g, SCREEN_OVERWORLD);
+    def = scene_definition_for_map(g->world.map_id);
+    audio_play_music(def ? def->music : MUSIC_OVERWORLD);
+}
+
+/* Captured by kobolds: full health, all cards kept, wake in the camp
+ * (escape south to the field).  Battle defeat while travelling lands
+ * here too -- never a game over on the road. */
+void travel_capture(Game *g)
+{
+    const SceneDefinition *def;
+    if (!g) return;
+    travel_set_hp(g, g->state.party.members[0].max_hp);
+    travel_abandon(g);
+    scene_spawn(MAP_ACT2_KOBOLD_CAMP);
+    scene_load(g, SCENE_ACT2_KOBOLD_CAMP, g_bk_byte_b, g_bk_byte_c);
+    screen_change(g, SCREEN_OVERWORLD);
+    def = scene_definition_for_map(g->world.map_id);
+    audio_play_music(def ? def->music : MUSIC_DESOLATE);
+}
+
 bool travel_hero_dead(const Game *g)
 {
     return g->state.party.members[0].hp == 0;
 }
 
-/* Cold hard game over: abandon the journey and land on SCREEN_GAME_OVER. */
-static void travel_game_over(Game *g)
+/* Rob a few cards: up to TRAVEL_FAINT_ROB_COUNT random deck copies
+ * leave the deck and the collection (never below DECK_MIN_CARDS). */
+static void travel_rob_cards(Game *g)
 {
-    travel_abandon(g);
-    g->game_over_choice = 0;
-    audio_play_music(MUSIC_NONE);
-    screen_change(g, SCREEN_GAME_OVER);
+    uint8_t n;
+    uint8_t idx;
+    uint8_t mask;
+    uint8_t count;
+    CardId id;
+    if (!g) return;
+    for (n = 0; n < TRAVEL_FAINT_ROB_COUNT; n++) {
+        count = g->state.cards.deck.count;
+        if (count <= DECK_MIN_CARDS) break;
+        mask = 1;
+        while (mask < (uint8_t)(count - 1)) {
+            mask = (uint8_t)((mask << 1) | 1);
+        }
+        do {
+            idx = (uint8_t)((uint8_t)rng_next() & mask);
+        } while (idx >= count);
+        id = g->state.cards.deck.cards[idx];
+        if (!deck_remove_card(&g->state.cards, id)) break;
+        deck_collection_remove(&g->state.cards, id, 1);
+    }
+}
+
+/* The road never kills: faint instead of a game over.  Rolls the
+ * 5/45/35/15 outcome on one travel-stream byte, stages the HP/card
+ * result at once, and parks the scene move behind the message's [A]
+ * (travel_faint_apply). */
+void travel_do_faint(Game *g)
+{
+    uint8_t r;
+    if (!g) return;
+    r = (uint8_t)rng_next();
+    g_travel_noprov = 0;
+    if (r < TRAVEL_FAINT_SAFE_ROLL) {
+        g_travel_faint = TRAVEL_FAINT_SAFE;
+        travel_set_hp(g, g->state.party.members[0].max_hp);
+    } else if (r < TRAVEL_FAINT_ROBBED_ROLL) {
+        g_travel_faint = TRAVEL_FAINT_ROBBED;
+        travel_rob_cards(g);
+        travel_set_hp(g, TRAVEL_FAINT_BAD_HP);
+    } else if (r < TRAVEL_FAINT_ORIGIN_ROLL) {
+        g_travel_faint = TRAVEL_FAINT_ORIGIN;
+        travel_set_hp(g, TRAVEL_FAINT_BAD_HP);
+    } else {
+        g_travel_faint = TRAVEL_FAINT_CAPTURE;
+        travel_set_hp(g, g->state.party.members[0].max_hp);
+    }
+    travel_show_msg(g, TRAVEL_MSG_FAINTED, SFX_BACK);
+}
+
+/* Apply the parked faint outcome ([A] on the faint message): safe and
+ * robbed finish the journey at the destination, origin walks back to
+ * the start, capture wakes in the kobold camp (escape south). */
+static void travel_faint_apply(Game *g)
+{
+    uint8_t f;
+    if (!g) return;
+    f = g_travel_faint;
+    if (f == TRAVEL_FAINT_NONE) return;
+    g_travel_faint = TRAVEL_FAINT_NONE;
+    g_travel_msg = TRAVEL_MSG_NONE;
+    if (f == TRAVEL_FAINT_SAFE || f == TRAVEL_FAINT_ROBBED) {
+        travel_arrive(g);
+    } else if (f == TRAVEL_FAINT_ORIGIN) {
+        travel_return_origin(g);
+    } else {
+        travel_capture(g);
+    }
+}
+
+/* Any road death -- 2 turns at zero provisions, event hurt, camp
+ * mishap, victory-day toll -- faints.  True when a faint started
+ * (the caller must return without further processing). */
+static bool travel_check_faint(Game *g)
+{
+    if (!g) return false;
+    if (g_travel_noprov >= 2 || travel_hero_dead(g)) {
+        travel_do_faint(g);
+        return true;
+    }
+    return false;
 }
 
 /* Launch the staged ambush as a solo battle (post-Convergence uses late_hp). */
@@ -336,7 +470,8 @@ static void travel_resolve_help(Game *g)
     res = g_bk_byte_a;
     sfx = g_bk_byte_c;
     if (res == TRAVEL_RES_GAMEOVER) {
-        travel_game_over(g);
+        /* Road hurt / day tolls faint (never a game over). */
+        travel_do_faint(g);
         return;
     }
     if (res == TRAVEL_RES_ARRIVE) {
@@ -395,8 +530,7 @@ static void travel_do_camp(Game *g, uint8_t action)
     banked_call_run();
     res = g_bk_byte_b;
     sfx = g_bk_byte_c;
-    if (travel_hero_dead(g)) {
-        travel_game_over(g);
+    if (travel_check_faint(g)) {
         return;
     }
     if (res == TRAVEL_CAMP_RES_AMBUSH) {
@@ -514,8 +648,7 @@ static void travel_advance(Game *g)
     m = travel_method_ptr(g_travel_method);
     g_travel_left--;
     travel_burn(g, 1, 1);
-    if (travel_hero_dead(g)) {
-        travel_game_over(g);
+    if (travel_check_faint(g)) {
         return;
     }
     if (g_travel_left == 0) {
@@ -611,8 +744,7 @@ void travel_resume_from_ruins(Game *g)
     if (g_travel_in_ruins == 1 &&
         game_flag_is_set(&g->state, (FlagId)STORY_FLAG_ID_RUINS_CHEST)) {
         travel_burn(g, 1, 0);
-        if (travel_hero_dead(g)) {
-            travel_game_over(g);
+        if (travel_check_faint(g)) {
             return;
         }
     }
@@ -676,6 +808,10 @@ void travel_update(Game *g)
     }
     if (g_travel_msg != TRAVEL_MSG_NONE) {
         if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
+            if (g_travel_msg == TRAVEL_MSG_FAINTED) {
+                travel_faint_apply(g);
+                return;
+            }
             g_travel_event = TRAVEL_EVENT_NONE;
             g_travel_choice = 0;
             g_travel_failed = 0;

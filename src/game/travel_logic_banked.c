@@ -142,16 +142,12 @@ static void tb_add_steps(uint8_t delay)
     g_travel_left = (uint8_t)(g_travel_left + delay);
 }
 
-static void tb_starve(uint8_t noprov)
+static void tb_starve(uint8_t at_zero)
 {
-    /* Modulo-free "every Nth" cadence: count up, pay out on reaching
-     * the beat.  No floor: hunger can kill outright (cold game over). */
-    if (noprov) {
-        g_travel_noprov++;
-        if (g_travel_noprov >= s_route.starve_prov_every) {
-            g_travel_noprov = 0;
-            tb_apply_hp(0, (int8_t)s_route.starve_prov_hp);
-        }
+    /* No HP damage on the road: consecutive turns at zero provisions
+     * faint (fixed-side 5/45/35/15 roll), never a cold game over. */
+    if (at_zero) {
+        if (g_travel_noprov < 255) g_travel_noprov++;
     } else {
         g_travel_noprov = 0;
     }
@@ -181,7 +177,6 @@ static void tb_weather_roll(void)
 static void tb_burn_days(uint8_t n, uint8_t step_mode)
 {
     uint8_t i;
-    uint8_t hungry;
     int16_t day;
     int16_t prov;
     int16_t rate;
@@ -205,13 +200,12 @@ static void tb_burn_days(uint8_t n, uint8_t step_mode)
             rate = (int16_t)(rate + (int16_t)s_route.weather_prov[w]);
             if (rate < 0) rate = 0;
         }
-        hungry = (uint8_t)(prov < rate);
         if (prov > rate) {
             tb_set(VARIABLE_ID_PROVISIONS, (int16_t)(prov - rate));
         } else if (prov > 0) {
             tb_set(VARIABLE_ID_PROVISIONS, 0);
         }
-        tb_starve(hungry);
+        tb_starve((uint8_t)(tb_get(VARIABLE_ID_PROVISIONS) == 0));
         if (w != TRAVEL_WEATHER_NONE && g_travel_weather_left > 0) {
             g_travel_weather_left--;
         }
@@ -527,6 +521,7 @@ void travel_clear_state_banked(void)
     g_travel_event = TRAVEL_EVENT_NONE;
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_choice = 0;
+    g_travel_faint = TRAVEL_FAINT_NONE;
     g_travel_seen = 0;
     g_travel_in_ruins = 0;
     g_travel_amount = 0;

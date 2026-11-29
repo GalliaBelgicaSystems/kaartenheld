@@ -12,7 +12,8 @@ inside `nix develop` for PyBoy)
   ambush:  route pool forced to [ambush_slimes] @100% (rebuild ROM first)
   help:    route pool forced to [traveler_help] @100% (rebuild ROM first)
   ignore:  same tuning; ignore keeps the schedule
-  defeat:  lose on purpose: cold game over (no floor, no resume)
+  defeat:  lose on purpose: captured by kobolds (never a game over
+            on the road -- full HP, all cards, wake in the camp)
   flee:    fleeing is impossible on the road (B back-out bloups,
            the ambush continues; win it to resume the journey)
   days:    day burn, zero crossing, late-buffed slime (long route
@@ -66,6 +67,7 @@ SCENE_ACT2_FIELD = 24
 SCENE_ACT2_TOWN = 25
 SCENE_ACT2_RUINS = 26
 SCENE_ACT2_DESOLATE = 29
+SCENE_ACT2_KOBOLD_CAMP = 31
 
 
 class D:
@@ -568,13 +570,17 @@ def _force_starve_ambush(d):
 
 
 def test_defeat():
-    """Lose the ambush on purpose: empty turns until DEFEATED, then a
-    cold hard game over (no floor, no resume)."""
+    """Lose the ambush on purpose: empty turns until DEFEATED, then
+    capture by kobolds -- never a game over on the road. The hero
+    wakes in the kobold camp at full HP with all cards kept, the
+    journey abandoned, gold untouched."""
     d = D()
     try:
         boot_to_journey(d)
         select_foot(d)
         gold0 = d.gold()
+        deck0 = d.r.deck_count()
+        max_hp = d.r.hero()["max_hp"]
         _force_starve_ambush(d)
         d.poke_day(10)
         d.poke_php(3)  # quick deterministic defeat (2 hits)
@@ -593,15 +599,18 @@ def test_defeat():
                 d.tick(30)
         assert d.text_has("DEFEATED"), "enemy never won"
         d.press("a", settle=30)
-        assert d.wait_for(lambda: d.screen() == 3,
-                          ticks=600), "no GAME OVER after defeat (screen=%d)" \
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=600), "no camp after defeat (screen=%d)" \
             % d.screen()
-        assert d.wait_for(lambda: d.text_has("GAME OVER"), ticks=300), \
-            d.rows()
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ACT2_KOBOLD_CAMP, st
+        assert (st["player_x"], st["player_y"]) == (10, 7), st
+        assert d.r.hero()["hp"] == max_hp, d.r.hero()
+        assert d.r.deck_count() == deck0, (deck0, d.r.deck_count())
         assert d.gold() == gold0, "gold changed on defeat"
         assert d.pb.memory[d.r.sym.wram("g_travel_active")] == 0, \
-            "journey not abandoned on game over"
-        print("defeat OK: cold game over, journey abandoned, no gold")
+            "journey not abandoned on capture"
+        print("defeat OK: captured, full HP, cards kept, camp, no gold")
     finally:
         d.close()
 

@@ -727,6 +727,20 @@ static void tp_message_view(const TravelEvent *e)
     } else if (g_travel_msg == TRAVEL_MSG_REST_SLOW) {
         tp_text(0, 9, "EATEN BY MOSQUITOES", 20);
         tp_text(0, 11, "SLOWED TO NEXT STOP", 20);
+    } else if (g_travel_msg == TRAVEL_MSG_FAINTED) {
+        if (g_travel_faint == TRAVEL_FAINT_SAFE) {
+            tp_text(0, 9, "YOU FAINT...", 20);
+            tp_text(0, 11, "WOKE AT DEST. LUCKY!", 20);
+        } else if (g_travel_faint == TRAVEL_FAINT_ROBBED) {
+            tp_text(0, 9, "YOU FAINT...", 20);
+            tp_text(0, 11, "ROBBED! LOST CARDS.", 20);
+        } else if (g_travel_faint == TRAVEL_FAINT_ORIGIN) {
+            tp_text(0, 9, "YOU FAINT...", 20);
+            tp_text(0, 11, "DRAGGED BACK HOME.", 20);
+        } else {
+            tp_text(0, 9, "KOBOLDS TOOK YOU.", 20);
+            tp_text(0, 11, "ESCAPE THE CAMP!", 20);
+        }
     } else if (g_travel_msg == TRAVEL_MSG_STUDIED) {
         tp_text(0, 9, "YOU STUDY MAP.", 20);
         if (g_travel_amount == 0) {
