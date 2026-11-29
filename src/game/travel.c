@@ -352,29 +352,85 @@ bool travel_hero_dead(const Game *g)
     return g->state.party.members[0].hp == 0;
 }
 
-/* Rob a few cards: up to TRAVEL_FAINT_ROB_COUNT random deck copies
- * leave the deck and the collection (never below DECK_MIN_CARDS). */
+/* Robbery weight for one card: the weaker the card, the more likely
+ * the kobolds pocket it (power is the card's numerical value, 0..9:
+ * weight 10..1, so mythril is ten times safer than a free card).
+ * Unknown ids weigh 0 (never picked). */
+static uint8_t travel_card_value(CardId id)
+{
+    const CardDefinition *def;
+    uint8_t power;
+    if (id == CARD_NONE) return 0;
+    def = card_get_def(id);
+    if (!def) return 0;
+    power = def->power;
+    if (power >= 9) return 1;
+    return (uint8_t)(10 - power);
+}
+
+/* True when id was already robbed this faint (no double losses). */
+static bool travel_card_taken(const CardId *taken, uint8_t n, CardId id)
+{
+    uint8_t i;
+    for (i = 0; i < n; i++) {
+        if (taken[i] == id) return true;
+    }
+    return false;
+}
+
+/* Rob a few cards: up to TRAVEL_FAINT_ROB_COUNT distinct deck copies,
+ * value-weighted (weak cards go first), each leaving the deck and the
+ * collection (never below DECK_MIN_CARDS). */
 static void travel_rob_cards(Game *g)
 {
+    CardId taken[TRAVEL_FAINT_ROB_COUNT];
+    uint8_t taken_n;
     uint8_t n;
-    uint8_t idx;
+    uint8_t i;
+    uint8_t r;
     uint8_t mask;
+    uint8_t total;
+    uint8_t w;
+    uint8_t acc;
     uint8_t count;
     CardId id;
     if (!g) return;
+    taken_n = 0;
     for (n = 0; n < TRAVEL_FAINT_ROB_COUNT; n++) {
         count = g->state.cards.deck.count;
         if (count <= DECK_MIN_CARDS) break;
+        total = 0;
+        for (i = 0; i < count; i++) {
+            id = g->state.cards.deck.cards[i];
+            if (travel_card_taken(taken, taken_n, id)) continue;
+            total = (uint8_t)(total + travel_card_value(id));
+        }
+        if (total == 0) break;
         mask = 1;
-        while (mask < (uint8_t)(count - 1)) {
+        while (mask < (uint8_t)(total - 1)) {
             mask = (uint8_t)((mask << 1) | 1);
         }
         do {
-            idx = (uint8_t)((uint8_t)rng_next() & mask);
-        } while (idx >= count);
-        id = g->state.cards.deck.cards[idx];
+            r = (uint8_t)((uint8_t)rng_next() & mask);
+        } while (r >= total);
+        acc = 0;
+        id = CARD_NONE;
+        for (i = 0; i < count; i++) {
+            if (travel_card_taken(taken, taken_n,
+                                 g->state.cards.deck.cards[i])) {
+                continue;
+            }
+            w = travel_card_value(g->state.cards.deck.cards[i]);
+            if (r < (uint8_t)(acc + w)) {
+                id = g->state.cards.deck.cards[i];
+                break;
+            }
+            acc = (uint8_t)(acc + w);
+        }
+        if (id == CARD_NONE) break;
         if (!deck_remove_card(&g->state.cards, id)) break;
         deck_collection_remove(&g->state.cards, id, 1);
+        taken[taken_n++] = id;
     }
 }
 
@@ -487,6 +543,11 @@ static void travel_resolve_help(Game *g)
         return;
     }
     travel_marker_done();
+    /* A choice that burns the last rations faints right away instead
+     * of waiting for the next step's burn. */
+    if (travel_check_faint(g)) {
+        return;
+    }
     travel_show_msg(g, g_travel_msg, sfx);
 }
 
@@ -879,9 +940,9 @@ void travel_update(Game *g)
 }
 
 /* Victory hook (game_screen_after_victory): pays loot, burns victory
- * days, restores road music (if alive), and stages the loot line.  A
- * day's toll that empties the belly or drops the hero faints here, so
- * the faint never lags a day behind the victory. */
+ * days, restores road music, and stages the loot line.  A day's toll
+ * that empties the belly or drops the hero faints here, so the faint
+ * never lags a day behind the victory. */
 void travel_on_victory(void)
 {
     travel_load_event(g_travel_event);
@@ -892,10 +953,10 @@ void travel_on_victory(void)
     }
     travel_marker_done();
     travel_burn(&g_game, s_event.victory_days, 0);
+    audio_play_music(MUSIC_OVERWORLD);
     if (travel_check_faint(&g_game)) {
         return;
     }
     g_travel_failed = 0;
     g_travel_msg = TRAVEL_MSG_WON;
-    audio_play_music(MUSIC_OVERWORLD);
 }

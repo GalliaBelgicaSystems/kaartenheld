@@ -153,7 +153,9 @@ typedef struct {
                                 * the journey compiler schema and all four
                                 * route JSONs stay valid. */
     uint8_t starve_prov_every; /* Consecutive zero-provision turns before
-                                * the hero faints (all routes use 2). */
+                                * the hero faints (all routes use 2).  The
+                                * day the last ration is eaten already
+                                * counts: the stock is 0 from then on. */
     uint8_t hunt_delay_min; /* forage detour range (extra steps) */
     uint8_t hunt_delay_max;
     uint8_t rest_heal;   /* HP restored by resting */

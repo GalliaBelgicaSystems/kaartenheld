@@ -70,6 +70,8 @@ SCENE_ACT2_TOWN = 25
 SCENE_ACT2_RUINS = 26
 SCENE_ACT2_DESOLATE = 29
 SCENE_ACT2_KOBOLD_CAMP = 31
+# Named game variable ids (mirror src/game/game_ids.h: 1-based slots).
+VARIABLE_ID_PROVISIONS = 12
 
 
 class D:
@@ -629,7 +631,7 @@ def _faint_run(seed):
     boot_to_journey(d)
     select_foot(d)
     import struct
-    paddr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
+    paddr = d.r.state + OFF_VARIABLES + 2 * (VARIABLE_ID_PROVISIONS - 1)
     raw = struct.pack("<h", 0)
     d.pb.memory[paddr] = raw[0]
     d.pb.memory[paddr + 1] = raw[1]
