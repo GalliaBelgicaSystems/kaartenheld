@@ -653,16 +653,20 @@ is allowed — the fixed-bank wrapper never rolls (AGENTS.md §52.18).
 
 ## Road markers (implemented)
 
-Journeys pin 4–6 random events to visible white step dots on the row-5
-track (distinct cols 4–15, rolled at journey start from the journey RNG
-stream, so scenario seeds pin the layout). Each dot holds one weighted
-pool event. The hero marker anchors at the next dot (display clamps to
-it, never past it) and reaching it stages its event; pool rolls keep
-firing as surprises between dots. Resolving the event consumes the dot
-(it vanishes; the hero walks on from where he stood). Detours slide the
-hero back proportionally but never un-trigger a dot; shortcuts can skip
-dots (the dot lingers, harmless). Fleeing road battles is impossible —
-the journey is one way (the empty-combo back-out bloups instead).
+Journeys place 4–6 visible white checkpoints on the row-5 track
+(distinct cols 4–15, rolled at journey start from the journey RNG
+stream, so scenario seeds pin the layout). The hero marches
+automatically between checkpoints (playing his walk cycle) and stops
+indefinitely on each white checkpoint so the player assesses HP,
+supplies, and days and picks HUNT, REST, STUDY MAP, or [B] CONTINUE.
+Each checkpoint action triggers a positive or negative outcome (hunt:
+provisions/jackpot haul, knife injury, or wildlife ambush; rest: HP
+heal or mosquito slowdown until the next checkpoint; study: shortcut
+or getting lost), consumes the dot, and resumes marching toward the
+next checkpoint. Between checkpoints, rare random road events (river
+crossing, torn pack, ambush, ruins, etc.) can interrupt the march.
+Fleeing road battles is impossible — the journey is one way (the
+empty-combo back-out bloups instead).
 
 ---
 

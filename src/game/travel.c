@@ -34,14 +34,15 @@ uint8_t g_travel_failed;
 uint8_t g_travel_weather;
 uint8_t g_travel_weather_left;
 uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX];
-uint8_t g_travel_mevt[TRAVEL_MARKERS_MAX];
 uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX];
 uint8_t g_travel_mcount;
 uint8_t g_travel_mdone;
 uint8_t g_travel_mpending;
 uint8_t g_travel_sdays;
-uint8_t g_travel_warn; /* starving-blink repaint request (paint-armed) */
-uint8_t g_travel_idle; /* frames since last input (auto-walk pause) */
+uint8_t g_travel_warn;       /* starving-blink repaint request (paint-armed) */
+uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
+uint8_t g_travel_march_tick; /* frame counter between auto-march steps */
+uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
 
 /* Staged table rows: copied from bank 14 on stage, read by logic
  * and render from WRAM (never map a ROM window around a render).
@@ -56,6 +57,7 @@ static void travel_clear_state(void);
 static void travel_marker_done(void);
 static void travel_show_msg(Game *g, uint8_t msg, uint8_t sfx);
 static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down);
+static void travel_stage_pick(Game *g, uint8_t force);
 static void travel_enter_ruins(Game *g);
 
 /* Bank-11 logic bodies (src/game/travel_logic_banked.c). */
@@ -140,6 +142,8 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     g_bk_call_bank = 11;
     g_bk_call_target = (uint16_t)&travel_markers_gen_banked;
     banked_call_run();
+    g_travel_marching = 1;
+    g_travel_march_tick = 0;
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_active = 1;
     screen_change(g, SCREEN_JOURNEY);
@@ -375,24 +379,45 @@ static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down)
     banked_call_run();
 }
 
-/* Camp menu actions (0 hunt, 1 rest, 2 study): thin wrapper over bank 11. */
+/* Checkpoint actions (0 hunt, 1 rest, 2 study): consumes the active
+ * white checkpoint and dispatches the bank-11 outcome roll (which may
+ * yield a positive haul, injury, mosquito slow, or wildlife ambush). */
 static void travel_do_camp(Game *g, uint8_t action)
 {
     uint8_t sfx;
-    uint8_t arrived;
+    uint8_t res;
+    uint8_t roll;
     if (!g) return;
+    travel_marker_done();
     g_bk_call_bank = 11;
     g_bk_call_target = (uint16_t)&travel_camp_banked;
     g_bk_byte_a = action;
     banked_call_run();
-    arrived = g_bk_byte_b;
+    res = g_bk_byte_b;
     sfx = g_bk_byte_c;
     if (travel_hero_dead(g)) {
         travel_game_over(g);
         return;
     }
+    if (res == TRAVEL_CAMP_RES_AMBUSH) {
+        roll = (uint8_t)rng_next();
+        g_bk_call_bank = 14;
+        g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
+        g_bk_byte_a = g_travel_route;
+        g_bk_byte_b = g_travel_method;
+        g_bk_byte_c = roll;
+        banked_call_run();
+        if (g_bk_byte_a != TRAVEL_EVENT_NONE) {
+            travel_stage_pick(g, g_bk_byte_a);
+            return;
+        }
+        g_travel_amount = 0;
+        g_travel_extra = 0;
+        travel_show_msg(g, TRAVEL_MSG_HUNT_HURT, SFX_BACK);
+        return;
+    }
     audio_play_sfx(sfx);
-    if (arrived) {
+    if (res == TRAVEL_CAMP_RES_ARRIVE) {
         travel_arrive(g);
         return;
     }
@@ -407,8 +432,9 @@ static void travel_apply_weather(void)
     banked_call_run();
 }
 
-/* Stage an event: force != NONE stages that id directly (marker hit or
- * starving ambush); NONE weighted-samples the route's surprise pool. */
+/* Stage an event: force != NONE stages that id directly (hunt/starve
+ * ambush); NONE weighted-samples the route's road-event pool for rare
+ * between-checkpoint encounters (river crossing, pack breaks, ruins, etc.). */
 static void travel_stage_pick(Game *g, uint8_t force)
 {
     const TravelMethod *m;
@@ -424,9 +450,9 @@ static void travel_stage_pick(Game *g, uint8_t force)
     ev = force;
     if (ev == TRAVEL_EVENT_NONE) {
         m = travel_method_ptr(g_travel_method);
-        weights = m->surprise_weight;
-        events = m->surprise_event;
-        count = m->surprise_count;
+        weights = m->pool_weight;
+        events = m->pool_event;
+        count = m->pool_count;
         sum = 0;
         for (i = 0; i < count; i++) {
             sum = (uint8_t)(sum + weights[i]);
@@ -461,8 +487,8 @@ static void travel_stage_pick(Game *g, uint8_t force)
     g->render_cache.valid = false;
 }
 
-/* Consume the staged road marker once its event fully resolves.
- * Identity-guarded so pool/starve victories never eat an unstaged dot. */
+/* Consume the active white checkpoint once the player chooses an action
+ * or continues past it. */
 static void travel_marker_done(void)
 {
     if (g_travel_mpending != TRAVEL_EVENT_NONE &&
@@ -473,8 +499,9 @@ static void travel_marker_done(void)
     }
 }
 
-/* Advance one step: roll weather + burn step days, arrive on zero,
- * otherwise check starve ambush -> road marker -> rare surprise roll. */
+/* Advance one step (1 in-game day; 2 if snow or mosquito-slowed):
+ * arrive on zero, stop at the next white checkpoint for player decision,
+ * or on the open road check starve ambush -> rare random road event. */
 static void travel_advance(Game *g)
 {
     const TravelMethod *m;
@@ -495,8 +522,18 @@ static void travel_advance(Game *g)
         travel_arrive(g);
         return;
     }
+    /* White checkpoint reached: pause auto-march and let the player
+     * decide (HUNT / REST / STUDY MAP or B to continue). */
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_marker_step_banked;
+    banked_call_run();
+    if (g_bk_byte_b) {
+        audio_play_sfx(SFX_CURSOR);
+        g->render_cache.valid = false;
+        return;
+    }
     roll = rng_next();
-    /* Starving ambush cadence: hunger-streak days 1, 5, 9, ... only. */
+    /* Starving ambush cadence on open road: hunger-streak days 1, 5, 9... */
     if (game_variable_get(&g->state, VARIABLE_ID_PROVISIONS) <= 0 &&
         ((g_travel_sdays & 3u) == 1u)) {
         g_bk_call_bank = 14;
@@ -510,26 +547,12 @@ static void travel_advance(Game *g)
             return;
         }
     }
-    /* Road markers (white checkpoints): distance done vs next threshold. */
-    g_bk_call_bank = 11;
-    g_bk_call_target = (uint16_t)&travel_marker_step_banked;
-    banked_call_run();
-    if (g_bk_byte_b) {
-        travel_stage_pick(g, g_travel_event);
-        return;
-    }
-    /* On-foot guarantee: last rollable step forces a surprise if quiet. */
-    if (g_travel_left == 1 && !g_travel_seen && m->surprise_count > 0) {
+    /* Rare random travel event between checkpoints. */
+    if (m->pool_count > 0 && (uint8_t)roll < m->frequency) {
         travel_stage_pick(g, TRAVEL_EVENT_NONE);
         return;
     }
-    if ((uint8_t)roll >= m->frequency) {
-        g_travel_choice = 0;
-        audio_play_sfx(SFX_CONFIRM);
-        g->render_cache.valid = false;
-        return;
-    }
-    travel_stage_pick(g, TRAVEL_EVENT_NONE);
+    g->render_cache.valid = false;
 }
 
 /* Resolve the staged ruins choice. */
@@ -584,8 +607,8 @@ void travel_resume_from_ruins(Game *g)
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_choice = 0;
     g_travel_failed = 0;
-    g_travel_idle = 0;
-    travel_marker_done();
+    g_travel_marching = 1;
+    g_travel_march_tick = 0;
     audio_play_sfx(SFX_CONFIRM);
     audio_play_music(MUSIC_OVERWORLD);
     screen_change(g, SCREEN_JOURNEY);
@@ -621,6 +644,7 @@ static void travel_update_event(Game *g)
 
 void travel_update(Game *g)
 {
+    uint8_t step_frames;
     if (!g) return;
     if (!g_travel_active) {
         screen_change(g, SCREEN_OVERWORLD);
@@ -641,7 +665,8 @@ void travel_update(Game *g)
             g_travel_event = TRAVEL_EVENT_NONE;
             g_travel_choice = 0;
             g_travel_failed = 0;
-            g_travel_idle = 0;
+            g_travel_marching = 1;
+            g_travel_march_tick = 0;
             travel_show_msg(g, TRAVEL_MSG_NONE, SFX_CONFIRM);
         }
         return;
@@ -650,7 +675,25 @@ void travel_update(Game *g)
         travel_update_event(g);
         return;
     }
-    /* Camp menu: HUNT/REST/STUDY via A, B walks on (auto-walk after 45f). */
+    /* Auto-marching between checkpoints: hero walks automatically at
+     * TRAVEL_MARCH_FRAMES (or slower when mosquito-bitten).  B nudges
+     * immediately without waiting out the frame cadence. */
+    if (g_travel_marching) {
+        if (input_pressed(INPUT_B)) {
+            g_travel_march_tick = 0;
+            travel_advance(g);
+            return;
+        }
+        step_frames = g_travel_slow ? TRAVEL_MARCH_SLOW_FRAMES
+                                    : TRAVEL_MARCH_FRAMES;
+        if (++g_travel_march_tick >= step_frames) {
+            g_travel_march_tick = 0;
+            travel_advance(g);
+        }
+        return;
+    }
+    /* Stopped at a white checkpoint: hero waits indefinitely for the
+     * player to choose HUNT / REST / STUDY MAP (A) or CONTINUE (B). */
     if (input_pressed(INPUT_UP) || input_pressed(INPUT_LEFT)) {
         travel_cycle_choice(g, 2, 0);
         return;
@@ -660,14 +703,10 @@ void travel_update(Game *g)
         return;
     }
     if (input_pressed(INPUT_B)) {
-        g_travel_idle = 0;
-        travel_advance(g);
-        return;
-    }
-    if (g_inp_pad) {
-        g_travel_idle = 0;
-    } else if (++g_travel_idle >= 45) {
-        g_travel_idle = 29;
+        travel_marker_done();
+        g_travel_marching = 1;
+        g_travel_march_tick = 0;
+        audio_play_sfx(SFX_CONFIRM);
         travel_advance(g);
         return;
     }

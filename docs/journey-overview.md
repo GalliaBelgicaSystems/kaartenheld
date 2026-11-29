@@ -13,26 +13,32 @@ row, then a row of dots, then the camp buttons (HUNT / REST / STUDY),
 supplies, and a last row showing health, gold, and DAYS left.
 
 The dots are the trip's milestones: a start marker on the left, a flag
-on the right, and 4-6 white dots scattered randomly between them. Each
-dot hides one surprise event -- a fight, a stranger asking for help,
-ruins on the horizon, a buried cache, that kind of thing.
+on the right, and 4-6 white checkpoints scattered randomly between them.
+Each white checkpoint stops the hero so the player can decide what to
+do next (HUNT, REST, STUDY MAP, or press B to continue).
 
 ## The hero
 
-He walks the row above the dots, starting at the left. Every step he
-takes moves him a little closer to the flag; the position is strictly
-proportional to how much road he has covered. Walk into a detour
-(helping someone costs an extra day) and he visibly slides backwards;
-find a shortcut and he jumps forward. While marching he plays his walk
-cycle; when an event stops him, he stands idle.
+He walks the row above the dots, starting at the left. Between white
+checkpoints he marches automatically, playing his walk cycle; every
+step moves him a little closer to the flag, strictly proportional to
+how much road he has covered. Walk into a detour (helping someone or
+getting lost costs an extra day) and he visibly slides backwards; find
+a shortcut and he jumps forward. When a checkpoint or random road event
+stops him, he stands idle until the player chooses.
 
-## Dots and events
+## Checkpoints and events
 
-Reaching a white dot triggers its event and pins the hero to that dot
-until it is resolved -- then the dot disappears and he walks on from
-where he stood. Besides the dots there are only rare surprises on the
-open road: an occasional ambush, or a rare treasure find (berries, a
-cache, a shrine). Nothing else interrupts the walk.
+Reaching a white checkpoint stops the hero indefinitely and opens the
+camp buttons (HUNT / REST / STUDY MAP) plus [B] CONTINUE. Picking an
+action triggers a positive or negative outcome (hunting can bring back
+deer meat, slip with a knife for -2 HP, or trigger a wildlife ambush;
+resting can heal HP or leave you bitten by mosquitoes and slowed until
+the next checkpoint; studying the map can find a shortcut or get you
+lost) and consumes the dot, then the hero marches on to the next dot.
+Pressing B skips camp at that checkpoint and marches straight to the
+next dot. Between checkpoints, only rare random road events interrupt
+the march (river crossing, torn pack, ambush, ruins, buried cache, etc.).
 
 ## Days and supplies
 

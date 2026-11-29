@@ -48,16 +48,14 @@
 
 #define TRAVEL_EVENT_NONE 0xFF
 
-/* Journey screen views (travel_screen.c render switch).  The method
- * pick lives in the signpost dialogue (LEFT/RIGHT + A on its last
- * row), never as a full screen: journeys always start with a method
- * staged, so there is no METHOD view. */
-#define TRAVEL_VIEW_IDLE 0
+/* Journey screen views (travel_paint_banked.c render switch). */
+#define TRAVEL_VIEW_CHECKPOINT 0
 #define TRAVEL_VIEW_AMBUSH 1
 #define TRAVEL_VIEW_HELP 2
 #define TRAVEL_VIEW_MSG 3
 #define TRAVEL_VIEW_SUPPLY 4
 #define TRAVEL_VIEW_RUINS 5
+#define TRAVEL_VIEW_MARCHING 6
 
 /* Result message ids (g_travel_msg). */
 #define TRAVEL_MSG_NONE 0
@@ -68,6 +66,8 @@
 #define TRAVEL_MSG_RESTED 6
 #define TRAVEL_MSG_STUDIED 7
 #define TRAVEL_MSG_LOST 8
+#define TRAVEL_MSG_HUNT_HURT 9
+#define TRAVEL_MSG_REST_SLOW 10
 
 /* Outcome codes returned by travel_resolve_help_banked() in g_bk_byte_a. */
 #define TRAVEL_RES_MSG 0
@@ -75,11 +75,20 @@
 #define TRAVEL_RES_ARRIVE 2
 #define TRAVEL_RES_BATTLE 3
 
-/* Camp menu options (IDLE view, g_travel_choice order).  Walking on
- * is the B button, never a menu pick. */
+/* Outcome codes returned by travel_camp_banked() in g_bk_byte_b. */
+#define TRAVEL_CAMP_RES_MSG 0
+#define TRAVEL_CAMP_RES_ARRIVE 1
+#define TRAVEL_CAMP_RES_AMBUSH 2
+
+/* Camp menu options (CHECKPOINT view, g_travel_choice order).
+ * B (CONTINUE) leaves the checkpoint and marches to the next marker. */
 #define TRAVEL_CAMP_HUNT 0
 #define TRAVEL_CAMP_REST 1
 #define TRAVEL_CAMP_STUDY 2
+
+/* Auto-march cadence between checkpoints (frames per step/day). */
+#define TRAVEL_MARCH_FRAMES 16u
+#define TRAVEL_MARCH_SLOW_FRAMES 32u
 
 /* One way to travel a route: paid instant (steps 0, no events) or a
  * slow foot slog. Two pools: pool_* is the MARKER pool (3-6 dots per
@@ -209,23 +218,20 @@ extern uint8_t g_travel_extra;   /* camp detour size (extra steps added) */
 extern uint8_t g_travel_noprov;  /* consecutive starving days (no provisions) */
 extern uint16_t g_travel_rng;    /* camp-action RNG stream (banked bodies) */
 extern uint8_t g_travel_failed;  /* last choice failed its risk roll */
-/* Random road markers (white step dots, travel-tileset.csv "step
- * marker"): 4-6 per journey at distinct track cols 4-15, each pinning
- * one random pool event. The hero anchors at the next marker until its
- * event resolves (consumed), then walks on; pool rolls still fire as
- * surprises between markers. Done-thresholds (mthr) are distance-done
- * values, immune to detour/shortcut total wobble; the paint clamps the
- * displayed col with min(true, marker) so the marker never boosts. */
+/* Random white checkpoints (travel-tileset.csv "step marker"):
+ * 4-6 per journey at distinct track cols 4-15.  The hero marches
+ * automatically between checkpoints (rare random road events may
+ * interrupt the open road) and stops at each white dot so the player
+ * chooses HUNT / REST / STUDY MAP or CONTINUE (B). */
 #define TRAVEL_MARKERS_MIN 4
 #define TRAVEL_MARKERS_MAX 6
 #define TRAVEL_MARKER_COL_MIN 4
 #define TRAVEL_MARKER_COL_MAX 15
-extern uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX]; /* marker track cols */
-extern uint8_t g_travel_mevt[TRAVEL_MARKERS_MAX]; /* marker event ids */
+extern uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX]; /* checkpoint track cols */
 extern uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX]; /* reach thresholds */
-extern uint8_t g_travel_mcount; /* markers placed this journey */
-extern uint8_t g_travel_mdone;  /* markers consumed (ordered prefix) */
-extern uint8_t g_travel_mpending; /* staged-but-unresolved marker, or NONE */
+extern uint8_t g_travel_mcount; /* checkpoints placed this journey */
+extern uint8_t g_travel_mdone;  /* checkpoints consumed (ordered prefix) */
+extern uint8_t g_travel_mpending; /* active checkpoint index, or NONE */
 /* Consecutive hungry burns (toll-independent: noprov resets for its HP
  * beat, this one never resets except at journey start, so refills pause
  * the count instead of restarting every re-starvation at day 1).
@@ -233,7 +239,9 @@ extern uint8_t g_travel_mpending; /* staged-but-unresolved marker, or NONE */
  * hunger streak. */
 extern uint8_t g_travel_sdays;
 extern uint8_t g_travel_warn; /* starving-blink repaint request, paint-armed */
-extern uint8_t g_travel_idle; /* frames since last input (auto-walk pause) */
+extern uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
+extern uint8_t g_travel_march_tick; /* frame counter between march steps */
+extern uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + days left.
  * BSS zero boots CLEAR with no days left; the burn body rolls a fresh
  * condition whenever the counter hits zero, and travel_clear_state

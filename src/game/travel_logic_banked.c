@@ -193,7 +193,7 @@ static void tb_burn_days(uint8_t n, uint8_t step_mode)
     uint8_t w;
     if (step_mode) {
         tb_weather_roll();
-        n = (g_travel_weather == TRAVEL_WEATHER_SNOW) ? 2 : 1;
+        n = (g_travel_weather == TRAVEL_WEATHER_SNOW || g_travel_slow) ? 2 : 1;
     }
     for (i = 0; i < n; i++) {
         if (!step_mode) {
@@ -232,12 +232,15 @@ void travel_burn_banked(void)
     tb_burn_days(g_bk_byte_a, g_bk_byte_b);
 }
 
-/* Banked camp-action body (bank 11).  Action id arrives in g_bk_byte_a
- * (0 hunt, 1 rest, 2 study); results land in WRAM with arrive flag in
- * g_bk_byte_b and sfx id in g_bk_byte_c. */
+/* Banked checkpoint-action body (bank 11).  Action id arrives in
+ * g_bk_byte_a (0 hunt, 1 rest, 2 study); outcomes can be positive or
+ * negative (injury, ambush, mosquito slowdown, getting lost).
+ * Results land in WRAM with TRAVEL_CAMP_RES_* in g_bk_byte_b and sfx
+ * id in g_bk_byte_c. */
 void travel_camp_banked(void)
 {
     uint8_t action;
+    uint8_t roll;
     uint8_t found;
     uint8_t delay;
     uint8_t saved;
@@ -247,12 +250,30 @@ void travel_camp_banked(void)
     int16_t net;
     int16_t chance;
     action = g_bk_byte_a;
-    g_bk_byte_b = 0;
+    g_bk_byte_b = TRAVEL_CAMP_RES_MSG;
     g_bk_byte_c = SFX_CONFIRM;
     if (action == TRAVEL_CAMP_HUNT) {
-        /* Hunt/forage: finds provisions before the day's burn so a
-         * starving hero can eat what they just found; jackpot chance
-         * shifts with active weather (clamped 0..100). */
+        roll = tb_roll(1, 100);
+        if (roll <= 15) {
+            /* Wildlife ambush: fixed side picks an act-appropriate road
+             * battle (winning pays gold + provisions and burns its day). */
+            g_bk_byte_b = TRAVEL_CAMP_RES_AMBUSH;
+            return;
+        }
+        if (roll <= 30) {
+            /* Negative hunt event: slip with knife (-2 HP, no haul). */
+            tb_burn_days(1, 0);
+            if (g_game.state.party.members[0].hp == 0) return;
+            tb_apply_hp(0, 2);
+            if (g_game.state.party.members[0].hp == 0) return;
+            g_travel_amount = 2;
+            g_travel_extra = 0;
+            g_travel_msg = TRAVEL_MSG_HUNT_HURT;
+            g_bk_byte_c = SFX_BACK;
+            return;
+        }
+        /* Successful hunt: provisions added before day's burn so a
+         * starving hero eats what they caught; jackpot shifted by weather. */
         chance = (int16_t)s_route.hunt_jackpot_chance;
         if (g_travel_weather != TRAVEL_WEATHER_NONE) {
             chance += (int16_t)s_route.weather_hunt[g_travel_weather];
@@ -277,12 +298,23 @@ void travel_camp_banked(void)
         return;
     }
     if (action == TRAVEL_CAMP_REST) {
-        /* Rest: a day off that heals and still costs the schedule. */
+        roll = tb_roll(1, 100);
         tb_burn_days(1, 0);
         if (g_game.state.party.members[0].hp == 0) return;
+        if (roll <= 25) {
+            /* Negative rest event: mosquitoes slow travel until next stop. */
+            g_travel_slow = 1;
+            g_travel_amount = 0;
+            g_travel_extra = 0;
+            g_travel_msg = TRAVEL_MSG_REST_SLOW;
+            g_bk_byte_c = SFX_BACK;
+            return;
+        }
+        /* Successful rest: heals HP and adds rest_delay. */
         old_hp = g_game.state.party.members[0].hp;
         new_hp = tb_apply_hp((int8_t)s_route.rest_heal, 0);
         tb_add_steps(s_route.rest_delay);
+        g_travel_slow = 0;
         g_travel_amount = (uint8_t)(new_hp - old_hp);
         g_travel_extra = s_route.rest_delay;
         g_travel_msg = TRAVEL_MSG_RESTED;
@@ -300,7 +332,7 @@ void travel_camp_banked(void)
         g_travel_amount = (uint8_t)net;
         g_travel_extra = 0;
         if (net >= g_travel_left) {
-            g_bk_byte_b = 1;
+            g_bk_byte_b = TRAVEL_CAMP_RES_ARRIVE;
             return;
         }
         g_travel_left = (uint8_t)((int16_t)g_travel_left - net);
@@ -421,7 +453,6 @@ static uint8_t tb_has_marker_col(uint8_t n, uint8_t c)
 
 void travel_markers_gen_banked(void)
 {
-    const TravelMethod *meth;
     uint8_t count;
     uint8_t n;
     uint8_t guard;
@@ -429,11 +460,9 @@ void travel_markers_gen_banked(void)
     uint8_t i;
     uint8_t j;
     uint8_t tmp;
-    uint8_t pick;
-    meth = (g_travel_method == 0) ? &s_route.methods[0] : &s_route.methods[1];
     g_travel_mcount = 0;
     g_travel_mdone = 0;
-    if (meth->pool_count == 0) return;
+    if (g_travel_total == 0) return;
     count = tb_roll(TRAVEL_MARKERS_MIN, TRAVEL_MARKERS_MAX);
     /* Random pass: distinct cols. */
     n = 0;
@@ -459,19 +488,16 @@ void travel_markers_gen_banked(void)
         }
         g_travel_mpos[j] = tmp;
     }
-    /* One weighted marker-pool event + reach threshold per marker. */
+    /* Compute distance-done reach threshold per white checkpoint. */
     for (i = 0; i < n; i++) {
-        pick = tb_pick_weighted(meth->pool_weight, meth->pool_count);
-        g_travel_mevt[i] = (pick != 0xFF) ? meth->pool_event[pick]
-                                          : meth->pool_event[0];
         g_travel_mthr[i] = tb_marker_threshold(g_travel_mpos[i], g_travel_total);
     }
     g_travel_mcount = n;
 }
 
-/* Per-step marker reach check: distance done vs the next marker's
- * threshold.  On a hit stages g_travel_event + g_travel_mpending and
- * reports g_bk_byte_b = 1. */
+/* Per-step checkpoint reach check: distance done vs next white dot's
+ * threshold.  On arrival, stops the auto-march, clears any prior slow
+ * debuff, activates the checkpoint decision menu, and reports 1. */
 void travel_marker_step_banked(void)
 {
     uint8_t done;
@@ -479,14 +505,15 @@ void travel_marker_step_banked(void)
     if (g_travel_mdone >= g_travel_mcount) return;
     done = (uint8_t)(g_travel_total - g_travel_left);
     if (done < g_travel_mthr[g_travel_mdone]) return;
-    g_travel_event = g_travel_mevt[g_travel_mdone];
+    g_travel_marching = 0;
+    g_travel_march_tick = 0;
+    g_travel_slow = 0;
     g_travel_mpending = g_travel_mdone;
     g_travel_choice = 0;
-    g_travel_seen = 1;
     g_bk_byte_b = 1;
 }
 
-/* Journey state reset (markers zero with the rest). */
+/* Journey state reset (checkpoints zero with the rest). */
 void travel_clear_state_banked(void)
 {
     uint8_t i;
@@ -508,10 +535,11 @@ void travel_clear_state_banked(void)
     g_travel_mpending = TRAVEL_EVENT_NONE;
     g_travel_sdays = 0;
     g_travel_warn = 0;
-    g_travel_idle = 0;
+    g_travel_marching = 0;
+    g_travel_march_tick = 0;
+    g_travel_slow = 0;
     for (i = 0; i < TRAVEL_MARKERS_MAX; i++) {
         g_travel_mpos[i] = 0;
-        g_travel_mevt[i] = TRAVEL_EVENT_NONE;
         g_travel_mthr[i] = 0;
     }
 }

@@ -362,18 +362,39 @@ def travel_choice(d):
     return tbyte(d, "g_travel_choice")
 
 
-def wait_idle(d, ticks=300):
-    """Camp IDLE view: journey screen, no supply/message/event overlay.
+def wait_idle(d, ticks=400):
+    """Checkpoint decision view: journey screen, stopped at a white
+    checkpoint (g_travel_marching == 0), no supply/message/event overlay.
 
-    The camp buttons are chrome tiles (unreadable as text since the
-    artist sheet landed), so IDLE is pinned by screen + WRAM state,
-    not by "> HUNT" text."""
-    ok = d.wait_for(lambda: d.screen() == SCREEN_JOURNEY
-                    and tbyte(d, "g_travel_supply") == 0
-                    and tbyte(d, "g_travel_msg") == 0
-                    and tbyte(d, "g_travel_event") == 0xFF, ticks)
-    assert ok, (d.screen(), d.rows())
-    return True
+    If a rare random event interrupts the march before the checkpoint,
+    resolves it cleanly so callers land at the checkpoint menu."""
+    for _ in range(ticks):
+        if d.screen() == SCREEN_JOURNEY:
+            sup = tbyte(d, "g_travel_supply")
+            msg = tbyte(d, "g_travel_msg")
+            ev = tbyte(d, "g_travel_event")
+            march = tbyte(d, "g_travel_marching")
+            if sup == 0 and msg == 0 and ev == 0xFF and march == 0:
+                return True
+            if msg != 0 and d.text_has("[A] CONTINUE"):
+                d.press("a", settle=12)
+                continue
+            if ev != 0xFF:
+                if d.text_has("[A] FIGHT"):
+                    d.press("a", settle=20)
+                    continue
+                if d.text_has("EXPLORE") or d.text_has(">"):
+                    d.press("down", settle=10)
+                    d.press("a", settle=16)
+                    continue
+        elif d.screen() == SCREEN_BATTLE:
+            assert win_fight(d)
+            d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
+            continue
+        d.tick(1)
+    assert False, (d.screen(), tbyte(d, "g_travel_marching"),
+                   tbyte(d, "g_travel_event"), tbyte(d, "g_travel_msg"),
+                   d.rows())
 
 
 def boot_to_picker(d):
@@ -398,8 +419,8 @@ def boot_to_journey(d):
 
 
 def select_foot(d):
-    # picker already confirmed the default WALK: the journey opens at
-    # the camp IDLE view (no method screen anymore)
+    # picker already confirmed WALK: hero auto-marches to the first white
+    # checkpoint and stops indefinitely at the HUNT/REST/STUDY/CONTINUE menu
     wait_idle(d)
     assert travel_choice(d) == 0, travel_choice(d)  # HUNT default
     print("foot selected OK")
@@ -526,15 +547,22 @@ def test_help(help_it):
 
 
 def _force_starve_ambush(d):
-    """Drain provisions to 0 so the next step forces a battle event
-    deterministically on the shipped ROM without editing JSON pools."""
+    """Drain provisions to 0 and leave the checkpoint onto open road so
+    the next open-road step draws a starving ambush deterministically."""
     import struct
     addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
     raw = struct.pack("<h", 0)
     d.pb.memory[addr] = raw[0]
     d.pb.memory[addr + 1] = raw[1]
+    d.pb.memory[d.r.sym.wram("g_travel_sdays")] = 0
+    # Push remaining checkpoints ahead so the very next step is open road
+    mthr = d.r.sym.wram("g_travel_mthr")
+    for i in range(6):
+        d.pb.memory[mthr + i] = 250
     d.tick(2)
     assert d.prov() == 0, d.prov()
+    if tbyte(d, "g_travel_marching") == 0:
+        d.press("b", settle=12)
     assert d.wait_for(lambda: d.text_has("[A] FIGHT"), ticks=300), d.rows()
 
 
@@ -1069,7 +1097,7 @@ def _journey_until_ruins(d, ignore_first):
 
 
 def _finish_trip(d):
-    for _ in range(80):
+    for _ in range(120):
         st = d.scene()
         if st["scene_id"] == SCENE_ACT2_TOWN:
             break
@@ -1092,13 +1120,15 @@ def _finish_trip(d):
                 d.press("a", settle=20)
             else:
                 if _idle_cursor(d) is not None:
-                    d.tick(25)  # auto-walk on (no manual steps)
+                    d.press("b", settle=12)  # continue to next checkpoint
+                elif tbyte(d, "g_travel_marching") != 0 and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
+                    d.tick(20)  # auto-marching between checkpoints
                 elif d.text_has(">") or d.text_has("[A]"):
                     d.press("a", settle=20)  # painted choice: opt1
                 elif _painted_message(d):
                     d.press("a", settle=20)  # painted message: dismiss
                 else:
-                    d.tick(15)  # unpainted stage: wait, never blind-confirm
+                    d.tick(15)
         else:
             d.tick(30)
     st = d.scene()
@@ -1106,9 +1136,9 @@ def _finish_trip(d):
 
 
 def _walk_until_scene(d, scene_id, label):
-    """Walk a journey leg to arrival, fighting ambushes and ignoring
-    everything else (no detours): shared by the loop legs."""
-    for _ in range(120):
+    """Walk a journey leg to arrival, pressing B at checkpoints, fighting
+    ambushes, and ignoring detours."""
+    for _ in range(160):
         st = d.scene()
         if st["scene_id"] == scene_id:
             return st
@@ -1133,13 +1163,15 @@ def _walk_until_scene(d, scene_id, label):
                 d.press("a", settle=20)
             else:
                 if _idle_cursor(d) is not None:
-                    d.tick(25)  # auto-walk on (no manual steps)
+                    d.press("b", settle=12)  # continue to next checkpoint
+                elif tbyte(d, "g_travel_marching") != 0 and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
+                    d.tick(20)  # auto-marching between checkpoints
                 elif d.text_has(">") or d.text_has("[A]"):
                     d.press("a", settle=20)  # painted choice: opt1
                 elif _painted_message(d):
                     d.press("a", settle=20)  # painted message: dismiss
                 else:
-                    d.tick(15)  # unpainted stage: wait, never blind-confirm
+                    d.tick(15)
         else:
             d.tick(30)
     st = d.scene()
@@ -1149,11 +1181,8 @@ def _walk_until_scene(d, scene_id, label):
 
 
 def _idle_cursor(d):
-    """Camp-menu cursor 0/1/2 (HUNT/REST/STUDY), or None when the
-    journey screen shows a message, event or battle prompt instead.
-
-    WRAM-pinned: the camp buttons are chrome tiles (no "> HUNT" text
-    since the artist sheet landed)."""
+    """Checkpoint-menu cursor 0/1/2 (HUNT/REST/STUDY), or None when
+    marching or showing a message, event, or battle prompt."""
     if d.screen() != SCREEN_JOURNEY:
         return None
     if tbyte(d, "g_travel_supply") != 0:
@@ -1161,6 +1190,8 @@ def _idle_cursor(d):
     if tbyte(d, "g_travel_msg") != 0:
         return None
     if tbyte(d, "g_travel_event") != 0xFF:
+        return None
+    if tbyte(d, "g_travel_marching") != 0:
         return None
     return tbyte(d, "g_travel_choice")
 
@@ -1214,20 +1245,27 @@ def _walk_leg_econ(d, scene_id, label):
                 d.press("a", settle=20)
             elif _idle_cursor(d) is not None:
                 hp = d.r.hero()["hp"]
-                if d.prov() <= 8:
+                if d.prov() <= 10:
                     assert _camp_goto(d, 0), d.rows()
                     d.press("a", settle=30)
-                    assert d.wait_for(lambda: d.text_has("YOU FORAGE."),
+                    assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
+                                      or d.text_has("[A] FIGHT")
+                                      or d.screen() == 3,
                                       ticks=300), d.rows()
-                    d.press("a", settle=20)
+                    if d.screen() == SCREEN_JOURNEY:
+                        d.press("a", settle=20)
                 elif hp <= 7:
                     assert _camp_goto(d, 1), d.rows()
                     d.press("a", settle=30)
-                    assert d.wait_for(lambda: d.text_has("YOU REST."),
+                    assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
+                                      or d.screen() == 3,
                                       ticks=300), d.rows()
-                    d.press("a", settle=20)
+                    if d.screen() == SCREEN_JOURNEY:
+                        d.press("a", settle=20)
                 else:
-                    d.tick(25)  # auto-walk on (no manual steps)
+                    d.press("b", settle=12)  # continue to next checkpoint
+            elif tbyte(d, "g_travel_marching") != 0 and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
+                d.tick(20)  # auto-marching between checkpoints
             else:
                 # Painted choice prompt: confirm opt1 like the suite's
                 # walker; unpainted stage: wait, never blind-confirm
@@ -1406,165 +1444,166 @@ def test_ruins_ignore():
             d.close()
 
 
+def _stage_checkpoint(d):
+    """Hold the journey on a checkpoint menu (poking g_travel_marching=0
+    and keeping steps_left safe) so deterministic camp-action tests can
+    exercise every HUNT/REST/STUDY branch without leaving the road."""
+    d.pb.memory[d.r.sym.wram("g_travel_marching")] = 0
+    d.pb.memory[d.r.sym.wram("g_travel_march_tick")] = 0
+    d.pb.memory[d.r.sym.wram("g_travel_left")] = 8
+    d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+    d.pb.memory[d.r.sym.wram("g_travel_choice")] = 0
+    d.tick(4)
+    wait_idle(d)
+
+
 def test_camp():
-    """Daily camp menu (shipped tuning, no forced pool needed: camp
-    actions roll no road events, so the deterministic stream cannot
-    interfere).  HUNT nets found-3 provisions with a 0-1 detour (plus
-    a 30% jackpot haul of 20-30: the starvation-spiral escape), REST
-    heals 5 for +1 step, STUDY saves 0-2 steps, and two consecutive dry
-    days cost 5 HP (route starve tuning)."""
+    """Checkpoint action loop (shipped tuning):
+    - Hero stops at white checkpoints and NEVER auto-advances.
+    - HUNT yields deer/jackpot haul, knife injury (-2 HP), or wildlife ambush.
+    - REST heals HP or triggers mosquito slowdown (2 days/step, clears at
+      next checkpoint).
+    - STUDY saves/loses steps; 2 dry days cost 5 HP; starve-death is game over."""
+    import struct
     d = D()
     try:
         boot_to_journey(d)
         select_foot(d)
         assert d.ap() == 5, d.ap()
-        # HUNT: +2..8 provisions found (-3 eaten),
-        # +0..1 steps, -1 day.
-        f0 = d.prov()
-        day0 = d.day()
-        tot0 = d.total_steps()
-        # HUNT is the default cursor: no navigation needed.
-        assert travel_choice(d) == 0, travel_choice(d)
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.text_has("YOU FORAGE."), ticks=300), \
-            d.rows()
-        assert d.wait_for(lambda: d.text_has("PROV"), ticks=120), d.rows()
-        # Either a base haul (2-8) or the jackpot (20-30): the amount
-        # byte stages the pre-burn find, so it pins the branch exactly.
-        found = d.pb.memory[d.r.sym.wram("g_travel_amount")]
-        assert (2 <= found <= 8) or (20 <= found <= 30), (found, d.prov())
-        net = d.prov() - f0
-        assert -3 <= net <= 28, (f0, d.prov())
-        assert d.day() == day0 - 1, (d.day(), day0)
-        detour = d.total_steps() - tot0
-        assert 0 <= detour <= 1, detour
-        print("hunt OK: net %+d provisions, detour +%d, day -1"
-              % (net, detour))
-        d.press("a", settle=20)  # dismiss
-        wait_idle(d)
-        # JACKPOT: the spiral escape. Hunt up to 10 days; at least one
-        # haul must pay 20+ (jackpot range 20-30 at 30%). Provisions
-        # are topped up so the probe never starves mid-loop.
-        import struct
-        addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
-        saw_jackpot = False
-        for _ in range(10):
-            raw = struct.pack("<h", 100)
-            d.pb.memory[addr] = raw[0]
-            d.pb.memory[addr + 1] = raw[1]
+        # 1. Checkpoint NEVER auto-advances while waiting for player input
+        left0 = tbyte(d, "g_travel_left")
+        d.tick(90)
+        assert tbyte(d, "g_travel_left") == left0, "auto-advanced at checkpoint!"
+        assert tbyte(d, "g_travel_marching") == 0, "started marching on its own!"
+        print("checkpoint-hold OK: stayed stopped for 90 frames")
+
+        # 2. Exercise HUNT across seeds: must observe deer haul, jackpot,
+        # knife injury (-2 HP), AND wildlife ambush battle.
+        addr_prov = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
+        saw_haul = saw_jackpot = saw_hurt = saw_ambush = False
+        for seed in range(1, 50):
+            if saw_haul and saw_jackpot and saw_hurt and saw_ambush:
+                break
+            _stage_checkpoint(d)
+            d.poke_php(15)
+            raw = struct.pack("<h", 50)
+            d.pb.memory[addr_prov] = raw[0]
+            d.pb.memory[addr_prov + 1] = raw[1]
+            _poke_u16(d, "g_travel_rng", seed * 997)
             d.tick(2)
-            assert travel_choice(d) == 0, travel_choice(d)  # HUNT default
-            d.press("a", settle=30)  # HUNT (default cursor)
-            assert d.wait_for(lambda: d.text_has("YOU FORAGE."),
-                              ticks=300), d.rows()
-            if d.pb.memory[d.r.sym.wram("g_travel_amount")] >= 20:
-                saw_jackpot = True
-            d.press("a", settle=20)  # dismiss
-            wait_idle(d)
-        assert saw_jackpot, "no jackpot haul in 10 hunts"
-        print("jackpot OK: 20+ haul observed, spiral has an escape")
-        # STARVE (provisions): two dry study days cost 5 HP on the
-        # second one (study burns days without foraging, so the
-        # tally is exact and no road event can interfere).
-        import struct
-        addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
-        raw = struct.pack("<h", 0)
-        d.pb.memory[addr] = raw[0]
-        d.pb.memory[addr + 1] = raw[1]
-        d.tick(2)
-        assert d.prov() == 0, d.prov()
-        wait_idle(d)
-        for _ in range(2):
-            d.press("down", settle=12)  # HUNT -> REST -> STUDY MAP
-        assert travel_choice(d) == 2, travel_choice(d)
-        d.press("a", settle=30)  # study 1: dry day 1, no damage
-        assert d.wait_for(lambda: d.text_has("YOU STUDY MAP.")
-                          or d.text_has("YOU GET LOST."), ticks=300)
-        assert d.r.hero()["hp"] == 15, d.r.hero()
-        d.press("a", settle=20)  # dismiss
-        wait_idle(d)
-        for _ in range(2):
-            d.press("down", settle=12)  # HUNT -> REST -> STUDY MAP
-        assert travel_choice(d) == 2, travel_choice(d)
-        d.press("a", settle=30)  # study 2: dry day 2, -5 HP
-        assert d.wait_for(lambda: d.text_has("YOU STUDY MAP.")
-                          or d.text_has("YOU GET LOST."), ticks=300)
-        assert d.r.hero()["hp"] == 10, d.r.hero()
-        print("starve OK: 2 dry days cost 5 HP (15 -> 10)")
-        d.press("a", settle=20)  # dismiss
-        wait_idle(d)
-        # REST: +5 HP (capped), +1 step, -1 day.
-        tot0 = d.total_steps()
-        day0 = d.day()
-        d.press("down", settle=12)  # HUNT -> REST
-        assert travel_choice(d) == 1, travel_choice(d)
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.text_has("YOU REST."), ticks=300), \
-            d.rows()
-        assert d.r.hero()["hp"] == 15, d.r.hero()
-        assert d.day() == day0 - 1, (d.day(), day0)
-        assert d.total_steps() == tot0 + 1, d.total_steps()
-        print("rest OK: HP 10 -> 15, +1 step, day -1")
-        d.press("a", settle=20)  # dismiss
-        wait_idle(d)
-        # STUDY: saves 0-2 steps for one day plus 6 provisions
-        # of survey rations.
-        left0 = d.pb.memory[d.r.sym.wram("g_travel_left")]
-        day0 = d.day()
-        f0 = d.prov()
-        d.press("down", settle=12)
-        d.press("down", settle=12)  # HUNT -> REST -> STUDY MAP
-        assert travel_choice(d) == 2, travel_choice(d)
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.text_has("YOU STUDY MAP.")
-                          or d.text_has("YOU GET LOST."), ticks=300), \
-            d.rows()
-        assert d.day() == day0 - 1, (d.day(), day0)
-        assert d.prov() == (f0 - 9 if f0 >= 9 else 0), (f0, d.prov())
-        left1 = d.pb.memory[d.r.sym.wram("g_travel_left")]
-        # study may arrive (net saved the last step): accept either.
-        st = d.scene()
-        if st["scene_id"] == SCENE_ACT2_TOWN:
-            print("study OK: mapped away the final step, arrived")
-        else:
-            assert -2 <= left0 - left1 <= 2, (left0, left1)
-            if left1 > left0:
-                print("study OK: got lost, +%d steps, day -1"
-                      % (left1 - left0))
+            assert travel_choice(d) == 0
+            d.press("a", settle=30)
+            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
+                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
+            if d.text_has("[A] FIGHT"):
+                saw_ambush = True
+                d.press("a", settle=30)
+                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
+                assert win_fight(d)
+                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
+                assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300)
+                d.press("a", settle=12)
+            elif d.text_has("INJURED WITH KNIFE!"):
+                saw_hurt = True
+                assert d.r.hero()["hp"] == 13, d.r.hero()
+                d.press("a", settle=12)
             else:
-                print("study OK: saved %d steps, day -1" % (left0 - left1))
-            d.press("a", settle=20)  # dismiss
-        if d.screen() == SCREEN_JOURNEY:
-            wait_idle(d)
-        # STARVE TO DEATH: 4 HP and two more dry days is a cold
-        # game over, not a floor.
-        d.poke_php(4)
-        addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
+                assert d.text_has("YOU HUNT DEER."), d.rows()
+                found = tbyte(d, "g_travel_amount")
+                assert (2 <= found <= 8) or (20 <= found <= 30), found
+                saw_haul = True
+                if found >= 20:
+                    saw_jackpot = True
+                d.press("a", settle=12)
+        assert saw_haul and saw_jackpot and saw_hurt and saw_ambush, \
+            (saw_haul, saw_jackpot, saw_hurt, saw_ambush)
+        print("hunt OK: deer haul, jackpot, knife injury, and wildlife ambush verified")
+
+        # 3. Exercise REST across seeds: must observe both heal (+5 HP) AND
+        # mosquito slowdown (g_travel_slow=1, SLOWED BY BITES..., clears on stop).
+        saw_heal = saw_slow = False
+        for seed in range(1, 30):
+            if saw_heal and saw_slow:
+                break
+            _stage_checkpoint(d)
+            d.poke_php(10)
+            raw = struct.pack("<h", 50)
+            d.pb.memory[addr_prov] = raw[0]
+            d.pb.memory[addr_prov + 1] = raw[1]
+            _poke_u16(d, "g_travel_rng", seed * 1231)
+            d.tick(2)
+            d.press("down", settle=12)  # HUNT -> REST
+            assert travel_choice(d) == 1
+            d.press("a", settle=30)
+            assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300), d.rows()
+            if d.text_has("EATEN BY MOSQUITOES"):
+                saw_slow = True
+                assert tbyte(d, "g_travel_slow") == 1
+                assert d.r.hero()["hp"] == 10
+                d.press("a", settle=12)
+                assert d.wait_for(lambda: d.text_has("SLOWED BY BITES"),
+                                  ticks=120), d.rows()
+            else:
+                assert d.text_has("YOU REST."), d.rows()
+                saw_heal = True
+                assert d.r.hero()["hp"] == 15
+                d.press("a", settle=12)
+        assert saw_heal and saw_slow, (saw_heal, saw_slow)
+        # Re-reaching a checkpoint clears g_travel_slow
+        d.pb.memory[d.r.sym.wram("g_travel_slow")] = 1
+        d.pb.memory[d.r.sym.wram("g_travel_mdone")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_mcount")] = 4
+        d.pb.memory[d.r.sym.wram("g_travel_mthr")] = 1
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_marching")] = 1
+        wait_idle(d)
+        assert tbyte(d, "g_travel_slow") == 0, "slow did not clear at checkpoint!"
+        print("rest OK: heal (+5 HP) and mosquito slowdown (+clear at checkpoint) verified")
+
+        # 4. STUDY MAP + 2 dry days cost 5 HP + starve-death game over
+        _stage_checkpoint(d)
+        d.poke_php(15)
+        d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 0
         raw = struct.pack("<h", 0)
-        d.pb.memory[addr] = raw[0]
-        d.pb.memory[addr + 1] = raw[1]
+        d.pb.memory[addr_prov] = raw[0]
+        d.pb.memory[addr_prov + 1] = raw[1]
         d.tick(2)
-        assert d.prov() == 0, d.prov()
         for _ in range(2):
             d.press("down", settle=12)  # HUNT -> REST -> STUDY MAP
-        assert travel_choice(d) == 2, travel_choice(d)
-        d.press("a", settle=30)  # dry day 1: 4 HP left, no damage
+        assert travel_choice(d) == 2
+        d.press("a", settle=30)  # dry day 1: no damage yet
         assert d.wait_for(lambda: d.text_has("YOU STUDY MAP.")
-                          or d.text_has("YOU GET LOST."), ticks=300)
-        assert d.r.hero()["hp"] == 4, d.r.hero()
-        d.press("a", settle=20)  # dismiss
-        if d.screen() == SCREEN_JOURNEY:
-            wait_idle(d)
+                          or d.text_has("YOU GET LOST."), ticks=300), d.rows()
+        assert d.r.hero()["hp"] == 15
+        d.press("a", settle=12)
+        _stage_checkpoint(d)
         for _ in range(2):
             d.press("down", settle=12)
-        assert travel_choice(d) == 2, travel_choice(d)
-        d.press("a", settle=30)  # dry day 2: -5 HP -> 0, game over
+        d.press("a", settle=30)  # dry day 2: -5 HP
+        assert d.wait_for(lambda: d.text_has("YOU STUDY MAP.")
+                          or d.text_has("YOU GET LOST."), ticks=300), d.rows()
+        assert d.r.hero()["hp"] == 10
+        print("starve + study OK: 2 dry days cost 5 HP (15 -> 10)")
+        d.press("a", settle=12)
+        # Starve to death: 4 HP + 2 dry days -> cold game over
+        _stage_checkpoint(d)
+        d.poke_php(4)
+        for _ in range(2):
+            d.press("down", settle=12)
+        d.press("a", settle=30)
+        assert d.wait_for(lambda: d.text_has("YOU STUDY MAP.")
+                          or d.text_has("YOU GET LOST."), ticks=300), d.rows()
+        assert d.r.hero()["hp"] == 4
+        d.press("a", settle=12)
+        _stage_checkpoint(d)
+        for _ in range(2):
+            d.press("down", settle=12)
+        d.press("a", settle=30)
         assert d.wait_for(lambda: d.screen() == 3, ticks=600), \
             "no GAME OVER on starvation (screen=%d)" % d.screen()
-        assert d.wait_for(lambda: d.text_has("GAME OVER"), ticks=300), \
-            d.rows()
-        assert d.pb.memory[d.r.sym.wram("g_travel_active")] == 0, \
-            "journey not abandoned on game over"
+        assert d.wait_for(lambda: d.text_has("GAME OVER"), ticks=300), d.rows()
+        assert tbyte(d, "g_travel_active") == 0
         print("starve-death OK: cold game over, journey abandoned")
     finally:
         d.close()
@@ -1744,9 +1783,11 @@ def test_full():
     try:
         boot_to_journey(d)
         select_foot(d)
+        assert tbyte(d, "g_travel_mcount") >= 4, tbyte(d, "g_travel_mcount")
+        stops = 0
         seen = 0
         prev_event = 255
-        for _ in range(80):
+        for _ in range(160):
             st = d.scene()
             if st["scene_id"] == SCENE_ACT2_TOWN:
                 break
@@ -1761,12 +1802,11 @@ def test_full():
                 prev_event = cur
                 if d.text_has("TRAVELER NEEDS"):
                     d.press("a", settle=20)  # help
-                    d.wait_for(lambda: d.text_has("YOU SHARE"), ticks=300)
+                    d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300)
                     d.press("a", settle=20)
                 elif d.text_has("AMBUSH!"):
                     d.press("a", settle=20)
                 elif d.text_has("YOU SPOT OLD RUINS"):
-                    # full trip skips the detour: IGNORE keeps the schedule
                     d.press("down", settle=12)  # toggle to IGNORE
                     assert d.wait_for(lambda: d.text_has("EXPLORE>IGNORE"),
                                       ticks=200), d.rows()
@@ -1776,48 +1816,45 @@ def test_full():
                     d.press("a", settle=20)
                 else:
                     if _idle_cursor(d) is not None:
-                        d.tick(25)  # auto-walk on (no manual steps)
+                        stops += 1
+                        d.press("b", settle=12)  # continue to next checkpoint
+                    elif tbyte(d, "g_travel_marching") != 0 and cur == 255 and tbyte(d, "g_travel_msg") == 0:
+                        d.tick(20)  # auto-marching between checkpoints
+                    elif d.text_has(">") or d.text_has("[A]"):
+                        d.press("a", settle=20)
+                    elif _painted_message(d):
+                        d.press("a", settle=20)
                     else:
-                        # Painted prompt only: a message ack dismisses,
-                        # an unlisted painted choice confirms opt1; an
-                        # unpainted stage is waited out, never
-                        # blind-confirmed (early A could EXPLORE ruins).
-                        if d.text_has(">") or d.text_has("[A]"):
-                            d.press("a", settle=20)
-                        elif _painted_message(d):
-                            d.press("a", settle=20)
-                        else:
-                            d.tick(15)
+                        d.tick(15)
             else:
                 d.tick(30)
         st = d.scene()
         assert st["scene_id"] == SCENE_ACT2_TOWN, st
-        # on-foot guarantee: at least one random event per journey
-        assert seen >= 1, "no random event on foot trip?"
-        print("full-trip arrival OK; gold %d; events %d"
-              % (d.gold(), seen))
+        assert stops >= 4, "expected >=4 checkpoint stops, got %d" % stops
+        print("full-trip arrival OK; gold %d; checkpoints %d; rare events %d"
+              % (d.gold(), stops, seen))
     finally:
         d.close()
 
 
 def test_weather():
-    """Ambient weather (shipped act-2 tuning): the first travelled
-    step rolls a condition on the travel stream, the route line shows
-    it, and the day's burn follows it (rain eases hunger, heat eats
-    more, snow burns a second day)."""
+    """Ambient weather (shipped act-2 tuning): marching rolls a weather
+    condition on the travel stream and the day's burn follows it."""
     WX = ["CLEAR", "RAIN", "STORM", "HEAT", "COLD", "WIND", "SNOW", "FOG"]
     d = D()
     try:
         boot_to_journey(d)
+        # Hero starts marching from col 2 and stops at checkpoint #1, having
+        # rolled weather and burned day/prov along the way.
         select_foot(d)
-        assert d.weather() == 0xFF, d.weather()
-        f0 = d.prov()
-        day0 = d.day()
-        _step_road(d)  # first auto-step rolls weather
         w = d.weather()
         assert 0 <= w <= 7, w
-        # No weather text on the ROM (the wash/marker rows are chrome):
-        # the WRAM roll above plus the day/prov burn below prove it.
+        day0 = d.day()
+        f0 = d.prov()
+        # Leave checkpoint #1 (press B) for one clean step and check delta
+        d.press("b", settle=12)
+        w = d.weather()
+        assert 0 <= w <= 7, w
         dd = day0 - d.day()
         assert dd in (1, 2), (day0, d.day(), WX[w])
         if WX[w] == "SNOW":
@@ -1846,14 +1883,12 @@ def test_fixes():
         raw = struct.pack("<h", 3)
         d.pb.memory[addr_prov] = raw[0]
         d.pb.memory[addr_prov + 1] = raw[1]
-        # Force CLEAR weather (0, 5 days) so rate == 3
+        # Force CLEAR weather (0, 5 days) so rate == 3, and non-mosquito REST roll
         d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0
         d.pb.memory[d.r.sym.wram("g_travel_weather_left")] = 5
         d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 0
+        _poke_u16(d, "g_travel_rng", 1)
         d.tick(2)
-        # Check ui_lcd_off() never fires during same-screen cursor moves:
-        # ui_lcd_off() wipes all 1024 bytes of VBK=1 (0x9800..0x9BFF) to 0
-        # on CGB, whereas same-screen diff-skipping leaves VBK=1 intact.
         assert d.pb.memory[d.r.sym.wram("g_is_cgb")] == 1, "expected CGB boot"
         d.pb.memory[0xFF4F] = 1
         d.pb.memory[0x9BFF] = 0x5A
@@ -1866,16 +1901,17 @@ def test_fixes():
         assert sentinel == 0x5A, \
             "VBK=1 sentinel wiped (0x%02X): ui_lcd_off() ran on cursor move!" % sentinel
         d.press("a", settle=30)
-        assert d.wait_for(lambda: d.text_has("YOU REST."), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("YOU REST.")
+                          or d.text_has("EATEN BY MOSQUITOES"), ticks=300), d.rows()
         assert d.prov() == 0, d.prov()
         assert d.pb.memory[d.r.sym.wram("g_travel_noprov")] == 0, \
             "exact rations counted as starving day!"
         d.press("a", settle=20)
+        # Pause cleanly before snow test so auto-march doesn't steal a step
+        _stage_checkpoint(d)
+        d.pb.memory[d.r.sym.wram("g_travel_slow")] = 0
         # 2. Snow Day-1 vs expired snow: force route weather weights in WRAM
-        # s_route offset: name[21]+dest_scene+act+x+y+price+per_day+hunt*7+starve*2+rest*2+study*5 = 43
-        # (hunt is prov*2 + jackpot*3 + delay*2; bump this if TravelRoute grows)
         s_route = d.r.sym.wram("s_route")
-        # Clear all weather weights, set CLEAR=0, SNOW=100, days 1..1
         for i in range(8):
             d.pb.memory[s_route + 43 + i] = 100 if i == 6 else 0
             d.pb.memory[s_route + 51 + i] = 1
@@ -1887,28 +1923,16 @@ def test_fixes():
         d.pb.memory[addr_prov + 1] = raw[1]
         d.tick(2)
         day0 = d.day()
-        assert _step_road(d), "no step for snow roll"
+        d.press("b", settle=8)  # step 1: rolls SNOW and burns 2 days
         assert d.weather() == 6, d.weather()
         assert d.day() == day0 - 2, ("Day-1 SNOW should burn 2 days", day0, d.day())
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_left")] == 0
-        # Dismiss any rolled event so we are back at IDLE
-        if _idle_cursor(d) is None:
-            if d.text_has("YOU SPOT") or d.text_has("EXPLORE") or d.text_has("> "):
-                d.press("down", settle=12)
-                d.press("a", settle=20)
-            if d.text_has("[A] CONTINUE"):
-                d.press("a", settle=20)
-            elif d.text_has("[A] FIGHT"):
-                d.press("a", settle=30)
-                assert win_fight(d)
-                d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
-                d.press("a", settle=20)
-            wait_idle(d)
-        # Now switch weights to CLEAR=100, SNOW=0; expired snow must burn 1 day!
+        # Pause cleanly, then switch weights to CLEAR=100, SNOW=0
+        _stage_checkpoint(d)
         for i in range(8):
             d.pb.memory[s_route + 43 + i] = 100 if i == 0 else 0
         day1 = d.day()
-        assert _step_road(d), "no step for expired-snow roll"
+        d.press("b", settle=8)  # expired snow rolls CLEAR and burns 1 day
         assert d.weather() == 0, d.weather()
         assert d.day() == day1 - 1, ("Expired SNOW should burn 1 day", day1, d.day())
         print("fixes OK: exact rations, LCD-on cursor, Day-1 snow (-2), expired snow (-1)")

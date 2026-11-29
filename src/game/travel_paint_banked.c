@@ -352,7 +352,7 @@ static void tp_progress_hero(uint8_t view)
         }
         col = (uint8_t)(2 + q);
     }
-    if (view == TRAVEL_VIEW_IDLE) {
+    if (view == TRAVEL_VIEW_MARCHING) {
         shadow_OAM[PLAYER_SPRITE_NUM].tile =
             (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + (uint8_t)(done & 1u));
     } else {
@@ -642,7 +642,7 @@ static void tp_message_view(const TravelEvent *e)
             tp_line_done(11);
         }
     } else if (g_travel_msg == TRAVEL_MSG_HUNTED) {
-        tp_text(0, 9, "YOU FORAGE.", 20);
+        tp_text(0, 9, "YOU HUNT DEER.", 20);
         s_n = 0;
         tp_putc('+');
         tp_put_u16(g_travel_amount);
@@ -652,6 +652,15 @@ static void tp_message_view(const TravelEvent *e)
             s_n = 0;
             tp_delta_unit((int16_t)g_travel_extra, " STEP");
             tp_line_done(12);
+        }
+    } else if (g_travel_msg == TRAVEL_MSG_HUNT_HURT) {
+        tp_text(0, 9, "INJURED WITH KNIFE!", 20);
+        if (g_travel_amount > 0) {
+            s_n = 0;
+            tp_putc('-');
+            tp_put_u16(g_travel_amount);
+            tp_puts(" HP");
+            tp_line_done(11);
         }
     } else if (g_travel_msg == TRAVEL_MSG_RESTED) {
         tp_text(0, 9, "YOU REST.", 20);
@@ -669,6 +678,9 @@ static void tp_message_view(const TravelEvent *e)
             tp_delta_unit((int16_t)g_travel_extra, " STEP");
             tp_line_done(12);
         }
+    } else if (g_travel_msg == TRAVEL_MSG_REST_SLOW) {
+        tp_text(0, 9, "EATEN BY MOSQUITOES", 20);
+        tp_text(0, 11, "SLOWED TO NEXT STOP", 20);
     } else if (g_travel_msg == TRAVEL_MSG_STUDIED) {
         tp_text(0, 9, "YOU STUDY MAP.", 20);
         if (g_travel_amount == 0) {
@@ -693,7 +705,10 @@ static uint8_t tp_current_view(const TravelEvent *e)
 {
     if (g_travel_supply) return TRAVEL_VIEW_SUPPLY;
     if (g_travel_msg != TRAVEL_MSG_NONE) return TRAVEL_VIEW_MSG;
-    if (g_travel_event == TRAVEL_EVENT_NONE) return TRAVEL_VIEW_IDLE;
+    if (g_travel_event == TRAVEL_EVENT_NONE) {
+        return g_travel_marching ? TRAVEL_VIEW_MARCHING
+                                 : TRAVEL_VIEW_CHECKPOINT;
+    }
     if (e->kind == TRAVEL_EVENT_BATTLE) return TRAVEL_VIEW_AMBUSH;
     if (e->kind == TRAVEL_EVENT_RUINS) return TRAVEL_VIEW_RUINS;
     return TRAVEL_VIEW_HELP;
@@ -728,8 +743,11 @@ void travel_paint_banked(void)
     tp_supplies();
     tp_lastrow();
     tp_progress_hero(view);
-    if (view == TRAVEL_VIEW_IDLE) {
+    if (view == TRAVEL_VIEW_CHECKPOINT) {
         tp_idle_buttons();
+    } else if (view == TRAVEL_VIEW_MARCHING) {
+        tp_text(0, 9, g_travel_slow ? "  SLOWED BY BITES..."
+                                    : "  ON THE ROAD...", 20);
     } else if (view == TRAVEL_VIEW_SUPPLY) {
         tp_supply(0, 9, "PROV");
         tp_text(0, 13, (g_travel_choice == 1) ? "> LEAVE" : "  LEAVE", 20);
