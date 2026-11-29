@@ -500,6 +500,62 @@ static void tp_supplies(void)
     VBK_REG = 0;
 }
 
+/* Next-leg supply estimate (row 16, shown at white checkpoints only):
+ * "  NEXT: ~9P (3D)" or "  GOAL: ~6P (2D)" on the last checkpoint.
+ * Tints the estimate red (slot 5) when current supplies fall short. */
+static void tp_next_leg(void)
+{
+    uint8_t done;
+    uint8_t next_idx;
+    uint8_t steps;
+    uint8_t days;
+    uint8_t i;
+    uint8_t est_end;
+    uint8_t low;
+    int16_t rate;
+    int16_t prov;
+    uint16_t est;
+    if (g_travel_total == 0) return;
+    done = (g_travel_left >= g_travel_total)
+        ? 0 : (uint8_t)(g_travel_total - g_travel_left);
+    next_idx = (uint8_t)(g_travel_mdone + 1);
+    if (next_idx < g_travel_mcount) {
+        steps = (g_travel_mthr[next_idx] > done)
+            ? (uint8_t)(g_travel_mthr[next_idx] - done) : 1;
+    } else {
+        steps = (g_travel_left > 0) ? g_travel_left : 1;
+    }
+    days = (g_travel_weather == TRAVEL_WEATHER_SNOW)
+        ? (uint8_t)(steps << 1) : steps;
+    rate = (int16_t)s_route.provisions_per_day;
+    if (g_travel_weather != TRAVEL_WEATHER_NONE) {
+        rate = (int16_t)(rate + (int16_t)s_route.weather_prov[g_travel_weather]);
+        if (rate < 0) rate = 0;
+    }
+    est = 0;
+    for (i = 0; i < days; i++) {
+        est = (uint16_t)(est + (uint16_t)rate);
+    }
+    prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
+    if (prov < 0) prov = 0;
+    low = (uint8_t)((uint16_t)prov < est);
+    s_n = 0;
+    tp_puts((next_idx < g_travel_mcount) ? "  NEXT: ~" : "  GOAL: ~");
+    tp_put_u16(est);
+    tp_putc('P');
+    est_end = s_n;
+    tp_puts(" (");
+    tp_put_u16(days);
+    tp_puts("D)");
+    tp_line_done(16);
+    VBK_REG = 1;
+    for (i = 8; i < 16; i++) {
+        tp_sync_write((volatile uint8_t *)(0x9800 + ((uint16_t)16 << 5) + i),
+                      (uint8_t)((low && i < est_end) ? 5 : 0));
+    }
+    VBK_REG = 0;
+}
+
 /* Append signed delta "+15G" / "-2P" with a unit char. */
 static void tp_delta_part(int16_t v, char unit)
 {
@@ -745,6 +801,7 @@ void travel_paint_banked(void)
     tp_progress_hero(view);
     if (view == TRAVEL_VIEW_CHECKPOINT) {
         tp_idle_buttons();
+        tp_next_leg();
     } else if (view == TRAVEL_VIEW_MARCHING) {
         tp_text(0, 9, g_travel_slow ? "  SLOWED BY BITES..."
                                     : "  ON THE ROAD...", 20);
@@ -767,6 +824,13 @@ void travel_paint_banked(void)
         for (y = 2; y < 18; y++) {
             if (!s_row_used[y]) {
                 tp_text(0, y, "", 20);
+                if (y == 16) {
+                    VBK_REG = 1;
+                    for (view = 8; view < 16; view++) {
+                        tp_sync_write((volatile uint8_t *)(0x9800 + ((uint16_t)16 << 5) + view), 0);
+                    }
+                    VBK_REG = 0;
+                }
             }
         }
     }
