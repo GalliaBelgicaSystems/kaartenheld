@@ -340,6 +340,9 @@ void travel_capture(Game *g)
     if (!g) return;
     travel_set_hp(g, g->state.party.members[0].max_hp);
     travel_abandon(g);
+    /* scene_spawn stages the camp's compiled spawn into g_bk_byte_b/c
+     * (x/y), which scene_load consumes on the next line -- no
+     * hardcoded coordinates (the level owns its spawn). */
     scene_spawn(MAP_ACT2_KOBOLD_CAMP);
     scene_load(g, SCENE_ACT2_KOBOLD_CAMP, g_bk_byte_b, g_bk_byte_c);
     screen_change(g, SCREEN_OVERWORLD);
@@ -351,6 +354,13 @@ bool travel_hero_dead(const Game *g)
 {
     return g->state.party.members[0].hp == 0;
 }
+
+/* Robbery weight bound (no uint8 overflow by construction): the deck
+ * holds at most MAX_DECK_CARDS (20) cards and every card weighs at
+ * most 10 (power 0; mythril power 9 weighs 1), so the summed total
+ * and the running accumulator stay under 200 < 255.  The typedef
+ * below fails the build loudly if either limit ever grows. */
+typedef char travel_rob_weight_fits_u8[(MAX_DECK_CARDS * 10 <= 255) ? 1 : -1];
 
 /* Robbery weight for one card: the weaker the card, the more likely
  * the kobolds pocket it (power is the card's numerical value, 0..9:
@@ -712,6 +722,9 @@ static void travel_advance(Game *g)
     m = travel_method_ptr(g_travel_method);
     g_travel_left--;
     travel_burn(g, 1, 1);
+    /* Deliberate order: a faint beats arrival, even on the final step.
+     * Collapsing at the gates and being dragged home (or waking at the
+     * destination) is the documented gamble, not an oversight. */
     if (travel_check_faint(g)) {
         return;
     }

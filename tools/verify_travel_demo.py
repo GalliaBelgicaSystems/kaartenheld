@@ -707,6 +707,38 @@ def test_faint_all():
                 assert hero["hp"] == max_hp, hero
                 assert d.r.deck_count() == deck0, (deck0,
                                                   d.r.deck_count())
+                # Losing inside the camp re-captures (never a game
+                # over): pick the losing fight at 1 HP, then wake at
+                # spawn at full HP with the journey still abandoned.
+                d.poke_php(1)
+                for _ in range(30):
+                    if d.screen() == SCREEN_BATTLE:
+                        break
+                    prev_y = d.scene()["player_y"]
+                    d.press("down", settle=12)
+                    if d.scene()["player_y"] == prev_y and \
+                            d.screen() == SCREEN_OVERWORLD:
+                        d.press("a", settle=20)  # engage the blocker
+                assert d.screen() == SCREEN_BATTLE, d.screen()
+                for _ in range(80):
+                    if d.text_has("VICTORY") or d.text_has("DEFEATED"):
+                        break
+                    if d.text_has("TARGET ") or d.text_has("PLAYER TURN"):
+                        d.press("select", settle=40)
+                    elif d.text_has("DEFEND"):
+                        d.press("select", settle=40)
+                    else:
+                        d.tick(30)
+                assert d.text_has("DEFEATED"), "camp guard never won"
+                d.press("a", settle=30)
+                assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                                  ticks=600), "no re-capture"
+                st = d.scene()
+                assert st["scene_id"] == SCENE_ACT2_KOBOLD_CAMP, st
+                assert (st["player_x"], st["player_y"]) == (10, 7), st
+                assert d.r.hero()["hp"] == max_hp, d.r.hero()
+                assert d.pb.memory[d.r.sym.wram("g_travel_active")] == 0
+                print("faint OK: capture re-capture on camp defeat")
                 # Escape south: the (10,10) guard blocks the column, so
                 # bump it with A, win the fair fight, and walk out.
                 for _ in range(30):
