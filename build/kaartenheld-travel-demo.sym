@@ -30,7 +30,7 @@
 00:E4000 000035D8
 00:34000 0000366C
 00:44000 000038BD
-00:B4000 0000394B
+00:B4000 0000394A
 00:94000 00003D2E
 00:24000 00003E0A
 00:74000 00003E56
@@ -1190,9 +1190,9 @@
 00:47DD _shop_scr
 00:48C2 _shop_screen_render
 00:47DD _shop_screen_update
-00:B77BE _signpost
-00:B77BE _signpost_nav_banked
-00:B793B _signpost_nav_reset_banked
+00:B77CE _signpost
+00:B77CE _signpost_nav_banked
+00:B7947 _signpost_nav_reset_banked
 00:B5549 _skeleton
 00:B5549 _skeleton_swap_banked
 00:39D5 _slide_sc
@@ -2092,7 +2092,7 @@
 00:7C7A l__CODE
 00:3418 l__CODE_1
 00:34EB l__CODE_10
-00:394B l__CODE_11
+00:394A l__CODE_11
 00:3E68 l__CODE_12
 00:3FE6 l__CODE_13
 00:35D8 l__CODE_14
@@ -2410,9 +2410,9 @@
 00:47DD shop_scr
 00:48C2 shop_screen_render
 00:47DD shop_screen_update
-00:B77BE signpost
-00:B77BE signpost_nav_banked
-00:B793B signpost_nav_reset_banked
+00:B77CE signpost
+00:B77CE signpost_nav_banked
+00:B7947 signpost_nav_reset_banked
 00:B5549 skeleton
 00:B5549 skeleton_swap_banked
 00:39D5 slide_sc

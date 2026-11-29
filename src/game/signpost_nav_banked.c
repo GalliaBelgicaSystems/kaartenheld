@@ -94,8 +94,19 @@ static uint8_t sp_route_for_dialogue(uint8_t id)
     return TRAVEL_ROUTE_DESOLATE_TO_FIELD;
 }
 
+/* One shared session reset: phase 0 with WALK selected.  All three
+ * exits (B back-out, confirm, and the provisions-refusal reset below)
+ * go through it so they can't drift apart. */
+static void sp_reset(void)
+{
+    s_sp_id = 0;
+    s_sp_phase = 0;
+    s_sp_method = 1;
+}
+
 void signpost_nav_banked(void)
-{    uint8_t edges;
+{
+    uint8_t edges;
     uint8_t line;
     uint8_t row_y;
     int16_t gold;
@@ -120,7 +131,7 @@ void signpost_nav_banked(void)
         sp_paint_dest(row_y, g_game.dialogue.lines[line]);
     }
     if (edges & (uint8_t)(1u << INPUT_B)) {
-        s_sp_id = 0;
+        sp_reset();
         g_game.dialogue.choice_made = 1;
         g_bk_byte_a = 2;
         return;
@@ -153,7 +164,7 @@ void signpost_nav_banked(void)
         }
         g_bk_byte_b = sp_route_for_dialogue(g_game.dialogue.id);
         g_bk_byte_c = s_sp_method;
-        s_sp_id = 0;
+        sp_reset();
         g_game.dialogue.choice_made = 1;
         g_bk_byte_a = 13;
         return;
@@ -166,7 +177,5 @@ void signpost_nav_banked(void)
  * revisit would otherwise resume mid-picker instead of at phase 0). */
 void signpost_nav_reset_banked(void)
 {
-    s_sp_id = 0;
-    s_sp_phase = 0;
-    s_sp_method = 1;
+    sp_reset();
 }

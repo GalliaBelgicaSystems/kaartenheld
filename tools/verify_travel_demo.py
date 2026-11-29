@@ -16,6 +16,8 @@ inside `nix develop` for PyBoy)
             on the road -- full HP, all cards, wake in the camp)
   unprepared: walking with <5 provisions is refused with a dialogue
             box; 5 starts the journey (picker session resets)
+  robbed_dup: duplicate-heavy deck, forced robbed roll: exactly 3
+            distinct cards leave
   faint:   all four faint outcomes via forced rolls (safe/robbed arrive,
             origin returns, capture escapes south to the field)
   flee:    fleeing is impossible on the road (B back-out bloups,
@@ -59,7 +61,8 @@ sys.path.insert(0, os.path.join("tools", "walkthrough"))
 from pyboy import PyBoy
 from state_reader import (StateReader, ATTACK_TYPES, BATTLE_HAND, CARD_SIZE,
                           CARD_TYPE, CARD_VALUE, OFF_VARIABLES,
-                          OFF_CURRENCY, OFF_PARTY, CHARACTER_STATE_HP)
+                          OFF_CURRENCY, OFF_PARTY, CHARACTER_STATE_HP,
+                          OFF_CARDS_DECK)
 
 ROM = "build/kaartenheld-travel-demo.gb"
 SCREEN_OVERWORLD = 0
@@ -578,23 +581,26 @@ def _force_starve_ambush(d):
 def test_unprepared():
     """Walking with fewer than 5 provisions refuses to start: the
     signpost answers with the unprepared dialogue box and no journey
-    starts. Restocking to 5 then walks normally (also proves the
-    picker session reset: the revisit starts clean)."""
+    starts (boundary at 4, fare untouched). Restocking to 5 then
+    walks normally (also proves the picker session reset: the
+    revisit opens at phase 0, not mid-picker)."""
     d = D()
     try:
         boot_to_picker(d)
-        _poke_provisions(d, 0)
+        gold0 = d.gold()
+        _poke_provisions(d, 4)  # boundary: one short still refuses
         pick_pages_to(d, "FIELD ROAD")
         confirm_dest(d)  # method row showing; default WALK
         assert d.text_has("< WALK"), d.rows()
-        d.press("a", settle=30)  # confirm WALK with 0 prov
+        d.press("a", settle=30)  # confirm WALK with 4 prov
         assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
                           ticks=300), d.screen()
         assert d.text_has("unprepared"), d.rows()
         assert d.text_has("provisions"), d.rows()
         assert d.pb.memory[d.r.sym.wram("g_travel_active")] == 0, \
-            "journey started with 0 provisions"
-        print("unprepared OK: dialogue shown, no journey")
+            "journey started with 4 provisions"
+        assert d.gold() == gold0, "refusal cost gold"
+        print("unprepared OK: dialogue shown, no journey, no fare")
         for _ in range(6):
             if d.screen() == SCREEN_OVERWORLD:
                 break
@@ -604,6 +610,10 @@ def test_unprepared():
         d.press("a", settle=30)  # still facing the signpost: re-open it
         assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
                           ticks=300), d.screen()
+        # Phase-0 proof: the revisit opens on descriptive pages, not
+        # the phase-1 method row (a stale session would offer < WALK).
+        assert not d.text_has("< WALK"), d.rows()
+        assert not d.text_has("CARRIAGE"), d.rows()
         pick_pages_to(d, "FIELD ROAD")
         confirm_dest(d)
         d.press("a", settle=30)  # confirm WALK with 5 prov
@@ -675,23 +685,21 @@ FAINT_SEEDS = {"safe": 2, "robbed": 12, "origin": 1, "capture": 73}
 FAINT_CODES = {"safe": 0, "robbed": 1, "origin": 2, "capture": 3}
 
 
-def _faint_run(seed):
+def _faint_run(seed, deck_setup=None):
     """Boot, march, dry the belly, then force the shared-RNG faint roll
-    every frame until the faint message stages. Returns
+    every frame until the faint message stages. deck_setup optionally
+    rewrites the deck after boot (before the belly is dried). Returns
     (d, outcome, deck_before, max_hp); the caller owns the session."""
     d = D()
     boot_to_journey(d)
     select_foot(d)
-    import struct
-    paddr = d.r.state + OFF_VARIABLES + 2 * (VARIABLE_ID_PROVISIONS - 1)
-    raw = struct.pack("<h", 0)
-    d.pb.memory[paddr] = raw[0]
-    d.pb.memory[paddr + 1] = raw[1]
-    d.tick(2)
-    assert d.prov() == 0, d.prov()
     max_hp = d.r.hero()["max_hp"]
     d.poke_php(max_hp)
+    if deck_setup is not None:
+        deck_setup(d)
     deck_before = d.r.deck_count()
+    _poke_provisions(d, 0)
+    assert d.prov() == 0, d.prov()
     d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 0
     d.press("b", settle=12)  # march off (burn 1, no faint yet)
     for _ in range(4000):
@@ -724,6 +732,51 @@ def _faint_run(seed):
                 continue
         d.tick(5)
     assert False, "no faint staged: %s" % d.rows()
+
+
+def _stack_deck_duplicates(d):
+    """Rewrite the deck head to 4xA + 4xB (ids already owned and
+    decked), keeping the count, so the robbery must pick distinct
+    copies to take 3 cards. Stashes the stacked multiset on d."""
+    base = d.r.state + OFF_CARDS_DECK
+    ids = [d.pb.memory[base + i] for i in range(d.r.deck_count())]
+    a = ids[0]
+    b = next((x for x in ids if x != a), None)
+    assert b is not None, "deck has a single identity"
+    for i in range(4):
+        d.pb.memory[base + i] = a
+        d.pb.memory[base + 4 + i] = b
+    d.tick(2)
+    d._stacked = sorted(d.pb.memory[base + i]
+                        for i in range(d.r.deck_count()))
+
+
+def test_robbed_duplicates():
+    """Duplicate-heavy deck: 4 copies each of two ids, forced robbed
+    roll. Exactly 3 cards leave and no id is taken twice."""
+    d, outcome, deck_before, max_hp = None, None, None, None
+    try:
+        d, outcome, deck_before, max_hp = _faint_run(
+            FAINT_SEEDS["robbed"], _stack_deck_duplicates)
+        assert outcome == FAINT_CODES["robbed"], (outcome, d.rows())
+        base = d.r.state + OFF_CARDS_DECK
+        before = list(d._stacked)
+        d.press("a", settle=30)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=600), d.screen()
+        after = sorted(d.pb.memory[base + i]
+                       for i in range(d.r.deck_count()))
+        removed = list(before)
+        for c in after:
+            removed.remove(c)
+        assert len(removed) == 3, (before, after)
+        assert len(set(removed)) == 3, (before, after, removed)
+        assert d.scene()["scene_id"] == SCENE_ACT2_TOWN, d.scene()
+        assert d.r.hero()["hp"] == 5, d.r.hero()
+        print("robbed-dup OK: 3 distinct cards taken %s" % (removed,))
+    finally:
+        if d is not None:
+            d.close()
 
 
 def test_faint_all():
@@ -2255,6 +2308,8 @@ if __name__ == "__main__":
         test_defeat()
     elif mode == "unprepared":
         test_unprepared()
+    elif mode == "robbed_dup":
+        test_robbed_duplicates()
     elif mode == "faint":
         test_faint_all()
     elif mode == "flee":
