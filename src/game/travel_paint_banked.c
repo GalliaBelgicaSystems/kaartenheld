@@ -114,6 +114,16 @@ static void tp_sync_write(volatile uint8_t *dst, uint8_t tile)
     BANKED_VRAM_WRITE(dst, tile);
 }
 
+/* CGB-only VRAM bank-1 attribute write (on DMG VBK_REG is ignored and
+ * writing to 0x9800+ would overwrite the tilemap itself). */
+static void tp_attr_write(volatile uint8_t *dst, uint8_t attr)
+{
+    if (!g_is_cgb) return;
+    VBK_REG = 1;
+    tp_sync_write(dst, attr);
+    VBK_REG = 0;
+}
+
 /* CRAM slot per chrome tile: 1 box/labels/icons, 2 floors, 3 brown markers, 4 grey. */
 static uint8_t tp_chrome_slot(uint8_t idx)
 {
@@ -137,9 +147,7 @@ static void tp_blank_span(uint8_t x0, uint8_t x1, uint8_t y)
             tp_sync_write(s_dst, ui_font_tile_base);
             *s_buf = ' ';
             if (old >= 0x80u) {
-                VBK_REG = 1;
-                tp_sync_write(s_dst, 0);
-                VBK_REG = 0;
+                tp_attr_write(s_dst, 0);
             }
         }
         s_dst++;
@@ -169,9 +177,7 @@ static void tp_chrome_box(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h,
             if (*s_buf != mark) {
                 tp_sync_write(s_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
                 *s_buf = mark;
-                VBK_REG = 1;
-                tp_sync_write(s_dst, tp_chrome_slot(idx));
-                VBK_REG = 0;
+                tp_attr_write(s_dst, tp_chrome_slot(idx));
             }
             s_dst++;
             s_buf++;
@@ -197,9 +203,7 @@ static void tp_wash_ground(void)
         if (*s_buf != mark) {
             tp_sync_write(s_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
             *s_buf = mark;
-            VBK_REG = 1;
-            tp_sync_write(s_dst, 2);
-            VBK_REG = 0;
+            tp_attr_write(s_dst, 2);
         }
         s_dst++;
         s_buf++;
@@ -240,9 +244,7 @@ static void tp_markers(void)
         if (*s_buf != mark) {
             tp_sync_write(s_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
             *s_buf = mark;
-            VBK_REG = 1;
-            tp_sync_write(s_dst, 3);
-            VBK_REG = 0;
+            tp_attr_write(s_dst, 3);
         }
         s_dst++;
         s_buf++;
@@ -315,9 +317,7 @@ static void tp_strip_cells(const TravelArtStrip *st)
                 if (*s_buf != mark) {
                     tp_sync_write(s_dst, (uint8_t)(TP_STRIP_VRAM_BASE + tile));
                     *s_buf = mark;
-                    VBK_REG = 1;
-                    tp_sync_write(s_dst, s_strip_slots[pal]);
-                    VBK_REG = 0;
+                    tp_attr_write(s_dst, s_strip_slots[pal]);
                 }
             }
             s_dst++;
@@ -398,9 +398,7 @@ static void tp_text(uint8_t x, uint8_t y, const char *text, uint8_t max_chars)
             tp_sync_write(s_dst, (uint8_t)(ui_font_tile_base + (uint8_t)(ch - ' ')));
             *s_buf = ch;
             if (old >= 0x80u) {
-                VBK_REG = 1;
-                tp_sync_write(s_dst, 0);
-                VBK_REG = 0;
+                tp_attr_write(s_dst, 0);
             }
         }
         s_dst++;
@@ -455,18 +453,14 @@ static void tp_lastrow(void)
     if (*s_buf != ' ') {
         tp_sync_write(s_dst, ui_font_tile_base);
         *s_buf = ' ';
-        VBK_REG = 1;
-        tp_sync_write(s_dst, 0);
-        VBK_REG = 0;
+        tp_attr_write(s_dst, 0);
     }
     s_dst++;
     s_buf++;
     if (*s_buf != TP_HEART_MARK) {
         tp_sync_write(s_dst, UI_TILE_TRAVEL_HEART);
         *s_buf = TP_HEART_MARK;
-        VBK_REG = 1;
-        tp_sync_write(s_dst, 5);
-        VBK_REG = 0;
+        tp_attr_write(s_dst, 5);
     }
     s_n = 0;
     tp_put_u16(g_game.state.party.members[0].hp);
@@ -492,12 +486,10 @@ static void tp_supplies(void)
     if (prov == 0) tp_putc('!');
     tp_line_done(15);
     warn = (uint8_t)(prov == 0 && (((uint8_t)g_game.frame & 16u) != 0));
-    VBK_REG = 1;
-    tp_sync_write((volatile uint8_t *)(0x9800 + ((uint16_t)15 << 5) + 12),
+    tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)15 << 5) + 12),
                   (uint8_t)(warn ? 5 : 0));
-    tp_sync_write((volatile uint8_t *)(0x9800 + ((uint16_t)15 << 5) + 13),
+    tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)15 << 5) + 13),
                   (uint8_t)(warn ? 5 : 0));
-    VBK_REG = 0;
 }
 
 /* Next-leg supply estimate (row 16, shown at white checkpoints only):
@@ -548,12 +540,10 @@ static void tp_next_leg(void)
     tp_put_u16(days);
     tp_puts("D)");
     tp_line_done(16);
-    VBK_REG = 1;
     for (i = 8; i < 16; i++) {
-        tp_sync_write((volatile uint8_t *)(0x9800 + ((uint16_t)16 << 5) + i),
+        tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)16 << 5) + i),
                       (uint8_t)((low && i < est_end) ? 5 : 0));
     }
-    VBK_REG = 0;
 }
 
 /* Append signed delta "+15G" / "-2P" with a unit char. */
@@ -825,11 +815,9 @@ void travel_paint_banked(void)
             if (!s_row_used[y]) {
                 tp_text(0, y, "", 20);
                 if (y == 16) {
-                    VBK_REG = 1;
                     for (view = 8; view < 16; view++) {
-                        tp_sync_write((volatile uint8_t *)(0x9800 + ((uint16_t)16 << 5) + view), 0);
+                        tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)16 << 5) + view), 0);
                     }
-                    VBK_REG = 0;
                 }
             }
         }
