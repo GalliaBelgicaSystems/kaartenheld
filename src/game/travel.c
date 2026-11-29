@@ -38,7 +38,6 @@ uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX];
 uint8_t g_travel_mcount;
 uint8_t g_travel_mdone;
 uint8_t g_travel_mpending;
-uint8_t g_travel_sdays;
 uint8_t g_travel_warn;       /* starving-blink repaint request (paint-armed) */
 uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
 uint8_t g_travel_march_tick; /* frame counter between auto-march steps */
@@ -533,9 +532,10 @@ static void travel_advance(Game *g)
         return;
     }
     roll = rng_next();
-    /* Starving ambush cadence on open road: hunger-streak days 1, 5, 9... */
+    /* Rare starving ambush on open road (~3% per starving step): most
+     * steps still reach the next white checkpoint so the player can hunt. */
     if (game_variable_get(&g->state, VARIABLE_ID_PROVISIONS) <= 0 &&
-        ((g_travel_sdays & 3u) == 1u)) {
+        ((uint8_t)(roll >> 8) < TRAVEL_STARVE_AMBUSH_CHANCE)) {
         g_bk_call_bank = 14;
         g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
         g_bk_byte_a = g_travel_route;

@@ -547,18 +547,19 @@ def test_help(help_it):
 
 
 def _force_starve_ambush(d):
-    """Drain provisions to 0 and leave the checkpoint onto open road so
-    the next open-road step draws a starving ambush deterministically."""
+    """Drain provisions to 0 and seed g_rng_state so the rare starving
+    ambush roll (roll>>8 < 8) hits deterministically on the next step."""
     import struct
     addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
     raw = struct.pack("<h", 0)
     d.pb.memory[addr] = raw[0]
     d.pb.memory[addr + 1] = raw[1]
-    d.pb.memory[d.r.sym.wram("g_travel_sdays")] = 0
     # Push remaining checkpoints ahead so the very next step is open road
     mthr = d.r.sym.wram("g_travel_mthr")
     for i in range(6):
         d.pb.memory[mthr + i] = 250
+    # g_rng_state = 0x0200 -> next xorshift16 is 0x0301 (hi byte 3 < 8)
+    _poke_u16(d, "g_rng_state", 0x0200)
     d.tick(2)
     assert d.prov() == 0, d.prov()
     if tbyte(d, "g_travel_marching") == 0:
@@ -1560,6 +1561,25 @@ def test_camp():
         wait_idle(d)
         assert tbyte(d, "g_travel_slow") == 0, "slow did not clear at checkpoint!"
         print("rest OK: heal (+5 HP) and mosquito slowdown (+clear at checkpoint) verified")
+
+        # 3b. Starving on open road does NOT force an ambush: hero marches
+        # cleanly to the next white checkpoint so the player can hunt.
+        _stage_checkpoint(d)
+        d.poke_php(15)
+        raw = struct.pack("<h", 0)
+        d.pb.memory[addr_prov] = raw[0]
+        d.pb.memory[addr_prov + 1] = raw[1]
+        d.pb.memory[d.r.sym.wram("g_travel_mdone")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_mcount")] = 4
+        d.pb.memory[d.r.sym.wram("g_travel_mthr")] = 4  # 2 steps ahead (done=2 -> 4)
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 8
+        _poke_u16(d, "g_rng_state", 0x0001)  # 0x8181: no rare roll
+        d.press("b", settle=12)
+        assert d.wait_for(lambda: tbyte(d, "g_travel_marching") == 0
+                          and tbyte(d, "g_travel_event") == 0xFF,
+                          ticks=300), d.rows()
+        print("starve-march OK: reached next checkpoint without forced ambush")
 
         # 4. STUDY MAP + 2 dry days cost 5 HP + starve-death game over
         _stage_checkpoint(d)

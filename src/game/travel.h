@@ -86,9 +86,11 @@
 #define TRAVEL_CAMP_REST 1
 #define TRAVEL_CAMP_STUDY 2
 
-/* Auto-march cadence between checkpoints (frames per step/day). */
+/* Auto-march cadence between checkpoints (frames per step/day) and
+ * rare starving-ambush odds (out of 256 per starving open-road step). */
 #define TRAVEL_MARCH_FRAMES 16u
 #define TRAVEL_MARCH_SLOW_FRAMES 32u
+#define TRAVEL_STARVE_AMBUSH_CHANCE 8u
 
 /* One way to travel a route: paid instant (steps 0, no events) or a
  * slow foot slog. Two pools: pool_* is the MARKER pool (3-6 dots per
@@ -232,13 +234,7 @@ extern uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX]; /* reach thresholds */
 extern uint8_t g_travel_mcount; /* checkpoints placed this journey */
 extern uint8_t g_travel_mdone;  /* checkpoints consumed (ordered prefix) */
 extern uint8_t g_travel_mpending; /* active checkpoint index, or NONE */
-/* Consecutive hungry burns (toll-independent: noprov resets for its HP
- * beat, this one never resets except at journey start, so refills pause
- * the count instead of restarting every re-starvation at day 1).
- * Drives the starve-ambush cadence: battles on days 1, 5, 9, ... of a
- * hunger streak. */
-extern uint8_t g_travel_sdays;
-extern uint8_t g_travel_warn; /* starving-blink repaint request, paint-armed */
+extern uint8_t g_travel_warn;       /* starving-blink repaint request, paint-armed */
 extern uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
 extern uint8_t g_travel_march_tick; /* frame counter between march steps */
 extern uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */

@@ -42,11 +42,12 @@ the march (river crossing, torn pack, ambush, ruins, buried cache, etc.).
 
 ## Days and supplies
 
-Every step eats one day off the DAYS counter (snow eats two) and burns
-through provisions. Run out of food and the hero starts starving: he
-will still keep walking, but every fourth hungry day something jumps
-him (ambushes come on hunger days 1, 5, 9, ... -- never back to back).
-The player can always hunt, rest, or study at camp to recover.
+Every step eats one day off the DAYS counter (snow or mosquito bites eat
+two) and burns through provisions. Run out of food and the hero starts
+starving: he keeps marching to the next white checkpoint so you can hunt
+(taking hunger damage every two dry days, with only a rare chance of a
+roadside ambush). The player can always hunt, rest, or study at a white
+checkpoint to recover.
 
 ## Fights
 

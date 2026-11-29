@@ -148,11 +148,6 @@ static void tb_starve(uint8_t noprov)
      * the beat.  No floor: hunger can kill outright (cold game over). */
     if (noprov) {
         g_travel_noprov++;
-        /* Streak days for the ambush cadence (fixed side gates on 1 mod
-         * 4): counted per hungry burn, never reset by fed days or the
-         * toll beat below, so refills pause the count instead of
-         * restarting every re-starvation at day 1. */
-        g_travel_sdays++;
         if (g_travel_noprov >= s_route.starve_prov_every) {
             g_travel_noprov = 0;
             tb_apply_hp(0, (int8_t)s_route.starve_prov_hp);
@@ -254,13 +249,13 @@ void travel_camp_banked(void)
     g_bk_byte_c = SFX_CONFIRM;
     if (action == TRAVEL_CAMP_HUNT) {
         roll = tb_roll(1, 100);
-        if (roll <= 15) {
-            /* Wildlife ambush: fixed side picks an act-appropriate road
-             * battle (winning pays gold + provisions and burns its day). */
+        if (roll <= 10) {
+            /* Rare wildlife ambush: fixed side picks an act-appropriate
+             * road battle (winning pays gold + provisions and burns its day). */
             g_bk_byte_b = TRAVEL_CAMP_RES_AMBUSH;
             return;
         }
-        if (roll <= 30) {
+        if (roll <= 25) {
             /* Negative hunt event: slip with knife (-2 HP, no haul). */
             tb_burn_days(1, 0);
             if (g_game.state.party.members[0].hp == 0) return;
@@ -533,7 +528,6 @@ void travel_clear_state_banked(void)
     g_travel_mcount = 0;
     g_travel_mdone = 0;
     g_travel_mpending = TRAVEL_EVENT_NONE;
-    g_travel_sdays = 0;
     g_travel_warn = 0;
     g_travel_marching = 0;
     g_travel_march_tick = 0;
