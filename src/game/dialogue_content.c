@@ -441,6 +441,14 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
+        DIALOGUE_ID_TRAVEL_UNPREPARED,
+        "SIGNPOST",
+        3,
+        {"You are unprepared", "for this trip!", "Buy provisions!"},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_TUTORIAL_CARL_ATTACK,
         "CARL:",
         6,

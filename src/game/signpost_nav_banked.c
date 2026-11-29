@@ -95,8 +95,7 @@ static uint8_t sp_route_for_dialogue(uint8_t id)
 }
 
 void signpost_nav_banked(void)
-{
-    uint8_t edges;
+{    uint8_t edges;
     uint8_t line;
     uint8_t row_y;
     int16_t gold;
@@ -160,4 +159,14 @@ void signpost_nav_banked(void)
         return;
     }
     g_bk_byte_a = 0;
+}
+
+/* Clear a stale picker session (the provisions refusal replaces the
+ * signpost dialogue without going through either exit path, so a
+ * revisit would otherwise resume mid-picker instead of at phase 0). */
+void signpost_nav_reset_banked(void)
+{
+    s_sp_id = 0;
+    s_sp_phase = 0;
+    s_sp_method = 1;
 }

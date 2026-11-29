@@ -83,6 +83,9 @@
 #define TRAVEL_FAINT_ORIGIN_ROLL 218u
 #define TRAVEL_FAINT_BAD_HP 5u
 #define TRAVEL_FAINT_ROB_COUNT 3u
+/* Walking the road with fewer provisions refuses to start (the
+ * signpost turns the hero away with a dialogue box). */
+#define TRAVEL_MIN_PROVISIONS 5u
 
 /* Pending faint outcome (g_travel_faint, NONE when no faint waits). */
 #define TRAVEL_FAINT_NONE 0xFF

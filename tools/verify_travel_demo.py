@@ -14,6 +14,8 @@ inside `nix develop` for PyBoy)
   ignore:  same tuning; ignore keeps the schedule
   defeat:  lose on purpose: captured by kobolds (never a game over
             on the road -- full HP, all cards, wake in the camp)
+  unprepared: walking with <5 provisions is refused with a dialogue
+            box; 5 starts the journey (picker session resets)
   faint:   all four faint outcomes via forced rolls (safe/robbed arrive,
             origin returns, capture escapes south to the field)
   flee:    fleeing is impossible on the road (B back-out bloups,
@@ -571,6 +573,56 @@ def _force_starve_ambush(d):
     if tbyte(d, "g_travel_marching") == 0:
         d.press("b", settle=12)
     assert d.wait_for(lambda: d.text_has("[A] FIGHT"), ticks=300), d.rows()
+
+
+def test_unprepared():
+    """Walking with fewer than 5 provisions refuses to start: the
+    signpost answers with the unprepared dialogue box and no journey
+    starts. Restocking to 5 then walks normally (also proves the
+    picker session reset: the revisit starts clean)."""
+    d = D()
+    try:
+        boot_to_picker(d)
+        _poke_provisions(d, 0)
+        pick_pages_to(d, "FIELD ROAD")
+        confirm_dest(d)  # method row showing; default WALK
+        assert d.text_has("< WALK"), d.rows()
+        d.press("a", settle=30)  # confirm WALK with 0 prov
+        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
+                          ticks=300), d.screen()
+        assert d.text_has("unprepared"), d.rows()
+        assert d.text_has("provisions"), d.rows()
+        assert d.pb.memory[d.r.sym.wram("g_travel_active")] == 0, \
+            "journey started with 0 provisions"
+        print("unprepared OK: dialogue shown, no journey")
+        for _ in range(6):
+            if d.screen() == SCREEN_OVERWORLD:
+                break
+            d.press("a", settle=20)
+        assert d.screen() == SCREEN_OVERWORLD, d.screen()
+        _poke_provisions(d, 5)
+        d.press("a", settle=30)  # still facing the signpost: re-open it
+        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
+                          ticks=300), d.screen()
+        pick_pages_to(d, "FIELD ROAD")
+        confirm_dest(d)
+        d.press("a", settle=30)  # confirm WALK with 5 prov
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                          ticks=300), d.screen()
+        assert d.pb.memory[d.r.sym.wram("g_travel_active")] == 1, \
+            "journey did not start with 5 provisions"
+        print("unprepared OK: 5 provisions starts the journey")
+    finally:
+        d.close()
+
+
+def _poke_provisions(d, v):
+    import struct
+    paddr = d.r.state + OFF_VARIABLES + 2 * (VARIABLE_ID_PROVISIONS - 1)
+    raw = struct.pack("<h", v)
+    d.pb.memory[paddr] = raw[0]
+    d.pb.memory[paddr + 1] = raw[1]
+    d.tick(2)
 
 
 def test_defeat():
@@ -2201,6 +2253,8 @@ if __name__ == "__main__":
         test_help(False)
     elif mode == "defeat":
         test_defeat()
+    elif mode == "unprepared":
+        test_unprepared()
     elif mode == "faint":
         test_faint_all()
     elif mode == "flee":

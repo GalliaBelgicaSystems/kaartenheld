@@ -75,6 +75,9 @@ void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
 void travel_cycle_choice_banked(void);
 
+/* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
+void signpost_nav_reset_banked(void);
+
 /* banked_copy() takes a uint8_t byte count; fail the build loudly if any
  * staged chunk ever grows past 255 bytes. */
 typedef char travel_methods_max_is_2[TRAVEL_METHODS_MAX == 2 ? 1 : -1];
@@ -126,6 +129,20 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     g = &g_game;
     gold = currency_get(&g->state, CURRENCY_ID_GOLD);
     if (gold < m->cost_gold) return;
+    /* Under-provisioned walkers never leave: the signpost turns them
+     * away with a dialogue box (instant carriage needs no rations). */
+    if (m->steps > 0 &&
+        game_variable_get(&g->state, VARIABLE_ID_PROVISIONS) <
+        (int16_t)TRAVEL_MIN_PROVISIONS) {
+        g_bk_call_bank = 11;
+        g_bk_call_target = (uint16_t)&signpost_nav_reset_banked;
+        banked_call_run();
+        dialogue_start_def(&g->dialogue,
+                           (DialogueId)DIALOGUE_ID_TRAVEL_UNPREPARED);
+        audio_play_sfx(SFX_BACK);
+        screen_change(g, SCREEN_DIALOGUE);
+        return;
+    }
     if (m->cost_gold > 0) {
         currency_add(&g->state, CURRENCY_ID_GOLD,
                      (int16_t)(0 - m->cost_gold));
