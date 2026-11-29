@@ -613,6 +613,30 @@ static const WorldActorDefinition g_act2_desolate_field_actors[] = {
     },
 };
 
+static const WorldActorDefinition g_act2_kobold_camp_actors[] = {
+    {
+        79, ENTITY_ID_KOBOLD, 7, 6, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+    {
+        80, ENTITY_ID_KOBOLD, 13, 6, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+    {
+        81, ENTITY_ID_KOBOLD, 10, 10, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+};
+
 const WorldActorTable g_actor_tables[] = {
     { MAP_FIELD,           g_field_actors,
         (uint8_t)(sizeof(g_field_actors) / sizeof(g_field_actors[0])), 1 },
@@ -662,6 +686,8 @@ const WorldActorTable g_actor_tables[] = {
         (uint8_t)(sizeof(g_act2_desolate_field_actors) / sizeof(g_act2_desolate_field_actors[0])), 2 },
     { MAP_END_WAKE_SCENE,  0,
         0, 1 },
+    { MAP_ACT2_KOBOLD_CAMP, g_act2_kobold_camp_actors,
+        (uint8_t)(sizeof(g_act2_kobold_camp_actors) / sizeof(g_act2_kobold_camp_actors[0])), 2 },
 };
 
 #include "game.h"
@@ -687,4 +713,4 @@ uint8_t chest_is_open_banked(void)
     return 0;
 }
 
-const uint8_t g_actor_table_count = 24;
+const uint8_t g_actor_table_count = 25;

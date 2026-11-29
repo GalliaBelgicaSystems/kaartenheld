@@ -24,7 +24,8 @@
     "act2_town": 25,
     "act2_ruins": 26,
     "act2_desolate_field": 29,
-    "end_wake_scene": 30
+    "end_wake_scene": 30,
+    "act2_kobold_camp": 31
   },
   "_retired": {
     "forest2": 6,
