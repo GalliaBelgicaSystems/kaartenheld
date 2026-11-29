@@ -240,8 +240,10 @@ extern uint8_t g_travel_mcount; /* markers placed this journey */
 extern uint8_t g_travel_mdone;  /* markers consumed (ordered prefix) */
 extern uint8_t g_travel_mpending; /* staged-but-unresolved marker, or NONE */
 /* Consecutive hungry burns (toll-independent: noprov resets for its HP
- * beat, this one only resets on a fed day). Drives the starve-ambush
- * cadence: battles on days 1, 5, 9, ... of a hunger streak. */
+ * beat, this one never resets except at journey start, so refills pause
+ * the count instead of restarting every re-starvation at day 1).
+ * Drives the starve-ambush cadence: battles on days 1, 5, 9, ... of a
+ * hunger streak. */
 extern uint8_t g_travel_sdays;
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + days left.
  * BSS zero boots CLEAR with no days left; the burn body rolls a fresh

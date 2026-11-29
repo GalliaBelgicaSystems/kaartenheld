@@ -92,6 +92,10 @@ static void tb_starve(uint8_t noprov)
      * travel death is a cold hard game over, routed by the callers). */
     if (noprov) {
         g_travel_noprov++;
+        /* Streak days for the ambush cadence (fixed side gates on 1 mod
+         * 4): counted per hungry burn, never reset by fed days or the
+         * toll beat below, so refills pause the count instead of
+         * restarting every re-starvation at day 1. */
         g_travel_sdays++;
         if (g_travel_noprov >= s_route.starve_prov_every) {
             g_travel_noprov = 0;
@@ -103,7 +107,6 @@ static void tb_starve(uint8_t noprov)
         }
     } else {
         g_travel_noprov = 0;
-        g_travel_sdays = 0;
     }
     g_game.state.party.members[0].hp = hp;
     g_game.world.player.hp = hp;
