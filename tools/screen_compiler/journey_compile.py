@@ -798,7 +798,8 @@ void travel_wx_apply_banked(void)
 }
 
 /* Starving-party ambush picker (this bank, next to its tables):
- * counts battle events in the route's pool and picks the k-th one
+ * counts battle events in the route's SURPRISE pool (ambushes live
+ * there; the marker pool is wide variety) and picks the k-th one
  * without 64x banked_copy() loops in the fixed bank.
  * In: g_bk_byte_a = route, g_bk_byte_b = method, g_bk_byte_c = rng.
  * Out: g_bk_byte_a = event index or TRAVEL_EVENT_NONE. */
@@ -820,8 +821,8 @@ void travel_starve_battle_banked(void)
     if (method >= g_travel_routes[route].method_count) return;
     m = &g_travel_routes[route].methods[method];
     count = 0;
-    for (i = 0; i < m->pool_count; i++) {
-        ev = m->pool_event[i];
+    for (i = 0; i < m->surprise_count; i++) {
+        ev = m->surprise_event[i];
         if (g_travel_events[ev].kind == TRAVEL_EVENT_BATTLE) {
             count++;
         }
@@ -845,8 +846,8 @@ void travel_starve_battle_banked(void)
     } else {
         pick = 0;
     }
-    for (i = 0; i < m->pool_count; i++) {
-        ev = m->pool_event[i];
+    for (i = 0; i < m->surprise_count; i++) {
+        ev = m->surprise_event[i];
         if (g_travel_events[ev].kind == TRAVEL_EVENT_BATTLE) {
             if (pick == 0) {
                 g_bk_byte_a = ev;

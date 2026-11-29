@@ -756,40 +756,88 @@ def test_supply():
 
 
 def test_starve():
-    """Starving (no provisions) draws an ambush on the first hungry
-    step; thereafter battles come every other starving day (even days
-    walk on with the hunger HP toll) so an empty belly with net-zero
-    victories can never lock the road into an endless fight loop."""
+    """Starving draws an ambush on starving day 1, then every other odd
+    starving day (1, 5, 9, ...); the days between walk on with the hunger
+    HP toll, so an empty belly with net-zero victories can never lock
+    the road into an endless fight loop.
+    NOTE: run with a forced starve pool (markers pure NEEDS dialogs,
+    surprise pool ambush-only at frequency 0) so only the starve picker
+    can stage battles; restore shipped tuning afterwards."""
     d = D()
     try:
         boot_to_journey(d)
         select_foot(d)
         assert d.day() == 180, d.day()
-        d.poke_day(170)
-        # drain provisions through the state address (variable 12)
         import struct
         addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
-        raw = struct.pack("<h", 0)
-        d.pb.memory[addr] = raw[0]
-        d.pb.memory[addr + 1] = raw[1]
-        d.tick(2)
-        assert d.prov() == 0, d.prov()
-        d.press("b", settle=20)  # advance: quiet roll is 0, hunger forces battle
-        assert d.wait_for(lambda: d.text_has("[A] FIGHT"), ticks=300), d.rows()
-        print("starve OK: ambush on the first hungry step")
-        d.press("a", settle=30)  # fight
-        assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
-        assert win_fight(d), "starve ambush not won?"
-        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
-                          ticks=600)
-        d.press("a", settle=20)  # dismiss loot
-        # Even starving days walk on: the next B must advance the trip
-        # (left drops) instead of forcing another battle.
-        left0 = d.pb.memory[d.r.sym.wram("g_travel_left")]
-        d.press("b", settle=20)
-        left1 = d.pb.memory[d.r.sym.wram("g_travel_left")]
-        assert left1 == left0 - 1, (left0, left1)
-        print("starve OK: trip advances on the next step, no lock")
+        max_hp = d.r.hero()["max_hp"]
+        # Gate truth table: poke the streak counter directly so victory
+        # side effects cannot shift it; battles stage exactly when the
+        # post-burn day is 1 mod 4.
+        for pre, expect_fight in ((0, True), (1, False), (2, False),
+                                  (3, False), (4, True)):
+            d.poke_php(max_hp)
+            d.pb.memory[d.r.sym.wram("g_travel_sdays")] = pre
+            raw = struct.pack("<h", 0)
+            d.pb.memory[addr] = raw[0]
+            d.pb.memory[addr + 1] = raw[1]
+            d.tick(2)
+            assert d.prov() == 0, d.prov()
+            left0 = d.pb.memory[d.r.sym.wram("g_travel_left")]
+            d.press("b", settle=20)  # advance one starving step
+            left1 = d.pb.memory[d.r.sym.wram("g_travel_left")]
+            assert left1 == left0 - 1, (pre, left0, left1)
+            if expect_fight:
+                assert d.text_has("[A] FIGHT"), (pre, d.rows())
+                print("starve OK: ambush on streak day %d"
+                      % (pre + 1))
+                d.press("a", settle=30)  # fight
+                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
+                                  ticks=600)
+                assert win_fight(d), "starve ambush not won?"
+                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                                  ticks=600)
+                d.press("a", settle=20)  # dismiss loot
+            else:
+                assert not d.text_has("[A] FIGHT"), (pre, d.rows())
+                if d.text_has("TRAVELER NEEDS"):
+                    d.press("down", settle=12)  # marker: ignore
+                    d.press("a", settle=20)
+                    assert d.wait_for(lambda: d.text_has("YOU WALK ON."),
+                                      ticks=300), d.rows()
+                    d.press("a", settle=20)
+        print("starve OK: battles on streak days 1 and 5 only")
+        # Anti-lock: an unfed hero still walks the trip to arrival.
+        for _ in range(12):
+            st = d.scene()
+            if st["scene_id"] == SCENE_ACT2_TOWN:
+                break
+            d.poke_php(max_hp)
+            raw = struct.pack("<h", 0)
+            d.pb.memory[addr] = raw[0]
+            d.pb.memory[addr + 1] = raw[1]
+            d.tick(2)
+            d.press("b", settle=20)
+            if d.text_has("[A] FIGHT"):
+                d.press("a", settle=30)
+                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
+                                  ticks=600)
+                assert win_fight(d)
+                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                                  ticks=600)
+                d.press("a", settle=20)
+            elif d.text_has("TRAVELER NEEDS"):
+                d.press("down", settle=12)
+                d.press("a", settle=20)
+                assert d.wait_for(lambda: d.text_has("YOU WALK ON."),
+                                  ticks=300), d.rows()
+                d.press("a", settle=20)
+            elif d.screen() == SCREEN_JOURNEY:
+                if not d.text_has("SUPPLIES:"):
+                    d.press("a", settle=20)  # dismiss a message
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ACT2_TOWN, st
+        print("starve OK: unfed trip still arrives, no lock")
     finally:
         d.close()
 

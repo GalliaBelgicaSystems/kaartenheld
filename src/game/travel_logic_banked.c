@@ -92,6 +92,7 @@ static void tb_starve(uint8_t noprov)
      * travel death is a cold hard game over, routed by the callers). */
     if (noprov) {
         g_travel_noprov++;
+        g_travel_sdays++;
         if (g_travel_noprov >= s_route.starve_prov_every) {
             g_travel_noprov = 0;
             if (hp > s_route.starve_prov_hp) {
@@ -102,6 +103,7 @@ static void tb_starve(uint8_t noprov)
         }
     } else {
         g_travel_noprov = 0;
+        g_travel_sdays = 0;
     }
     g_game.state.party.members[0].hp = hp;
     g_game.world.player.hp = hp;
@@ -481,6 +483,7 @@ void travel_clear_state_banked(void)
     g_travel_mcount = 0;
     g_travel_mdone = 0;
     g_travel_mpending = TRAVEL_EVENT_NONE;
+    g_travel_sdays = 0;
     for (i = 0; i < TRAVEL_MARKERS_MAX; i++) {
         g_travel_mpos[i] = 0;
         g_travel_mevt[i] = TRAVEL_EVENT_NONE;
