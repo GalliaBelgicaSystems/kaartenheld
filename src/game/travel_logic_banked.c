@@ -487,6 +487,8 @@ void travel_clear_state_banked(void)
     g_travel_mdone = 0;
     g_travel_mpending = TRAVEL_EVENT_NONE;
     g_travel_sdays = 0;
+    g_travel_warn = 0;
+    g_travel_idle = 0;
     for (i = 0; i < TRAVEL_MARKERS_MAX; i++) {
         g_travel_mpos[i] = 0;
         g_travel_mevt[i] = TRAVEL_EVENT_NONE;

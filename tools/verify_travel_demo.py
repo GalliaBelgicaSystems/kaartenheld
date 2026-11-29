@@ -412,9 +412,9 @@ def test_ambush():
         select_foot(d)
         gold0 = d.gold()
         wins = 0
-        # first event: keep stepping until the ambush stages
+        # first event: keep walking (auto) until the ambush stages
         for _ in range(6):
-            d.press("b", settle=30)
+            d.tick(25)
             if d.wait_for(lambda: d.text_has("AMBUSH!"), ticks=120):
                 break
         assert d.text_has("AMBUSH!"), d.rows()
@@ -443,7 +443,7 @@ def test_ambush():
                 d.press("a", settle=20)  # dismiss loot msg
             elif d.screen() == SCREEN_JOURNEY:
                 if _idle_cursor(d) is not None:
-                    d.press("b", settle=20)  # IDLE: walk on
+                    d.tick(25)  # auto-walk on (no manual steps)
                 else:
                     d.press("a", settle=30)  # AMBUSH! staged: fight
             else:
@@ -464,7 +464,7 @@ def test_help(help_it):
         select_foot(d)
         gold0 = d.gold()
         for _ in range(6):
-            d.press("b", settle=30)
+            d.tick(25)
             if d.wait_for(lambda: d.text_has("TRAVELER NEEDS"), ticks=120):
                 break
         assert d.wait_for(lambda: d.text_has("TRAVELER NEEDS"),
@@ -475,7 +475,9 @@ def test_help(help_it):
             assert d.wait_for(lambda: d.text_has(">IGNORE"), ticks=200), \
                 d.rows()
         else:
-            assert d.text_has("> HELP"), d.rows()
+            # The choice row paints after the header: wait for it.
+            assert d.wait_for(lambda: d.text_has("> HELP"), ticks=200), \
+                d.rows()
         total0 = d.total_steps()
         d.press("a", settle=30)  # confirm
         if help_it:
@@ -513,7 +515,7 @@ def test_help(help_it):
                     d.wait_for(lambda: d.text_has("YOU WALK ON"), ticks=300)
                     d.press("a", settle=20)
                 else:
-                    d.press("b", settle=20)
+                    d.tick(25)  # auto-walk on (no manual steps)
             else:
                 d.tick(30)
         st = d.scene()
@@ -532,7 +534,7 @@ def _force_starve_ambush(d):
     d.pb.memory[addr] = raw[0]
     d.pb.memory[addr + 1] = raw[1]
     d.tick(2)
-    d.press("b", settle=20)
+    assert d.prov() == 0, d.prov()
     assert d.wait_for(lambda: d.text_has("[A] FIGHT"), ticks=300), d.rows()
 
 
@@ -644,13 +646,22 @@ def test_days():
         assert d.day() == 180, d.day()
         trip_total = d.total_steps()
         assert d.text_has("DAYS:%d" % trip_total), d.rows()
-        d.press("b", settle=20)  # advance: step + day (always burns 1)
-        assert d.day() == 179, d.day()
-        assert d.text_has("DAYS:%d" % (trip_total - 1)), d.rows()
+        assert d.wait_for(lambda: d.day() == 179, ticks=500), d.day()
+        # The DAYS row repaints behind the burn (WRAM already moved
+        # while VRAM still shows the old count).  Staged view: poll
+        # for the new text (auto paused, safe).  Quiet step: short
+        # tick (idle 29 + 5 stays well under the 45 auto gate).
+        if d.pb.memory[d.r.sym.wram("g_travel_event")] != 0xFF:
+            assert d.wait_for(
+                lambda: d.text_has("DAYS:%d" % (trip_total - 1)),
+                ticks=300), d.rows()
+        else:
+            d.tick(5)
+            assert d.text_has("DAYS:%d" % (trip_total - 1)), d.rows()
         for _ in range(6):  # first advance may roll quiet (1/256 at 255)
             if d.text_has("AMBUSH!"):
                 break
-            d.press("b", settle=20)
+            d.tick(25)  # auto-walk on
         assert d.text_has("AMBUSH!"), d.rows()
         day0 = d.day()
         d.press("a", settle=30)  # fight
@@ -664,8 +675,8 @@ def test_days():
         d.press("a", settle=20)  # dismiss
         d.poke_day(2)
         assert d.day() == 2
-        d.press("b", settle=20)  # advance: day 2 -> 1, ambush staged
-        assert d.day() == 1, d.day()
+        assert d.wait_for(lambda: d.day() == 1 and d.text_has("AMBUSH!"),
+                          ticks=500), d.rows()  # advance: day 2 -> 1, ambush staged
         d.press("a", settle=30)  # fight
         assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
         assert win_fight(d)
@@ -678,7 +689,7 @@ def test_days():
         assert d.text_has("+8G +3P LOOT!"), d.rows()
         print("zero crossing OK: LORD_POWER=1, loot shown")
         d.press("a", settle=20)  # dismiss
-        d.press("b", settle=20)  # advance: day stays 0, ambush staged
+        assert d.wait_for(lambda: d.text_has("AMBUSH!"), ticks=500), d.rows()
         assert d.day() == 0, d.day()
         d.press("a", settle=30)  # fight the buffed slime
         assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
@@ -796,6 +807,7 @@ def test_starve():
         # post-burn day is 1 mod 4.
         for pre, expect_fight in ((0, True), (1, False), (2, False),
                                   (3, False), (4, True)):
+            assert _drain_to_idle(d), (pre, d.rows())
             d.poke_php(max_hp)
             d.pb.memory[d.r.sym.wram("g_travel_sdays")] = pre
             raw = struct.pack("<h", 0)
@@ -804,11 +816,14 @@ def test_starve():
             d.tick(2)
             assert d.prov() == 0, d.prov()
             left0 = d.pb.memory[d.r.sym.wram("g_travel_left")]
-            d.press("b", settle=20)  # advance one starving step
+            assert _step_road(d), (pre, left0)
             left1 = d.pb.memory[d.r.sym.wram("g_travel_left")]
             assert left1 == left0 - 1, (pre, left0, left1)
             if expect_fight:
-                assert d.text_has("[A] FIGHT"), (pre, d.rows())
+                # The prompt paints a few game frames after the stage;
+                # poll (never assert immediately).
+                assert d.wait_for(lambda: d.text_has("[A] FIGHT"),
+                                  ticks=500), (pre, d.rows())
                 print("starve OK: ambush on streak day %d"
                       % (pre + 1))
                 if pre == 0:
@@ -816,7 +831,7 @@ def test_starve():
                     # roughly every other 16-frame phase.
                     assert d.wait_for(
                         lambda: d.row_attrs(15)[12:14] == [5, 5],
-                        ticks=60), d.row_attrs(15)
+                        ticks=200), d.row_attrs(15)
                     print("starve OK: SUPPLIES 0! flashes red")
                 d.press("a", settle=30)  # fight
                 assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
@@ -825,26 +840,39 @@ def test_starve():
                 assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
                                   ticks=600)
                 d.press("a", settle=20)  # dismiss loot
+                wait_idle(d)
             else:
-                assert not d.text_has("[A] FIGHT"), (pre, d.rows())
-                if d.text_has("TRAVELER NEEDS"):
-                    d.press("down", settle=12)  # marker: ignore
-                    d.press("a", settle=20)
-                    assert d.wait_for(lambda: d.text_has("YOU WALK ON."),
-                                      ticks=300), d.rows()
-                    d.press("a", settle=20)
+                # Quiet step or non-fight prompt (NEEDS marker, CARL
+                # invite, ...): wait for paint, then drain back to IDLE
+                # (opt2 decline keeps state closest to untouched).  A
+                # FIGHT here fails loudly in the drain (wrong cadence).
+                assert d.wait_for(
+                    lambda: d.text_has("[A] FIGHT")
+                    or d.text_has(">")
+                    or _idle_cursor(d) is not None,
+                    ticks=500), (pre, d.rows())
+                assert _drain_to_idle(d), (pre, d.rows())
         print("starve OK: battles on streak days 1 and 5 only")
         # Anti-lock: an unfed hero still walks the trip to arrival.
         for _ in range(12):
             st = d.scene()
             if st["scene_id"] == SCENE_ACT2_TOWN:
                 break
+            assert _drain_to_idle(d), d.rows()
             d.poke_php(max_hp)
             raw = struct.pack("<h", 0)
             d.pb.memory[addr] = raw[0]
             d.pb.memory[addr + 1] = raw[1]
             d.tick(2)
-            d.press("b", settle=20)
+            assert _step_road(d), d.rows()
+            # Settle the staged view before classifying (paint lags);
+            # a FIGHT or any painted choice ("...", NEEDS, CARL, ...)
+            # unsticks the wait, quiet steps resolve via IDLE.
+            assert d.wait_for(
+                lambda: d.text_has("[A] FIGHT")
+                or d.text_has(">")
+                or _idle_cursor(d) is not None,
+                ticks=500), d.rows()
             if d.text_has("[A] FIGHT"):
                 d.press("a", settle=30)
                 assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
@@ -903,6 +931,77 @@ def _dismiss_dialogue(d):
     assert d.screen() == SCREEN_OVERWORLD, "dialogue did not close"
 
 
+def _drain_to_idle(d):
+    """Dismiss any staged journey view back to the camp IDLE (auto-walk
+    only runs on IDLE, so a leftover message would stall _step_road
+    forever).  Unlisted choice prompts are DECLINED via opt2
+    (down + A: IGNORE / DECLINE / LEAVE keeps state closest to
+    untouched); result lines are A-dismissed.  A staged FIGHT is a
+    caller bug: fail loudly."""
+    for _ in range(8):
+        if _idle_cursor(d) is not None:
+            return True
+        assert not d.text_has("[A] FIGHT"), d.rows()
+        d.press("down", settle=12)  # opt2 (decline/ignore/leave); no-op on messages
+        d.press("a", settle=20)     # confirm the choice (or dismiss a message)
+        for _ in range(4):
+            if _idle_cursor(d) is not None:
+                break
+            if _painted_message(d):
+                d.press("a", settle=20)  # dismiss the result line
+            else:
+                d.tick(10)  # paint settling; never blind-confirm
+    return _idle_cursor(d) is not None
+
+
+def _settle_paint(d, ticks=60):
+    """Blind settle for staged-view paint.  Deliberately performs NO
+    state reads: polling rows() during the paint window disturbs it
+    (4/4 clean paints with zero reads vs flaky partial rows with
+    polling), and a stability wait can alias slow game frames as
+    "done".  Only call off-IDLE (staged event/message: the auto-walk
+    is paused and nothing auto-dismisses), never on a bare IDLE where
+    ticks advance the road."""
+    d.tick(ticks)
+
+
+def _step_road(d, ticks=800):
+    """Wait for the auto-walk to advance exactly one step (or stage
+    something): left drops by one per advance and polls run every tick
+    while auto-steps land at most every 16 frames, so the first observed
+    change is exactly one step.  Returns True on a step.
+    The budget covers a full idle gate from zero: game frames run
+    several ticks apart under PyBoy (per-frame debug snapshot cost),
+    so 45 idle frames can exceed 300 ticks."""
+    addr = d.r.sym.wram("g_travel_left")
+    left0 = d.pb.memory[addr]
+    if not d.wait_for(lambda: d.pb.memory[addr] != left0, ticks=ticks):
+        return False
+    ev = d.pb.memory[d.r.sym.wram("g_travel_event")]
+    msg = d.pb.memory[d.r.sym.wram("g_travel_msg")]
+    sup = d.pb.memory[d.r.sym.wram("g_travel_supply")]
+    if ev == 0xFF and msg == 0 and sup == 0:
+        # Quiet step, still IDLE: keep it short so no second auto-step
+        # fires before the caller's exact-count assert (idle restarts
+        # at 29 after an auto-step; +3 stays well under the 45 gate).
+        d.tick(3)
+        return True
+    # Staged view: the auto-walk is paused (and nothing auto-dismisses),
+    # so waiting for paint is safe.
+    _settle_paint(d)
+    return True
+
+
+def _painted_message(d):
+    """True when a dismissable result line (not a choice prompt) is on
+    screen.  Walker fallbacks may A-dismiss these blindly; a blind A
+    on an unpainted *choice* would confirm its default (e.g. EXPLORE
+    instead of IGNORE), so unpainted stages must be waited out."""
+    return (d.text_has("YOU ") or d.text_has("HE PAYS") or
+            d.text_has("EMPTY PURSE") or d.text_has("LOOT!") or
+            d.text_has("OLD RELIC"))
+
+
 def _journey_until_ruins(d, ignore_first):
     """Walk one journey; returns 'explored' once the ruins prompt is
     confirmed with EXPLORE, 'ignored' after an IGNORE, 'town' on
@@ -959,9 +1058,13 @@ def _journey_until_ruins(d, ignore_first):
             d.press("a", settle=20)
         else:
             if _idle_cursor(d) is not None:
-                d.press("b", settle=20)  # IDLE: walk on
+                d.tick(30)  # auto-walk on (no manual steps)
+            elif d.text_has(">") or d.text_has("[A]"):
+                d.press("a", settle=20)  # painted choice: opt1
+            elif _painted_message(d):
+                d.press("a", settle=20)  # painted message: dismiss
             else:
-                d.press("a", settle=20)  # ack/confirm, as before
+                d.tick(15)  # unpainted stage: wait, never blind-confirm
     return "timeout"
 
 
@@ -989,9 +1092,13 @@ def _finish_trip(d):
                 d.press("a", settle=20)
             else:
                 if _idle_cursor(d) is not None:
-                    d.press("b", settle=20)  # IDLE: walk on
+                    d.tick(25)  # auto-walk on (no manual steps)
+                elif d.text_has(">") or d.text_has("[A]"):
+                    d.press("a", settle=20)  # painted choice: opt1
+                elif _painted_message(d):
+                    d.press("a", settle=20)  # painted message: dismiss
                 else:
-                    d.press("a", settle=20)  # ack/confirm, as before
+                    d.tick(15)  # unpainted stage: wait, never blind-confirm
         else:
             d.tick(30)
     st = d.scene()
@@ -1026,9 +1133,13 @@ def _walk_until_scene(d, scene_id, label):
                 d.press("a", settle=20)
             else:
                 if _idle_cursor(d) is not None:
-                    d.press("b", settle=20)  # IDLE: walk on
+                    d.tick(25)  # auto-walk on (no manual steps)
+                elif d.text_has(">") or d.text_has("[A]"):
+                    d.press("a", settle=20)  # painted choice: opt1
+                elif _painted_message(d):
+                    d.press("a", settle=20)  # painted message: dismiss
                 else:
-                    d.press("a", settle=20)  # ack/confirm, as before
+                    d.tick(15)  # unpainted stage: wait, never blind-confirm
         else:
             d.tick(30)
     st = d.scene()
@@ -1116,15 +1227,32 @@ def _walk_leg_econ(d, scene_id, label):
                                       ticks=300), d.rows()
                     d.press("a", settle=20)
                 else:
-                    d.press("b", settle=20)  # walk on (B, not a menu pick)
+                    d.tick(25)  # auto-walk on (no manual steps)
             else:
-                # Choice prompt: confirm opt1 like the suite's walker.
-                d.press("a", settle=20)
+                # Painted choice prompt: confirm opt1 like the suite's
+                # walker; unpainted stage: wait, never blind-confirm
+                # (an early A could EXPLORE ruins instead of sharing).
+                if d.text_has(">") or d.text_has("[A]"):
+                    d.press("a", settle=20)
+                elif _painted_message(d):
+                    d.press("a", settle=20)  # painted message: dismiss
+                else:
+                    d.tick(15)
         else:
             d.tick(30)
     st = d.scene()
     assert st["scene_id"] == scene_id, (label, st)
     return st
+
+
+def _settle_overworld(d, ticks=600):
+    """Wait for the arrival transition to land on the overworld and let
+    the full redraw finish: _walk_leg_econ returns the instant the
+    scene flips, but a press during the blank redraw frames is lost."""
+    assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                      ticks=ticks), d.screen()
+    d.tick(30)
+    return d.scene()
 
 
 def _poke_u16(d, name, val):
@@ -1138,16 +1266,21 @@ def _poke_u16(d, name, val):
 
 def _walk_to_merchant(d):
     """Walk until a merchant share prompt stages (forced pool: every
-    step is one).  Arrival first means the pool is not forced."""
+    step is one).  Arrival first means the pool is not forced.
+    Never blind-confirms: an A on an unpainted choice would SHARE it
+    (default opt1) and skew the caller's baselines, so unpainted
+    stages are waited out, never pressed."""
     for _ in range(40):
         st = d.scene()
         assert st["scene_id"] != SCENE_ACT2_TOWN, "arrived before shares"
         if d.screen() == SCREEN_JOURNEY and d.text_has("MERCHANT NEEDS"):
             return
         if d.screen() == SCREEN_JOURNEY and _idle_cursor(d) is not None:
-            d.press("b", settle=30)  # IDLE: walk on
+            assert _step_road(d), d.rows()
         else:
-            d.press("a", settle=20)  # ack/dismiss
+            # Staged-but-unpainted choice, or a message: wait for paint
+            # (a blind A would confirm/share the choice).
+            d.tick(10)
     assert False, d.rows()
 
 
@@ -1453,7 +1586,7 @@ def test_events():
         gold0 = d.gold()
         day0 = d.day()
         for _ in range(6):
-            d.press("b", settle=30)
+            d.tick(25)  # auto-walk on (no manual steps)
             if d.text_has("MERCHANT NEEDS"):
                 break
         assert d.text_has("MERCHANT NEEDS"), d.rows()
@@ -1497,7 +1630,7 @@ def test_events():
         gold0 = d.gold()
         day0 = d.day()
         for _ in range(6):
-            d.press("b", settle=30)
+            d.tick(25)  # auto-walk on (no manual steps)
             if d.text_has("SLIME PACK LOOMS"):
                 break
         assert d.text_has("SLIME PACK LOOMS"), d.rows()
@@ -1643,11 +1776,18 @@ def test_full():
                     d.press("a", settle=20)
                 else:
                     if _idle_cursor(d) is not None:
-                        d.press("b", settle=20)  # IDLE camp menu: walk on
+                        d.tick(25)  # auto-walk on (no manual steps)
                     else:
-                        # Any other prompt (message ack or an unlisted
-                        # choice): A dismisses/confirms opt1, as before.
-                        d.press("a", settle=20)
+                        # Painted prompt only: a message ack dismisses,
+                        # an unlisted painted choice confirms opt1; an
+                        # unpainted stage is waited out, never
+                        # blind-confirmed (early A could EXPLORE ruins).
+                        if d.text_has(">") or d.text_has("[A]"):
+                            d.press("a", settle=20)
+                        elif _painted_message(d):
+                            d.press("a", settle=20)
+                        else:
+                            d.tick(15)
             else:
                 d.tick(30)
         st = d.scene()
@@ -1673,7 +1813,7 @@ def test_weather():
         assert d.weather() == 0xFF, d.weather()
         f0 = d.prov()
         day0 = d.day()
-        d.press("b", settle=20)  # B walks on: first step, weather rolls
+        _step_road(d)  # first auto-step rolls weather
         w = d.weather()
         assert 0 <= w <= 7, w
         # No weather text on the ROM (the wash/marker rows are chrome):
@@ -1747,7 +1887,7 @@ def test_fixes():
         d.pb.memory[addr_prov + 1] = raw[1]
         d.tick(2)
         day0 = d.day()
-        d.press("b", settle=20)  # B walks on: rolls SNOW on Day 1 -> must burn 2 days!
+        assert _step_road(d), "no step for snow roll"
         assert d.weather() == 6, d.weather()
         assert d.day() == day0 - 2, ("Day-1 SNOW should burn 2 days", day0, d.day())
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_left")] == 0
@@ -1768,7 +1908,7 @@ def test_fixes():
         for i in range(8):
             d.pb.memory[s_route + 43 + i] = 100 if i == 0 else 0
         day1 = d.day()
-        d.press("b", settle=20)
+        assert _step_road(d), "no step for expired-snow roll"
         assert d.weather() == 0, d.weather()
         assert d.day() == day1 - 1, ("Expired SNOW should burn 1 day", day1, d.day())
         print("fixes OK: exact rations, LCD-on cursor, Day-1 snow (-2), expired snow (-1)")
@@ -1790,7 +1930,14 @@ def test_loop_economy():
         assert (st["player_x"], st["player_y"]) == (2, 7), st
         print("loop-econ: reached town with %d prov %dG" % (d.prov(), d.gold()))
         # Town merchant at (3,8): bump from (2,8), buy out, leave.
-        d.press("down", settle=14)
+        # Settle the arrival redraw first (a press in the blank frames
+        # is lost), then retry each step until the position commits.
+        _settle_overworld(d)
+        for _ in range(4):
+            if d.scene()["player_y"] == 8:
+                break
+            d.press("down", settle=14)
+        assert d.scene()["player_y"] == 8, d.scene()
         d.press("right", settle=14)
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
                           ticks=300), d.screen()
@@ -1811,7 +1958,12 @@ def test_loop_economy():
         assert (st["player_x"], st["player_y"]) == (5, 17), st
         print("loop-econ: reached desolate with %d prov %dG" % (d.prov(), d.gold()))
         # Desolate merchant at (4,16): bump from (5,16), buy out, leave.
-        d.press("up", settle=14)
+        _settle_overworld(d)
+        for _ in range(4):
+            if d.scene()["player_y"] == 16:
+                break
+            d.press("up", settle=14)
+        assert d.scene()["player_y"] == 16, d.scene()
         d.press("left", settle=14)
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
                           ticks=300), d.screen()

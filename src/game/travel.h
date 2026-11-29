@@ -246,6 +246,7 @@ extern uint8_t g_travel_mpending; /* staged-but-unresolved marker, or NONE */
  * hunger streak. */
 extern uint8_t g_travel_sdays;
 extern uint8_t g_travel_warn; /* starving-blink repaint request, paint-armed */
+extern uint8_t g_travel_idle; /* frames since last input (auto-walk pause) */
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + days left.
  * BSS zero boots CLEAR with no days left; the burn body rolls a fresh
  * condition whenever the counter hits zero, and travel_clear_state

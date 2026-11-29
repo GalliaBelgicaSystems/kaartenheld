@@ -78,16 +78,7 @@ void battle_screen_update(Game *g)
                         game_screen_after_victory(g));
                 } else {
                     world_on_battle_fled(g);
-#ifdef TRAVEL_DEMO
-                    if (game_travel_active() && !game_travel_in_ruins()) {
-                        travel_on_fled();
-                        screen_change(g, SCREEN_JOURNEY);
-                    } else {
-#endif
                     screen_change(g, SCREEN_OVERWORLD);
-#ifdef TRAVEL_DEMO
-                    }
-#endif
                 }
             } else {
                 /* Slime-lord desperation outro (unwinnable final battle):

@@ -120,7 +120,6 @@ void travel_start_method(uint8_t route, uint8_t method);
 void travel_open_supply(uint8_t route);
 bool game_travel_active(void);
 void travel_on_victory(void);
-void travel_on_fled(void);
 void travel_resume_from_ruins(struct Game *g);
 bool game_travel_in_ruins(void);
 /* Drop the whole journey state (terminal game over / load / new game). */

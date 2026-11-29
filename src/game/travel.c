@@ -41,6 +41,7 @@ uint8_t g_travel_mdone;
 uint8_t g_travel_mpending;
 uint8_t g_travel_sdays;
 uint8_t g_travel_warn; /* starving-blink repaint request (paint-armed) */
+uint8_t g_travel_idle; /* frames since last input (auto-walk pause) */
 TravelEventFail s_event_fail;
 
 /* Staged table rows: copied from bank 14 on stage, read by logic
@@ -760,6 +761,8 @@ void travel_resume_from_ruins(Game *g)
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_choice = 0;
     g_travel_failed = 0;
+    g_travel_idle = 0; /* fresh input pause: the counter sat frozen
+                        * through the long ruins absence */
     travel_marker_done();
     audio_play_sfx(SFX_CONFIRM);
     audio_play_music(MUSIC_OVERWORLD);
@@ -826,6 +829,11 @@ void travel_update(Game *g)
             g_travel_event = TRAVEL_EVENT_NONE;
             g_travel_choice = 0;
             g_travel_failed = 0;
+            g_travel_idle = 0; /* fresh input pause: the counter sat
+                                * frozen (typically 29) through the whole
+                                * event/message, and the rest of this
+                                * press's settle would otherwise trip an
+                                * instant auto-step (day/prov burn). */
             travel_show_msg(g, TRAVEL_MSG_NONE, SFX_CONFIRM);
         }
         return;
@@ -845,9 +853,22 @@ void travel_update(Game *g)
         travel_cycle_choice(g, 2, 1);
         return;
     }
+    /* Camp menu: HUNT/REST/STUDY via A.  B walks on (advance) and
+     * restarts the auto-walk pause; after ~45 frames with no input
+     * held the road marches itself (~1 step per 16 frames) so a tap
+     * of B walks all the way to the next dot.  Marker hits, pool
+     * surprises, starving ambushes, arrival and game-over all pause
+     * it by leaving IDLE. */
     if (input_pressed(INPUT_B)) {
+        g_travel_idle = 0;
         travel_advance(g);
-        g_travel_choice = 0;
+        return;
+    }
+    if (g_inp_pad) {
+        g_travel_idle = 0;
+    } else if (++g_travel_idle >= 45) {
+        g_travel_idle = 29;
+        travel_advance(g);
         return;
     }
     if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
@@ -878,13 +899,8 @@ void travel_on_victory(void)
     audio_play_music(MUSIC_OVERWORLD);
 }
 
-/* Flee hook (battle_screen): clears the staged ambush and restores road
- * music immediately so SCREEN_JOURNEY renders IDLE on the first frame. */
-void travel_on_fled(void)
-{
-    g_travel_event = TRAVEL_EVENT_NONE;
-    g_travel_choice = 0;
-    g_travel_msg = TRAVEL_MSG_NONE;
-    g_travel_failed = 0;
-    audio_play_music(MUSIC_OVERWORLD);
-}
+/* NOTE: there is deliberately no flee path back to the journey.
+ * Road battles cannot be fled (the undo body blocks empty-combo
+ * back-outs while travelling, so BATTLE_RESULT_FLED is unreachable
+ * here); battle_screen therefore falls through to its ordinary
+ * world-battle handling. */
