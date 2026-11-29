@@ -566,15 +566,26 @@ static void tp_lastrow(void)
     tp_putc(' ');
     tp_puts("DAYS:");
     tp_put_u16((uint16_t)day);
+    s_line[s_n] = '\0';
     tp_text(2, 17, s_line, 18);
 }
 
-/* Supply stock (row 15): "SUPPLIES: 36". */
+/* Supply stock (row 15): "SUPPLIES: 36", or a flashing red
+ * "SUPPLIES: 0!" when empty.  The fixed "0!" cells (cols 12-13) take
+ * palette slot 5 on red phases (fight4 ramp: red ink, already the HP
+ * heart's slot and unused by anything else on this screen) and slot 0
+ * otherwise; the label never moves so text asserts never flake.  Phase
+ * comes from the frame counter (WRAM-readable here); the fixed update
+ * loop consumes g_travel_warn (armed here) to repaint steady frames. */
 static void tp_supplies(void)
 {
     int16_t prov;
+    uint8_t warn;
     prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
     if (prov < 0) prov = 0;
+    if (prov == 0) {
+        g_travel_warn = 1;
+    }
     s_n = 0;
     tp_putc(' ');
     tp_putc(' ');
@@ -584,6 +595,13 @@ static void tp_supplies(void)
         tp_putc('!');
     }
     tp_line_done(15);
+    warn = (uint8_t)(prov == 0 && (((uint8_t)g_game.frame & 16u) != 0));
+    VBK_REG = 1;
+    tp_sync_write((volatile uint8_t *)(0x9800 + ((uint16_t)15 << 5) + 12),
+                  (uint8_t)(warn ? 5 : 0));
+    tp_sync_write((volatile uint8_t *)(0x9800 + ((uint16_t)15 << 5) + 13),
+                  (uint8_t)(warn ? 5 : 0));
+    VBK_REG = 0;
 }
 
 /* Append one signed delta ("+15G", "-2P") with a unit char. */

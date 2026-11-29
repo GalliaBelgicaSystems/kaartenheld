@@ -5,12 +5,16 @@ inside `nix develop` for PyBoy)
   premium: carriage instant travel (-50G, no days, no events)
   nogold:  refused carriage (gold/days untouched)
   supply:  field merchant provisions shop + leave
-  starve:  empty belly forces ambush even at frequency 0
+  starve:  starving draws ambushes on hunger days 1 and 5 only
+           (forced starve pool: markers pure NEEDS, surprise
+           ambush-only at frequency 0; rebuild ROM first):
+           trip never stalls, unfed arrival works.
   ambush:  route pool forced to [ambush_slimes] @100% (rebuild ROM first)
   help:    route pool forced to [traveler_help] @100% (rebuild ROM first)
   ignore:  same tuning; ignore keeps the schedule
   defeat:  lose on purpose: cold game over (no floor, no resume)
-  flee:    flee resumes the journey
+  flee:    fleeing is impossible on the road (B back-out bloups,
+           the ambush continues; win it to resume the journey)
   days:    day burn, zero crossing, late-buffed slime (long route
            + clear weather forced; rebuild ROM first)
   events:  route pools forced to single events + clear weather
@@ -168,6 +172,18 @@ class D:
                                    + (scx // 8 + c) % 32]
                 line += chr(t + 32) if t < 96 else "?"
             out.append(line)
+        return out
+
+    def row_attrs(self, y):
+        """VRAM tile attributes for row y (VBK=1 read, unscrolled)."""
+        try:
+            self.pb.memory[0xFF4F] = 1
+            out = [self.pb.memory[0x9800 + (y << 5) + c] for c in range(20)]
+        finally:
+            try:
+                self.pb.memory[0xFF4F] = 0
+            except Exception:
+                pass
         return out
 
     def text_has(self, s):
@@ -743,6 +759,10 @@ def test_supply():
         d.press("a", settle=20)  # buy PROV (2G)
         assert d.gold() == 18, d.gold()
         assert d.prov() == 37, d.prov()
+        d.tick(10)
+        assert d.row_attrs(15)[12] == 0 and d.row_attrs(15)[13] == 0, \
+            d.row_attrs(15)
+        print("supply OK: no red warn while fed")
         d.press("down", settle=12)  # select LEAVE
         assert d.wait_for(lambda: d.text_has("> LEAVE"), ticks=200), d.rows()
         d.press("a", settle=20)  # leave
@@ -791,6 +811,13 @@ def test_starve():
                 assert d.text_has("[A] FIGHT"), (pre, d.rows())
                 print("starve OK: ambush on streak day %d"
                       % (pre + 1))
+                if pre == 0:
+                    # Starving warning: the "0!" cells blink red (slot 5)
+                    # roughly every other 16-frame phase.
+                    assert d.wait_for(
+                        lambda: d.row_attrs(15)[12:14] == [5, 5],
+                        ticks=60), d.row_attrs(15)
+                    print("starve OK: SUPPLIES 0! flashes red")
                 d.press("a", settle=30)  # fight
                 assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
                                   ticks=600)

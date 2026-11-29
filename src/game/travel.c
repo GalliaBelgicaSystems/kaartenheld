@@ -40,6 +40,7 @@ uint8_t g_travel_mcount;
 uint8_t g_travel_mdone;
 uint8_t g_travel_mpending;
 uint8_t g_travel_sdays;
+uint8_t g_travel_warn; /* starving-blink repaint request (paint-armed) */
 TravelEventFail s_event_fail;
 
 /* Staged table rows: copied from bank 14 on stage, read by logic
@@ -51,7 +52,6 @@ TravelEvent s_event;
 
 static void travel_arrive(Game *g);
 void travel_abandon(Game *g);
-static void travel_add_steps(uint8_t delay);
 static void travel_clear_state(void);
 static void travel_marker_done(void);
 static void travel_show_msg(Game *g, uint8_t msg, uint8_t sfx);
@@ -460,7 +460,17 @@ static void travel_resolve_help(Game *g)
         travel_game_over(g);
         return;
     }
-    if (delay > 0) travel_add_steps((uint8_t)delay);
+    if (delay > 0) {
+        /* Grow both journey counters by the same clamped delta so
+         * steps_done (total - left) stays invariant at the 255
+         * ceiling.  Inlined (single caller): a call + body does not
+         * fit the fixed bank (AGENTS.md 52.18). */
+        uint8_t room = (uint8_t)(255 - g_travel_total);
+        uint8_t udelay = (uint8_t)delay;
+        if (udelay > room) udelay = room;
+        g_travel_total = (uint8_t)(g_travel_total + udelay);
+        g_travel_left = (uint8_t)(g_travel_left + udelay);
+    }
     if (save > 0) {
         if ((uint8_t)save >= g_travel_left) {
             travel_arrive(g);
@@ -472,17 +482,6 @@ static void travel_resolve_help(Game *g)
     travel_marker_done();
     travel_show_msg(g, is_opt1 ? TRAVEL_MSG_HELPED : TRAVEL_MSG_IGNORED,
                     gold > 0 ? SFX_CASH : SFX_CONFIRM);
-}
-
-/* Grow both journey counters by the same clamped delta so
- * steps_done (total - left) stays invariant at the 255 ceiling. */
-static void travel_add_steps(uint8_t delay)
-{
-    uint8_t room;
-    room = (uint8_t)(255 - g_travel_total);
-    if (delay > room) delay = room;
-    g_travel_total = (uint8_t)(g_travel_total + delay);
-    g_travel_left = (uint8_t)(g_travel_left + delay);
 }
 
 /* Clear the transient journey counters.  Route, method and active
@@ -503,24 +502,18 @@ static void travel_show_msg(Game *g, uint8_t msg, uint8_t sfx)
     g->render_cache.valid = false;
 }
 
-/* Cycle the menu cursor 0..max with wrap. */
+/* Cycle the menu cursor 0..max with wrap (banked body: frees
+ * fixed-bank ROM, 52.18; the cursor blip goes through the SFX mailbox
+ * so it still plays the same frame, AGENTS.md 52.28). */
+void travel_cycle_choice_banked(void);
 static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down)
 {
-    if (down) {
-        if (g_travel_choice >= max) {
-            g_travel_choice = 0;
-        } else {
-            g_travel_choice = (uint8_t)(g_travel_choice + 1);
-        }
-    } else {
-        if (g_travel_choice == 0) {
-            g_travel_choice = max;
-        } else {
-            g_travel_choice = (uint8_t)(g_travel_choice - 1);
-        }
-    }
-    audio_play_sfx(SFX_CURSOR);
-    g->render_cache.valid = false;
+    (void)g;
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_cycle_choice_banked;
+    g_bk_byte_a = max;
+    g_bk_byte_b = down;
+    banked_call_run();
 }
 
 void travel_camp_banked(void);
@@ -814,6 +807,13 @@ void travel_update(Game *g)
     if (!g_travel_active) {
         screen_change(g, SCREEN_OVERWORLD);
         return;
+    }
+    /* Starving warning blink: repaint while the paint reports an empty
+     * belly (it re-arms the flag every frame it runs, so the steady
+     * screen still advances the blink phase). */
+    if (!g_travel_supply && g_travel_warn) {
+        g_travel_warn = 0;
+        g->render_cache.valid = false;
     }
     /* Supply merchant first: it opens over the live field before any
      * journey starts, and its buys need no journey state. */

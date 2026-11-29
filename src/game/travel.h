@@ -245,6 +245,7 @@ extern uint8_t g_travel_mpending; /* staged-but-unresolved marker, or NONE */
  * Drives the starve-ambush cadence: battles on days 1, 5, 9, ... of a
  * hunger streak. */
 extern uint8_t g_travel_sdays;
+extern uint8_t g_travel_warn; /* starving-blink repaint request, paint-armed */
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + days left.
  * BSS zero boots CLEAR with no days left; the burn body rolls a fresh
  * condition whenever the counter hits zero, and travel_clear_state

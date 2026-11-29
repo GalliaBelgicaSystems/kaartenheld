@@ -515,3 +515,30 @@ void travel_view_banked(void)
     }
     g_bk_byte_b = v;
 }
+
+/* Camp/event menu cursor cycle (banked body: frees fixed-bank ROM,
+ * 52.18).  The cursor blip goes through the SFX mailbox so it still
+ * plays the same frame (AGENTS.md 52.28); invalidation is a plain WRAM
+ * store like the state writes elsewhere in this file. */
+void travel_cycle_choice_banked(void)
+{
+    uint8_t max;
+    uint8_t down;
+    max = g_bk_byte_a;
+    down = g_bk_byte_b;
+    if (down) {
+        if (g_travel_choice >= max) {
+            g_travel_choice = 0;
+        } else {
+            g_travel_choice = (uint8_t)(g_travel_choice + 1);
+        }
+    } else {
+        if (g_travel_choice == 0) {
+            g_travel_choice = max;
+        } else {
+            g_travel_choice = (uint8_t)(g_travel_choice - 1);
+        }
+    }
+    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    g_game.render_cache.valid = false;
+}
