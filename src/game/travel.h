@@ -86,6 +86,12 @@
 /* Walking the road with fewer provisions refuses to start (the
  * signpost turns the hero away with a dialogue box). */
 #define TRAVEL_MIN_PROVISIONS 5u
+/* Merchant tab floor (debt policy, shared by the map supply shops and
+ * the road bargains): credit is fronted while the resulting balance
+ * stays at or above -30.  A 0G hero can always eat their way to the
+ * 5-provision minimum (10 x 3G tabs); past -30 the merchants refuse
+ * until loot repays the tab. */
+#define TRAVEL_CREDIT_FLOOR 30
 
 /* Pending faint outcome (g_travel_faint, NONE when no faint waits). */
 #define TRAVEL_FAINT_NONE 0xFF

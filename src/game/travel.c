@@ -247,33 +247,21 @@ static void travel_exit_to_overworld(Game *g)
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Supply-shop purchase.  Three cases:
- * - gold covers the price: normal single provision.
- * - solvent but short (0 <= gold < price): the merchant fronts a travel
- *   bundle -- enough provisions to leave (TRAVEL_MIN_PROVISIONS), never
- *   just one -- booked at 50% interest (rounded up).  A 0G/0P hero is
- *   never softlocked: one credit purchase always suffices to start the
- *   walk, and the hero reaches safety in debt.
- * - in debt (gold < 0): refused outright (SFX_BACK).  Nothing else may
- *   be bought until loot repays the tab back to zero.
- * No * / % (AGENTS.md 52.18): base cost is a repeated add, and
- * ceil(1.5 * base) = base + (base >> 1) + (base & 1). */
+/* Supply-shop purchase, one provision at a time.  Affordable gold pays
+ * list price; otherwise the merchant fronts it at 50% interest (rounded
+ * up) as long as the tab stays at or above -TRAVEL_CREDIT_FLOOR.  A 0G
+ * hero can always eat up to the travel minimum (never a supply
+ * softlock); past -30 the shop refuses (SFX_BACK) until loot repays
+ * the tab.  No * / % (AGENTS.md 52.18): ceil(1.5 * price) =
+ * price + (price >> 1) + (price & 1). */
 static void travel_buy_supply(Game *g)
 {
     int16_t price;
     int16_t gold;
-    int16_t prov;
-    int16_t need;
-    int16_t base;
-    int16_t tab;
-    uint8_t i;
+    int16_t unit;
     if (!g) return;
     price = (int16_t)s_route.provisions_price;
     gold = currency_get(&g->state, CURRENCY_ID_GOLD);
-    if (gold < 0) {
-        audio_play_sfx(SFX_BACK);
-        return;
-    }
     if (gold >= price) {
         if (price > 0) {
             currency_add(&g->state, CURRENCY_ID_GOLD, (int16_t)(0 - price));
@@ -283,15 +271,13 @@ static void travel_buy_supply(Game *g)
         g->render_cache.valid = false;
         return;
     }
-    prov = game_variable_get(&g->state, VARIABLE_ID_PROVISIONS);
-    need = (int16_t)(TRAVEL_MIN_PROVISIONS - prov);
-    if (need < 1) need = 1;
-    if (need > 10) need = 10;
-    base = 0;
-    for (i = 0; i < (uint8_t)need; i++) base = (int16_t)(base + price);
-    tab = (int16_t)(base + (base >> 1) + (base & 1));
-    currency_add(&g->state, CURRENCY_ID_GOLD, (int16_t)(0 - tab));
-    game_variable_add(&g->state, VARIABLE_ID_PROVISIONS, need);
+    unit = (int16_t)(price + (price >> 1) + (price & 1));
+    if ((int16_t)(gold - unit) < (int16_t)(0 - TRAVEL_CREDIT_FLOOR)) {
+        audio_play_sfx(SFX_BACK);
+        return;
+    }
+    currency_add(&g->state, CURRENCY_ID_GOLD, (int16_t)(0 - unit));
+    game_variable_add(&g->state, VARIABLE_ID_PROVISIONS, 1);
     audio_play_sfx(SFX_CASH);
     g->render_cache.valid = false;
 }

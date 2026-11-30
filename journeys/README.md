@@ -99,18 +99,18 @@ show the weather-sharpened numbers.
 - `lost_child`: Guide a lost child home for a detour, or leave the child behind.
 - `pilgrims`: Wait a day for a pilgrim procession, or shove rudely through it.
 - `supply_merchant`: Buy provisions from a travelling merchant, or decline the goods.
-  Merchant credit: a hero who cannot afford the price still eats -- but
-  only from a solvent purse.  Going below zero books the tab at 50%
-  interest (rounded up) as negative gold; a purse already in debt is
-  refused outright (the choice resolves as walking on).  The map supply
-  shops work the same way: a broke hero is fronted a bundle big enough
-  to leave (up to the 5-provision minimum), then refused until loot
-  repays the tab.  All loot then repays the tab before it refills the
-  purse, so a broke hero reaches safety in debt and digs out through
-  fighting.  The same tab covers every other road gold cost (bridge
-  tolls, hot meals); positive gains never take credit.  While in debt no
-  shop, carriage, gamble, or arrow purchase is possible (all refuse at
-  zero or less by construction).
+  Merchant credit: a hero who cannot afford the price still eats, one
+  provision at a time, at 50% interest (rounded up) booked as negative
+  gold -- down to a hard tab floor of -30, past which the merchant
+  refuses outright (the choice resolves as walking on).  The map supply
+  shops work the same way.  A broke hero can always eat up to the
+  5-provision travel minimum, so there is no supply softlock, and all
+  loot then repays the tab before it refills the purse, so a broke hero
+  reaches safety in debt and digs out through fighting.  The same tab
+  covers every other road gold cost (bridge tolls, hot meals); positive
+  gains never take credit.  While past the floor no shop, carriage,
+  gamble, or arrow purchase is possible either (all refuse at zero or
+  less by construction).
 - `former_enemy`: Greet an old foe and collect an old debt, or avoid the meeting.
 - `join_journey`: Accept a fellow walker's shared meal and slower pace, or decline the company.
 - `traveler_help`: Share supplies with a traveller for gold and a detour, or walk on past.

@@ -57,34 +57,6 @@ static void tb_add_gold(int16_t delta)
     g_game.state.currency.amount[CURRENCY_ID_GOLD - 1] = v;
 }
 
-/* Merchant credit (50% interest, rounded up): a road cost the hero cannot
- * afford still goes through -- but only from a solvent purse.  Costs covered
- * by the purse deduct normally; a cost that would drive a non-negative
- * purse below zero books the tab at 1.5x (going negative once); a purse
- * already in debt refuses outright (no-op): nothing else may be bought
- * until loot repays the tab.  Positive grants never take credit.
- * No * / % (AGENTS.md 52.18): ceil(1.5 * mag) = mag + (mag >> 1) + (mag & 1). */
-static void tb_spend_credit(int16_t cost)
-{
-    int16_t have;
-    int16_t mag;
-    int16_t tab;
-    if (cost == 0) return;
-    if (cost > 0) {
-        tb_add_gold(cost);
-        return;
-    }
-    have = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
-    if (have < 0) return;
-    if ((int16_t)(have + cost) >= 0) {
-        tb_add_gold(cost);
-        return;
-    }
-    mag = (int16_t)(0 - cost);
-    tab = (int16_t)(mag + (mag >> 1) + (mag & 1));
-    tb_add_gold((int16_t)(0 - tab));
-}
-
 /* Apply heal (capped at max_hp) then hurt (floored at 0) to the hero,
  * syncing party + overworld HP.  Returns the resulting HP. */
 static uint8_t tb_apply_hp(int8_t heal, int8_t hurt)
@@ -389,6 +361,10 @@ void travel_resolve_help_banked(void)
 {
     uint8_t is_opt1;
     uint8_t failed;
+    uint8_t refused;
+    int16_t tab;
+    int16_t have;
+    int16_t mag;
     const TravelOutcome *o;
     is_opt1 = (uint8_t)(g_travel_choice == 0);
     failed = (uint8_t)(g_bk_byte_a <
@@ -409,14 +385,32 @@ void travel_resolve_help_banked(void)
         g_bk_byte_a = TRAVEL_RES_BATTLE;
         return;
     }
-    /* Refused bargain (purse already in debt, option costs gold): the
-     * merchant will not deepen the tab, so the whole exchange is void --
-     * no charge, no goods, no paid heal, no detour time (the turn-away
-     * is instant; none of today's gold options carry days anyway).
-     * Goods already owned can still be taken (prov < 0) and HP
-     * consequences still apply. */
-    if (o->gold < 0 &&
-        g_game.state.currency.amount[CURRENCY_ID_GOLD - 1] < 0) {
+    /* Merchant tab (single decision point, shared by charge and refusal):
+     * affordable costs deduct normally; a cost that would take a
+     * non-negative purse below zero books ceil(1.5x) instead; credit that
+     * would push the tab below -TRAVEL_CREDIT_FLOOR refuses the whole
+     * bargain (see below).  Positive grants never take credit.
+     * No * / % (AGENTS.md 52.18): ceil(1.5 * mag) = mag + (mag >> 1)
+     * + (mag & 1). */
+    refused = 0;
+    tab = 0;
+    if (o->gold < 0) {
+        have = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+        if ((int16_t)(have + o->gold) < 0) {
+            mag = (int16_t)(0 - o->gold);
+            tab = (int16_t)(mag + (mag >> 1) + (mag & 1));
+            if ((int16_t)(have - tab) < (int16_t)(0 - TRAVEL_CREDIT_FLOOR)) {
+                refused = 1;
+            }
+        }
+    }
+    /* Refused bargain (credit would breach the -30 floor): the merchant
+     * will not deepen the tab, so the whole exchange is void -- no
+     * charge, no goods, no paid heal, no detour time (the turn-away is
+     * instant; none of today's gold options carry days anyway).  Goods
+     * already owned can still be taken (prov < 0) and HP consequences
+     * still apply. */
+    if (refused) {
         if (o->prov < 0) {
             tb_add_prov(o->prov);
         }
@@ -454,8 +448,10 @@ void travel_resolve_help_banked(void)
             return;
         }
     }
-    if (o->gold != 0) {
-        tb_spend_credit(o->gold);
+    if (o->gold < 0 && tab > 0) {
+        tb_add_gold((int16_t)(0 - tab));
+    } else if (o->gold != 0) {
+        tb_add_gold(o->gold);
     }
     if (o->prov < 0) {
         tb_add_prov(o->prov);
