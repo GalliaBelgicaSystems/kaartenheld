@@ -1,6 +1,10 @@
 #include "travel.h"
 #include "banked.h"
 
+/* Same-bank art loader (travel_art_load_banked.c, bank 14): direct call,
+ * no trampoline (AGENTS.md 52.11.1). */
+void travel_art_load_banked(void);
+
 /* ── Travel chrome tile data (travel-demo ROM only, bank 14) ───────
  * assets/travel-tile.png via tools/png2gb.py --shade-map
  * assets/travel-chrome-shades.json (see Makefile gfx rule).  Lives in
@@ -36,4 +40,8 @@ void travel_chrome_load_banked(void)
             src++;
         }
     }
+    /* Tail into the art loader (same bank 14: direct call, no
+     * trampoline): one fixed dispatch streams chrome, art pool and
+     * strip mirror together, saving fixed-bank bytes. */
+    travel_art_load_banked();
 }

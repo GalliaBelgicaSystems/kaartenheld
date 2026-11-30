@@ -247,37 +247,58 @@ static void travel_exit_to_overworld(Game *g)
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Supply-shop purchase, one provision at a time.  Affordable gold pays
- * list price; otherwise the merchant fronts it at 50% interest (rounded
- * up) as long as the tab stays at or above -TRAVEL_CREDIT_FLOOR.  A 0G
- * hero can always eat up to the travel minimum (never a supply
- * softlock); past -30 the shop refuses (SFX_BACK) until loot repays
- * the tab.  No * / % (AGENTS.md 52.18): ceil(1.5 * price) =
- * price + (price >> 1) + (price & 1). */
+/* Pack price (10 provisions): repeated add, no * (AGENTS.md 52.18). */
+static int16_t travel_pack_price(void)
+{
+    int16_t pack;
+    uint8_t i;
+    pack = 0;
+    for (i = 0; i < TRAVEL_PROV_PACK; i++) {
+        pack = (int16_t)(pack + (int16_t)s_route.provisions_price);
+    }
+    return pack;
+}
+
+/* Supply-shop purchase.  Provisions sell by the pack of 10 at ten times
+ * list price, gold only (short purses hear SFX_BACK).  The separate
+ * CREDIT row fronts one pack at 50% interest (rounded up) -- but only
+ * at exactly 0G and 0P; any other state gets the refusal message
+ * (TRAVEL_MSG_SUPPLY_REFUSED) instead.  No * / % (AGENTS.md 52.18):
+ * ceil(1.5 * pack) = pack + (pack >> 1) + (pack & 1). */
 static void travel_buy_supply(Game *g)
 {
-    int16_t price;
+    int16_t pack;
+    int16_t tab;
     int16_t gold;
-    int16_t unit;
+    int16_t prov;
     if (!g) return;
-    price = (int16_t)s_route.provisions_price;
+    pack = travel_pack_price();
     gold = currency_get(&g->state, CURRENCY_ID_GOLD);
-    if (gold >= price) {
-        if (price > 0) {
-            currency_add(&g->state, CURRENCY_ID_GOLD, (int16_t)(0 - price));
+    if (g_travel_choice == 1) {
+        prov = game_variable_get(&g->state, VARIABLE_ID_PROVISIONS);
+        if (gold != 0 || prov != 0) {
+            g_travel_msg = TRAVEL_MSG_SUPPLY_REFUSED;
+            audio_play_sfx(SFX_BACK);
+            g->render_cache.valid = false;
+            return;
         }
-        game_variable_add(&g->state, VARIABLE_ID_PROVISIONS, 1);
+        tab = (int16_t)(pack + (pack >> 1) + (pack & 1));
+        currency_add(&g->state, CURRENCY_ID_GOLD, (int16_t)(0 - tab));
+        game_variable_add(&g->state, VARIABLE_ID_PROVISIONS,
+                          (int16_t)TRAVEL_PROV_PACK);
         audio_play_sfx(SFX_CASH);
         g->render_cache.valid = false;
         return;
     }
-    unit = (int16_t)(price + (price >> 1) + (price & 1));
-    if ((int16_t)(gold - unit) < (int16_t)(0 - TRAVEL_CREDIT_FLOOR)) {
+    if (gold < pack) {
         audio_play_sfx(SFX_BACK);
         return;
     }
-    currency_add(&g->state, CURRENCY_ID_GOLD, (int16_t)(0 - unit));
-    game_variable_add(&g->state, VARIABLE_ID_PROVISIONS, 1);
+    if (pack > 0) {
+        currency_add(&g->state, CURRENCY_ID_GOLD, (int16_t)(0 - pack));
+    }
+    game_variable_add(&g->state, VARIABLE_ID_PROVISIONS,
+                      (int16_t)TRAVEL_PROV_PACK);
     audio_play_sfx(SFX_CASH);
     g->render_cache.valid = false;
 }
@@ -285,12 +306,19 @@ static void travel_buy_supply(Game *g)
 static void travel_update_supply(Game *g)
 {
     if (!g) return;
+    /* Refusal message ([A] to dismiss back to the shop rows). */
+    if (g_travel_msg == TRAVEL_MSG_SUPPLY_REFUSED) {
+        if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
+            travel_show_msg(g, TRAVEL_MSG_NONE, SFX_CONFIRM);
+        }
+        return;
+    }
     if (input_pressed(INPUT_UP) || input_pressed(INPUT_LEFT)) {
-        travel_cycle_choice(g, 1, 0);
+        travel_cycle_choice(g, 2, 0);
         return;
     }
     if (input_pressed(INPUT_DOWN) || input_pressed(INPUT_RIGHT)) {
-        travel_cycle_choice(g, 1, 1);
+        travel_cycle_choice(g, 2, 1);
         return;
     }
     if (input_pressed(INPUT_B)) {
@@ -298,7 +326,7 @@ static void travel_update_supply(Game *g)
         return;
     }
     if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
-        if (g_travel_choice >= 1) {
+        if (g_travel_choice >= 2) {
             travel_exit_to_overworld(g);
         } else {
             travel_buy_supply(g);

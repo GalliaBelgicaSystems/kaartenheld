@@ -23,7 +23,8 @@ belongs to).
 Each route carries its own economy and tuning, so the same road can
 behave differently per act, and different roads draw different events:
 
-- `supply`: `provisions_price` (merchant gold cost) plus
+- `supply`: `provisions_price` (merchant gold cost PER PROVISION; the
+  shop sells 10-packs at ten times list) plus
   `provisions_per_day` (provisions burned per travel day —
   a desert route just eats more).
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
@@ -99,18 +100,19 @@ show the weather-sharpened numbers.
 - `lost_child`: Guide a lost child home for a detour, or leave the child behind.
 - `pilgrims`: Wait a day for a pilgrim procession, or shove rudely through it.
 - `supply_merchant`: Buy provisions from a travelling merchant, or decline the goods.
-  Merchant credit: a hero who cannot afford the price still eats, one
-  provision at a time, at 50% interest (rounded up) booked as negative
-  gold -- down to a hard tab floor of -30, past which the merchant
-  refuses outright (the choice resolves as walking on).  The map supply
-  shops work the same way.  A broke hero can always eat up to the
-  5-provision travel minimum, so there is no supply softlock, and all
-  loot then repays the tab before it refills the purse, so a broke hero
-  reaches safety in debt and digs out through fighting.  The same tab
-  covers every other road gold cost (bridge tolls, hot meals); positive
-  gains never take credit.  While past the floor no shop, carriage,
-  gamble, or arrow purchase is possible either (all refuse at zero or
-  less by construction).
+  The map supply shop sells 10-packs at ten times list, gold only, plus
+  a separate CREDIT row: one 10-pack at 50% interest (rounded up),
+  offered ONLY at exactly 0 gold and 0 provisions.  Trying to buy that
+  row in any other state answers ONLY AVAILABLE WHEN YOU HAVE NO GOLD
+  NOR PROVISIONS and changes nothing.  All loot then repays the tab
+  before it refills the purse, so a broke hero reaches safety in debt
+  and digs out through fighting; the HERO tab shows the tab in red with
+  a leading minus (the overworld HUD stays at 0).  The same tab covers
+  every other road gold cost (bridge tolls, hot meals, all capped by the
+  -30 floor: credit that would push the purse below -30 is refused and
+  the choice resolves as walking on); positive gains never take credit.
+  While in debt no shop, carriage, gamble, or arrow purchase is possible
+  either (all refuse at zero or less by construction).
 - `former_enemy`: Greet an old foe and collect an old debt, or avoid the meeting.
 - `join_journey`: Accept a fellow walker's shared meal and slower pace, or decline the company.
 - `traveler_help`: Share supplies with a traveller for gold and a detour, or walk on past.

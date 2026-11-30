@@ -23,7 +23,6 @@
 #pragma bank 13
 
 #define CHROME_CURSOR_CELL 0xFEu
-#define TP_STRIP_VRAM_BASE 128u
 #define TP_HEART_MARK      ((char)0xBFu)
 
 /* File-static scratch (WRAM, never stack: AGENTS.md 52.14). */
@@ -251,40 +250,25 @@ static void tp_markers(void)
     }
 }
 
-/* Pointer-bump lookup avoids variable struct-stride multiplies. */
-static const TravelArtStrip *tp_strip_row(void)
-{
-    const TravelArtStrip *st;
-    uint8_t n;
-    if (g_travel_route >= travel_art_strip_count) return 0;
-    st = travel_art_strips;
-    n = g_travel_route;
-    while (n != 0) {
-        st++;
-        n--;
-    }
-    return st;
-}
+/* WRAM mirror of the current route's strip + staged strip count.
+ * The bulk art lives in bank 14; banked bodies cannot banked_copy (it
+ * restores home bank 1 mid-body, unmapping the caller), so fixed code
+ * (travel_art_stage, travel.c) stages this mirror on LCD-off first
+ * entry and the paint body only ever reads WRAM here.  Non-static so
+ * fixed code can stage it.  Costs ~98 B of WRAM. */
+TravelArtStrip g_travel_strip;
+uint8_t g_travel_strip_n;
 
-/* Stream the strip tile pool + route CRAM ramps (first entry / battle return). */
+/* Stream the strip CRAM ramps (first entry / battle return).  The tile
+ * pool is streamed by fixed code (travel_art_stage); cells, pals and
+ * ramps come from the WRAM strip mirror (st). */
 static void tp_strip_load(const TravelArtStrip *st)
 {
-    uint8_t n;
     uint8_t i;
     uint8_t c;
-    volatile uint8_t *dst;
-    const uint8_t *src;
     if (st == 0) return;
     VBK_REG = 0;
-    src = travel_art_tiles;
-    dst = (volatile uint8_t *)(0x8000u + ((uint16_t)TP_STRIP_VRAM_BASE << 4));
-    for (n = 0; n < travel_art_tile_count; n++) {
-        for (c = 0; c < 16; c++) {
-            tp_sync_write(dst, *src);
-            dst++;
-            src++;
-        }
-    }
+    if (st == 0) return;
     for (i = 0; i < 3; i++) {
         BCPS_REG = (uint8_t)(0x80 | (s_strip_slots[i] << 3));
         for (c = 0; c < 8; c++) {
@@ -635,13 +619,19 @@ static void tp_loot(const TravelEvent *e)
     tp_line_done(9);
 }
 
-/* One supply row: "> PROV 6 2G". */
+/* One supply row: "> PROV 6 20G" (stock count, 10-pack price). */
 static void tp_supply(uint8_t idx, uint8_t y, const char *label)
 {
     int16_t count;
+    int16_t pack;
+    uint8_t i;
     if (!label) return;
     count = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
     if (count < 0) count = 0;
+    pack = 0;
+    for (i = 0; i < TRAVEL_PROV_PACK; i++) {
+        pack = (int16_t)(pack + (int16_t)s_route.provisions_price);
+    }
     s_n = 0;
     tp_putc((idx == g_travel_choice) ? '>' : ' ');
     tp_putc(' ');
@@ -649,7 +639,33 @@ static void tp_supply(uint8_t idx, uint8_t y, const char *label)
     tp_putc(' ');
     tp_put_u16((uint16_t)count);
     tp_putc(' ');
-    tp_put_u16(s_route.provisions_price);
+    tp_put_u16((uint16_t)pack);
+    tp_putc('G');
+    tp_line_done(y);
+}
+
+/* Credit row: "> CREDIT 10P 30G" (pack size, tab at 50% interest).
+ * Terms are data-driven (pack x price); the row only ever grants at
+ * exactly 0G/0P (see travel_buy_supply), otherwise it explains itself
+ * with the refusal message. */
+static void tp_supply_credit(uint8_t idx, uint8_t y)
+{
+    int16_t pack;
+    int16_t tab;
+    uint8_t i;
+    pack = 0;
+    for (i = 0; i < TRAVEL_PROV_PACK; i++) {
+        pack = (int16_t)(pack + (int16_t)s_route.provisions_price);
+    }
+    tab = (int16_t)(pack + (pack >> 1) + (pack & 1));
+    s_n = 0;
+    tp_putc((idx == g_travel_choice) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("CREDIT ");
+    tp_put_u16((uint16_t)TRAVEL_PROV_PACK);
+    tp_putc('P');
+    tp_putc(' ');
+    tp_put_u16((uint16_t)tab);
     tp_putc('G');
     tp_line_done(y);
 }
@@ -792,11 +808,15 @@ void travel_paint_banked(void)
     uint8_t y;
     same_screen = g_bk_byte_a;
     e = &s_event;
-    st = tp_strip_row();
+    st = (const TravelArtStrip *)0;
     for (y = 0; y < 18; y++) {
         s_row_used[y] = 0;
     }
     view = tp_current_view(e);
+    st = (const TravelArtStrip *)0;
+    if (g_travel_route < g_travel_strip_n) {
+        st = &g_travel_strip;
+    }
     if (!same_screen) {
         tp_frame_init("TRAVELING...");
         tp_strip_load(st);
@@ -817,8 +837,16 @@ void travel_paint_banked(void)
         tp_text(0, 9, g_travel_slow ? "  SLOWED BY BITES..."
                                     : "  ON THE ROAD...", 20);
     } else if (view == TRAVEL_VIEW_SUPPLY) {
-        tp_supply(0, 9, "PROV");
-        tp_text(0, 13, (g_travel_choice == 1) ? "> LEAVE" : "  LEAVE", 20);
+        if (g_travel_msg == TRAVEL_MSG_SUPPLY_REFUSED) {
+            tp_text(0, 9, "ONLY AVAILABLE WHEN", 20);
+            tp_text(0, 10, "YOU HAVE NO GOLD NOR", 20);
+            tp_text(0, 11, "PROVISIONS!", 20);
+            tp_text(0, 13, "[A] CONTINUE", 20);
+        } else {
+            tp_supply(0, 9, "PROV");
+            tp_supply_credit(1, 11);
+            tp_text(0, 13, (g_travel_choice == 2) ? "> LEAVE" : "  LEAVE", 20);
+        }
     } else if (view == TRAVEL_VIEW_AMBUSH) {
         tp_text(0, 9, e->text, 20);
         tp_text(0, 11, "[A] FIGHT", 20);

@@ -69,6 +69,9 @@
 #define TRAVEL_MSG_HUNT_HURT 9
 #define TRAVEL_MSG_REST_SLOW 10
 #define TRAVEL_MSG_FAINTED 11
+#define TRAVEL_MSG_SUPPLY_REFUSED 12 /* credit item bought away from
+ * 0G/0P: three-line shop message, [A] to dismiss (AUDIO: refusal
+ * blip on stage, confirm blip on dismiss). */
 
 /* Faint (the road never kills: 0 provisions for starve_prov_every
  * consecutive turns, or HP hitting zero from any road cause, faints
@@ -86,6 +89,10 @@
 /* Walking the road with fewer provisions refuses to start (the
  * signpost turns the hero away with a dialogue box). */
 #define TRAVEL_MIN_PROVISIONS 5u
+/* Supply-shop pack size: provisions sell by the ten-pack at ten times
+ * list price (gold only); the separate CREDIT row fronts one pack at
+ * 50% interest, but only at exactly 0G and 0P. */
+#define TRAVEL_PROV_PACK 10u
 /* Merchant tab floor (debt policy, shared by the map supply shops and
  * the road bargains): credit is fronted while the resulting balance
  * stays at or above -30.  A 0G hero can always eat their way to the
@@ -308,12 +315,16 @@ void travel_update(struct Game *g);
 /* No-arg banked paint body (travel_paint_banked.c, ROM bank 13). */
 void travel_paint_banked(void);
 
-/* ── Journey scenery strips (travel_art_content.c, ROM bank 13) ───
+/* ── Journey scenery strips (travel_art_pool.c, ROM bank 14) ──────
  * Per-route 16-wide grove+vista art for rows 2-3 (screen cols 2-17).
  * All strips paint (extra ramps share the free CRAM slots 4/6/7
  * cyclically, so those render approximately -- text/box/floors/
  * markers/heart own 0-3/5). Mirror of the generator's TravelArtStrip
- * -- keep in sync when the emit changes. */
+ * -- keep in sync when the emit changes.
+ * The tile pool + strips live in bank 14 (bank 13 is full); fixed code
+ * stages the current strip into the WRAM mirror below and streams the
+ * pool to VRAM on LCD-off first entry (travel_art_stage, travel.c),
+ * and the bank-13 paint body only ever reads WRAM. */
 typedef struct {
     uint8_t origin_tileset;
     uint8_t dest_tileset;
@@ -328,6 +339,18 @@ extern const uint8_t travel_art_tiles[];
 extern const uint8_t travel_art_tile_count;
 extern const uint8_t travel_art_strip_count;
 extern const TravelArtStrip travel_art_strips[];
+
+/* Paint-body WRAM mirror of the current route's strip + staged strip
+ * count (defined in travel_paint_banked.c, staged by the bank-14
+ * travel_art_load_banked body).  Banked bodies cannot banked_copy (it restores home
+ * bank 1 mid-body), so all cross-bank staging happens fixed-side. */
+extern TravelArtStrip g_travel_strip;
+extern uint8_t g_travel_strip_n;
+
+/* Journey strip tile VRAM window (block 1, shared with world tilesets;
+ * battle/menu streams may clobber it, hence the full restream on every
+ * journey first-entry and battle return). */
+#define TP_STRIP_VRAM_BASE 128u
 
 /* ── Travel chrome tiles (assets/travel-tile.png, 20x2 sheet) ──────
  * Invariant journey UI: box, icons, label slices, progress markers,

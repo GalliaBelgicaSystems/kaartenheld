@@ -48,7 +48,8 @@ CONTENT_SRCS = $(SRC_DIR)/game/scenes_content.c $(SRC_DIR)/game/actors_content.c
 # memory budget; linked into OBJS_TRAVEL only.
 TRAVEL_SRCS = $(SRC_DIR)/game/travel.c $(SRC_DIR)/game/travel_screen.c \
 	$(SRC_DIR)/game/travel_content.c $(SRC_DIR)/game/travel_paint_banked.c \
-	$(SRC_DIR)/game/travel_logic_banked.c $(SRC_DIR)/game/travel_art_content.c \
+	$(SRC_DIR)/game/travel_logic_banked.c $(SRC_DIR)/game/travel_art_pool.c \
+	$(SRC_DIR)/game/travel_art_load_banked.c \
 	$(SRC_DIR)/game/travel_chrome_content.c $(SRC_DIR)/game/signpost_nav_banked.c
 SRCS := $(filter-out $(TEST_CONTENT_SRCS) $(TRAVEL_SRCS),$(SRCS))
 # Release-only source: the title-logo data+loader must stay in bank 5 for
@@ -517,8 +518,8 @@ journeys-check:
 # route's origin_biome/destination_biome and emits a per-route strip
 # table.  Main ROMs never build it (TRAVEL_SRCS).
 travel-art:
-	@python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_content.c
-	@echo "All travel art compiled to src/game/travel_art_content.c"
+	@python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_pool.c
+	@echo "All travel art compiled to src/game/travel_art_pool.c"
 
 travel-art-check:
 	@python3 tools/screen_compiler/travel_art_compile.py --all --check
@@ -734,8 +735,8 @@ src/game/travel_content.c src/game/travel_routes_generated.h &: $(wildcard journ
 
 # File-timestamp rule for travel strip art so travel_art_content.o only
 # recompiles when routes, biome layouts or the compiler change.
-src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard assets/travels/*.json) tools/screen_compiler/travel_art_compile.py
-	@python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_content.c
+src/game/travel_art_pool.c &: $(wildcard journeys/routes/*.json) $(wildcard assets/travels/*.json) tools/screen_compiler/travel_art_compile.py
+	@python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_pool.c
 
 $(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/travel_routes_generated.h
 $(BUILD_DIR)/travel/game/events_content.o: src/game/travel_routes_generated.h

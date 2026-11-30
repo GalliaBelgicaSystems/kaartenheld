@@ -5,8 +5,8 @@ inside `nix develop` for PyBoy)
   premium: carriage instant travel (-50G, no days, no events)
   nogold:  refused carriage (gold/days untouched)
   supply:  field merchant provisions shop + leave
-  credit:  merchant credit at 0G/0P (singles at 50% interest to the
-           -30 floor, road credit/refusal, victory repays toward zero)
+  credit:  merchant credit at 0G/0P (gated 10-pack CREDIT row, road
+           credit/refusal to the -30 floor, victory repays toward zero)
   starve:  starving draws ambushes on hunger days 1 and 5 only
            (forced starve pool: markers pure NEEDS, surprise
            ambush-only at frequency 0; rebuild ROM first):
@@ -71,6 +71,7 @@ SCREEN_OVERWORLD = 0
 SCREEN_BATTLE = 2
 SCREEN_JOURNEY = 16
 SCREEN_DIALOGUE = 1
+SCREEN_ITEM = 6
 SCENE_FIELD = 0
 SCENE_ACT2_FIELD = 24
 SCENE_ACT2_TOWN = 25
@@ -1049,8 +1050,8 @@ def test_nogold():
 
 
 def test_supply():
-    """Field merchant: walk over, open the supply shop, buy provisions
-    with gold, leave back to the field unmoved."""
+    """Field merchant: walk over, open the supply shop, buy a 10-pack of
+    provisions with gold, leave back to the field unmoved."""
     d = D()
     try:
         boot_to_overworld(d)
@@ -1063,15 +1064,17 @@ def test_supply():
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
                           ticks=300), d.screen()
         assert d.wait_for(lambda: d.text_has("PROV"), ticks=300), d.rows()
+        assert d.text_has("CREDIT 10P 30G"), d.rows()
         assert d.text_has("LEAVE"), d.rows()
         assert d.prov() == 36, d.prov()
-        d.press("a", settle=20)  # buy PROV (2G)
-        assert d.gold() == 18, d.gold()
-        assert d.prov() == 37, d.prov()
+        d.press("a", settle=20)  # buy one PROV 10-pack (20G)
+        assert d.gold() == 0, d.gold()
+        assert d.prov() == 46, d.prov()
         d.tick(10)
         assert d.row_attrs(15)[12] == 0 and d.row_attrs(15)[13] == 0, \
             d.row_attrs(15)
         print("supply OK: no red warn while fed")
+        d.press("down", settle=12)  # CREDIT row (gold gone: would refuse)
         d.press("down", settle=12)  # select LEAVE
         assert d.wait_for(lambda: d.text_has("> LEAVE"), ticks=200), d.rows()
         d.press("a", settle=20)  # leave
@@ -1079,7 +1082,7 @@ def test_supply():
                           ticks=300), d.screen()
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (7, 8), st
-        print("supply OK: bought provisions, left unmoved")
+        print("supply OK: bought a 10-pack, left unmoved")
     finally:
         d.close()
 
@@ -1156,22 +1159,22 @@ def _credit_merchant_stage(d, tries=15):
 
 
 def test_credit():
-    """Merchant credit at 0G/0P: the supply shop fronts provisions one at
-    a time at 50% interest (2G price, 3G tab) down to the hard -30 floor,
-    then refuses; the road row shows the tab; the journey starts on
-    credited rations (no softlock); the contextual road merchant fronts
-    6P at 1.5x from a solvent purse and turns away a tab that would
-    breach -30 (YOU WALK ON, tab kept); a road victory then repays
-    toward zero (-15 + 8 = -7, never snapped to 0).  Deterministic on
-    shipped tuning: the contextual trigger is forced with a crafted
-    shared seed (hi 241 >= 232), the camp ambush with a crafted travel
-    seed (first draw 1 <= 10) plus a shared pick of 0 (ambush_slimes,
-    +8G), and exact gold/provision figures follow g_travel_failed (no
-    risk-branch prediction)."""
+    """Merchant credit at 0G/0P: the supply shop's separate CREDIT row
+    fronts one 10-pack at 50% interest (20G list, 30G tab) but only at
+    exactly 0G and 0P -- anywhere else it answers ONLY AVAILABLE WHEN
+    YOU HAVE NO GOLD NOR PROVISIONS.  The bought pack shows -30G on the
+    road; the HERO tab shows it in red.  The contextual road merchant
+    fronts 6P at 1.5x from a solvent purse and turns away a tab that
+    would breach the -30 floor (YOU WALK ON, tab kept); a road victory
+    then repays toward zero (-30 + 8 = -22, never snapped to 0).
+    Deterministic on shipped tuning: the contextual trigger is forced
+    with a crafted shared seed (hi 241 >= 232), the camp ambush with a
+    crafted travel seed (first draw 1 <= 10) plus a shared pick of 0
+    (ambush_slimes, +8G), and exact gold/provision figures follow
+    g_travel_failed (no risk-branch prediction)."""
     d = D()
     try:
         boot_to_overworld(d)
-        # 1. Broke at the supply shop: bundle to 5 at 1.5x.
         d.poke_gold(0)
         _poke_provisions(d, 0)
         for b in ("down", "right", "right"):
@@ -1182,21 +1185,39 @@ def test_credit():
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
                           ticks=300), d.screen()
         assert d.wait_for(lambda: d.text_has("PROV"), ticks=300), d.rows()
-        for _ in range(5):  # BUY x5: one provision per press at 1.5x
-            d.press("a", settle=20)
-        assert d.gold() == -15, d.gold()  # 5 x 3G tab
-        assert d.prov() == 5, d.prov()
-        assert d.wait_for(lambda: d.text_has("-15G"), ticks=300), d.rows()
-        print("credit OK: 0G/0P buys 5P one at a time, road shows -15G")
-        # 2. Buying continues in the minus, down to the -30 floor.
-        for _ in range(5):
-            d.press("a", settle=20)
-        assert d.gold() == -30, d.gold()  # 5 more x 3G: tab full
-        assert d.prov() == 10, d.prov()
-        d.press("a", settle=20)  # past the floor: refused
+        assert d.wait_for(lambda: d.text_has("CREDIT 10P 30G"),
+                          ticks=300), d.rows()
+        # 1. The CREDIT row is gated: buying it solvent is refused.
+        d.poke_gold(20)
+        d.tick(2)
+        d.press("down", settle=12)  # CREDIT row
+        assert d.wait_for(lambda: d.text_has("> CREDIT"), ticks=200), d.rows()
+        d.press("a", settle=20)  # BUY: refused, not 0G/0P
+        assert d.wait_for(lambda: d.text_has("ONLY AVAILABLE WHEN"),
+                          ticks=300), d.rows()
+        assert d.gold() == 20 and d.prov() == 0, (d.gold(), d.prov())
+        print("credit OK: CREDIT refused away from 0G/0P, with message")
+        d.press("a", settle=20)  # dismiss the message
+        assert d.wait_for(lambda: d.text_has("> CREDIT"), ticks=300), d.rows()
+        # 2. Broke at 0G/0P: the bundle fronts 10P at tab 30.
+        d.poke_gold(0)
+        d.tick(2)
+        d.press("a", settle=20)  # BUY: 10P, tab 30
         assert d.gold() == -30, d.gold()
         assert d.prov() == 10, d.prov()
-        print("credit OK: provisions keep coming to -30, then refused")
+        assert d.wait_for(lambda: d.text_has("-30G"), ticks=300), d.rows()
+        print("credit OK: 0G/0P bundle 10P at tab 30, road shows -30G")
+        # 3. The tab is spent: CREDIT again is refused, PROV too.
+        d.press("a", settle=20)  # still on CREDIT: refused again
+        assert d.wait_for(lambda: d.text_has("ONLY AVAILABLE WHEN"),
+                          ticks=300), d.rows()
+        assert d.gold() == -30 and d.prov() == 10
+        d.press("a", settle=20)  # dismiss
+        d.press("up", settle=12)  # back to PROV
+        d.press("a", settle=20)  # PROV needs gold: refused silently
+        assert d.gold() == -30 and d.prov() == 10
+        print("credit OK: nothing else buyable in the minus")
+        d.press("down", settle=12)
         d.press("down", settle=12)
         assert d.wait_for(lambda: d.text_has("> LEAVE"), ticks=200), d.rows()
         d.press("a", settle=20)
@@ -1204,7 +1225,22 @@ def test_credit():
                           ticks=300), d.screen()
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (7, 8), st
-        # 3. The walk starts on credited rations (softlock lifted).
+        # 4. The HERO tab shows the tab in red (CGB slot 1 = fire).
+        d.press("start", settle=30)
+        assert d.wait_for(lambda: d.screen() == SCREEN_ITEM,
+                          ticks=300), d.screen()
+        d.press("right", settle=12)
+        d.press("right", settle=12)
+        assert d.wait_for(lambda: d.text_has("GOLD"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("-30"), ticks=300), d.rows()
+        assert d.row_attrs(5)[6:9] == [1, 1, 1], d.row_attrs(5)
+        print("credit OK: HERO tab shows -30 in red")
+        d.press("b", settle=20)
+        if not d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD, ticks=200):
+            d.press("start", settle=20)
+            assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                              ticks=300), d.screen()
+        # 5. The walk starts on credited rations (softlock lifted).
         d.press("left", settle=12)
         d.press("left", settle=12)
         st = d.scene()
@@ -1218,7 +1254,7 @@ def test_credit():
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
         wait_idle(d)
         print("credit OK: journey starts on the tab (no UNPREPARED)")
-        # 4. Road merchant turns away a maxed-out tab (walk on, tab kept).
+        # 6. Road merchant turns away a maxed-out tab (walk on, tab kept).
         _credit_merchant_stage(d)
         d.poke_gold(-29)  # 9/12G more would breach the -30 floor
         d.tick(2)
@@ -1230,9 +1266,9 @@ def test_credit():
         assert d.prov() == prov0, (prov0, d.prov())
         print("credit OK: road merchant refuses past the -30 floor")
         d.press("a", settle=20)  # dismiss, resume the march
-        # 5. A road victory repays toward zero (never snaps to 0).
+        # 7. A road victory repays toward zero (never snaps to 0).
         _stage_checkpoint(d)  # freeze on a checkpoint menu (no march)
-        d.poke_gold(-15)  # re-pin the tab
+        d.poke_gold(-30)  # re-pin the tab
         assert _camp_goto(d, 0), d.rows()  # HUNT
         _poke_u16(d, "g_travel_rng", 1)
         _poke_u16(d, "g_rng_state", 10)
@@ -1250,11 +1286,11 @@ def test_credit():
         assert win_fight(d), "credit ambush lost?"
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
                           ticks=600), d.screen()
-        assert d.gold() == -7, d.gold()  # -15 + 8, debt NOT wiped
+        assert d.gold() == -22, d.gold()  # -30 + 8, debt NOT wiped
         assert d.prov() == 1, d.prov()   # +3 loot, victory day burns 3
-        print("credit OK: victory repays the tab (-15 + 8 = -7)")
+        print("credit OK: victory repays the tab (-30 + 8 = -22)")
         d.press("a", settle=20)  # dismiss the loot line
-        # 6. Solvent road credit at 1.5x (going negative once is allowed).
+        # 8. Solvent road credit at 1.5x (going negative once is allowed).
         _credit_merchant_stage(d)
         d.poke_gold(0)
         d.tick(2)

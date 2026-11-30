@@ -25,7 +25,7 @@
 00:6D13 0000007D
 00:E4000 00000489
 00:C940 00001119
-00:D4000 000026F7
+00:D4000 000027B8
 00:B4000 00002B22
 00:84000 000032F0
 00:F4000 00003490
@@ -880,8 +880,8 @@
 00:26B0E _item_screen_render_banked
 00:3902 _item_screen_reset
 00:3951 _item_screen_update
-00:D6330 _item_sta
-00:D6330 _item_status_render_banked
+00:D63D2 _item_sta
+00:D63D2 _item_status_render_banked
 00:F531D _item_vie
 00:F53A4 _item_view_build_banked
 00:F531D _item_view_rewindow_banked
@@ -1946,8 +1946,8 @@
 00:26B0E item_screen_render_banked
 00:3902 item_screen_reset
 00:3951 item_screen_update
-00:D6330 item_sta
-00:D6330 item_status_render_banked
+00:D63D2 item_sta
+00:D63D2 item_status_render_banked
 00:F531D item_vie
 00:F53A4 item_view_build_banked
 00:F531D item_view_rewindow_banked
@@ -1961,7 +1961,7 @@
 00:3CF2 l__CODE_10
 00:2B22 l__CODE_11
 00:35A8 l__CODE_12
-00:26F7 l__CODE_13
+00:27B8 l__CODE_13
 00:0489 l__CODE_14
 00:3490 l__CODE_15
 00:3E0A l__CODE_2

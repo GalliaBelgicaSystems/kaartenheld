@@ -27,6 +27,7 @@
  * renders at a time. */
 extern char g_ui_screen_buf[18][21];
 extern uint8_t ui_font_tile_base;
+extern uint8_t g_is_cgb;
 extern volatile uint8_t *s_ic_dst;
 extern char *s_ic_buf;
 extern uint8_t s_ic_txt_i;
@@ -34,6 +35,9 @@ extern uint8_t s_ic_arg_x;
 extern uint8_t s_ic_arg_y;
 extern uint8_t s_ic_arg_len;
 extern const char *s_ic_arg_text;
+#ifdef DEBUG_BUILD
+extern volatile uint8_t g_tilemap_attr_mirror[32 * 32];
+#endif
 #ifdef DEBUG_BUILD
 extern uint8_t g_tilemap_mirror[32 * 32];
 #endif
@@ -121,26 +125,51 @@ static void st_format_uint(uint16_t uval, char *out)
 /* Right-aligned number in [start_col..end_col], padding leading cells
  * with spaces in one left-to-right pass (6-byte stack scratch: no WRAM
  * growth, AGENTS.md 52.24).  Signed input: merchant debt (negative gold)
- * clamps to 0 for display -- the exact tab lives in the shop GOLD row
- * (bank 15) and the road last row, and bank 13 has no room for a second
- * formatter.  The clamp also keeps debt from wrapping into a 5-digit
- * lie.  All live callers pass non-negative values, so this costs one
- * compare. */
-static void st_draw_rjust(uint8_t y, uint8_t start_col, uint8_t end_col, int16_t v)
+ * prints with a leading '-' (the GOLD row repaints those cells red).
+ * All live values fit int16 (HP/AP/deck/gold/arrows < 32767), so the
+ * negate cannot overflow.  Returns the first digit column so callers can
+ * color-span exactly the number field. */
+static uint8_t st_draw_rjust(uint8_t y, uint8_t start_col, uint8_t end_col, int16_t v)
 {
-    char b[6];
+    char b[7];
     uint8_t len = 0;
     uint8_t num_col;
-    if (v < 0) v = 0;
-    st_format_uint((uint16_t)v, b);
+    if (v < 0) {
+        b[0] = '-';
+        st_format_uint((uint16_t)(0 - v), &b[1]);
+    } else {
+        st_format_uint((uint16_t)v, b);
+    }
     while (b[len] != (char)0) len++;
     if (len == 0) len = 1;
     num_col = (uint8_t)(end_col - len + 1);
     if (num_col > start_col)
         ST_DRAW_TEXT(start_col, y, NULL, (uint8_t)(num_col - start_col));
     ST_DRAW_TEXT(num_col, y, b, len);
+    return num_col;
 }
 
+/* CGB-only attribute span (debt red): same one-pass discipline as the
+ * quest tab's marker spans -- VRAM bank-1 writes, no-ops on DMG, LCD-safe
+ * anywhere (BANKED_VRAM_WRITE is per-access atomic, AGENTS.md 52.11.3). */
+static void st_color_span(uint8_t y, uint8_t x0, uint8_t n, uint8_t pal)
+{
+    volatile uint8_t *dst;
+    uint8_t i;
+    if (!g_is_cgb) return;
+    if (y >= 18 || x0 >= 20) return;
+    if ((uint8_t)(x0 + n) > 20) n = (uint8_t)(20 - x0);
+    dst = (volatile uint8_t *)(0x9800u + ((uint16_t)y << 5) + x0);
+    VBK_REG = 1;
+    for (i = 0; i < n; i++) {
+        BANKED_VRAM_WRITE(dst, (uint8_t)(pal & 0x07));
+        dst++;
+#ifdef DEBUG_BUILD
+        g_tilemap_attr_mirror[((uint16_t)y << 5) + x0 + i] = (uint8_t)(pal & 0x07);
+#endif
+    }
+    VBK_REG = 0;
+}
 /* Icon cell stamp (VRAM tile + buffer space, LCD-on safe). */
 static void st_stamp_icon(uint8_t y, uint8_t x, uint8_t tile)
 {
@@ -218,7 +247,15 @@ void item_status_render_banked(void)
     ST_DRAW_TEXT(10, 4, NULL, 3);
 
     ST_DRAW_TEXT(0, 5, "GOLD", 4);
-    st_draw_rjust(5, 4, 8, g->state.currency.amount[0]);
+    {
+        /* Debt shows with a leading '-' in red (UI_COLOR_FIRE); the
+         * span covers exactly the number field the formatter returned. */
+        int16_t goldv = g->state.currency.amount[0];
+        uint8_t gc = st_draw_rjust(5, 4, 8, goldv);
+        if (goldv < 0) {
+            st_color_span(5, gc, (uint8_t)(8 - gc + 1), UI_COLOR_FIRE);
+        }
+    }
     ST_DRAW_TEXT(9, 5, "G", 4);
 
     ST_DRAW_TEXT(0, 6, "DECK", 4);

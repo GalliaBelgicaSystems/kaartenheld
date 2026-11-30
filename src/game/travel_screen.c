@@ -12,6 +12,7 @@
 
 void travel_paint_banked(void);
 void travel_chrome_load_banked(void);
+void travel_art_load_banked(void);
 
 void travel_screen_update(Game *g)
 {
@@ -28,7 +29,9 @@ void travel_screen_render(Game *g)
     same_screen = (uint8_t)(rc->prev_screen == SCREEN_JOURNEY);
     if (!same_screen) {
         ui_set_cram_palette(WORLD_TILESET_TRAVEL);
-        /* Stream chrome tiles (bank 14) before bank-13 paint stamps them. */
+        /* Stream chrome tiles + art pool/strip mirror (bank 14, single
+         * dispatch: the chrome loader tails into the art loader
+         * in-bank) before bank-13 paint stamps them. */
         g_bk_call_bank = 14;
         g_bk_call_target = (uint16_t)&travel_chrome_load_banked;
         banked_call_run();

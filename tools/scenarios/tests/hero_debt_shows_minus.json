@@ -1,0 +1,65 @@
+{
+ "act": "always",
+ "name": "hero_debt_shows_minus",
+ "test": true,
+ "description": "The HERO tab shows merchant debt with a leading minus instead of wrapping: staged at -30 gold, row 5 reads '-30' (the CGB red span is covered by the travel-demo credit mode's row_attrs assert).",
+ "actions": [
+  {
+   "type": "press",
+   "button": "START"
+  },
+  {
+   "type": "wait",
+   "frames": 5
+  },
+  {
+   "type": "press",
+   "button": "RIGHT"
+  },
+  {
+   "type": "wait",
+   "frames": 5
+  },
+  {
+   "type": "press",
+   "button": "RIGHT"
+  },
+  {
+   "type": "wait",
+   "frames": 5
+  }
+ ],
+ "assertions": [
+  {
+   "type": "screen",
+   "expected": "ITEM"
+  },
+  {
+   "type": "screen_row",
+   "row": 5,
+   "contains": "GOLD"
+  },
+  {
+   "type": "screen_row",
+   "row": 5,
+   "contains": "-30"
+  },
+  {
+   "type": "currency",
+   "expected": -30,
+   "currency": "GOLD"
+  }
+ ],
+ "initial_state": {
+  "scene": "TEST_FIELD",
+  "player": {
+   "x": 4,
+   "y": 4,
+   "facing": "DOWN"
+  },
+  "seed": 8410,
+  "currency": {
+   "GOLD": -30
+  }
+ }
+}
