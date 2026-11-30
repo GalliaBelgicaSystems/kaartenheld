@@ -97,7 +97,16 @@ void ui_ow_hud_banked(void)
     hp0 = hp;
     ap = hud_clamp(g_game.state.variables.values[VARIABLE_ID_ENERGY_POOL - 1], 99);
     arrows = hud_clamp(g_game.state.currency.amount[CURRENCY_ID_ARROWS - 1], 99);
-    gold = hud_clamp(g_game.state.currency.amount[CURRENCY_ID_GOLD - 1], 999);
+    /* Debt shows as "-30" in the 3-wide field (minus + zero-padded
+     * magnitude, clamped to two digits); the purse stays zero-padded. */
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (gold < 0) {
+        int16_t mag = (int16_t)(0 - gold);
+        if (mag > 99) mag = 99;
+        line[14] = '-';
+        hud_num2((uint8_t)mag, &line[15]);
+        line[17] = 'G';
+    }
 
     /* Hearts: consume 5 HP per full heart, cap at 3 cells. */
     full = 0;
@@ -140,13 +149,16 @@ void ui_ow_hud_banked(void)
     line[10] = '>';
     hud_num2((uint8_t)arrows, &line[11]);
     line[13] = ' ';
-    hundreds = 0;
-    while (gold >= 100) {
-        gold = (int16_t)(gold - 100);
-        hundreds++;
+    if (gold >= 0) {
+        if (gold > 999) gold = 999;
+        hundreds = 0;
+        while (gold >= 100) {
+            gold = (int16_t)(gold - 100);
+            hundreds++;
+        }
+        line[14] = (char)('0' + hundreds);
+        hud_num2((uint8_t)gold, &line[15]);
     }
-    line[14] = (char)('0' + hundreds);
-    hud_num2((uint8_t)gold, &line[15]);
     line[17] = 'G';
     line[18] = ' ';
     line[19] = ' ';

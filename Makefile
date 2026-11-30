@@ -733,7 +733,7 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 src/game/travel_content.c src/game/travel_routes_generated.h &: $(wildcard journeys/routes/*.json) $(wildcard journeys/events/*.json) tools/screen_compiler/journey_compile.py
 	@python3 tools/screen_compiler/journey_compile.py --all -o src/game/travel_content.c
 
-# File-timestamp rule for travel strip art so travel_art_content.o only
+# File-timestamp rule for travel strip art so travel_art_pool.o only
 # recompiles when routes, biome layouts or the compiler change.
 src/game/travel_art_pool.c &: $(wildcard journeys/routes/*.json) $(wildcard assets/travels/*.json) tools/screen_compiler/travel_art_compile.py
 	@python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_pool.c

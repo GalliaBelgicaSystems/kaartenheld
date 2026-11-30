@@ -27,6 +27,9 @@ behave differently per act, and different roads draw different events:
   shop sells 10-packs at ten times list) plus
   `provisions_per_day` (provisions burned per travel day —
   a desert route just eats more).
+- `camp`: the first white checkpoint always waits within 4 steps of
+  departure (generator-clamped head threshold), so every road opens
+  with a camp decision.
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
   range plus detour range, plus a rare `jackpot` haul that can
   rescue a starving party; green roads roll it at 30%, desolate

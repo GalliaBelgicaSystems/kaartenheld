@@ -13,15 +13,13 @@ g_travel_routes (same sorted journeys/routes/*.json order as
 journey_compile.py).  Where a route's world tiles fit the journey CRAM
 window (3 distinct world ramps or fewer), the compiler also inlines
 the used 8x8 tile bytes (parsed from the built gfx .inc files, so the
-bytes are exactly what the ROM streams) into travel_art_pool.c (bank 14)
-plus the ramp CRAM bytes (re-encoded from generated/tiles/*.json exactly
-like GBDK's RGB8) into travel_art_content.c (bank 13) next to the paint
-body that stamps them (the pool split keeps bank 13 under its ceiling;
-the paint streams the pool through banked_copy).
+bytes are exactly what the ROM streams) plus the ramp CRAM bytes
+(re-encoded from generated/tiles/*.json exactly like GBDK's RGB8) into
+travel_art_pool.c (ROM bank 14).  The bank-13 paint body cannot reach
+another bank mid-body, so the bank-14 loader stages the strip into a
+WRAM mirror and streams the pool on LCD-off first entry.
 
-Linked into the travel-demo ROM only (TRAVEL_SRCS, bank 13).  Paint
-stamping reads these strips through banked_copy; CRAM palette setup is
-wiring-step work and deliberately not part of this emit.
+Linked into the travel-demo ROM only (TRAVEL_SRCS).
 
 Usage:
   python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_pool.c

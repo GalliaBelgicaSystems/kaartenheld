@@ -81,6 +81,8 @@
 #define EVENT_ID_TRAVEL_RETURN  (EVENT_ID_FIRST_GAME + 35)
 #define EVENT_ID_TRAVEL_DESOLATE_RETURN (EVENT_ID_FIRST_GAME + 37)
 #define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 36)
+#define EVENT_ID_KOBOLD_CACHE   (EVENT_ID_FIRST_GAME + 38)
+#define EVENT_ID_KOBOLD_CACHE_EMPTY (EVENT_ID_FIRST_GAME + 39)
 #else
 #define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 29)
 #endif
@@ -139,7 +141,10 @@ typedef enum {
                                     * (one-shot loot state, like FIELD_CHEST) */
 #ifdef TRAVEL_DEMO
     STORY_FLAG_ID_RUINS_CHEST = 15, /* sunken-ruins AP chest (demo only) */
-    STORY_FLAG_ID_COUNT        = 16
+    STORY_FLAG_ID_KOBOLD_CACHE = 16, /* kobold-camp provisions cache
+                                     * (demo only, one-shot like the
+                                     * ruins chest) */
+    STORY_FLAG_ID_COUNT        = 17
 #else
     STORY_FLAG_ID_COUNT        = 15
 #endif
@@ -222,7 +227,7 @@ typedef enum {
 #define GAME_EVENT_BANK  10
 #endif
 #ifdef TRAVEL_DEMO
-#define GAME_EVENT_COUNT 38
+#define GAME_EVENT_COUNT 40
 #else
 #define GAME_EVENT_COUNT 30
 #endif

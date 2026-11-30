@@ -233,6 +233,22 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
+        DIALOGUE_ID_KOBOLD_CACHE,
+        "CHEST:",
+        3,
+        {"KOBOLD CACHE!", "30 PROVISIONS", "PACKED INSIDE."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_KOBOLD_CACHE_EMPTY,
+        "CHEST:",
+        2,
+        {"EMPTY. NOTHING", "LEFT INSIDE."},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_KOBOLD_FAREWELL,
         "Nis:",
         1,

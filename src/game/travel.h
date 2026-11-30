@@ -279,6 +279,10 @@ extern uint8_t g_travel_failed;  /* last choice failed its risk roll */
 #define TRAVEL_MARKERS_MAX 6
 #define TRAVEL_MARKER_COL_MIN 4
 #define TRAVEL_MARKER_COL_MAX 15
+/* The first white checkpoint always waits within 4 steps of departure,
+ * so the hero gets an early camp decision (hunt/rest/study) on every
+ * road regardless of the marker roll. */
+#define TRAVEL_FIRST_MARKER_MAX 4
 extern uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX]; /* checkpoint track cols */
 extern uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX]; /* reach thresholds */
 extern uint8_t g_travel_mcount; /* checkpoints placed this journey */

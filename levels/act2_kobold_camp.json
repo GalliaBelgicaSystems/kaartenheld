@@ -427,6 +427,30 @@
         "battle": "BATTLE_KOBOLD",
         "ai": "AI_NONE"
       }
+    },
+    {
+      "id": "camp_cache",
+      "type": "chest",
+      "position": {
+        "x": 10,
+        "y": 5
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_CHEST",
+        "display_name": "CHEST",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "T",
+        "hp": 0,
+        "max_hp": 0,
+        "gold_reward": 0,
+        "ai": "AI_NONE",
+        "open_flag": "STORY_FLAG_ID_KOBOLD_CACHE"
+      }
     }
   ],
   "regions": [

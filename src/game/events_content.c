@@ -105,6 +105,31 @@ const EventDefinition g_events[] = {
         1,
         {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_CHEST_EMPTY, 0, 0 }}
     },
+    {
+        /* Kobold-camp supply cache (travel demo): a stash of 30
+         * provisions for heroes who arrive captured and broke.  One-shot
+         * via STORY_FLAG_ID_KOBOLD_CACHE; repeats report empty instead
+         * of falling through to the any-map CHEST_LOCKED row (which
+         * demands the dog's Old Key).  The chest is an OAM sprite: the
+         * flag flips it to the open frame (and it stays open). */
+        EVENT_ID_KOBOLD_CACHE, EVENT_TRIGGER_INTERACT, ENTITY_ID_CHEST, MAP_ACT2_KOBOLD_CAMP,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_KOBOLD_CACHE, 0, false, false }},
+        3,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_KOBOLD_CACHE, 0, 0 },
+            { EVENT_ACTION_ADD_VARIABLE, VARIABLE_ID_PROVISIONS, 30, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_KOBOLD_CACHE, 0, 0 }
+        }
+    },
+    {
+        /* Opened camp cache (travel demo): the stash is gone. */
+        EVENT_ID_KOBOLD_CACHE_EMPTY, EVENT_TRIGGER_INTERACT, ENTITY_ID_CHEST, MAP_ACT2_KOBOLD_CAMP,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_KOBOLD_CACHE, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_KOBOLD_CACHE_EMPTY, 0, 0 }}
+    },
 #endif
     {
         /* Act-2 wake-cache AP chest (map-scoped, first-match: precedes the

@@ -51,6 +51,10 @@ inside `nix develop` for PyBoy)
            field -> town -> desolate -> field, buying out both
            merchants and hunting/resting on the road; arrival
            alive proves the tuned economy funds the loop.
+  firstmarker: first white checkpoint waits within 4 steps of
+           departure (deterministic: reads the rolled threshold)
+  cache:   kobold-camp supply cache: faint-capture to the camp,
+           open the chest for +30 provisions, repeats report empty
 
 Drives: field boot -> signpost -> JOURNEY -> steps/events -> village.
 Battle wins use the walkthrough's poke-99 technique (test cheat, same
@@ -1310,6 +1314,81 @@ def test_credit():
         d.close()
 
 
+def test_first_marker():
+    """The first white checkpoint always waits within 4 steps of
+    departure: the generator clamps the head threshold, so this holds
+    for any marker roll.  Asserts the staged threshold directly
+    (deterministic, no walking or RNG dependence)."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        select_foot(d)
+        assert tbyte(d, "g_travel_mcount") > 0
+        head = d.pb.memory[d.r.sym.wram("g_travel_mthr")]
+        assert head <= 4, head
+        print("firstmarker OK: head checkpoint at +%d steps" % head)
+    finally:
+        d.close()
+
+
+def test_cache():
+    """Kobold-camp supply cache: faint-capture to the camp, open the
+    chest for +30 provisions, repeats report empty (one-shot flag).
+    The capture outcome is staged directly (faint rolls stay random)."""
+    d = D()
+    try:
+        boot_to_overworld(d)
+        d.poke_gold(0)  # broke hero, stocked rations (faint is injected)
+        d.press("down", settle=20)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (5, 8), st
+        d.press("down", settle=30)  # bump the signpost: picker opens
+        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
+                          ticks=300), d.screen()
+        pick_pages_to(d, "FIELD ROAD")
+        confirm_dest(d)
+        confirm_method(d)
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                          ticks=300), d.screen()
+        wait_idle(d)
+        # Stage a capture faint outright (the 4-way roll stays random).
+        d.pb.memory[d.r.sym.wram("g_travel_faint")] = 3  # CAPTURE
+        d.pb.memory[d.r.sym.wram("g_travel_msg")] = 11  # FAINTED
+        d.tick(2)
+        d.press("a", settle=30)  # faint applies -> kobold camp
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=600), d.screen()
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ACT2_KOBOLD_CAMP, st
+        assert (st["player_x"], st["player_y"]) == (10, 7), st
+        assert d.r.hero()["hp"] == d.r.hero()["max_hp"], d.r.hero()
+        print("cache OK: captured to the camp at full HP")
+        # Walk north to the cache (column is clear: kobolds stand aside).
+        d.press("up", settle=14)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (10, 6), st
+        prov0 = d.prov()
+        d.press("up", settle=30)  # bump the chest: opens
+        assert d.wait_for(lambda: d.text_has("KOBOLD CACHE"), ticks=300), d.rows()
+        _dismiss_dialogue(d)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        assert d.prov() == prov0 + 30, (prov0, d.prov())
+        flags = d.r.flags()
+        assert flags[1] & 0x80, [hex(b) for b in flags]
+        print("cache OK: chest granted +30 provisions, flag set")
+        # Repeats report empty, grant nothing.
+        d.press("up", settle=30)
+        assert d.wait_for(lambda: d.text_has("EMPTY. NOTHING"), ticks=300), d.rows()
+        _dismiss_dialogue(d)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        assert d.prov() == prov0 + 30, d.prov()
+        print("cache OK: repeats report empty, no second grant")
+    finally:
+        d.close()
+
+
 def test_starve():
     """Starving draws an ambush on starving day 1, then every other odd
     starving day (1, 5, 9, ...); the days between walk on with the hunger
@@ -2548,6 +2627,10 @@ if __name__ == "__main__":
         test_supply()
     elif mode == "credit":
         test_credit()
+    elif mode == "firstmarker":
+        test_first_marker()
+    elif mode == "cache":
+        test_cache()
     elif mode == "starve":
         test_starve()
     elif mode == "nogold":

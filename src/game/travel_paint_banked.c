@@ -430,9 +430,7 @@ static void tp_lastrow(void)
     day = (g_travel_total == 0)
         ? g_game.state.variables.values[VARIABLE_ID_DAY - 1]
         : (int16_t)g_travel_left;
-    /* No negative clamp: day is never negative (DAY counts 180->0 with a
-     * >0 decrement guard; g_travel_left is uint8).  The bytes matter:
-     * bank 13 sits ~6 B under its ceiling (see the debt note below). */
+    if (day < 0) day = 0;
     s_row_used[17] = 1;
     VBK_REG = 0;
     s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)17 << 5));

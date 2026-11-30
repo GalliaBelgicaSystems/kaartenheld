@@ -12,7 +12,6 @@
 
 void travel_paint_banked(void);
 void travel_chrome_load_banked(void);
-void travel_art_load_banked(void);
 
 void travel_screen_update(Game *g)
 {

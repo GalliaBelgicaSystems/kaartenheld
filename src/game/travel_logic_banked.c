@@ -551,6 +551,11 @@ void travel_markers_gen_banked(void)
     for (i = 0; i < n; i++) {
         g_travel_mthr[i] = tb_marker_threshold(g_travel_mpos[i], g_travel_total);
     }
+    /* The first checkpoint always waits within TRAVEL_FIRST_MARKER_MAX
+     * steps (order is ascending, so later thresholds are unaffected). */
+    if (n > 0 && g_travel_mthr[0] > TRAVEL_FIRST_MARKER_MAX) {
+        g_travel_mthr[0] = TRAVEL_FIRST_MARKER_MAX;
+    }
     g_travel_mcount = n;
 }
 
