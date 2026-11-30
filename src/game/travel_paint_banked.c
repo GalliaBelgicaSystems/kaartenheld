@@ -435,17 +435,20 @@ static void tp_frame_init(const char *title)
     tp_text((uint8_t)((20 - len) >> 1), 0, title, 20);
 }
 
-/* Last row (row 17): blank, red heart, HP, gold + G, DAYS: remaining. */
+/* Last row (row 17): blank, red heart, HP, signed gold + G, DAYS: remaining.
+ * Negative gold is merchant debt (booked at 50% interest when broke), so
+ * the row shows "-9G" instead of hiding the tab at zero. */
 static void tp_lastrow(void)
 {
     int16_t gold;
     int16_t day;
     gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
-    if (gold < 0) gold = 0;
     day = (g_travel_total == 0)
         ? g_game.state.variables.values[VARIABLE_ID_DAY - 1]
         : (int16_t)g_travel_left;
-    if (day < 0) day = 0;
+    /* No negative clamp: day is never negative (DAY counts 180->0 with a
+     * >0 decrement guard; g_travel_left is uint8).  The bytes matter:
+     * bank 13 sits ~6 B under its ceiling (see the debt note below). */
     s_row_used[17] = 1;
     VBK_REG = 0;
     s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)17 << 5));
@@ -465,6 +468,10 @@ static void tp_lastrow(void)
     s_n = 0;
     tp_put_u16(g_game.state.party.members[0].hp);
     tp_puts("  ");
+    if (gold < 0) {
+        tp_putc('-');
+        gold = (int16_t)-gold;
+    }
     tp_put_u16((uint16_t)gold);
     tp_puts("G  DAYS:");
     tp_put_u16((uint16_t)day);

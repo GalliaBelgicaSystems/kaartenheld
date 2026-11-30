@@ -43,7 +43,8 @@ static void tb_add_prov(int8_t delta)
     tb_set(VARIABLE_ID_PROVISIONS, v);
 }
 
-/* Signed gold delta, saturated to 0..9999 (matches currency_add_banked). */
+/* Signed gold delta, saturated at +/-9999 (negative gold is merchant
+ * debt, repaid by later loot; matches currency_add_banked). */
 static void tb_add_gold(int16_t delta)
 {
     int16_t v;
@@ -52,8 +53,36 @@ static void tb_add_gold(int16_t delta)
     if (delta < (int16_t)(0 - TB_GOLD_MAX)) delta = (int16_t)(0 - TB_GOLD_MAX);
     v = (int16_t)(g_game.state.currency.amount[CURRENCY_ID_GOLD - 1] + delta);
     if (v > TB_GOLD_MAX) v = TB_GOLD_MAX;
-    if (v < 0) v = 0;
+    if (v < (int16_t)(0 - TB_GOLD_MAX)) v = (int16_t)(0 - TB_GOLD_MAX);
     g_game.state.currency.amount[CURRENCY_ID_GOLD - 1] = v;
+}
+
+/* Merchant credit (50% interest, rounded up): a road cost the hero cannot
+ * afford still goes through -- but only from a solvent purse.  Costs covered
+ * by the purse deduct normally; a cost that would drive a non-negative
+ * purse below zero books the tab at 1.5x (going negative once); a purse
+ * already in debt refuses outright (no-op): nothing else may be bought
+ * until loot repays the tab.  Positive grants never take credit.
+ * No * / % (AGENTS.md 52.18): ceil(1.5 * mag) = mag + (mag >> 1) + (mag & 1). */
+static void tb_spend_credit(int16_t cost)
+{
+    int16_t have;
+    int16_t mag;
+    int16_t tab;
+    if (cost == 0) return;
+    if (cost > 0) {
+        tb_add_gold(cost);
+        return;
+    }
+    have = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (have < 0) return;
+    if ((int16_t)(have + cost) >= 0) {
+        tb_add_gold(cost);
+        return;
+    }
+    mag = (int16_t)(0 - cost);
+    tab = (int16_t)(mag + (mag >> 1) + (mag & 1));
+    tb_add_gold((int16_t)(0 - tab));
 }
 
 /* Apply heal (capped at max_hp) then hurt (floored at 0) to the hero,
@@ -380,6 +409,39 @@ void travel_resolve_help_banked(void)
         g_bk_byte_a = TRAVEL_RES_BATTLE;
         return;
     }
+    /* Refused bargain (purse already in debt, option costs gold): the
+     * merchant will not deepen the tab, so the whole exchange is void --
+     * no charge, no goods, no paid heal, no detour time (the turn-away
+     * is instant; none of today's gold options carry days anyway).
+     * Goods already owned can still be taken (prov < 0) and HP
+     * consequences still apply. */
+    if (o->gold < 0 &&
+        g_game.state.currency.amount[CURRENCY_ID_GOLD - 1] < 0) {
+        if (o->prov < 0) {
+            tb_add_prov(o->prov);
+        }
+        if (tb_apply_hp(0, o->hurt) == 0) {
+            g_bk_byte_a = TRAVEL_RES_FAINT;
+            return;
+        }
+        if (o->delay > 0) {
+            tb_add_steps((uint8_t)o->delay);
+        }
+        if (o->save > 0) {
+            if ((uint8_t)o->save >= g_travel_left) {
+                g_bk_byte_a = TRAVEL_RES_ARRIVE;
+                return;
+            }
+            g_travel_left = (uint8_t)(g_travel_left - (uint8_t)o->save);
+            g_travel_total = (uint8_t)(g_travel_total - (uint8_t)o->save);
+        }
+        /* Turned away: the LEAVE line ("YOU WALK ON.") with a refusal
+         * blip.  No new message paint needed (bank 13 is full). */
+        g_travel_msg = TRAVEL_MSG_IGNORED;
+        g_bk_byte_c = SFX_BACK;
+        g_bk_byte_a = TRAVEL_RES_MSG;
+        return;
+    }
     /* Positive provisions apply before multi-day event burns so newly
      * shared meals feed the party instead of starving first. */
     if (o->prov > 0) {
@@ -393,7 +455,7 @@ void travel_resolve_help_banked(void)
         }
     }
     if (o->gold != 0) {
-        tb_add_gold(o->gold);
+        tb_spend_credit(o->gold);
     }
     if (o->prov < 0) {
         tb_add_prov(o->prov);

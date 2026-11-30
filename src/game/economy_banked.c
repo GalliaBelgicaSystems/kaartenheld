@@ -115,7 +115,6 @@ void economy_grant_banked(void)
     uint16_t e3;
     uint16_t t;
     uint8_t granted;
-    uint16_t nv;
     uint16_t v;
     if (!victory || base == 0 || currency < 1 ||
         currency > MAX_CURRENCIES) {
@@ -142,12 +141,18 @@ void economy_grant_banked(void)
         granted = (uint8_t)(((uint16_t)base + 2) >> 2);
     }
     if (granted == 0) granted = 1;
-    /* Saturating credit at 9999 (mirrors the currency_add clamp; the body
-     * must not call the fixed-bank fn, §52.11.1).  wallet <= 9999 and
-     * granted <= 255, so no overflow. */
-    nv = (uint16_t)(wallet + granted);
-    if (nv > 9999) nv = 9999;
-    g_game.state.currency.amount[currency - 1] = (int16_t)nv;
+    /* Credit against the REAL balance (wraw may hold negative merchant
+     * debt): loot repays the tab before it fills the purse, so a hero who
+     * reaches safety in debt digs out through fighting.  granted > 0, so
+     * a non-negative balance can never go negative here -- debt only
+     * ever shrinks on this path.  wraw >= -9999 and granted <= 255, so
+     * no overflow; the clamp restores the 9999/-9999 display bounds. */
+    {
+        int16_t nraw = (int16_t)(wraw + (int16_t)granted);
+        if (nraw > 9999) nraw = 9999;
+        if (nraw < (int16_t)(0 - 9999)) nraw = (int16_t)(0 - 9999);
+        g_game.state.currency.amount[currency - 1] = nraw;
+    }
     /* Loot-only gold_in note (sales and event gold never touch it, §6.1). */
     v = (uint16_t)(g_game.state.economy.gold_in + granted);
     if (v < g_game.state.economy.gold_in) v = 0xFFFF;

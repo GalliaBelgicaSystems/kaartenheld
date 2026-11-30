@@ -1,0 +1,67 @@
+{
+ "act": "always",
+ "name": "shop_debt_refuses_and_shows",
+ "test": true,
+ "description": "While in merchant debt (negative gold) nothing may be bought: the till refuses like any short purse, the tab is untouched, and the GOLD row shows the debt (-15)",
+ "actions": [
+  {
+   "type": "interact",
+   "actor": "MERCHANT"
+  },
+  {
+   "type": "press",
+   "button": "A"
+  },
+  {
+   "type": "wait",
+   "frames": 5
+  }
+ ],
+ "assertions": [
+  {
+   "type": "screen",
+   "expected": "SHOP"
+  },
+  {
+   "type": "currency",
+   "expected": -15,
+   "currency": "GOLD"
+  },
+  {
+   "type": "inventory",
+   "item": "IRON_RING",
+   "expected": 0
+  },
+  {
+   "type": "event_not_occurred",
+   "event": "CARD_PURCHASED"
+  },
+  {
+   "type": "sfx_count",
+   "expected": 0
+  },
+  {
+   "type": "screen_row",
+   "row": 3,
+   "contains": "-15"
+  }
+ ],
+ "initial_state": {
+  "scene": "TEST_TOWN",
+  "player": {
+   "x": 10,
+   "y": 3,
+   "facing": "RIGHT"
+  },
+  "seed": 8102,
+  "flags": {
+   "ARRIVED_TOWN": true
+  },
+  "currency": {
+   "GOLD": -15
+  },
+  "variables": {
+   "MERCHANT_QUEST": 2
+  }
+ }
+}

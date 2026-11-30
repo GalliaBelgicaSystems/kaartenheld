@@ -120,13 +120,19 @@ static void st_format_uint(uint16_t uval, char *out)
 
 /* Right-aligned number in [start_col..end_col], padding leading cells
  * with spaces in one left-to-right pass (6-byte stack scratch: no WRAM
- * growth, AGENTS.md 52.24). */
-static void st_draw_rjust(uint8_t y, uint8_t start_col, uint8_t end_col, uint16_t v)
+ * growth, AGENTS.md 52.24).  Signed input: merchant debt (negative gold)
+ * clamps to 0 for display -- the exact tab lives in the shop GOLD row
+ * (bank 15) and the road last row, and bank 13 has no room for a second
+ * formatter.  The clamp also keeps debt from wrapping into a 5-digit
+ * lie.  All live callers pass non-negative values, so this costs one
+ * compare. */
+static void st_draw_rjust(uint8_t y, uint8_t start_col, uint8_t end_col, int16_t v)
 {
     char b[6];
     uint8_t len = 0;
     uint8_t num_col;
-    st_format_uint(v, b);
+    if (v < 0) v = 0;
+    st_format_uint((uint16_t)v, b);
     while (b[len] != (char)0) len++;
     if (len == 0) len = 1;
     num_col = (uint8_t)(end_col - len + 1);
@@ -212,7 +218,7 @@ void item_status_render_banked(void)
     ST_DRAW_TEXT(10, 4, NULL, 3);
 
     ST_DRAW_TEXT(0, 5, "GOLD", 4);
-    st_draw_rjust(5, 4, 8, (uint16_t)g->state.currency.amount[0]);
+    st_draw_rjust(5, 4, 8, g->state.currency.amount[0]);
     ST_DRAW_TEXT(9, 5, "G", 4);
 
     ST_DRAW_TEXT(0, 6, "DECK", 4);

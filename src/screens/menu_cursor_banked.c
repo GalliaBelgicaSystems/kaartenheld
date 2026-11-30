@@ -1549,14 +1549,24 @@ static void sh_clear_attrs(uint8_t y, uint8_t x, uint8_t n)
 
 static void sh_draw_gold(Game *g)
 {
+    int16_t sval;
     uint16_t uval;
     uint8_t i;
     uint8_t started = 0;
+    uint8_t neg = 0;
     char gstr[8];
     char *p = gstr;
 
     sh_draw_text_diff(0, 3, "  GOLD: ", 8);
-    uval = (uint16_t)g->state.currency.amount[0];
+    /* Negative gold is merchant debt (50% credit interest, repaid by
+     * loot): show "-9", never a wrapped 5-digit uint16. */
+    sval = g->state.currency.amount[0];
+    if (sval < 0) {
+        neg = 1;
+        uval = (uint16_t)(0 - sval);
+    } else {
+        uval = (uint16_t)sval;
+    }
     for (i = 0; i < 4; i++) {
         uint16_t pw = s_sh_p10[i];
         uint8_t d = 0;
@@ -1571,7 +1581,12 @@ static void sh_draw_gold(Game *g)
     }
     *p++ = (char)('0' + (uint8_t)uval);
     *p = '\0';
-    sh_draw_text_diff(8, 3, gstr, 10);
+    if (neg) {
+        sh_draw_text_diff(8, 3, "-", 1);
+        sh_draw_text_diff(9, 3, gstr, 9);
+    } else {
+        sh_draw_text_diff(8, 3, gstr, 10);
+    }
 }
 
 static void sh_draw_msg(Game *g)

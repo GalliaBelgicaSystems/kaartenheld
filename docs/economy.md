@@ -34,6 +34,7 @@ To prevent excessive wealth accumulation, enemy rewards decrease when the player
 The expected wallet is a simple balancing constant defined per area.
 
 Below the expected wallet, enemies pay their full reward. Above it, rewards gradually decrease, with a minimum of 25% of the normal reward.
+Negative gold (merchant debt) counts as an empty wallet: full rewards until the tab is repaid, so loot always digs the hero out of debt.
 
 This makes farming progressively less profitable without making enemies stop rewarding the player.
 
@@ -253,7 +254,7 @@ The proposal uses six safeguards:
 3. Same-visit resale never exceeds purchase: the rarity cut sits under the biased buy base and the quote is monotonic, so `S(cut) ≤ S(buy)` at the same index (§5.1, checked by `make economy-check`).
 4. Market fluctuations are bounded between 75% and 150% (stored 24–48).
 5. Shops provide an ongoing gold sink through card purchases.
-6. Gold saturates at 9999 (fits the 4-digit HUD; `currency_add` clamps rather than wrapping — a u16 wrap would turn a rich player poor and a poor display into a lie). `gold_in`/`gold_out` saturate independently for the same reason.
+6. Gold saturates at 9999 (fits the 4-digit HUD; `currency_add` clamps rather than wrapping — a u16 wrap would turn a rich player poor and a poor display into a lie). Gold may go negative to -9999: that is merchant debt (travel credit at 50% interest, repaid automatically by loot before the purse refills; wallet-dampener treats debt as an empty purse so broke heroes earn full rewards). Arrows still floor at 0. `gold_in`/`gold_out` saturate independently for the same reason.
 
 A hard wallet cap below 9999 should not be necessary initially.
 

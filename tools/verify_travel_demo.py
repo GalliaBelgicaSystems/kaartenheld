@@ -5,6 +5,8 @@ inside `nix develop` for PyBoy)
   premium: carriage instant travel (-50G, no days, no events)
   nogold:  refused carriage (gold/days untouched)
   supply:  field merchant provisions shop + leave
+  credit:  merchant credit at 0G/0P (bundle at 50% interest, refusal
+           in debt, road credit/refusal, victory repays toward zero)
   starve:  starving draws ambushes on hunger days 1 and 5 only
            (forced starve pool: markers pure NEEDS, surprise
            ambush-only at frequency 0; rebuild ROM first):
@@ -1078,6 +1080,190 @@ def test_supply():
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (7, 8), st
         print("supply OK: bought provisions, left unmoved")
+    finally:
+        d.close()
+
+
+def _poke_u8(d, name, val):
+    """Single-byte WRAM poke (uint8 travel bytes: NEVER use _poke_u16 --
+    its second byte would clobber the neighboring variable, e.g.
+    g_travel_left's high byte is g_travel_event)."""
+    d.pb.memory[d.r.sym.wram(name)] = val & 0xFF
+    d.tick(2)
+
+
+def _credit_merchant_stage(d, tries=15):
+    """Force one contextual supply-merchant staging on shipped tuning.
+
+    The low-provision trigger fires when prov <= 6, gold >= 6 and the
+    open-road roll's high byte >= 232.  Poking g_rng_state = 65 makes the
+    next shared roll 0xF1D1 (hi 241), so every forced open-road step
+    stages the merchant -- unless a white checkpoint intercepts it first
+    (worked through by retrying).  Arrival is impossible (left re-poked)
+    and no surprise can fire on a poked step (the merchant check runs
+    before the surprise roll).  Surprises staged during unpokable
+    auto-march windows are declined, unexpected fights are won (pokes
+    below overwrite any loot, so baselines stay exact).  Returns once
+    MERCHANT SELLS PROV. is painted.  Never blind-confirms: staged views
+    are paint-settled before classification."""
+    for _ in range(tries):
+        if d.text_has("MERCHANT SELLS PROV"):
+            return
+        if d.screen() == SCREEN_BATTLE:
+            d.poke_php(d.r.hero()["max_hp"])
+            _poke_provisions(d, 30)
+            _poke_u8(d, "g_travel_noprov", 0)
+            assert win_fight(d), "credit: surprise fight lost?"
+            assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                              ticks=600), d.screen()
+            d.press("a", settle=20)  # dismiss loot
+            continue
+        ev = tbyte(d, "g_travel_event")
+        msg = tbyte(d, "g_travel_msg")
+        if msg != 0:
+            d.press("a", settle=12)  # dismiss a message, retry
+            continue
+        if ev != 0xFF:
+            # Staged view: settle paint, then classify (a blind A on an
+            # unpainted ambush would start the fight; a blind A on an
+            # unpainted choice would confirm its default).
+            assert d.wait_for(lambda: d.text_has("[A] FIGHT")
+                              or d.text_has(">") or d.text_has("[A]"),
+                              ticks=300), d.rows()
+            if d.text_has("MERCHANT SELLS PROV"):
+                continue  # loop top returns
+            if d.text_has("[A] FIGHT"):
+                d.press("a", settle=30)  # to the battle (loop top wins it)
+            elif d.text_has(">"):
+                d.press("down", settle=12)
+                d.press("a", settle=20)
+                d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300)
+                d.press("a", settle=20)
+            else:
+                d.press("a", settle=12)  # dismiss a result line
+            continue
+        _poke_provisions(d, 6)
+        d.poke_gold(6)
+        _poke_u8(d, "g_travel_noprov", 0)
+        _poke_u8(d, "g_travel_left", 200)
+        _poke_u8(d, "g_travel_total", 200)
+        _poke_u16(d, "g_rng_state", 65)
+        d.pb.memory[d.r.sym.wram("g_travel_marching")] = 0
+        d.tick(2)
+        d.press("b", settle=12)  # one forced open-road step
+        d.tick(40)  # paint settle (frozen: checkpoint or staged event)
+    assert d.text_has("MERCHANT SELLS PROV"), d.rows()
+
+
+def test_credit():
+    """Merchant credit at 0G/0P: the supply shop fronts a 5-provision
+    bundle at 50% interest (2G x 5 = 10, tab 15), booked as negative
+    gold; further buying is refused until loot repays the tab; the road
+    row shows the tab (-15G); the contextual road merchant fronts 6P at
+    1.5x from a solvent purse and turns debtors away (YOU WALK ON, tab
+    kept); a road victory then repays toward zero (-15 + 8 = -7, never
+    snapped to 0).  Deterministic on shipped tuning: the contextual
+    trigger is forced with a crafted shared seed (hi 241 >= 232), the
+    camp ambush with a crafted travel seed (first draw 1 <= 10) plus a
+    shared pick of 0 (ambush_slimes, +8G), and exact gold/provision
+    figures follow g_travel_failed (no risk-branch prediction)."""
+    d = D()
+    try:
+        boot_to_overworld(d)
+        # 1. Broke at the supply shop: bundle to 5 at 1.5x.
+        d.poke_gold(0)
+        _poke_provisions(d, 0)
+        for b in ("down", "right", "right"):
+            d.press(b, settle=20)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (7, 8), st
+        d.press("down", settle=12)  # bump the merchant: supply opens
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                          ticks=300), d.screen()
+        assert d.wait_for(lambda: d.text_has("PROV"), ticks=300), d.rows()
+        d.press("a", settle=20)  # BUY: bundle of 5, tab 15
+        assert d.gold() == -15, d.gold()
+        assert d.prov() == 5, d.prov()
+        assert d.wait_for(lambda: d.text_has("-15G"), ticks=300), d.rows()
+        print("credit OK: 0G/0P bundle 5P at tab 15, road shows -15G")
+        # 2. Second buy refused while in debt.
+        d.press("a", settle=20)
+        assert d.gold() == -15, d.gold()
+        assert d.prov() == 5, d.prov()
+        print("credit OK: no second purchase while in debt")
+        d.press("down", settle=12)
+        assert d.wait_for(lambda: d.text_has("> LEAVE"), ticks=200), d.rows()
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (7, 8), st
+        # 3. The walk starts on credited rations (softlock lifted).
+        d.press("left", settle=12)
+        d.press("left", settle=12)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (5, 8), st
+        d.press("down", settle=30)  # bump the signpost: picker opens
+        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
+                          ticks=300), d.screen()
+        pick_pages_to(d, "FIELD ROAD")
+        confirm_dest(d)
+        confirm_method(d)
+        assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
+        wait_idle(d)
+        print("credit OK: journey starts on the tab (no UNPREPARED)")
+        # 4. Road merchant turns away a debtor (tab kept, walk on).
+        _credit_merchant_stage(d)
+        d.poke_gold(-15)  # restore the tab (the trigger needs >= 6)
+        d.tick(2)
+        prov0 = d.prov()
+        d.press("a", settle=20)  # BUY refused
+        assert d.wait_for(lambda: d.text_has("YOU WALK ON."),
+                          ticks=300), d.rows()
+        assert d.gold() == -15, d.gold()
+        assert d.prov() == prov0, (prov0, d.prov())
+        print("credit OK: road merchant refuses a debtor (walk on)")
+        d.press("a", settle=20)  # dismiss, resume the march
+        # 5. A road victory repays toward zero (never snaps to 0).
+        _stage_checkpoint(d)  # freeze on a checkpoint menu (no march)
+        d.poke_gold(-15)  # re-pin the tab
+        assert _camp_goto(d, 0), d.rows()  # HUNT
+        _poke_u16(d, "g_travel_rng", 1)
+        _poke_u16(d, "g_rng_state", 10)
+        d.poke_php(d.r.hero()["max_hp"])
+        d.press("a", settle=30)  # HUNT -> wildlife ambush
+        assert d.wait_for(lambda: d.text_has("[A] FIGHT"),
+                          ticks=500), d.rows()
+        _poke_provisions(d, 1)
+        _poke_u8(d, "g_travel_noprov", 0)
+        d.poke_php(d.r.hero()["max_hp"])
+        d.tick(2)
+        d.press("a", settle=30)
+        assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
+                          ticks=600), d.screen()
+        assert win_fight(d), "credit ambush lost?"
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                          ticks=600), d.screen()
+        assert d.gold() == -7, d.gold()  # -15 + 8, debt NOT wiped
+        assert d.prov() == 1, d.prov()   # +3 loot, victory day burns 3
+        print("credit OK: victory repays the tab (-15 + 8 = -7)")
+        d.press("a", settle=20)  # dismiss the loot line
+        # 6. Solvent road credit at 1.5x (going negative once is allowed).
+        _credit_merchant_stage(d)
+        d.poke_gold(0)
+        d.tick(2)
+        d.press("a", settle=20)  # BUY on the tab
+        failed = tbyte(d, "g_travel_failed")
+        if failed:
+            assert d.gold() == -12 and d.prov() == 8, (d.gold(), d.prov())
+            assert d.wait_for(lambda: d.text_has("PRICES WERE HIGH."),
+                              ticks=300), d.rows()
+        else:
+            assert d.gold() == -9 and d.prov() == 9, (d.gold(), d.prov())
+            assert d.wait_for(lambda: d.text_has("STOCKED UP."),
+                              ticks=300), d.rows()
+        print("credit OK: road credit at 1.5x from a solvent purse")
+        d.press("a", settle=20)  # dismiss
     finally:
         d.close()
 
@@ -2318,6 +2504,8 @@ if __name__ == "__main__":
         test_premium()
     elif mode == "supply":
         test_supply()
+    elif mode == "credit":
+        test_credit()
     elif mode == "starve":
         test_starve()
     elif mode == "nogold":
