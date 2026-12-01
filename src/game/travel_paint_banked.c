@@ -23,7 +23,6 @@
 #pragma bank 13
 
 #define CHROME_CURSOR_CELL 0xFEu
-#define TP_STRIP_VRAM_BASE 128u
 #define TP_HEART_MARK      ((char)0xBFu)
 
 /* File-static scratch (WRAM, never stack: AGENTS.md 52.14). */
@@ -32,6 +31,9 @@ static uint8_t s_row_used[18];
 static uint8_t s_n;
 static volatile uint8_t *s_dst;
 static char *s_buf;
+/* Forecast-strip window (rows 16-17): window offset + done count. */
+static uint8_t s_wx_off;
+static uint8_t s_wx_dn;
 
 /* Journey CRAM slots the scenery strips program (slots 4/6/7). */
 static const uint8_t s_strip_slots[3] = { 4, 6, 7 };
@@ -124,10 +126,13 @@ static void tp_attr_write(volatile uint8_t *dst, uint8_t attr)
     VBK_REG = 0;
 }
 
-/* CRAM slot per chrome tile: 1 box/labels/icons, 2 floors, 3 brown markers, 4 grey. */
+/* CRAM slot per chrome tile: 1 box/labels/icons/supplies/weather,
+ * 2 floors, 3 markers (supplies/pointer/sun/rain/labels are all
+ * travel1 brown-on-white, like the box chrome). */
 static uint8_t tp_chrome_slot(uint8_t idx)
 {
-    if (idx >= 36) return 4;
+    if (idx >= 40) return 1;
+    if (idx >= 36) return 1;
     if (idx >= 32) return 3;
     if (idx >= 29) return 2;
     return 1;
@@ -183,6 +188,65 @@ static void tp_chrome_box(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h,
             s_buf++;
         }
     }
+}
+
+/* Single chrome/label cell stamp (two VRAM windows: chrome 0-39 at
+ * UI_TILE_TRAVEL_CHROME_BASE, label slices 40-49 at
+ * UI_TILE_TRAVEL_LABEL_BASE).  Mark 0x80+idx keeps diff-skip unique
+ * per tile. */
+static void tp_cell(uint8_t x, uint8_t y, uint8_t idx)
+{
+    uint8_t tile;
+    char mark;
+    if (y >= 18 || x >= 20) return;
+    s_row_used[y] = 1;
+    mark = (char)(0x80u + idx);
+    if (idx >= 40) {
+        tile = (uint8_t)(UI_TILE_TRAVEL_LABEL_BASE + (uint8_t)(idx - 40));
+    } else {
+        tile = (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx);
+    }
+    VBK_REG = 0;
+    s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
+    s_buf = &g_ui_screen_buf[y][x];
+    if (*s_buf != mark) {
+        tp_sync_write(s_dst, tile);
+        *s_buf = mark;
+        tp_attr_write(s_dst, tp_chrome_slot(idx));
+    }
+}
+
+/* Single font char cell with diff-skip (marks stay ASCII text). */
+static void tp_digit(uint8_t x, uint8_t y, char ch)
+{
+    uint8_t old;
+    if (y >= 18 || x >= 20) return;
+    s_row_used[y] = 1;
+    VBK_REG = 0;
+    s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
+    s_buf = &g_ui_screen_buf[y][x];
+    old = (uint8_t)*s_buf;
+    if (old != (uint8_t)ch) {
+        tp_sync_write(s_dst, (uint8_t)(ui_font_tile_base + (uint8_t)(ch - ' ')));
+        *s_buf = ch;
+        if (old >= 0x80u) {
+            tp_attr_write(s_dst, 0);
+        }
+    }
+}
+
+/* Two zero-padded digits (cap 99, subtraction only, no / or %). */
+static void tp_two_digits(uint8_t x, uint8_t y, uint8_t v)
+{
+    uint8_t tens;
+    tens = 0;
+    if (v > 99) v = 99;
+    while (v >= 10) {
+        v = (uint8_t)(v - 10);
+        tens++;
+    }
+    tp_digit(x, y, (char)('0' + tens));
+    tp_digit((uint8_t)(x + 1), y, (char)('0' + v));
 }
 
 /* Ground row (row 4): cols 2-17 forest-floor icons 29/30/31, outer cols blank. */
@@ -251,50 +315,24 @@ static void tp_markers(void)
     }
 }
 
-/* Pointer-bump lookup avoids variable struct-stride multiplies. */
-static const TravelArtStrip *tp_strip_row(void)
+/* Route CRAM ramps from WRAM staging (first entry / battle return).
+ * The shared tile pool is streamed by the bank-14 chrome loader
+ * (same bank as the tables); only the active route's ramps live here. */
+static void tp_strip_load(void)
 {
-    const TravelArtStrip *st;
-    uint8_t n;
-    if (g_travel_route >= travel_art_strip_count) return 0;
-    st = travel_art_strips;
-    n = g_travel_route;
-    while (n != 0) {
-        st++;
-        n--;
-    }
-    return st;
-}
-
-/* Stream the strip tile pool + route CRAM ramps (first entry / battle return). */
-static void tp_strip_load(const TravelArtStrip *st)
-{
-    uint8_t n;
     uint8_t i;
     uint8_t c;
-    volatile uint8_t *dst;
-    const uint8_t *src;
-    if (st == 0) return;
-    VBK_REG = 0;
-    src = travel_art_tiles;
-    dst = (volatile uint8_t *)(0x8000u + ((uint16_t)TP_STRIP_VRAM_BASE << 4));
-    for (n = 0; n < travel_art_tile_count; n++) {
-        for (c = 0; c < 16; c++) {
-            tp_sync_write(dst, *src);
-            dst++;
-            src++;
-        }
-    }
+    if (!g_travel_strip_valid) return;
     for (i = 0; i < 3; i++) {
         BCPS_REG = (uint8_t)(0x80 | (s_strip_slots[i] << 3));
         for (c = 0; c < 8; c++) {
-            tp_sync_write(&BCPD_REG, st->ramps[(uint8_t)((uint8_t)(i << 3) + c)]);
+            tp_sync_write(&BCPD_REG, g_travel_strip_ramps[(uint8_t)((uint8_t)(i << 3) + c)]);
         }
     }
 }
 
 /* Stamp the route strip over rows 2-3 (cols 2-17); mark 0xC0+tile. */
-static void tp_strip_cells(const TravelArtStrip *st)
+static void tp_strip_cells(void)
 {
     uint8_t r;
     uint8_t c;
@@ -302,7 +340,7 @@ static void tp_strip_cells(const TravelArtStrip *st)
     uint8_t pal;
     uint8_t tile;
     char mark;
-    if (st == 0) return;
+    if (!g_travel_strip_valid) return;
     i = 0;
     for (r = 2; r < 4; r++) {
         s_row_used[r] = 1;
@@ -310,9 +348,9 @@ static void tp_strip_cells(const TravelArtStrip *st)
         s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)r << 5) + 2);
         s_buf = &g_ui_screen_buf[r][2];
         for (c = 0; c < 16; c++) {
-            pal = st->pals[i];
+            pal = g_travel_strip_pals[i];
             if (pal <= 2) {
-                tile = st->cells[i];
+                tile = g_travel_strip_cells[i];
                 mark = (char)(0xC0u + tile);
                 if (*s_buf != mark) {
                     tp_sync_write(s_dst, (uint8_t)(TP_STRIP_VRAM_BASE + tile));
@@ -435,17 +473,82 @@ static void tp_frame_init(const char *title)
     tp_text((uint8_t)((20 - len) >> 1), 0, title, 20);
 }
 
-/* Last row (row 17): blank, red heart, HP, gold + G, DAYS: remaining. */
+/* Shared strip geometry: 5-day window over [0, len) with the pointer
+ * at done.  Window slides once the pointer reaches the last slot;
+ * slots past the goal stay blank.  Trip extensions append future,
+ * shortcuts drop the tail; history never rewrites. */
+static void tp_wx_window(void)
+{
+    uint8_t len;
+    uint8_t d;
+    uint8_t lim;
+    len = g_travel_total;
+    if (g_travel_left >= len) {
+        d = 0;
+    } else {
+        d = (uint8_t)(len - g_travel_left);
+    }
+    s_wx_dn = d;
+    if (len > 5) {
+        lim = (uint8_t)(len - 5);
+        s_wx_off = (d > lim) ? lim : d;
+    } else {
+        s_wx_off = 0;
+    }
+}
+
+/* Two-icon weather map (the sheet holds sun + rain only): CLEAR/HEAT
+ * read as sun, everything else as rain, NONE as blank.  A new tile
+ * batch (storm/heat/cold/wind/snow/fog) upgrades this table only. */
+static uint8_t tp_wx_icon(uint8_t w)
+{
+    if (w == TRAVEL_WEATHER_NONE || w >= TRAVEL_WEATHER_COUNT) return 0xFF;
+    if (w == TRAVEL_WEATHER_CLEAR || w == TRAVEL_WEATHER_HEAT) {
+        return TCHROME_WEATHER_SUN;
+    }
+    return TCHROME_WEATHER_RAIN;
+}
+
+/* 5-day forecast strip (last-row cols 15-19): history ring + today +
+ * peeked future. */
+static void tp_wx_strip(void)
+{
+    uint8_t k;
+    uint8_t s;
+    uint8_t w;
+    uint8_t icon;
+    if (g_travel_total == 0) {
+        tp_blank_span(15, 20, 17);
+        return;
+    }
+    tp_wx_window();
+    for (k = 0; k < 5; k++) {
+        s = (uint8_t)(s_wx_off + k);
+        if (s >= g_travel_total) {
+            w = TRAVEL_WEATHER_NONE;
+        } else if (s < s_wx_dn) {
+            w = g_travel_wx_hist[(uint8_t)(s & 3)];
+        } else if (s == s_wx_dn) {
+            w = g_travel_weather;
+        } else {
+            w = g_travel_wx_future[(uint8_t)((uint8_t)(s - s_wx_dn) - 1)];
+        }
+        icon = tp_wx_icon(w);
+        if (icon == 0xFF) {
+            tp_blank_span((uint8_t)(15 + k), (uint8_t)(16 + k), 17);
+        } else {
+            tp_cell((uint8_t)(15 + k), 17, icon);
+        }
+    }
+}
+
+/* Last row (row 17): blank, red heart, HP, gold + G, then the 5-day
+ * forecast strip on cols 15-19 (DAYS: moved to the row-6 strip). */
 static void tp_lastrow(void)
 {
     int16_t gold;
-    int16_t day;
     gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
     if (gold < 0) gold = 0;
-    day = (g_travel_total == 0)
-        ? g_game.state.variables.values[VARIABLE_ID_DAY - 1]
-        : (int16_t)g_travel_left;
-    if (day < 0) day = 0;
     s_row_used[17] = 1;
     VBK_REG = 0;
     s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)17 << 5));
@@ -466,83 +569,93 @@ static void tp_lastrow(void)
     tp_put_u16(g_game.state.party.members[0].hp);
     tp_puts("  ");
     tp_put_u16((uint16_t)gold);
-    tp_puts("G  DAYS:");
-    tp_put_u16((uint16_t)day);
+    tp_putc('G');
     s_line[s_n] = '\0';
-    tp_text(2, 17, s_line, 18);
+    tp_text(2, 17, s_line, 13);
+    tp_wx_strip();
 }
 
-/* Supply stock (row 15): "  SUPPLIES: N", blinking red "0!" when empty. */
-static void tp_supplies(void)
+/* Status strip (row 6): SUPPLIES LEFT NN [crate] DAYS LEFT NN.
+ * Zero-padded two-digit stock + days; the stock digits blink red
+ * (slot 5) when empty.  Replaces the old row-15 text line. */
+static void tp_status_icons(void)
 {
     int16_t prov;
+    int16_t day;
     uint8_t warn;
     prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
     if (prov < 0) prov = 0;
+    if (prov > 99) prov = 99;
+    if (g_travel_total == 0) {
+        day = g_game.state.variables.values[VARIABLE_ID_DAY - 1];
+    } else {
+        day = (int16_t)g_travel_left;
+    }
+    if (day < 0) day = 0;
+    if (day > 99) day = 99;
     g_travel_warn = (prov == 0) ? 1 : 0;
-    s_n = 0;
-    tp_puts("  SUPPLIES: ");
-    tp_put_u16((uint16_t)prov);
-    if (prov == 0) tp_putc('!');
-    tp_line_done(15);
+    tp_blank_span(0, 2, 6);
+    tp_cell(2, 6, TCHROME_S_ICON);
+    tp_cell(3, 6, TCHROME_UP_ICON);
+    tp_cell(4, 6, TCHROME_PL_ICON);
+    tp_cell(5, 6, TCHROME_IES_ICON);
+    tp_cell(6, 6, TCHROME_LE_ICON);
+    tp_cell(7, 6, TCHROME_FT_ICON);
+    tp_two_digits(8, 6, (uint8_t)prov);
+    tp_cell(10, 6, TCHROME_SUPPLIES_ICON);
+    tp_blank_span(11, 12, 6);
+    tp_cell(12, 6, TCHROME_DA_ICON);
+    tp_cell(13, 6, TCHROME_YS_ICON);
+    tp_cell(14, 6, TCHROME_LE_ICON);
+    tp_cell(15, 6, TCHROME_FT_ICON);
+    tp_two_digits(16, 6, (uint8_t)day);
+    tp_blank_span(18, 20, 6);
     warn = (uint8_t)(prov == 0 && (((uint8_t)g_game.frame & 16u) != 0));
-    tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)15 << 5) + 12),
+    tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)6 << 5) + 8),
                   (uint8_t)(warn ? 5 : 0));
-    tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)15 << 5) + 13),
+    tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)6 << 5) + 9),
                   (uint8_t)(warn ? 5 : 0));
 }
 
-/* Next-leg supply estimate (row 16, shown at white checkpoints only):
- * "  NEXT: ~9P (3D)" or "  GOAL: ~6P (2D)" on the last checkpoint.
- * Tints the estimate red (slot 5) when current supplies fall short. */
-static void tp_next_leg(void)
+/* Step cost (row 8): live per-day rate + crate + /DAY.  Skipped in
+ * CHECKPOINT (the HUNT/REST/STUDY boxes own the row there). */
+static void tp_cost_rate(void)
 {
-    uint8_t done;
-    uint8_t next_idx;
-    uint8_t steps;
-    uint8_t days;
-    uint8_t i;
-    uint8_t est_end;
-    uint8_t low;
     int16_t rate;
-    int16_t prov;
-    uint16_t est;
-    if (g_travel_total == 0) return;
-    done = (g_travel_left >= g_travel_total)
-        ? 0 : (uint8_t)(g_travel_total - g_travel_left);
-    next_idx = (uint8_t)(g_travel_mdone + 1);
-    if (next_idx < g_travel_mcount) {
-        steps = (g_travel_mthr[next_idx] > done)
-            ? (uint8_t)(g_travel_mthr[next_idx] - done) : 1;
-    } else {
-        steps = (g_travel_left > 0) ? g_travel_left : 1;
-    }
-    days = (g_travel_weather == TRAVEL_WEATHER_SNOW)
-        ? (uint8_t)(steps << 1) : steps;
     rate = (int16_t)s_route.provisions_per_day;
     if (g_travel_weather != TRAVEL_WEATHER_NONE) {
         rate = (int16_t)(rate + (int16_t)s_route.weather_prov[g_travel_weather]);
         if (rate < 0) rate = 0;
     }
-    est = 0;
-    for (i = 0; i < days; i++) {
-        est = (uint16_t)(est + (uint16_t)rate);
+    if (rate > 9) rate = 9;
+    tp_blank_span(0, 8, 8);
+    tp_digit(8, 8, (char)('0' + (uint8_t)rate));
+    tp_cell(9, 8, TCHROME_SUPPLIES_ICON);
+    tp_cell(10, 8, TCHROME_SLASH_D_ICON);
+    tp_cell(11, 8, TCHROME_AY_ICON);
+    tp_blank_span(12, 20, 8);
+}
+
+/* Forecast pointer (row 16): pointer tile tracks done under the
+ * 5-day strip; blank row before the trip starts (total == 0). */
+static void tp_wx_pointer(void)
+{
+    uint8_t k;
+    uint8_t pos;
+    s_row_used[16] = 1;
+    if (g_travel_total == 0) {
+        tp_text(0, 16, "", 20);
+        return;
     }
-    prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
-    if (prov < 0) prov = 0;
-    low = (uint8_t)((uint16_t)prov < est);
-    s_n = 0;
-    tp_puts((next_idx < g_travel_mcount) ? "  NEXT: ~" : "  GOAL: ~");
-    tp_put_u16(est);
-    tp_putc('P');
-    est_end = s_n;
-    tp_puts(" (");
-    tp_put_u16(days);
-    tp_puts("D)");
-    tp_line_done(16);
-    for (i = 8; i < 16; i++) {
-        tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)16 << 5) + i),
-                      (uint8_t)((low && i < est_end) ? 5 : 0));
+    tp_wx_window();
+    pos = (uint8_t)(s_wx_dn - s_wx_off);
+    tp_blank_span(0, 15, 16);
+    for (k = 0; k < 5; k++) {
+        if (k == pos) {
+            tp_cell((uint8_t)(15 + k), 16, TCHROME_WEATHER_POINTER);
+        } else {
+            tp_blank_span((uint8_t)(15 + k), (uint8_t)(16 + k), 16);
+        }
     }
 }
 
@@ -779,60 +892,59 @@ static uint8_t tp_current_view(const TravelEvent *e)
 void travel_paint_banked(void)
 {
     const TravelEvent *e;
-    const TravelArtStrip *st;
     uint8_t same_screen;
     uint8_t view;
     uint8_t y;
     same_screen = g_bk_byte_a;
     e = &s_event;
-    st = tp_strip_row();
     for (y = 0; y < 18; y++) {
         s_row_used[y] = 0;
     }
     view = tp_current_view(e);
     if (!same_screen) {
         tp_frame_init("TRAVELING...");
-        tp_strip_load(st);
+        tp_strip_load();
     } else {
         s_row_used[0] = 1;
         s_row_used[1] = 1;
     }
-    tp_strip_cells(st);
+    tp_strip_cells();
     tp_wash_ground();
     tp_markers();
-    tp_supplies();
+    tp_status_icons();
     tp_lastrow();
     tp_progress_hero(view);
     if (view == TRAVEL_VIEW_CHECKPOINT) {
         tp_idle_buttons();
-        tp_next_leg();
     } else if (view == TRAVEL_VIEW_MARCHING) {
         tp_text(0, 9, g_travel_slow ? "  SLOWED BY BITES..."
                                     : "  ON THE ROAD...", 20);
+        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_SUPPLY) {
         tp_supply(0, 9, "PROV");
         tp_text(0, 13, (g_travel_choice == 1) ? "> LEAVE" : "  LEAVE", 20);
+        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_AMBUSH) {
         tp_text(0, 9, e->text, 20);
         tp_text(0, 11, "[A] FIGHT", 20);
+        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_HELP) {
         tp_text(0, 9, e->text, 20);
         tp_options(e);
+        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_RUINS) {
         tp_text(0, 9, e->text, 20);
         tp_text(0, 11, (g_travel_choice == 0) ? ">EXPLORE IGNORE" : " EXPLORE>IGNORE", 20);
+        tp_cost_rate();
     } else {
         tp_message_view(e);
+        tp_cost_rate();
     }
+    tp_wx_pointer();
     if (same_screen) {
         for (y = 2; y < 18; y++) {
             if (!s_row_used[y]) {
                 tp_text(0, y, "", 20);
-                if (y == 16) {
-                    for (view = 8; view < 16; view++) {
-                        tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)16 << 5) + view), 0);
-                    }
-                }
             }
         }
     }

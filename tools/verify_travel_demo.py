@@ -948,19 +948,20 @@ def test_days():
         assert d.total_steps() >= 10, d.total_steps()
         assert d.day() == 180, d.day()
         trip_total = d.total_steps()
-        assert d.text_has("DAYS:%d" % trip_total), d.rows()
+        assert d.wait_for(lambda: d.rows()[6][16:18] == "%02d" % trip_total,
+                          ticks=300), d.rows()
         assert d.wait_for(lambda: d.day() == 179, ticks=500), d.day()
-        # The DAYS row repaints behind the burn (WRAM already moved
+        # The days row repaints behind the burn (WRAM already moved
         # while VRAM still shows the old count).  Staged view: poll
-        # for the new text (auto paused, safe).  Quiet step: short
+        # for the new digits (auto paused, safe).  Quiet step: short
         # tick (idle 29 + 5 stays well under the 45 auto gate).
         if d.pb.memory[d.r.sym.wram("g_travel_event")] != 0xFF:
             assert d.wait_for(
-                lambda: d.text_has("DAYS:%d" % (trip_total - 1)),
+                lambda: d.rows()[6][16:18] == "%02d" % (trip_total - 1),
                 ticks=300), d.rows()
         else:
             d.tick(5)
-            assert d.text_has("DAYS:%d" % (trip_total - 1)), d.rows()
+            assert d.rows()[6][16:18] == "%02d" % (trip_total - 1), d.rows()
         for _ in range(6):  # first advance may roll quiet (1/256 at 255)
             if d.text_has("AMBUSH!"):
                 break
@@ -1074,8 +1075,8 @@ def test_supply():
         assert d.gold() == 18, d.gold()
         assert d.prov() == 37, d.prov()
         d.tick(10)
-        assert d.row_attrs(15)[12] == 0 and d.row_attrs(15)[13] == 0, \
-            d.row_attrs(15)
+        assert d.row_attrs(6)[8] == 0 and d.row_attrs(6)[9] == 0, \
+            d.row_attrs(6)
         print("supply OK: no red warn while fed")
         d.press("down", settle=12)  # select LEAVE
         assert d.wait_for(lambda: d.text_has("> LEAVE"), ticks=200), d.rows()
@@ -1130,11 +1131,11 @@ def test_starve():
                 print("starve OK: ambush on streak day %d"
                       % (pre + 1))
                 if pre == 0:
-                    # Starving warning: the "0!" cells blink red (slot 5)
+                    # Starving warning: the stock digits blink red (slot 5)
                     # roughly every other 16-frame phase.
                     assert d.wait_for(
-                        lambda: d.row_attrs(15)[12:14] == [5, 5],
-                        ticks=200), d.row_attrs(15)
+                        lambda: d.row_attrs(6)[8:10] == [5, 5],
+                        ticks=200), d.row_attrs(6)
                     print("starve OK: SUPPLIES 0! flashes red")
                 d.press("a", settle=30)  # fight
                 assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
@@ -1191,7 +1192,7 @@ def test_starve():
                                   ticks=300), d.rows()
                 d.press("a", settle=20)
             elif d.screen() == SCREEN_JOURNEY:
-                if not d.text_has("SUPPLIES:"):
+                if d.text_has("[A] CONTINUE"):
                     d.press("a", settle=20)  # dismiss a message
         st = d.scene()
         assert st["scene_id"] == SCENE_ACT2_TOWN, st

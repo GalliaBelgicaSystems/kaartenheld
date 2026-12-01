@@ -393,7 +393,7 @@ gfx: manifest
 	@mkdir -p tools/level_editor/public/tiles/title
 	@cp assets/title-red.png tools/level_editor/public/tiles/title/logo.png
 	@echo "Title logo: src/gfx/title_logo_tiles.inc + public/tiles/title/logo.png"
-	# ── Travel chrome (assets/travel-tile.png, 20 cols × 2 rows) ────────
+	# ── Travel chrome (assets/travel-tile.png, 20 cols × 3 rows) ────────
 	# Ramps come from assets/palette.txt (TRAVEL set) via
 	# tools/palette_compiler.py (make manifest): box/labels travel1,
 	# floors travel2, brown markers travel3, grey markers travel4.

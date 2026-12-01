@@ -15,11 +15,13 @@ window (3 distinct world ramps or fewer), the compiler also inlines
 the used 8x8 tile bytes (parsed from the built gfx .inc files, so the
 bytes are exactly what the ROM streams) plus the ramp CRAM bytes
 (re-encoded from generated/tiles/*.json exactly like GBDK's RGB8)
-into bank 13 next to the paint body that stamps them.
+into bank 14 next to the chrome loader that streams them.
 
-Linked into the travel-demo ROM only (TRAVEL_SRCS, bank 13).  Paint
-stamping reads these strips through banked_copy; CRAM palette setup is
-wiring-step work and deliberately not part of this emit.
+Linked into the travel-demo ROM only (TRAVEL_SRCS, bank 14).  The
+tile pool is streamed by the bank-14 chrome loader (same bank);
+the active route's cells/pals/ramps are staged into WRAM
+(g_travel_strip_*) by fixed code at journey start for the bank-13
+paint to read -- bank 13 was full.
 
 Usage:
   python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_content.c
@@ -138,13 +140,19 @@ def load_layout(biome):
 def load_chrome():
     """Map normalized travel-tileset.csv names to sheet indices.
 
-    Row-major over the 20x2 sheet (idx == TCHROME_* in travel.h).
+    Row-major over the 20x3 sheet (idx == TCHROME_* in travel.h).
+    Rows 0-1 are fully named; row 2 holds the SUPPLIES/DAYS label
+    slices in cols 0-9 with cols 10-19 blank (unused sheet cells,
+    skipped here but still counted in the row-major index).
     Names normalize case/space/underscore-insensitively, so the CSV's
     "forest floor icon2" and a layout's "forest_floor_icon_2" meet.
     """
     rows = list(csv.reader(CHROME_CSV.read_text(encoding="utf-8").splitlines()))
-    if len(rows) != 2 or any(len(r) != 20 for r in rows):
-        fail("%s: expected a 2-row x 20-col grid of tile names"
+    if (len(rows) != 3 or any(len(r) != 20 for r in rows)
+            or any(not c for c in rows[0])
+            or any(not c for c in rows[1])):
+        fail("%s: expected rows 0-1 fully named plus a row-2 tail "
+             "in a 3-row x 20-col grid of tile names"
              % CHROME_CSV.name)
 
     def norm(s):
@@ -155,8 +163,7 @@ def load_chrome():
         for x, name in enumerate(row):
             key = norm(name)
             if not key:
-                fail("%s: empty tile name at cell (%d, %d)"
-                     % (CHROME_CSV.name, x, y))
+                continue
             if key in mapping:
                 fail("%s: duplicate tile name %r" % (CHROME_CSV.name, name))
             mapping[key] = y * 20 + x
@@ -166,8 +173,8 @@ def load_chrome():
 # World-tileset pixel blobs, parsed from the built gfx .inc files
 # (src/gfx/rpg_<tileset>_world_tiles.inc, emitted by make gfx from the
 # tileset sheets in vram-scan order, so chunk N == TILE_* index N).
-# The strip compiler inlines the used tiles into bank 13 next to the
-# journey paint that stamps them (a banked body cannot banked_copy
+# The strip compiler inlines the used tiles into bank 14 next to the
+# chrome loader that streams them (a banked body cannot banked_copy
 # another bank's tables: it would restore the home bank mid-body).
 TILESET_GFX = {
     "forest": ("rpg_forest_world_tiles.inc", 80),
@@ -385,7 +392,7 @@ def emit_c(routes, strips, pool, blob_hex):
     L.append(" * destination_biome) plus per-biome JSON layouts under")
     L.append(" * assets/travels (naming existing tileset tiles, or the travel")
     L.append(" * sheet's forest floor icons in ground rows).")
-    L.append(" * Linked into the travel-demo ROM only (TRAVEL_SRCS).")
+    L.append(" * Linked into the travel-demo ROM only (TRAVEL_SRCS, bank 14).")
     L.append(" *")
     L.append(" * Per-route composed strip, row-major (trees only):")
     L.append(" * cols 0-7 origin grove, cols 8-15 destination vista;")
@@ -399,11 +406,15 @@ def emit_c(routes, strips, pool, blob_hex):
     L.append(" * (cells/pals; extra ramps share slots cyclically, so")
     L.append(" * those strips render approximately -- a WARNING names")
     L.append(" * them for a later art trim).")
+    L.append(" * Bank 14 (with the chrome loader that streams the pool):")
+    L.append(" * the bank-13 paint reads the active route's cells/pals/ramps")
+    L.append(" * from a WRAM staging copy (g_travel_strip_*), filled by fixed")
+    L.append(" * code at journey start -- bank 13 was full.")
     L.append(" */")
     L.append("")
     L.append('#include "scene.h"')
     L.append("")
-    L.append("#pragma bank 13")
+    L.append("#pragma bank 14")
     L.append("")
     L.append("typedef struct {")
     L.append("    uint8_t origin_tileset;")

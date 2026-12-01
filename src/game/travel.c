@@ -40,6 +40,8 @@ uint8_t g_travel_failed;
 uint8_t g_travel_weather;
 uint8_t g_travel_weather_held;
 uint8_t g_travel_weather_shifts;
+uint8_t g_travel_wx_hist[4];
+uint8_t g_travel_wx_future[4];
 uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX];
 uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX];
 uint8_t g_travel_mcount;
@@ -52,10 +54,15 @@ uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
 
 /* Staged table rows: copied from bank 14 on stage, read by logic
  * and render from WRAM (never map a ROM window around a render).
- * Non-static: banked paint/logic bodies read them straight from WRAM. */
+ * Non-static so the banked paint/logic bodies read them straight from WRAM. */
 TravelRoute s_route;
 TravelEvent s_event;
 TravelEventFail s_event_fail;
+/* Active journey strip staging (bank-14 tables -> WRAM at load). */
+uint8_t g_travel_strip_cells[32];
+uint8_t g_travel_strip_pals[32];
+uint8_t g_travel_strip_ramps[24];
+uint8_t g_travel_strip_valid;
 
 static void travel_arrive(Game *g);
 static void travel_return_origin(Game *g);
@@ -75,6 +82,7 @@ void travel_markers_gen_banked(void);
 void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
 void travel_cycle_choice_banked(void);
+void travel_wx_peek_banked(void);
 
 /* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
 void signpost_nav_reset_banked(void);
@@ -105,6 +113,34 @@ static void travel_load_route(uint8_t route)
     banked_copy(14, (uint8_t *)&s_route.methods[1],
                 (const uint8_t *)&g_travel_routes[route].methods[1],
                 (uint8_t)sizeof(TravelMethod));
+    /* Stage the active route's strip cells/pals/ramps for the bank-13
+     * paint (bank 13 was full for the art tables).  Addition-walked
+     * 96-byte stride, no multiplies in fixed bank. */
+    {
+        const uint8_t *src;
+        uint8_t i;
+        uint8_t art_count;
+        banked_copy(14, &art_count, &travel_art_strip_count, 1);
+        if (route >= art_count) {
+            for (i = 0; i < 32; i++) {
+                g_travel_strip_cells[i] = 0;
+                g_travel_strip_pals[i] = 0;
+            }
+            for (i = 0; i < 24; i++) {
+                g_travel_strip_ramps[i] = 0;
+            }
+            g_travel_strip_valid = 0;
+        } else {
+            src = (const uint8_t *)&travel_art_strips[0];
+            for (i = 0; i < route; i++) {
+                src += 96;
+            }
+            banked_copy(14, g_travel_strip_cells, src + 2, 32);
+            banked_copy(14, g_travel_strip_pals, src + 34, 32);
+            banked_copy(14, g_travel_strip_ramps, src + 66, 24);
+            g_travel_strip_valid = 1;
+        }
+    }
 }
 
 static void travel_load_event(uint8_t event)
@@ -723,6 +759,14 @@ static void travel_advance(Game *g)
     m = travel_method_ptr(g_travel_method);
     g_travel_left--;
     travel_burn(g, 1, 1);
+    /* Record the step's weather for the forecast strip (ring indexed
+     * by step & 3; extensions append, shortcuts never rewrite it). */
+    {
+        uint8_t done_now;
+        done_now = (uint8_t)(g_travel_total - g_travel_left);
+        g_travel_wx_hist[(uint8_t)((uint8_t)(done_now - 1) & 3)] =
+            g_travel_weather;
+    }
     /* Deliberate order: a faint beats arrival, even on the final step.
      * Collapsing at the gates and being dragged home (or waking at the
      * destination) is the documented gamble, not an oversight. */

@@ -293,6 +293,15 @@ extern uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
 extern uint8_t g_travel_weather;
 extern uint8_t g_travel_weather_held;
 extern uint8_t g_travel_weather_shifts;
+/* Forecast-strip history + peek (rows 16-17): the last four observed
+ * step weathers (ring indexed step & 3, written by travel_advance) and
+ * the next four predicted weathers (written by the bank-11 peek body
+ * from a cloned RNG/state, so looks never consume the live stream).
+ * History is immutable (trip extensions append, shortcuts drop the
+ * tail); the strip re-derives from live state every paint, so no
+ * explicit recompute runs on length changes. */
+extern uint8_t g_travel_wx_hist[4];
+extern uint8_t g_travel_wx_future[4];
 
 /* Staged table rows (travel.c WRAM, copied from bank 14 on stage,
  * read by logic and render from WRAM -- never map a ROM window
@@ -308,6 +317,11 @@ extern TravelEventFail s_event_fail;
 void travel_wx_apply_banked(void);
 void travel_pool_pick_banked(void);
 void travel_starve_battle_banked(void);
+/* Forecast peek (bank 11): clones the travel RNG + weather state,
+ * rolls four days ahead with the same stay/decay/latch walk and parks
+ * them in g_travel_wx_future, then restores the live state.  Called
+ * from fixed code before the bank-13 paint; the paint never rolls. */
+void travel_wx_peek_banked(void);
 
 /* Per-frame input/logic for the journey screen. */
 void travel_update(struct Game *g);
@@ -315,12 +329,18 @@ void travel_update(struct Game *g);
 /* No-arg banked paint body (travel_paint_banked.c, ROM bank 13). */
 void travel_paint_banked(void);
 
-/* ── Journey scenery strips (travel_art_content.c, ROM bank 13) ───
+/* ── Journey scenery strips (travel_art_content.c, ROM bank 14) ───
  * Per-route 16-wide grove+vista art for rows 2-3 (screen cols 2-17).
  * All strips paint (extra ramps share the free CRAM slots 4/6/7
  * cyclically, so those render approximately -- text/box/floors/
  * markers/heart own 0-3/5). Mirror of the generator's TravelArtStrip
- * -- keep in sync when the emit changes. */
+ * -- keep in sync when the emit changes.
+ *
+ * Bank-13 paint reads the ACTIVE route's cells/pals/ramps from the
+ * WRAM staging copies below (bank 13 was full for the art tables);
+ * the shared tile pool is streamed by the bank-14 chrome loader
+ * (same bank as the tables).  Fixed code fills the staging copies
+ * at journey start (travel_load_route). */
 typedef struct {
     uint8_t origin_tileset;
     uint8_t dest_tileset;
@@ -336,6 +356,13 @@ extern const uint8_t travel_art_tile_count;
 extern const uint8_t travel_art_strip_count;
 extern const TravelArtStrip travel_art_strips[];
 
+/* WRAM staging of the active route's strip (filled by travel_load_route
+ * from the bank-14 tables; read by the bank-13 paint every frame). */
+extern uint8_t g_travel_strip_cells[32];
+extern uint8_t g_travel_strip_pals[32];
+extern uint8_t g_travel_strip_ramps[24];
+extern uint8_t g_travel_strip_valid;
+
 /* ── Travel chrome tiles (assets/travel-tile.png, 20x2 sheet) ──────
  * Invariant journey UI: box, icons, label slices, progress markers,
  * forest floors. Names follow assets/travel-tileset.csv in sheet
@@ -346,6 +373,16 @@ extern const TravelArtStrip travel_art_strips[];
  * using the world tileset window (128+). */
 #define UI_TILE_TRAVEL_CHROME_BASE 208u
 #define UI_TILE_TRAVEL_CHROME_COUNT 40u
+
+/* Label-slice window (second half of the travel chrome sheet, row 2
+ * cols 0-9): the SUPPLIES LEFT / DAYS LEFT word fragments + the /DAY
+ * cost tail.  Lives at VRAM 198-207 -- free on the journey screen
+ * (strip art ends at 157, the chrome window starts at 208) and clear
+ * of battle art (128-163), buttons (176-185) and menus (208+); the
+ * overworld tileset reload restores the block on exit (same
+ * time-share contract as the chrome window). */
+#define UI_TILE_TRAVEL_LABEL_BASE 198u
+#define UI_TILE_TRAVEL_LABEL_COUNT 10u
 
 /* Boot-loaded combat HP (heart) icon: streamed by the bank-3 card-tile
  * loader at boot and never clobbered on the journey screen (world and
@@ -391,10 +428,24 @@ extern const TravelArtStrip travel_art_strips[];
 #define TCHROME_BLACK_EMPTY_BROWN_TOP 33u
 #define TCHROME_STEP_MARKER_BROWN_TOP 34u
 #define TCHROME_ENDING_FLAG_MARKER_BROWN_TOP 35u
-#define TCHROME_START_MARKER_GREY_TOP 36u
-#define TCHROME_BLACK_EMPTY_GREY_TOP 37u
-#define TCHROME_STEP_MARKER_GREY_TOP 38u
-#define TCHROME_ENDING_FLAG_MARKER_GREY_TOP 39u
+#define TCHROME_SUPPLIES_ICON 36u
+#define TCHROME_WEATHER_POINTER 37u
+#define TCHROME_WEATHER_SUN 38u
+#define TCHROME_WEATHER_RAIN 39u
+#define TCHROME_S_ICON 40u
+#define TCHROME_UP_ICON 41u
+#define TCHROME_PL_ICON 42u
+#define TCHROME_IES_ICON 43u
+#define TCHROME_LE_ICON 44u
+#define TCHROME_FT_ICON 45u
+#define TCHROME_DA_ICON 46u
+#define TCHROME_YS_ICON 47u
+#define TCHROME_SLASH_D_ICON 48u
+#define TCHROME_AY_ICON 49u
+
+/* Journey scenery strip VRAM window (shared tile pool streamed by the
+ * bank-14 chrome loader; per-route CRAM ramps painted by bank 13). */
+#define TP_STRIP_VRAM_BASE 128u
 
 /* One-shot chrome streamer (travel_chrome_content.c, ROM bank 14). */
 void travel_chrome_load_banked(void);

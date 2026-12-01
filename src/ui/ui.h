@@ -276,9 +276,13 @@ void ic_menu_riders_load(void);
  * 208-247 stamps 241-243 for live markers, so 241 (the old spin
  * tile) clobbered the empty-box markers with red spinner glyphs --
  * the save spinner re-streams from the font every phase, painting
- * red bg + black - / / over the black empty boxes; 245 is the
- * grey-empty chrome cell the journey paint never stamps, and no
- * other BG writer touches it).  The per-phase glyph is re-streamed from the
+ * red bg + black - / / over the black empty boxes; 245 was the
+ * grey-empty chrome cell the journey paint never stamped, and no
+ * other BG writer touches it.  245 is now the weather-pointer tile
+ * (stamped on journey row 16), but no journey path ever runs the
+ * save spinner, so the time-share is safe).  The per-phase glyph is
+ * re-streamed from the font each phase change, so no boot-time load
+ * and no clobber state.
  * font each phase change, so no boot-time load and no clobber state.
  * CGB uses prop 5 (OBJ palette slot 5, sprites7: white box at color 1,
  * dark brown ink at color 3); DMG uses prop 0x10 (OBP1 = 0xE0: shade 0

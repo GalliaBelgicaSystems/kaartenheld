@@ -12,6 +12,7 @@
 
 void travel_paint_banked(void);
 void travel_chrome_load_banked(void);
+void travel_wx_peek_banked(void);
 
 void travel_screen_update(Game *g)
 {
@@ -35,6 +36,11 @@ void travel_screen_render(Game *g)
         /* Restore hero OAM frames (96-99) clobbered by battle AP/rider tiles. */
         ui_restore_ow_oam();
     }
+    /* Peek the 4-day weather forecast (bank 11) before the bank-13
+     * paint reads it (sequential dispatches, never nested). */
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_wx_peek_banked;
+    banked_call_run();
     g_bk_call_bank = 13;
     g_bk_call_target = (uint16_t)&travel_paint_banked;
     g_bk_byte_a = same_screen;

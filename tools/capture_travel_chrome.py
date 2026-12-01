@@ -41,8 +41,11 @@ def main():
         confirm_dest(d)  # destination confirmed -> method row
         assert d.wait_for(lambda: d.text_has("< WALK"), ticks=300), d.rows()
         shot(d, "travel-chrome-method.png")
-        d.press("a", settle=20)  # WALK (default) -> camp IDLE
-        assert d.wait_for(lambda: d.text_has("SUPPLIES:"), ticks=300), d.rows()
+        d.press("a", settle=0)  # WALK (default) -> journey marching
+        assert d.wait_for(lambda: d.text_has("TRAVELING"), ticks=300), d.rows()
+        d.tick(2)  # open road, before the first auto-step (cost row shows)
+        shot(d, "travel-chrome-march.png")
+        d.tick(150)  # auto-march reaches the first white dot and waits
         shot(d, "travel-chrome-idle.png")
     finally:
         d.close()

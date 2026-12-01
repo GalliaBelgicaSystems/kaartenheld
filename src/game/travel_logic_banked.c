@@ -583,6 +583,32 @@ void travel_marker_step_banked(void)
     g_bk_byte_b = 1;
 }
 
+/* Forecast peek (WRAM history + future, rows 16-17): clones the travel
+ * RNG + weather latch, rolls four days ahead with the same
+ * stay/decay/latch walk, parks them in g_travel_wx_future, then
+ * restores the live state so looks never consume the live stream.
+ * Self-contained like the other bank-11 bodies (no fixed calls). */
+void travel_wx_peek_banked(void)
+{
+    uint8_t sv_w;
+    uint8_t sv_h;
+    uint8_t sv_s;
+    uint16_t sv_rng;
+    uint8_t i;
+    sv_w = g_travel_weather;
+    sv_h = g_travel_weather_held;
+    sv_s = g_travel_weather_shifts;
+    sv_rng = g_travel_rng;
+    for (i = 0; i < 4; i++) {
+        tb_weather_roll();
+        g_travel_wx_future[i] = g_travel_weather;
+    }
+    g_travel_weather = sv_w;
+    g_travel_weather_held = sv_h;
+    g_travel_weather_shifts = sv_s;
+    g_travel_rng = sv_rng;
+}
+
 /* Journey state reset (checkpoints zero with the rest). */
 void travel_clear_state_banked(void)
 {
@@ -612,6 +638,10 @@ void travel_clear_state_banked(void)
     for (i = 0; i < TRAVEL_MARKERS_MAX; i++) {
         g_travel_mpos[i] = 0;
         g_travel_mthr[i] = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        g_travel_wx_hist[i] = TRAVEL_WEATHER_NONE;
+        g_travel_wx_future[i] = TRAVEL_WEATHER_NONE;
     }
 }
 

@@ -4,7 +4,7 @@
  * destination_biome) plus per-biome JSON layouts under
  * assets/travels (naming existing tileset tiles, or the travel
  * sheet's forest floor icons in ground rows).
- * Linked into the travel-demo ROM only (TRAVEL_SRCS).
+ * Linked into the travel-demo ROM only (TRAVEL_SRCS, bank 14).
  *
  * Per-route composed strip, row-major (trees only):
  * cols 0-7 origin grove, cols 8-15 destination vista;
@@ -18,11 +18,15 @@
  * (cells/pals; extra ramps share slots cyclically, so
  * those strips render approximately -- a WARNING names
  * them for a later art trim).
+ * Bank 14 (with the chrome loader that streams the pool):
+ * the bank-13 paint reads the active route's cells/pals/ramps
+ * from a WRAM staging copy (g_travel_strip_*), filled by fixed
+ * code at journey start -- bank 13 was full.
  */
 
 #include "scene.h"
 
-#pragma bank 13
+#pragma bank 14
 
 typedef struct {
     uint8_t origin_tileset;
