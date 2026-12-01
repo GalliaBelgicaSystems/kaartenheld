@@ -31,8 +31,8 @@
 00:44000 000038BD
 00:B4000 00003AB2
 00:94000 00003D2E
+00:D4000 00003E07
 00:24000 00003E0A
-00:D4000 00003E27
 00:74000 00003E56
 00:C4000 00003EFE
 00:54000 00003F25
@@ -1299,7 +1299,7 @@
 00:7DBB _travel_on_victory
 00:7278 _travel_open_supply
 00:E74F1 _travel_p
-00:D7C5A _travel_paint_banked
+00:D7C3A _travel_paint_banked
 00:E74F1 _travel_pool_pick_banked
 00:7B55 _travel_r
 00:B726D _travel_resolve_help_banked
@@ -2110,7 +2110,7 @@
 00:34EB l__CODE_10
 00:3AB2 l__CODE_11
 00:3EFE l__CODE_12
-00:3E27 l__CODE_13
+00:3E07 l__CODE_13
 00:3F84 l__CODE_14
 00:3418 l__CODE_15
 00:3E0A l__CODE_2
@@ -2528,7 +2528,7 @@
 00:7DBB travel_on_victory
 00:7278 travel_open_supply
 00:E74F1 travel_p
-00:D7C5A travel_paint_banked
+00:D7C3A travel_paint_banked
 00:E74F1 travel_pool_pick_banked
 00:7B55 travel_r
 00:B726D travel_resolve_help_banked

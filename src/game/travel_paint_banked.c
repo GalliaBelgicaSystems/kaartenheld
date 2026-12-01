@@ -576,8 +576,10 @@ static void tp_lastrow(void)
 }
 
 /* Status strip (row 6): SUPPLIES LEFT NN [crate] DAYS LEFT NN.
- * Zero-padded two-digit stock + days; the stock digits blink red
- * (slot 5) when empty.  Replaces the old row-15 text line. */
+ * Zero-padded two-digit stock + TRIP days left (never the global
+ * Convergence counter; "--" before the trip starts).  The stock
+ * digits blink red (slot 5) when empty.  Replaces the old row-15
+ * text line. */
 static void tp_status_icons(void)
 {
     int16_t prov;
@@ -586,12 +588,7 @@ static void tp_status_icons(void)
     prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
     if (prov < 0) prov = 0;
     if (prov > 99) prov = 99;
-    if (g_travel_total == 0) {
-        day = g_game.state.variables.values[VARIABLE_ID_DAY - 1];
-    } else {
-        day = (int16_t)g_travel_left;
-    }
-    if (day < 0) day = 0;
+    day = (int16_t)g_travel_left;
     if (day > 99) day = 99;
     g_travel_warn = (prov == 0) ? 1 : 0;
     tp_blank_span(0, 2, 6);
@@ -608,7 +605,12 @@ static void tp_status_icons(void)
     tp_cell(13, 6, TCHROME_YS_ICON);
     tp_cell(14, 6, TCHROME_LE_ICON);
     tp_cell(15, 6, TCHROME_FT_ICON);
-    tp_two_digits(16, 6, (uint8_t)day);
+    if (g_travel_total == 0) {
+        tp_digit(16, 6, '-');
+        tp_digit(17, 6, '-');
+    } else {
+        tp_two_digits(16, 6, (uint8_t)day);
+    }
     tp_blank_span(18, 20, 6);
     warn = (uint8_t)(prov == 0 && (((uint8_t)g_game.frame & 16u) != 0));
     tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)6 << 5) + 8),
