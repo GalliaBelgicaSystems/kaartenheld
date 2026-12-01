@@ -530,12 +530,26 @@ void travel_markers_gen_banked(void)
     uint8_t i;
     uint8_t j;
     uint8_t tmp;
+    uint8_t early_max;
     g_travel_mcount = 0;
     g_travel_mdone = 0;
     if (g_travel_total == 0) return;
     count = tb_roll(TRAVEL_MARKERS_MIN, TRAVEL_MARKERS_MAX);
-    /* Random pass: distinct cols. */
+    /* First checkpoint within five steps: thresholds grow with col, so
+     * the earliest col whose reach exceeds 5 caps an early window; a
+     * forced dot inside it keeps mthr[0] <= 5 on any trip. */
+    early_max = TRAVEL_MARKER_COL_MIN;
+    for (c = TRAVEL_MARKER_COL_MIN; c <= TRAVEL_MARKER_COL_MAX; c++) {
+        if (tb_marker_threshold(c, g_travel_total) <= 5) {
+            early_max = c;
+        } else {
+            break;
+        }
+    }
+    /* Random pass: forced early dot first, then distinct cols. */
     n = 0;
+    c = tb_roll(TRAVEL_MARKER_COL_MIN, early_max);
+    g_travel_mpos[n++] = c;
     for (guard = 0; guard < 50 && n < count; guard++) {
         c = tb_roll(TRAVEL_MARKER_COL_MIN, TRAVEL_MARKER_COL_MAX);
         if (!tb_has_marker_col(n, c)) {
@@ -561,6 +575,11 @@ void travel_markers_gen_banked(void)
     /* Compute distance-done reach threshold per white checkpoint. */
     for (i = 0; i < n; i++) {
         g_travel_mthr[i] = tb_marker_threshold(g_travel_mpos[i], g_travel_total);
+    }
+    /* Belt and braces: even if a future route is so long that col 4
+     * alone needs >5 done, the first stop still lands within 5 steps. */
+    if (n > 0 && g_travel_mthr[0] > 5) {
+        g_travel_mthr[0] = 5;
     }
     g_travel_mcount = n;
 }
