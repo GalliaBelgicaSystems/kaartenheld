@@ -24,6 +24,13 @@ inside `nix develop` for PyBoy)
            the ambush continues; win it to resume the journey)
   days:    day burn, zero crossing, late-buffed slime (long route
            + clear weather forced; rebuild ROM first)
+  wxshift: stay=5 holds, decayed-to-zero leaves exactly once, the
+           single-shift latch blocks a second change, and 300
+           seeded days at 3/5 land near 3/5.
+  wxgate:  weather-gated pool filter: CLEAR stages only
+           wild_berries, FOG stages only strange_fog.
+  wxempty: empty admissible pool (fog-gated pool under latched
+           RAIN) stages nothing and the march resumes.
   events:  route pools forced to single events + clear weather
            (rebuild ROM first):
            SHARE path on the act-1 road, slime-pack FIGHT on act 2.
@@ -2170,9 +2177,13 @@ def test_fixes():
         raw = struct.pack("<h", 3)
         d.pb.memory[addr_prov] = raw[0]
         d.pb.memory[addr_prov + 1] = raw[1]
-        # Force CLEAR weather (0, 5 days) so rate == 3, and non-mosquito REST roll
+        # Force CLEAR weather, latched (shifts=max) with stay=5 so the
+        # stay roll cannot leave: rate == 3, and non-mosquito REST roll
+        s_route = d.r.sym.wram("s_route")
         d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0
-        d.pb.memory[d.r.sym.wram("g_travel_weather_left")] = 5
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 1
+        d.pb.memory[s_route + _SROUTE_STAY] = 5  # CLEAR stay: always holds
         d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 0
         _poke_u16(d, "g_travel_rng", 1)
         d.tick(2)
@@ -2197,32 +2208,406 @@ def test_fixes():
         # Pause cleanly before snow test so auto-march doesn't steal a step
         _stage_checkpoint(d)
         d.pb.memory[d.r.sym.wram("g_travel_slow")] = 0
-        # 2. Snow Day-1 vs expired snow: force route weather weights in WRAM
-        s_route = d.r.sym.wram("s_route")
+        # 2. Snow Day-1 vs expired snow + single-shift latch: force
+        # route weather weights in WRAM (stay 0 everywhere so any held
+        # weather always leaves deterministically, no RNG involved)
         for i in range(8):
             d.pb.memory[s_route + 43 + i] = 100 if i == 6 else 0
-            d.pb.memory[s_route + 51 + i] = 1
-            d.pb.memory[s_route + 59 + i] = 1
+            d.pb.memory[s_route + _SROUTE_STAY + i] = 0  # stay: always leave
         d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0xFF
-        d.pb.memory[d.r.sym.wram("g_travel_weather_left")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
         raw = struct.pack("<h", 30)
         d.pb.memory[addr_prov] = raw[0]
         d.pb.memory[addr_prov + 1] = raw[1]
         d.tick(2)
         day0 = d.day()
-        d.press("b", settle=8)  # step 1: rolls SNOW and burns 2 days
+        d.press("b", settle=8)  # step 1: first roll picks SNOW, burns 2 days
         assert d.weather() == 6, d.weather()
         assert d.day() == day0 - 2, ("Day-1 SNOW should burn 2 days", day0, d.day())
-        assert d.pb.memory[d.r.sym.wram("g_travel_weather_left")] == 0
+        assert d.pb.memory[d.r.sym.wram("g_travel_weather_held")] == 0
+        assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 0
         # Pause cleanly, then switch weights to CLEAR=100, SNOW=0
         _stage_checkpoint(d)
         for i in range(8):
             d.pb.memory[s_route + 43 + i] = 100 if i == 0 else 0
         day1 = d.day()
-        d.press("b", settle=8)  # expired snow rolls CLEAR and burns 1 day
+        d.press("b", settle=8)  # stay 0 forces the single allowed change
         assert d.weather() == 0, d.weather()
-        assert d.day() == day1 - 1, ("Expired SNOW should burn 1 day", day1, d.day())
-        print("fixes OK: exact rations, LCD-on cursor, Day-1 snow (-2), expired snow (-1)")
+        assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
+        assert d.day() == day1 - 1, ("Changed weather should burn 1 day", day1, d.day())
+        # 3. The latch holds: with shifts used up, SNOW weights cannot
+        # pull the trip back (no sunny-rainy-sunny).
+        _stage_checkpoint(d)
+        for i in range(8):
+            d.pb.memory[s_route + 43 + i] = 100 if i == 6 else 0
+        d.press("b", settle=8)
+        assert d.weather() == 0, d.weather()
+        assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
+        print("fixes OK: exact rations, LCD-on cursor, Day-1 snow (-2), change (-1), latch holds")
+    finally:
+        d.close()
+
+
+def _poke_byte(d, name, val):
+    d.pb.memory[d.r.sym.wram(name)] = val & 0xFF
+    d.tick(2)
+
+
+# s_route WRAM offsets (src/game/travel_layout.json, emitted by the
+# journey compiler next to travel_content.c — never hardcoded here;
+# the generated _Static_assert pins drift loudly at link time).
+def _travel_layout():
+    import json as _json
+    with open("src/game/travel_layout.json", encoding="utf-8") as _f:
+        return _json.load(_f)
+
+
+_TRAVEL_LAYOUT = _travel_layout()
+_SROUTE = _TRAVEL_LAYOUT["fields"]["TravelRoute"]
+_SMETHOD = _TRAVEL_LAYOUT["fields"]["TravelMethod"]
+_SROUTE_W = _SROUTE["weather_weight"]
+_SROUTE_STAY = _SROUTE["weather_stay"]
+_SROUTE_DECAY = _SROUTE["weather_decay"]
+_SROUTE_PROV = _SROUTE["weather_prov"]
+_SROUTE_HUNT = _SROUTE["weather_hunt"]
+
+
+def _foot_base(d):
+    """WRAM base of the running journey's foot method (per-route method
+    order comes from the layout, so a reordered methods list cannot
+    silently desync the test)."""
+    rid = _TRAVEL_LAYOUT["route_order"][tbyte(d, "g_travel_route")]
+    midx = _TRAVEL_LAYOUT["methods"][rid]["foot"]
+    return _SROUTE["methods"] + midx * _TRAVEL_LAYOUT["sizes"]["TravelMethod"]
+
+
+def _foot_offsets(d):
+    """(frequency, pool_count, pool_event, pool_weight) WRAM addresses
+    for the running journey's foot method."""
+    base = d.r.sym.wram("s_route") + _foot_base(d)
+    return (base + _SMETHOD["frequency"], base + _SMETHOD["pool_count"],
+            base + _SMETHOD["pool_event"], base + _SMETHOD["pool_weight"])
+
+
+def _event_index(name):
+    """Index of a journey event in g_travel_events (generated C order)."""
+    ids = []
+    in_events = False
+    with open("src/game/travel_content.c", encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("const TravelEvent g_travel_events[]"):
+                in_events = True
+                continue
+            if in_events:
+                if line.startswith("};"):
+                    break
+                if line.startswith("    { /* "):
+                    tag = line.split("/*")[1].split("*/")[0].strip()
+                    if " " not in tag:
+                        ids.append(tag)
+    assert name in ids, (name, ids)
+    return ids.index(name)
+
+
+def test_wxshift():
+    """Stay/decay fifths + the single-shift latch (deterministic WRAM
+    staging, no RNG dependence except the distribution check):
+    1. stay=5 holds forever (sunny persistence, any held count);
+    2. decayed-to-zero always leaves for the sole weighted weather;
+    3. the latch blocks a second change (no sunny-rainy-sunny);
+    4. over 300 seeded days at chance 3/5, the stay fraction is ~3/5."""
+    import struct
+    d = D()
+    try:
+        boot_to_journey(d)
+        select_foot(d)
+        s_route = d.r.sym.wram("s_route")
+        # No pool events during the shift tests (frequency 0).
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0
+        d.tick(2)
+        # 1. stay=5: CLEAR holds at held=7 with shifts unused.
+        for i in range(8):
+            d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 0 else 0
+            d.pb.memory[s_route + _SROUTE_STAY + i] = 5
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 7
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
+        d.tick(2)
+        _stage_checkpoint(d)
+        d.press("b", settle=8)
+        assert d.weather() == 0, d.weather()
+        assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 0
+        assert d.pb.memory[d.r.sym.wram("g_travel_weather_held")] == 8
+        # 2. decayed to zero: CLEAR (stay 1, decay 1, held 1 -> chance 0)
+        # always leaves; sole-weighted RAIN is picked, shifts becomes 1.
+        for i in range(8):
+            d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 1 else 0
+            d.pb.memory[s_route + _SROUTE_STAY + i] = 1
+            d.pb.memory[s_route + _SROUTE_DECAY + i] = 1
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 1
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
+        d.tick(2)
+        _stage_checkpoint(d)
+        d.press("b", settle=8)
+        assert d.weather() == 1, d.weather()
+        assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
+        assert d.pb.memory[d.r.sym.wram("g_travel_weather_held")] == 0
+        # 3. latch: weights now point at STORM, but the used-up shift
+        # budget keeps the trip on RAIN.
+        for i in range(8):
+            d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 2 else 0
+        d.tick(2)
+        _stage_checkpoint(d)
+        d.press("b", settle=8)
+        assert d.weather() == 1, d.weather()
+        assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
+        print("wxshift latch OK: stay=5 holds, zero-chance leaves once, second change blocked")
+        # 3c. The latched condition persists: a 12-step march under
+        # SNOW-only weights keeps the trip on RAIN with the shift
+        # budget spent (a trip holds at most two conditions).
+        _stage_checkpoint(d)
+        raw = struct.pack("<h", 30000)
+        addr_prov = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
+        d.pb.memory[addr_prov] = raw[0]
+        d.pb.memory[addr_prov + 1] = raw[1]
+        for i in range(8):
+            d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 6 else 0
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 20
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 22
+        d.tick(2)
+        for _ in range(14):
+            if d.screen() == SCREEN_JOURNEY and \
+                    tbyte(d, "g_travel_marching") == 0 and \
+                    tbyte(d, "g_travel_msg") == 0 and \
+                    tbyte(d, "g_travel_event") == 0xFF:
+                d.press("b", settle=8)
+            else:
+                d.tick(2)
+            assert d.weather() == 1, d.weather()
+            assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
+        assert tbyte(d, "g_travel_left") <= 14, tbyte(d, "g_travel_left")
+        print("wxshift latch OK: second weather persists over a 12-step march")
+        # 3b. Snow Day-1 burns 2 days (first roll from NONE is an open
+        # pick, so SNOW=100 alone is deterministic, no RNG involved).
+        _stage_checkpoint(d)
+        for i in range(8):
+            d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 6 else 0
+            d.pb.memory[s_route + _SROUTE_STAY + i] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0xFF
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
+        d.tick(2)
+        day0 = d.day()
+        d.press("b", settle=8)
+        assert d.weather() == 6, d.weather()
+        assert d.day() == day0 - 2, (day0, d.day())
+        print("wxshift snow OK: Day-1 SNOW burns 2 days")
+        # 4. distribution: RAIN stay 4 decay 1 at held 1 (chance 3/5)
+        # over 300 decorrelated seeds lands near 3/5.
+        for i in range(8):
+            d.pb.memory[s_route + _SROUTE_W + i] = 50 if i in (0, 1) else 0
+            d.pb.memory[s_route + _SROUTE_STAY + i] = 4
+            d.pb.memory[s_route + _SROUTE_DECAY + i] = 1
+        raw = struct.pack("<h", 100)
+        addr_day = d.r.state + OFF_VARIABLES + 2 * (10 - 1)
+        d.pb.memory[addr_day] = raw[0]
+        d.pb.memory[addr_day + 1] = raw[1]
+        addr_prov = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
+        raw = struct.pack("<h", 30000)
+        d.pb.memory[addr_prov] = raw[0]
+        d.pb.memory[addr_prov + 1] = raw[1]
+        d.tick(2)
+        stays = 0
+        rounds = 300
+        rng_addr = d.r.sym.wram("g_travel_rng")
+        for seed in range(1, rounds + 1):
+            _stage_checkpoint(d)
+            d.pb.memory[d.r.sym.wram("g_travel_weather")] = 1  # RAIN
+            d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 1
+            d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
+            raw = struct.pack("<H", (seed * 997 + 1) & 0xFFFF)
+            d.pb.memory[rng_addr] = raw[0]
+            d.pb.memory[rng_addr + 1] = raw[1]
+            d.tick(2)
+            left0 = tbyte(d, "g_travel_left")
+            d.press("b", settle=8)
+            assert tbyte(d, "g_travel_left") == left0 - 1, \
+                (seed, left0, tbyte(d, "g_travel_left"))
+            # stayed <=> no shift consumed (both weathers were weighted,
+            # so any leave always finds a target and trips the latch).
+            if d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 0:
+                stays += 1
+            else:
+                assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
+        frac = stays / rounds
+        assert 0.45 <= frac <= 0.75, (stays, rounds, frac)
+        print("wxshift distribution OK: %d/%d stays (%.2f, expected ~0.60)"
+              % (stays, rounds, frac))
+    finally:
+        d.close()
+
+
+def _wait_staged_event(d, ticks=1500):
+    """March (pressing B at checkpoint menus) until a road event stages
+    (pool frequency is expected to be forced to 255 by the caller).
+    Returns the staged g_travel_event index."""
+    for _ in range(ticks):
+        if d.screen() == SCREEN_JOURNEY and \
+                tbyte(d, "g_travel_event") != 0xFF:
+            return tbyte(d, "g_travel_event")
+        if d.screen() == SCREEN_JOURNEY and \
+                tbyte(d, "g_travel_marching") == 0 and \
+                tbyte(d, "g_travel_msg") == 0 and \
+                tbyte(d, "g_travel_event") == 0xFF and \
+                tbyte(d, "g_travel_supply") == 0:
+            d.press("b", settle=8)
+        else:
+            d.tick(1)
+    assert False, (d.screen(), tbyte(d, "g_travel_marching"),
+                   tbyte(d, "g_travel_event"), d.rows())
+
+
+def _dismiss_staged(d):
+    """Resolve a staged choice event with its default option and dismiss
+    the result message (choice events only: no battles staged here)."""
+    assert d.wait_for(lambda: tbyte(d, "g_travel_msg") != 0
+                      or tbyte(d, "g_travel_marching") == 1, ticks=600), d.rows()
+    for _ in range(600):
+        if tbyte(d, "g_travel_msg") != 0:
+            d.press("a", settle=12)
+        elif tbyte(d, "g_travel_event") == 0xFF:
+            break
+        else:
+            d.press("a", settle=12)
+    assert tbyte(d, "g_travel_event") == 0xFF, \
+        (tbyte(d, "g_travel_event"), d.rows())
+
+
+def test_wxgate():
+    """Weather-gated events: with the pool forced to [strange_fog,
+    wild_berries], CLEAR stages only the berry haul (fog-gated event
+    inadmissible) and FOG stages only the fog event."""
+    import struct
+    d = D()
+    try:
+        boot_to_journey(d)
+        select_foot(d)
+        fog_idx = _event_index("strange_fog")
+        berry_idx = _event_index("wild_berries")
+        s_route = d.r.sym.wram("s_route")
+        _fq, _fn, _fe, _fw = _foot_offsets(d)
+        # Pool: exactly the two gated events; every step stages one.
+        d.pb.memory[_fq] = 255
+        d.pb.memory[_fn] = 2
+        d.pb.memory[_fe] = fog_idx
+        d.pb.memory[_fe + 1] = berry_idx
+        d.pb.memory[_fw] = 10
+        d.pb.memory[_fw + 1] = 10
+        # Plenty of rations: no starve ambush, no low-prov merchant.
+        addr_prov = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
+        raw = struct.pack("<h", 30000)
+        d.pb.memory[addr_prov] = raw[0]
+        d.pb.memory[addr_prov + 1] = raw[1]
+        # Latched CLEAR: the stay roll can never switch it mid-test.
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 1
+        d.tick(2)
+        _stage_checkpoint(d)
+        assert _wait_staged_event(d) == berry_idx, \
+            (tbyte(d, "g_travel_event"), fog_idx, berry_idx)
+        assert d.wait_for(lambda: d.text_has("BERRY BUSHES"), ticks=300), d.rows()
+        _dismiss_staged(d)
+        # Same pool under FOG: only the fog event is admissible.
+        _stage_checkpoint(d)
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 7
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
+        d.tick(2)
+        assert _wait_staged_event(d) == fog_idx, \
+            (tbyte(d, "g_travel_event"), fog_idx, berry_idx)
+        assert d.wait_for(lambda: d.text_has("FOG CLOSES IN"), ticks=300), d.rows()
+        _dismiss_staged(d)
+        print("wxgate OK: CLEAR stages wild_berries, FOG stages strange_fog")
+    finally:
+        d.close()
+
+
+def test_wxempty():
+    """Empty admissible pool: with the pool forced to a single
+    fog-gated event under latched RAIN, every step stages nothing and
+    the march resumes instead of losing the menu (no stuck state).
+    A second leg zeroes the climate so the roll sticks at NONE and
+    pins the strict path the same way."""
+    import struct
+    d = D()
+    try:
+        boot_to_journey(d)
+        select_foot(d)
+        fog_idx = _event_index("strange_fog")
+        s_route = d.r.sym.wram("s_route")
+        _fq, _fn, _fe, _fw = _foot_offsets(d)
+        d.pb.memory[_fq] = 255
+        d.pb.memory[_fn] = 1
+        d.pb.memory[_fe] = fog_idx
+        d.pb.memory[_fw] = 10
+        addr_prov = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
+        raw = struct.pack("<h", 30000)
+        d.pb.memory[addr_prov] = raw[0]
+        d.pb.memory[addr_prov + 1] = raw[1]
+        # Latched RAIN: the fog event is inadmissible, so the pool
+        # sums to zero on every step.
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 1
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 1
+        d.tick(2)
+        _stage_checkpoint(d)
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 20
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 22
+        d.tick(2)
+        for _ in range(8):
+            if d.screen() == SCREEN_JOURNEY and \
+                    tbyte(d, "g_travel_marching") == 0 and \
+                    tbyte(d, "g_travel_msg") == 0 and \
+                    tbyte(d, "g_travel_event") == 0xFF:
+                d.press("b", settle=8)
+            else:
+                d.tick(2)
+            assert d.weather() == 1, d.weather()
+            assert tbyte(d, "g_travel_event") == 0xFF, tbyte(d, "g_travel_event")
+            assert tbyte(d, "g_travel_msg") == 0, tbyte(d, "g_travel_msg")
+        # NONE leg: zero the whole climate so the open roll stays NONE.
+        # The strict path admits only ungated events, so the fog-gated
+        # pool still stages nothing (this also covers the corrupt-weather
+        # branch: travel_wx_mode shares one strict arm for NONE and
+        # >= COUNT, and every step re-rolls corrupt weather through the
+        # same open pick, so NONE is the only sticky strict state).
+        for i in range(8):
+            d.pb.memory[s_route + _SROUTE_W + i] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0xFF
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
+        d.tick(2)
+        _stage_checkpoint(d)
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 20
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 22
+        d.tick(2)
+        for _ in range(8):
+            if d.screen() == SCREEN_JOURNEY and \
+                    tbyte(d, "g_travel_marching") == 0 and \
+                    tbyte(d, "g_travel_msg") == 0 and \
+                    tbyte(d, "g_travel_event") == 0xFF:
+                d.press("b", settle=8)
+            else:
+                d.tick(2)
+            assert d.weather() == 0xFF, d.weather()
+            assert tbyte(d, "g_travel_event") == 0xFF, tbyte(d, "g_travel_event")
+            assert tbyte(d, "g_travel_msg") == 0, tbyte(d, "g_travel_msg")
+        left = tbyte(d, "g_travel_left")
+        assert 0 < left < 20, left
+        print("wxempty OK: no admissible event, the march resumes")
     finally:
         d.close()
 
@@ -2338,6 +2723,12 @@ if __name__ == "__main__":
         test_ruins_ignore()
     elif mode == "weather":
         test_weather()
+    elif mode == "wxshift":
+        test_wxshift()
+    elif mode == "wxgate":
+        test_wxgate()
+    elif mode == "wxempty":
+        test_wxempty()
     elif mode == "loop":
         test_loop_economy()
     elif mode == "fixes":
