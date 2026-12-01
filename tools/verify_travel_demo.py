@@ -2538,7 +2538,9 @@ def test_wxgate():
 def test_wxempty():
     """Empty admissible pool: with the pool forced to a single
     fog-gated event under latched RAIN, every step stages nothing and
-    the march resumes instead of losing the menu (no stuck state)."""
+    the march resumes instead of losing the menu (no stuck state).
+    A second leg zeroes the climate so the roll sticks at NONE and
+    pins the strict path the same way."""
     import struct
     d = D()
     try:
@@ -2574,6 +2576,33 @@ def test_wxempty():
             else:
                 d.tick(2)
             assert d.weather() == 1, d.weather()
+            assert tbyte(d, "g_travel_event") == 0xFF, tbyte(d, "g_travel_event")
+            assert tbyte(d, "g_travel_msg") == 0, tbyte(d, "g_travel_msg")
+        # NONE leg: zero the whole climate so the open roll stays NONE.
+        # The strict path admits only ungated events, so the fog-gated
+        # pool still stages nothing (this also covers the corrupt-weather
+        # branch: travel_wx_mode shares one strict arm for NONE and
+        # >= COUNT, and every step re-rolls corrupt weather through the
+        # same open pick, so NONE is the only sticky strict state).
+        for i in range(8):
+            d.pb.memory[s_route + _SROUTE_W + i] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0xFF
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
+        d.tick(2)
+        _stage_checkpoint(d)
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 20
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 22
+        d.tick(2)
+        for _ in range(8):
+            if d.screen() == SCREEN_JOURNEY and \
+                    tbyte(d, "g_travel_marching") == 0 and \
+                    tbyte(d, "g_travel_msg") == 0 and \
+                    tbyte(d, "g_travel_event") == 0xFF:
+                d.press("b", settle=8)
+            else:
+                d.tick(2)
+            assert d.weather() == 0xFF, d.weather()
             assert tbyte(d, "g_travel_event") == 0xFF, tbyte(d, "g_travel_event")
             assert tbyte(d, "g_travel_msg") == 0, tbyte(d, "g_travel_msg")
         left = tbyte(d, "g_travel_left")

@@ -5,8 +5,10 @@ Compiled by `tools/screen_compiler/journey_compile.py` into
 `src/game/travel_content.c` (ROM bank 14); `make journeys` rebuilds it,
 `make journeys-check` fails loudly if the committed C is stale, and
 `make journeys-selftest` runs the compiler's own negative tests
-(unknown weather keys, stale duration keys, gated events on
-climateless roads, pools with no admissible event or battle).
+(unknown weather keys, stale duration keys, bad or empty `only_in`
+lists, zero-weight pool entries, gated events on climateless roads,
+pools with no admissible event or battle, and dead-content warnings
+for events gated to weathers a road never rolls).
 Never hand-edit the generated C — edit the JSON here instead.
 
 ## Routes (`routes/*.json`)

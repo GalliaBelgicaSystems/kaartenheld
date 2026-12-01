@@ -87,10 +87,16 @@ TRAVEL_BANK = 14
 # Canonical struct layout mirror (must match src/game/travel.h byte
 # for byte: SDCC packs these tables with no padding, verified against
 # the linked ROM).  Single source of truth for two artifacts:
-#  - build-time _Static_assert pins emitted into travel_content.c
-#    (a travel.h drift fails the link loudly, never silently), and
+#  - build-time typedef-array-size pins emitted into travel_content.c
+#    (a travel.h drift fails the compile loudly, never silently), and
 #  - test-time offsets in travel_layout.json, so the verifier never
 #    hardcodes s_route addresses.
+# NOTE: the pin values below are hand-mirrored from travel.h field
+# order.  The pins catch drift, but adding/removing/reordering a
+# field (or changing TRAVEL_METHODS_MAX, which sizes TravelRoute via
+# 85 + TRAVEL_METHODS_MAX * 210) still needs this table updated too.
+# A cleaner future is to parse the offsets out of a compiled
+# sizeof/offsetof dump instead of mirroring them here.
 # (struct, field) -> byte offset; SIZEOF -> struct byte size.
 LAYOUT_FIELDS = [
     ("TravelRoute", "name", 0),
@@ -644,13 +650,16 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
             # admissible pool event, or the road would march eventless
             # whenever that weather holds (weather-gated events filter
             # the pool at stage time).  Instant methods run no events
-            # at all, so an empty pool is exempt.
+            # at all, so an empty pool is exempt.  The weight filter
+            # mirrors the runtime sum: a zero-weight entry stages
+            # nothing, so it must not satisfy the coverage check.
             if pool:
                 for n in allowed:
                     bit = 1 << WEATHER_ID[n]
                     ok = False
                     for entry in pool:
-                        if event_masks[entry["event"]] & bit:
+                        if entry["weight"] > 0 and \
+                                event_masks[entry["event"]] & bit:
                             ok = True
                             break
                     if not ok:
@@ -677,6 +686,24 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
                         fail("%s/%s: no surprise-pool battle stages in "
                              "weather '%s' (every battle is gated to other "
                              "weathers)" % (rid, mid, n))
+            # Dead-content warning: a pooled event gated only to
+            # weathers the road never rolls can never stage (e.g. a
+            # rain-only event on a road with rain weight 0).  Not a
+            # failure -- the coverage checks above already pin every
+            # allowed weather -- but it is almost certainly a content
+            # mistake, so say so loudly.
+            allowed_bits = 0
+            for n in allowed:
+                allowed_bits |= (1 << WEATHER_ID[n])
+            for label, entries in (("pool", pool),
+                                   ("surprise_pool", surprise)):
+                for entry in entries:
+                    if (event_masks[entry["event"]] & allowed_bits) == 0:
+                        print("journey_compile: warning: %s/%s: event "
+                              "'%s' in %s is gated to weathers this road "
+                              "never rolls (dead content)"
+                              % (rid, mid, entry["event"], label),
+                              file=sys.stderr)
         routes.append(doc)
     if not routes:
         fail("no routes in journeys/routes/")
@@ -717,7 +744,7 @@ def emit(routes, events, scenes, battle_ids):
     lines.append("#pragma bank %d" % TRAVEL_BANK)
     lines.append("")
     lines.append("/* Layout pins: the JSON above mirrors travel.h field order.")
-    lines.append(" * A travel.h drift fails the link loudly here, never")
+    lines.append(" * A travel.h drift fails the compile loudly here, never")
     lines.append(" * silently (and travel_layout.json keeps the verifier")
     lines.append(" * from hardcoding offsets). */")
     for struct, field, off in LAYOUT_FIELDS:
@@ -951,15 +978,18 @@ void travel_wx_apply_banked(void)
 
 /* Resolve the live weather to a loop-safe test: strict (climateless
  * roads admit only ungated events) or a single bit to AND against
- * each mask.  Called once per dispatch, never inside a loop. */
+ * each mask.  Called once per dispatch, never inside a loop.
+ * Corrupt weather (>= COUNT, never rolled by the climate) is treated
+ * like NONE: only ungated events stage, so a gated event can never
+ * slip through on an invalid condition. */
 static void travel_wx_mode(uint8_t *wbit, uint8_t *strict)
 {
     if (g_travel_weather == TRAVEL_WEATHER_NONE) {
         *wbit = 0;
         *strict = 1;
     } else if (g_travel_weather >= TRAVEL_WEATHER_COUNT) {
-        *wbit = 0xFF;
-        *strict = 0;
+        *wbit = 0;
+        *strict = 1;
     } else {
         *wbit = (uint8_t)(1 << g_travel_weather);
         *strict = 0;
@@ -1220,7 +1250,7 @@ def emit_layout(routes):
     """Test-readable struct offsets (travel_layout.json): the verifier
     derives every s_route address from this instead of hardcoding
     them, so a layout change cannot silently desync the tests (and
-    the _Static_assert pins above fail the link first anyway)."""
+    the typedef-array-size pins above fail the compile first anyway)."""
     fields = {}
     for struct, field, off in LAYOUT_FIELDS:
         fields.setdefault(struct, {})[field] = off
@@ -1287,6 +1317,8 @@ def run_selftest():
     journeys tree and asserts compile_all either succeeds or fails
     with the expected message.  Run with --self-test."""
     import tempfile
+    import io
+    from contextlib import redirect_stderr
     global ROUTES_DIR, EVENTS_DIR, REGISTRY, LEVELS_DIR
     saved = (ROUTES_DIR, EVENTS_DIR, REGISTRY, LEVELS_DIR)
 
@@ -1340,7 +1372,7 @@ def run_selftest():
 
     results = []
 
-    def attempt(label, route_docs, event_docs, expect=None):
+    def attempt(label, route_docs, event_docs, expect=None, warn=None):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             (tmp / "levels").mkdir()
@@ -1360,12 +1392,19 @@ def run_selftest():
             for eid, doc in event_docs.items():
                 (tmp / "events" / (eid + ".json")).write_text(
                     json.dumps(doc), encoding="utf-8")
-            globals()["ROUTES_DIR"] = tmp / "routes"
-            globals()["EVENTS_DIR"] = tmp / "events"
-            globals()["REGISTRY"] = tmp / "registry.json"
-            globals()["LEVELS_DIR"] = tmp / "levels"
+            # Every mutation sits inside the try: there is no
+            # before-the-try window that can leave the module globals
+            # dirty, and the finally below always restores them.
+            # Warnings go to stderr, captured so warn= cases can pin them.
             try:
-                _, _, layout = compile_all(None)
+                globals()["ROUTES_DIR"] = tmp / "routes"
+                globals()["EVENTS_DIR"] = tmp / "events"
+                globals()["REGISTRY"] = tmp / "registry.json"
+                globals()["LEVELS_DIR"] = tmp / "levels"
+                buf = io.StringIO()
+                with redirect_stderr(buf):
+                    _, _, layout = compile_all(None)
+                err = buf.getvalue()
             except ValueError as ex:
                 if expect is None:
                     raise AssertionError(
@@ -1380,6 +1419,10 @@ def run_selftest():
                     raise AssertionError(
                         "%s: expected failure %r, compiled clean"
                         % (label, expect))
+                if warn is not None and warn not in err:
+                    raise AssertionError(
+                        "%s: missing warning %r (stderr was %r)"
+                        % (label, warn, err))
                 results.append("%s: ok" % label)
                 return layout
             finally:
@@ -1443,6 +1486,50 @@ def run_selftest():
                                [{"event": "bt_rain", "weight": 3}], {})},
         {"ev_ok": choice("ev_ok"), "bt_rain": rain_battle},
         expect="no climate")
+    # 7. Unknown weather in only_in is rejected, not silently ignored.
+    attempt(
+        "only_in-unknown-weather",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)})},
+        {"ev_ok": choice("ev_ok", {"only_in": ["monsoon"]}),
+         "bt_ok": battle("bt_ok")},
+        expect="unknown weather")
+    # 8. An empty only_in list is rejected (absent means any weather;
+    # an explicit empty list would admit nothing, so it is a mistake).
+    attempt(
+        "only_in-empty-list",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)})},
+        {"ev_ok": choice("ev_ok", {"only_in": []}),
+         "bt_ok": battle("bt_ok")},
+        expect="non-empty")
+    # 9. A zero-weight pool entry is rejected by the validator.  The
+    # admissibility check above also filters weight 0, so if the
+    # validator ever relaxes, a pool whose only admissible event
+    # weighs nothing still fails as "no pool event stages" instead
+    # of summing to zero at runtime.
+    attempt(
+        "pool-weight-zero",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 0}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="weight must be 1..255")
+    # 10. An event gated only to weathers the road never rolls warns
+    # but still compiles: ev_ok covers clear, so the road is sound
+    # and ev_rain is merely dead content.
+    attempt(
+        "dead-content-warns",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3},
+                                {"event": "ev_rain", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)})},
+        {"ev_ok": choice("ev_ok"),
+         "ev_rain": choice("ev_rain", {"only_in": ["rain"]}),
+         "bt_ok": battle("bt_ok")},
+        warn="dead content")
     print("journeys self-test: %d cases green" % len(results))
     for line in results:
         print("  %s" % line)

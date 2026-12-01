@@ -11,7 +11,7 @@
 #pragma bank 14
 
 /* Layout pins: the JSON above mirrors travel.h field order.
- * A travel.h drift fails the link loudly here, never
+ * A travel.h drift fails the compile loudly here, never
  * silently (and travel_layout.json keeps the verifier
  * from hardcoding offsets). */
 typedef char travel_layout_ck_TravelRoute_name[offsetof(TravelRoute, name) == 0 ? 1 : -1];
@@ -3412,15 +3412,18 @@ void travel_wx_apply_banked(void)
 
 /* Resolve the live weather to a loop-safe test: strict (climateless
  * roads admit only ungated events) or a single bit to AND against
- * each mask.  Called once per dispatch, never inside a loop. */
+ * each mask.  Called once per dispatch, never inside a loop.
+ * Corrupt weather (>= COUNT, never rolled by the climate) is treated
+ * like NONE: only ungated events stage, so a gated event can never
+ * slip through on an invalid condition. */
 static void travel_wx_mode(uint8_t *wbit, uint8_t *strict)
 {
     if (g_travel_weather == TRAVEL_WEATHER_NONE) {
         *wbit = 0;
         *strict = 1;
     } else if (g_travel_weather >= TRAVEL_WEATHER_COUNT) {
-        *wbit = 0xFF;
-        *strict = 0;
+        *wbit = 0;
+        *strict = 1;
     } else {
         *wbit = (uint8_t)(1 << g_travel_weather);
         *strict = 0;
