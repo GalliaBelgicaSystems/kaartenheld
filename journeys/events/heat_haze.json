@@ -1,0 +1,28 @@
+{
+  "id": "heat_haze",
+  "kind": "choice",
+  "text": "HEAT SHIMMERS FAR.",
+  "weather": ["heat"],
+  "opt1": "PUSH ON",
+  "opt1_effects": {
+    "text": "STEADY PACE.",
+    "risk": 50,
+    "hurt": 3,
+    "fail": {
+      "text": "HEAT STROKE.",
+      "hurt": 5,
+      "delay": 1
+    }
+  },
+  "opt2": "SHADE",
+  "opt2_effects": {
+    "text": "COOL HEAL.",
+    "risk": 50,
+    "heal": 2,
+    "days": 1,
+    "fail": {
+      "text": "LONG SHADE.",
+      "days": 2
+    }
+  }
+}

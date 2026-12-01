@@ -15,7 +15,7 @@ const TravelRoute g_travel_routes[] = {
         24, /* dest_scene (act2_field) */
         2, /* act (road act) */
         5, 7, /* dest_x, dest_y */
-        2, /* provisions_price */
+        1, /* provisions_price */
         2, /* provisions_per_day */
         2, /* hunt_prov_min */
         8, /* hunt_prov_max */
@@ -34,10 +34,11 @@ const TravelRoute g_travel_routes[] = {
         2, /* study_lost_max */
         6, /* study_prov */
         { 95, 30, 20, 35, 15, 35, 0, 25 }, /* weather_weight (clear..fog) */
-        { 1, 1, 1, 1, 1, 1, 1, 1 }, /* weather_days_min */
-        { 2, 2, 2, 3, 2, 1, 2, 1 }, /* weather_days_max */
-        { 0, -1, 1, 1, 1, 1, 2, 0 }, /* weather_prov (extra/day) */
+        { 4, 4, 3, 4, 3, 3, 4, 3 }, /* weather_stay (fifths) */
+        { 0, 1, 1, 1, 1, 0, 1, 1 }, /* weather_decay (fifths/day) */
+        { 0, 1, 1, 1, 1, 1, 2, 1 }, /* weather_prov (extra/day) */
         { 10, -10, -20, -10, -10, -5, -15, -5 }, /* weather_hunt (jackpot-chance delta) */
+        1, /* weather_max_shifts (changes/trip) */
         2, /* method_count */
         {
             { /* carriage */
@@ -57,11 +58,11 @@ const TravelRoute g_travel_routes[] = {
                 0, /* cost_gold */
                 10, /* steps (0 = instant) */
                 8, /* frequency (surprise rolls) */
-                35, /* pool_count (markers) */
-                { 0, 2, 3, 4, 6, 11, 13, 14, 15, 16, 17, 19, 20, 23, 24, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45, 47, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
-                { 3, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 4, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
+                37, /* pool_count (markers) */
+                { 0, 2, 3, 4, 6, 12, 15, 16, 17, 18, 19, 21, 22, 25, 26, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 47, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
+                { 3, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 4, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 14, /* surprise_count */
-                { 2, 26, 27, 30, 44, 38, 45, 15, 3, 36, 0, 43, 29, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 2, 28, 29, 32, 46, 40, 47, 17, 3, 38, 0, 45, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
@@ -90,10 +91,11 @@ const TravelRoute g_travel_routes[] = {
         2, /* study_lost_max */
         6, /* study_prov */
         { 115, 45, 20, 15, 0, 25, 0, 35 }, /* weather_weight (clear..fog) */
-        { 1, 1, 1, 1, 1, 1, 1, 1 }, /* weather_days_min */
-        { 2, 2, 2, 3, 2, 1, 2, 1 }, /* weather_days_max */
-        { 0, -1, 1, 1, 1, 1, 2, 0 }, /* weather_prov (extra/day) */
+        { 4, 4, 3, 4, 3, 3, 4, 3 }, /* weather_stay (fifths) */
+        { 0, 1, 1, 1, 1, 0, 1, 1 }, /* weather_decay (fifths/day) */
+        { 0, 1, 1, 1, 1, 1, 2, 1 }, /* weather_prov (extra/day) */
         { 10, -10, -20, -10, -10, -5, -15, -5 }, /* weather_hunt (jackpot-chance delta) */
+        1, /* weather_max_shifts (changes/trip) */
         2, /* method_count */
         {
             { /* carriage */
@@ -113,11 +115,11 @@ const TravelRoute g_travel_routes[] = {
                 0, /* cost_gold */
                 10, /* steps (0 = instant) */
                 8, /* frequency (surprise rolls) */
-                35, /* pool_count (markers) */
-                { 0, 2, 3, 4, 6, 13, 14, 15, 16, 19, 20, 21, 23, 24, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
-                { 3, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 4, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
+                37, /* pool_count (markers) */
+                { 0, 2, 3, 4, 6, 15, 16, 17, 18, 21, 22, 23, 25, 26, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
+                { 3, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 4, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 15, /* surprise_count */
-                { 2, 26, 27, 30, 44, 38, 45, 42, 15, 3, 36, 0, 43, 29, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 2, 28, 29, 32, 46, 40, 47, 44, 17, 3, 38, 0, 45, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
@@ -146,10 +148,11 @@ const TravelRoute g_travel_routes[] = {
         2, /* study_lost_max */
         6, /* study_prov */
         { 135, 40, 10, 10, 0, 25, 0, 30 }, /* weather_weight (clear..fog) */
-        { 1, 1, 1, 1, 1, 1, 1, 1 }, /* weather_days_min */
-        { 2, 2, 1, 2, 2, 1, 1, 1 }, /* weather_days_max */
-        { 0, -1, 1, 1, 1, 1, 2, 0 }, /* weather_prov (extra/day) */
+        { 4, 4, 3, 4, 3, 3, 4, 3 }, /* weather_stay (fifths) */
+        { 0, 1, 1, 1, 1, 0, 1, 1 }, /* weather_decay (fifths/day) */
+        { 0, 1, 1, 1, 1, 1, 2, 1 }, /* weather_prov (extra/day) */
         { 10, -10, -20, -10, -10, -5, -15, -5 }, /* weather_hunt (jackpot-chance delta) */
+        1, /* weather_max_shifts (changes/trip) */
         2, /* method_count */
         {
             { /* carriage */
@@ -169,11 +172,11 @@ const TravelRoute g_travel_routes[] = {
                 0, /* cost_gold */
                 8, /* steps (0 = instant) */
                 8, /* frequency (surprise rolls) */
-                33, /* pool_count (markers) */
-                { 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 15, 16, 18, 21, 22, 23, 24, 25, 28, 31, 32, 33, 35, 36, 38, 39, 40, 41, 42, 45, 46, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
-                { 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
+                35, /* pool_count (markers) */
+                { 0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 13, 17, 18, 20, 23, 24, 25, 26, 27, 30, 33, 34, 35, 37, 38, 40, 41, 42, 43, 44, 47, 48, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
+                { 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 9, /* surprise_count */
-                { 2, 38, 45, 42, 15, 3, 36, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 2, 40, 47, 44, 17, 3, 38, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
@@ -183,13 +186,13 @@ const TravelRoute g_travel_routes[] = {
         29, /* dest_scene (act2_desolate_field) */
         2, /* act (road act) */
         5, 17, /* dest_x, dest_y */
-        2, /* provisions_price */
+        1, /* provisions_price */
         2, /* provisions_per_day */
-        2, /* hunt_prov_min */
-        8, /* hunt_prov_max */
+        3, /* hunt_prov_min */
+        10, /* hunt_prov_max */
         20, /* hunt_jackpot_min */
         30, /* hunt_jackpot_max */
-        20, /* hunt_jackpot_chance */
+        30, /* hunt_jackpot_chance */
         5, /* starve_prov_hp */
         2, /* starve_prov_every */
         0, /* hunt_delay_min */
@@ -201,11 +204,12 @@ const TravelRoute g_travel_routes[] = {
         0, /* study_lost_min */
         2, /* study_lost_max */
         6, /* study_prov */
-        { 80, 10, 20, 55, 20, 45, 0, 25 }, /* weather_weight (clear..fog) */
-        { 1, 1, 1, 1, 1, 1, 1, 1 }, /* weather_days_min */
-        { 2, 2, 2, 3, 2, 1, 2, 1 }, /* weather_days_max */
-        { 0, -1, 1, 1, 1, 1, 2, 0 }, /* weather_prov (extra/day) */
+        { 80, 0, 20, 90, 20, 45, 0, 0 }, /* weather_weight (clear..fog) */
+        { 4, 4, 3, 4, 3, 3, 4, 3 }, /* weather_stay (fifths) */
+        { 0, 1, 1, 1, 1, 0, 1, 1 }, /* weather_decay (fifths/day) */
+        { 0, 1, 1, 1, 1, 1, 2, 1 }, /* weather_prov (extra/day) */
         { 10, -10, -20, -10, -10, -5, -15, -5 }, /* weather_hunt (jackpot-chance delta) */
+        1, /* weather_max_shifts (changes/trip) */
         2, /* method_count */
         {
             { /* carriage */
@@ -225,11 +229,11 @@ const TravelRoute g_travel_routes[] = {
                 0, /* cost_gold */
                 16, /* steps (0 = instant) */
                 8, /* frequency (surprise rolls) */
-                32, /* pool_count (markers) */
-                { 0, 2, 3, 4, 6, 11, 13, 14, 15, 16, 17, 19, 20, 23, 24, 26, 27, 28, 30, 31, 32, 35, 36, 37, 38, 39, 40, 41, 43, 44, 47, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
-                { 3, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 4, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 4, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
+                33, /* pool_count (markers) */
+                { 0, 2, 3, 4, 6, 12, 15, 16, 17, 18, 19, 21, 22, 25, 26, 28, 29, 30, 32, 33, 34, 38, 39, 40, 41, 42, 43, 45, 46, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
+                { 3, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 4, 3, 3, 3, 3, 3, 3, 6, 3, 3, 4, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 11, /* surprise_count */
-                { 2, 26, 27, 30, 44, 38, 15, 3, 36, 0, 43, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
+                { 2, 28, 29, 32, 46, 40, 17, 3, 38, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
@@ -249,6 +253,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "EMPTY CAMP AHEAD.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "SEARCH", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -286,6 +291,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "EMPTY VILLAGE LOOMS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "SEARCH", "PASS BY" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -323,6 +329,7 @@ const TravelEvent g_travel_events[] = {
         3, /* victory_provisions */
         16, /* late_enemy_hp */
         "AMBUSH! SLIME ATTACK", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "", "" }, /* opt_label (unused) */
         { 0, 0 }, /* opt_risk (unused) */
         {
@@ -340,6 +347,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SIGNS OF A BATTLE.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "SEARCH", "HURRY ON" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -377,6 +385,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "TRAVELLER WARNS YOU.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "LISTEN", "WALK ON" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -414,6 +423,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "COOK OFFERS A MEAL.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "EAT", "DECLINE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -451,6 +461,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "DARK PATH BECKONS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "TAKE", "STAY" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -488,6 +499,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SIGNAL FIRE BURNS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "ANSWER", "IGNORE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -525,6 +537,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "OLD FOE KNOWS YOU.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "GREET", "AVOID" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -552,6 +565,44 @@ const TravelEvent g_travel_events[] = {
             },
         },
     },
+    { /* heat_haze */
+        TRAVEL_EVENT_CHOICE,
+        0, /* battle */
+        "", /* enemy_name (unused) */
+        0, /* enemy_hp */
+        0, /* victory_gold (unused) */
+        0, /* victory_days (unused) */
+        0, /* victory_provisions (unused) */
+        0, /* late_enemy_hp (unused) */
+        "HEAT SHIMMERS FAR.", /* text */
+        8, /* weather_mask (admissible weathers) */
+        { "PUSH ON", "SHADE" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "STEADY PACE.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                3, /* hurt */
+                0, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "COOL HEAL.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                2, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                1, /* days */
+            },
+        },
+    },
     { /* help_settlement */
         TRAVEL_EVENT_CHOICE,
         0, /* battle */
@@ -562,6 +613,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "VILLAGE NEEDS HANDS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "HELP", "PASS BY" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -599,6 +651,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "WALK TOGETHER?", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "ACCEPT", "DECLINE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -636,6 +689,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SLIDE BLOCKS ROUTE.", /* text */
+        6, /* weather_mask (admissible weathers) */
         { "CLIMB", "DETOUR" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -673,6 +727,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "LOST CHILD ASKS WAY.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "GUIDE", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -700,6 +755,44 @@ const TravelEvent g_travel_events[] = {
             },
         },
     },
+    { /* muddy_trail */
+        TRAVEL_EVENT_CHOICE,
+        0, /* battle */
+        "", /* enemy_name (unused) */
+        0, /* enemy_hp */
+        0, /* victory_gold (unused) */
+        0, /* victory_days (unused) */
+        0, /* victory_provisions (unused) */
+        0, /* late_enemy_hp (unused) */
+        "MUD SLOWS MARCH.", /* text */
+        6, /* weather_mask (admissible weathers) */
+        { "PUSH ON", "WAIT" }, /* opt_label */
+        { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
+        {
+            { /* opt1 ok */
+                "SLOG THROUGH.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                1, /* delay */
+                0, /* save */
+                0, /* days */
+            },
+            { /* opt2 ok */
+                "WAIT IT OUT.", /* text */
+                255, /* battle or 255 */
+                0, /* gold */
+                0, /* provisions */
+                0, /* heal */
+                0, /* hurt */
+                0, /* delay */
+                0, /* save */
+                1, /* days */
+            },
+        },
+    },
     { /* night_stalker */
         TRAVEL_EVENT_CHOICE,
         0, /* battle */
@@ -710,6 +803,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "EYES IN THE DARK.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "WATCH", "SLEEP" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -747,12 +841,13 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "CAMP IS OCCUPIED.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "FIGHT", "SNEAK BY" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
             { /* opt1 ok */
                 "DRAW WEAPONS!", /* text */
-                26, /* battle or 255 */
+                28, /* battle or 255 */
                 0, /* gold */
                 0, /* provisions */
                 0, /* heal */
@@ -784,6 +879,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "OLD SHRINE INVITES.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "REST", "PASS BY" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -821,6 +917,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "YOUR PACK TEARS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "MEND", "DUMP" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -858,12 +955,13 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "BEAST GUARDS PASS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "FIGHT", "DETOUR" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
             { /* opt1 ok */
                 "DRAW WEAPONS!", /* text */
-                27, /* battle or 255 */
+                29, /* battle or 255 */
                 0, /* gold */
                 0, /* provisions */
                 0, /* heal */
@@ -895,6 +993,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "PILGRIMS BLOCK ROAD.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "WAIT", "PUSH" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -932,12 +1031,13 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SLIME PACK LOOMS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "FIGHT", "FLEE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
             { /* opt1 ok */
                 "DRAW WEAPONS!", /* text */
-                30, /* battle or 255 */
+                32, /* battle or 255 */
                 0, /* gold */
                 0, /* provisions */
                 0, /* heal */
@@ -969,12 +1069,13 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "GUARDS WANTED.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "GUARD", "DECLINE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
             { /* opt1 ok */
                 "DRAW WEAPONS!", /* text */
-                30, /* battle or 255 */
+                32, /* battle or 255 */
                 0, /* gold */
                 0, /* provisions */
                 0, /* heal */
@@ -1006,6 +1107,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "RIVER RUNS FAST.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "FORD", "BRIDGE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1043,6 +1145,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "TRAVELER HAS NEWS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "LISTEN", "WALK ON" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1080,6 +1183,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "OLD STONE RECORDS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "READ", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1117,6 +1221,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "YOU SPOT OLD RUINS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "", "" }, /* opt_label (unused) */
         { 0, 0 }, /* opt_risk (unused) */
         {
@@ -1154,6 +1259,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "HUNGRY FAMILY BEGS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "SHARE", "REFUSE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1191,6 +1297,7 @@ const TravelEvent g_travel_events[] = {
         3, /* victory_provisions */
         12, /* late_enemy_hp */
         "BAT ATTACKS!", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "", "" }, /* opt_label (unused) */
         { 0, 0 }, /* opt_risk (unused) */
         {
@@ -1208,6 +1315,7 @@ const TravelEvent g_travel_events[] = {
         3, /* victory_provisions */
         18, /* late_enemy_hp */
         "SPIDER ATTACKS!", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "", "" }, /* opt_label (unused) */
         { 0, 0 }, /* opt_risk (unused) */
         {
@@ -1225,6 +1333,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "A DROPPED LETTER.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "READ", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1262,6 +1371,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SLIME COVERS A TREE.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "SCRAPE", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1299,6 +1409,7 @@ const TravelEvent g_travel_events[] = {
         3, /* victory_provisions */
         20, /* late_enemy_hp */
         "SLIMES ATTACK!", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "", "" }, /* opt_label (unused) */
         { 0, 0 }, /* opt_risk (unused) */
         {
@@ -1316,6 +1427,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "PROVISIONS SPOILED.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "TOSS IT", "RISK IT" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1353,6 +1465,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "STORM IS COMING.", /* text */
+        6, /* weather_mask (admissible weathers) */
         { "SHELTER", "PUSH ON" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1390,6 +1503,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "MERCHANT NEEDS PROV.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "SHARE", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1427,6 +1541,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "ANIMALS ACT ODDLY.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "FOLLOW", "AVOID" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1464,6 +1579,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "FOG CLOSES IN.", /* text */
+        128, /* weather_mask (admissible weathers) */
         { "WAIT", "PUSH ON" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1501,6 +1617,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "LIGHT ON HORIZON.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "LOOK", "CAMP" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1538,12 +1655,13 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "NOISES IN THE DARK.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "CHECK", "IGNORE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
             { /* opt1 ok */
                 "DRAW WEAPONS!", /* text */
-                27, /* battle or 255 */
+                29, /* battle or 255 */
                 0, /* gold */
                 0, /* provisions */
                 0, /* heal */
@@ -1575,6 +1693,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "BURIED CACHE HERE.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "DIG", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1612,6 +1731,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "MERCHANT SELLS PROV.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "BUY", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1649,6 +1769,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "TRAVELER NEEDS HELP.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "HELP", "IGNORE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1686,6 +1807,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "EYES ON THE RIDGE.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "CALL OUT", "HURRY" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1723,6 +1845,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "FRESH SPRING AHEAD.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "DRINK", "FILL UP" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1760,6 +1883,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "WAYSTONE FLICKERS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "TOUCH", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1797,6 +1921,7 @@ const TravelEvent g_travel_events[] = {
         3, /* victory_provisions */
         10, /* late_enemy_hp */
         "WEAK BEAST!", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "", "" }, /* opt_label (unused) */
         { 0, 0 }, /* opt_risk (unused) */
         {
@@ -1814,6 +1939,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "BERRY BUSHES GROW.", /* text */
+        9, /* weather_mask (admissible weathers) */
         { "PICK", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1851,6 +1977,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "HURT FIGHTER ASKS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "AID", "LEAVE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1888,12 +2015,13 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "HURT BEAST SNARLS.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "FINISH", "AVOID" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
             { /* opt1 ok */
                 "DRAW WEAPONS!", /* text */
-                44, /* battle or 255 */
+                46, /* battle or 255 */
                 0, /* gold */
                 0, /* provisions */
                 0, /* heal */
@@ -1925,6 +2053,7 @@ const TravelEvent g_travel_events[] = {
         0, /* victory_provisions (unused) */
         0, /* late_enemy_hp (unused) */
         "SIGN LOOKS WRONG.", /* text */
+        255, /* weather_mask (admissible weathers) */
         { "FOLLOW", "IGNORE" }, /* opt_label */
         { 128, 128 }, /* opt_risk (50/50 pre-scaled) */
         {
@@ -1954,7 +2083,7 @@ const TravelEvent g_travel_events[] = {
     },
 };
 
-const uint8_t g_travel_event_count = 49;
+const uint8_t g_travel_event_count = 51;
 
 /* Fail branches: same order as g_travel_events. */
 const TravelEventFail g_travel_event_fails[] = {
@@ -2154,6 +2283,30 @@ const TravelEventFail g_travel_event_fails[] = {
             0, /* days */
         },
     } },
+    { { /* heat_haze */
+        { /* opt1 fail */
+            "HEAT STROKE.", /* text */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            5, /* hurt */
+            1, /* delay */
+            0, /* save */
+            0, /* days */
+        },
+        { /* opt2 fail */
+            "LONG SHADE.", /* text */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            0, /* delay */
+            0, /* save */
+            2, /* days */
+        },
+    } },
     { { /* help_settlement */
         { /* opt1 fail */
             "POOR HARVEST.", /* text */
@@ -2250,6 +2403,30 @@ const TravelEventFail g_travel_event_fails[] = {
             0, /* days */
         },
     } },
+    { { /* muddy_trail */
+        { /* opt1 fail */
+            "STUCK DEEP.", /* text */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            0, /* hurt */
+            2, /* delay */
+            0, /* save */
+            0, /* days */
+        },
+        { /* opt2 fail */
+            "RAIN WORSENS.", /* text */
+            255, /* battle or 255 */
+            0, /* gold */
+            0, /* provisions */
+            0, /* heal */
+            2, /* hurt */
+            0, /* delay */
+            0, /* save */
+            1, /* days */
+        },
+    } },
     { { /* night_stalker */
         { /* opt1 fail */
             "NO SLEEP.", /* text */
@@ -2277,7 +2454,7 @@ const TravelEventFail g_travel_event_fails[] = {
     { { /* occupied_camp */
         { /* opt1 fail */
             "THEY WERE READY.", /* text */
-            26, /* battle or 255 */
+            28, /* battle or 255 */
             0, /* gold */
             0, /* provisions */
             0, /* heal */
@@ -2349,7 +2526,7 @@ const TravelEventFail g_travel_event_fails[] = {
     { { /* passage_guard */
         { /* opt1 fail */
             "FROM BEHIND!", /* text */
-            27, /* battle or 255 */
+            29, /* battle or 255 */
             0, /* gold */
             0, /* provisions */
             0, /* heal */
@@ -2397,7 +2574,7 @@ const TravelEventFail g_travel_event_fails[] = {
     { { /* powerful_enemy */
         { /* opt1 fail */
             "THEIR BIG ONE.", /* text */
-            30, /* battle or 255 */
+            32, /* battle or 255 */
             0, /* gold */
             0, /* provisions */
             0, /* heal */
@@ -2421,7 +2598,7 @@ const TravelEventFail g_travel_event_fails[] = {
     { { /* protect_caravan */
         { /* opt1 fail */
             "AMBUSH ON ROAD.", /* text */
-            30, /* battle or 255 */
+            32, /* battle or 255 */
             0, /* gold */
             0, /* provisions */
             0, /* heal */
@@ -2749,7 +2926,7 @@ const TravelEventFail g_travel_event_fails[] = {
     { { /* strange_noises */
         { /* opt1 fail */
             "THEY HEARD YOU.", /* text */
-            27, /* battle or 255 */
+            29, /* battle or 255 */
             0, /* gold */
             0, /* provisions */
             0, /* heal */
@@ -2969,7 +3146,7 @@ const TravelEventFail g_travel_event_fails[] = {
     { { /* wounded_monster */
         { /* opt1 fail */
             "IT LASHES OUT.", /* text */
-            44, /* battle or 255 */
+            46, /* battle or 255 */
             0, /* gold */
             0, /* provisions */
             0, /* heal */
@@ -3016,7 +3193,7 @@ const TravelEventFail g_travel_event_fails[] = {
     } },
 };
 
-const uint8_t g_travel_event_fail_count = 49;
+const uint8_t g_travel_event_fail_count = 51;
 
 /* Weather interactions: sparse (event, option, weather) deltas. */
 const TravelWxMod g_travel_wxmods[] = {
@@ -3041,7 +3218,7 @@ const TravelWxMod g_travel_wxmods[] = {
         0, /* provisions delta */
     },
     { /* landslide opt1 in rain */
-        11, /* event */
+        12, /* event */
         0, /* option (0 = opt1) */
         1, /* weather (rain) */
         2, /* hurt delta */
@@ -3051,7 +3228,7 @@ const TravelWxMod g_travel_wxmods[] = {
         0, /* provisions delta */
     },
     { /* landslide opt1 in storm */
-        11, /* event */
+        12, /* event */
         0, /* option (0 = opt1) */
         2, /* weather (storm) */
         3, /* hurt delta */
@@ -3061,7 +3238,7 @@ const TravelWxMod g_travel_wxmods[] = {
         0, /* provisions delta */
     },
     { /* river_crossing opt1 in rain */
-        21, /* event */
+        23, /* event */
         0, /* option (0 = opt1) */
         1, /* weather (rain) */
         2, /* hurt delta */
@@ -3071,7 +3248,7 @@ const TravelWxMod g_travel_wxmods[] = {
         0, /* provisions delta */
     },
     { /* river_crossing opt1 in storm */
-        21, /* event */
+        23, /* event */
         0, /* option (0 = opt1) */
         2, /* weather (storm) */
         4, /* hurt delta */
@@ -3081,7 +3258,7 @@ const TravelWxMod g_travel_wxmods[] = {
         0, /* provisions delta */
     },
     { /* storm_shelter opt2 in storm */
-        32, /* event */
+        34, /* event */
         1, /* option (0 = opt1) */
         2, /* weather (storm) */
         3, /* hurt delta */
@@ -3091,7 +3268,7 @@ const TravelWxMod g_travel_wxmods[] = {
         0, /* provisions delta */
     },
     { /* storm_shelter opt2 in rain */
-        32, /* event */
+        34, /* event */
         1, /* option (0 = opt1) */
         1, /* weather (rain) */
         1, /* hurt delta */
@@ -3101,7 +3278,7 @@ const TravelWxMod g_travel_wxmods[] = {
         0, /* provisions delta */
     },
     { /* wrong_sign opt1 in fog */
-        48, /* event */
+        50, /* event */
         0, /* option (0 = opt1) */
         7, /* weather (fog) */
         0, /* hurt delta */
@@ -3154,44 +3331,32 @@ void travel_wx_apply_banked(void)
     }
 }
 
-/* Starving-party ambush picker (this bank, next to its tables):
- * counts battle events in the route's SURPRISE pool (ambushes live
- * there; the marker pool is wide variety) and picks the k-th one
- * without 64x banked_copy() loops in the fixed bank.
- * In: g_bk_byte_a = route, g_bk_byte_b = method, g_bk_byte_c = rng.
- * Out: g_bk_byte_a = event index or TRAVEL_EVENT_NONE. */
-void travel_starve_battle_banked(void)
+/* Weather-gated pickers (this bank): the open-road marker-pool pick
+ * and the starving-party surprise-pool ambush pick.  Both read the
+ * WRAM staged route copy (s_route, always mapped and always in sync
+ * with the running journey), so host-side tests can shrink pools to
+ * single events.  Bodies stay tiny on purpose (AGENTS.md 52.19:
+ * SDCC miscompiles are layout-sensitive; one loop per helper, no
+ * calls inside loops, file-scope statics only): the admissibility
+ * rule is inlined at each site (an event stages unless it carries a
+ * weather whitelist the current condition is not on; climateless
+ * roads admit everything).
+ * Pool pick in: g_bk_byte_a = method, g_bk_byte_b = rng.
+ * Starve pick in: g_bk_byte_a = method, g_bk_byte_b = rng.
+ * Out (both): g_bk_byte_a = event index or TRAVEL_EVENT_NONE. */
+
+/* Masked rejection resample without % or / (AGENTS.md 52.18). */
+static uint8_t travel_resample(uint8_t pick, uint8_t count)
 {
-    uint8_t route;
-    uint8_t method;
-    uint8_t pick;
-    uint8_t i;
-    uint8_t count;
     uint8_t mask;
-    uint8_t ev;
-    const TravelMethod *m;
-    route = g_bk_byte_a;
-    method = g_bk_byte_b;
-    pick = g_bk_byte_c;
-    g_bk_byte_a = TRAVEL_EVENT_NONE;
-    if (route >= g_travel_route_count) return;
-    if (method >= g_travel_routes[route].method_count) return;
-    m = &g_travel_routes[route].methods[method];
-    count = 0;
-    for (i = 0; i < m->surprise_count; i++) {
-        ev = m->surprise_event[i];
-        if (g_travel_events[ev].kind == TRAVEL_EVENT_BATTLE) {
-            count++;
-        }
+    if (count <= 1) return 0;
+    mask = 1;
+    while (mask < (uint8_t)(count - 1)) {
+        mask = (uint8_t)((mask << 1) | 1);
     }
-    if (count == 0) return;
-    if (count > 1) {
-        mask = 1;
-        while (mask < (uint8_t)(count - 1)) {
-            mask = (uint8_t)((mask << 1) | 1);
-        }
-        pick = (uint8_t)(pick & mask);
-        if (pick >= count && !g_travel_rng) {
+    pick = (uint8_t)(pick & mask);
+    if (pick >= count) {
+        if (!g_travel_rng) {
             g_travel_rng = 0xACE1;
         }
         while (pick >= count) {
@@ -3200,17 +3365,124 @@ void travel_starve_battle_banked(void)
             g_travel_rng ^= (uint16_t)(g_travel_rng << 8);
             pick = (uint8_t)((uint8_t)g_travel_rng & mask);
         }
-    } else {
-        pick = 0;
     }
-    for (i = 0; i < m->surprise_count; i++) {
-        ev = m->surprise_event[i];
-        if (g_travel_events[ev].kind == TRAVEL_EVENT_BATTLE) {
-            if (pick == 0) {
-                g_bk_byte_a = ev;
-                return;
-            }
-            pick--;
+    return pick;
+}
+
+/* Admissible marker-pool weight sum for one method. */
+static uint8_t travel_pool_sum(uint8_t method)
+{
+    uint8_t i;
+    uint8_t ev;
+    uint8_t sum;
+    uint8_t wmask;
+    const TravelMethod *m;
+    if (method >= s_route.method_count) return 0;
+    m = &s_route.methods[method];
+    sum = 0;
+    for (i = 0; i < m->pool_count; i++) {
+        ev = m->pool_event[i];
+        if (ev >= g_travel_event_count) continue;
+        wmask = g_travel_events[ev].weather_mask;
+        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
+            g_travel_weather < TRAVEL_WEATHER_COUNT &&
+            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        sum = (uint8_t)(sum + m->pool_weight[i]);
+    }
+    return sum;
+}
+
+/* k-th admissible marker-pool event by weight (r < sum). */
+static void travel_pool_select(uint8_t method, uint8_t r)
+{
+    uint8_t i;
+    uint8_t ev;
+    uint8_t cum;
+    uint8_t wmask;
+    const TravelMethod *m;
+    m = &s_route.methods[method];
+    cum = 0;
+    for (i = 0; i < m->pool_count; i++) {
+        ev = m->pool_event[i];
+        if (ev >= g_travel_event_count) continue;
+        wmask = g_travel_events[ev].weather_mask;
+        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
+            g_travel_weather < TRAVEL_WEATHER_COUNT &&
+            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        cum = (uint8_t)(cum + m->pool_weight[i]);
+        if (r < cum) {
+            g_bk_byte_a = ev;
+            return;
         }
     }
+}
+
+void travel_pool_pick_banked(void)
+{
+    uint8_t method;
+    uint8_t sum;
+    method = g_bk_byte_a;
+    g_bk_byte_a = TRAVEL_EVENT_NONE;
+    sum = travel_pool_sum(method);
+    if (sum == 0) return;
+    travel_pool_select(method, travel_resample(g_bk_byte_b, sum));
+}
+
+/* Admissible surprise-pool battle count for one method. */
+static uint8_t travel_surprise_count(uint8_t method)
+{
+    uint8_t i;
+    uint8_t ev;
+    uint8_t count;
+    uint8_t wmask;
+    const TravelMethod *m;
+    if (method >= s_route.method_count) return 0;
+    m = &s_route.methods[method];
+    count = 0;
+    for (i = 0; i < m->surprise_count; i++) {
+        ev = m->surprise_event[i];
+        if (ev >= g_travel_event_count) continue;
+        if (g_travel_events[ev].kind != TRAVEL_EVENT_BATTLE) continue;
+        wmask = g_travel_events[ev].weather_mask;
+        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
+            g_travel_weather < TRAVEL_WEATHER_COUNT &&
+            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        count++;
+    }
+    return count;
+}
+
+/* k-th admissible surprise-pool battle. */
+static void travel_surprise_select(uint8_t method, uint8_t pick)
+{
+    uint8_t i;
+    uint8_t ev;
+    uint8_t wmask;
+    const TravelMethod *m;
+    m = &s_route.methods[method];
+    for (i = 0; i < m->surprise_count; i++) {
+        ev = m->surprise_event[i];
+        if (ev >= g_travel_event_count) continue;
+        if (g_travel_events[ev].kind != TRAVEL_EVENT_BATTLE) continue;
+        wmask = g_travel_events[ev].weather_mask;
+        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
+            g_travel_weather < TRAVEL_WEATHER_COUNT &&
+            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        if (pick == 0) {
+            g_bk_byte_a = ev;
+            return;
+        }
+        pick--;
+    }
+}
+
+void travel_starve_battle_banked(void)
+{
+    uint8_t method;
+    uint8_t count;
+    method = g_bk_byte_a;
+    g_bk_byte_a = TRAVEL_EVENT_NONE;
+    count = travel_surprise_count(method);
+    if (count == 0) return;
+    travel_surprise_select(method, travel_resample(g_bk_byte_b, count));
 }

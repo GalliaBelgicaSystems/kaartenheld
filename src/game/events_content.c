@@ -46,18 +46,34 @@
 const EventDefinition g_events[] = {
 #ifdef TRAVEL_DEMO
     {
-        /* Travel-demo supply merchants: ANY merchant on ANY map opens
-         * the provisions shop instead of talking.  One ANY-map row
-         * serves the field, town and desolate merchants because every
-         * route prices supplies identically (2G, 3/day); a per-route
-         * price split would need per-map rows again.  First-match wins,
-         * so this precedes the dialogue fallthrough (which the
+        /* Travel-demo supply merchants: ANY merchant opens the
+         * provisions shop instead of talking, priced by the road
+         * ahead (the supply block of journeys routes JSON).  One row per
+         * merchant map because routes price differently (the desert
+         * road's packs are cheaper than the green roads'); first-match
+         * wins, so these precede the dialogue fallthrough (which the
          * consume-guard also skips after a screen change). */
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, EVENT_MAP_ANY,
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_FIELD,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         1,
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 0, 0 }}
+    },
+    {
+        /* Town supply merchant: stocks the desolate road ahead. */
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_TOWN,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_TOWN_TO_DESOLATE, 0, 0 }}
+    },
+    {
+        /* Desolate supply merchant: stocks the field road home. */
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_DESOLATE_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_DESOLATE_TO_FIELD, 0, 0 }}
     },
     /* Signpost journeys (travel demo): NO event rows.  Interacting
      * with a signpost falls through to its actor dialogue

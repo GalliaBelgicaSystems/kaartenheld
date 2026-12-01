@@ -18,10 +18,13 @@ Route schema:
     camp (hunt provisions min..max + delay_min..max + jackpot
     min..max at jackpot_chance %, rest heal + delay, starve
     provisions hp + every, study save/lost min..max + provisions),
-    weather (optional per-weather weight 0..255 + days_min/max
-    1..10 + extra provisions -10..10 per day + hunt jackpot-chance
-    delta -100..+100; each road tunes its own climate, so a desert
-    road hunts worse than a green one, weights sum <= 255),
+    weather (optional per-weather weight 0..255 + stay/decay
+    0..5 fifths (chance the condition holds tomorrow, minus decay
+    per consecutive day held) + extra provisions -10..10 per day +
+    hunt jackpot-chance delta -100..+100; each road tunes its own
+    climate, so a desert road drinks more and a northern act snows),
+    weather_max_shifts (optional, default 1: at most that many
+    weather changes per trip; 0 locks the first roll, 255 unlimited),
     methods (1..2 entries: paid instant or foot slog with its own
     event pool; every pool event must list the road act in its
     own acts tag, and so must every opt battle it stages).
@@ -42,6 +45,11 @@ Event schemas (kind):
             active (e.g. rain makes a ford hurt more, fog eats a
             shortcut's save); battle options only support hurt.
             Optional acts (default: every act 1..9).
+            Optional weather list (default: any weather): the event
+            only stages while one of the listed weathers holds
+            (e.g. a fog event needs fog).  Pools must keep at least
+            one admissible event for every weather the road allows,
+            or compilation fails.
     ruins: text (<=20, prompt), explore_text (<=20, enter line),
             ignore_text (<=20).
 
@@ -134,6 +142,25 @@ def check_text(field, value, owner):
              % (owner, field, value))
 
 
+def check_weather_list(doc, eid):
+    """Event weather whitelist: which weathers this event may stage in.
+    Absent means every weather (old files stay valid); otherwise a
+    non-empty list of weather names.  Returns an 8-bit admissibility
+    mask (bit w set = stages while weather w holds)."""
+    wx = doc.get("weather", None)
+    if wx is None:
+        return 0xFF
+    if not isinstance(wx, list) or not wx:
+        fail("%s: weather must be a non-empty list of weather names"
+             % eid)
+    mask = 0
+    for w in wx:
+        if w not in WEATHER_ID:
+            fail("%s: weather unknown weather '%s'" % (eid, w))
+        mask |= (1 << WEATHER_ID[w])
+    return mask
+
+
 def check_acts(doc, eid):
     """Acts tag: which acts an event may appear on. Absent means every
     act (all-acts default keeps old files valid); otherwise a non-empty
@@ -220,7 +247,8 @@ def load_events(battle_ids):
                            "enemy_hp": hp, "victory_gold": gold,
                            "victory_days": days, "late_hp": late,
                            "victory_provisions": vprov,
-                           "acts": check_acts(doc, eid)})
+                           "acts": check_acts(doc, eid),
+                           "weather_mask": check_weather_list(doc, eid)})
         elif kind == "choice":
             check_text("text", doc.get("text"), eid)
             for opt in ("opt1", "opt2"):
@@ -271,7 +299,8 @@ def load_events(battle_ids):
                 validate_outcome(fail_doc, opt + "_effects.fail", eid)
             events.append({"id": eid, "kind": "choice",
                            "text": doc["text"], "doc": doc,
-                           "acts": check_acts(doc, eid)})
+                           "acts": check_acts(doc, eid),
+                           "weather_mask": check_weather_list(doc, eid)})
         elif kind == "ruins":
             check_text("text", doc.get("text"), eid)
             check_text("explore_text", doc.get("explore_text"), eid)
@@ -281,7 +310,8 @@ def load_events(battle_ids):
                            "help_text": doc["explore_text"],
                            "ignore_text": doc["ignore_text"],
                            "gold": 0, "delay": 0, "ignore": 0,
-                           "acts": check_acts(doc, eid)})
+                           "acts": check_acts(doc, eid),
+                           "weather_mask": check_weather_list(doc, eid)})
         else:
             fail("%s: kind must be 'battle', 'choice' or 'ruins'" % eid)
     if not events:
@@ -292,7 +322,7 @@ def load_events(battle_ids):
     return events
 
 
-def load_routes(scenes, event_ids, event_acts):
+def load_routes(scenes, event_ids, event_acts, event_masks):
     routes = []
     seen = set()
     for path in sorted(ROUTES_DIR.glob("*.json")):
@@ -379,14 +409,21 @@ def load_routes(scenes, event_ids, event_acts):
             if not isinstance(v, int) or not (0 <= v <= 30):
                 fail("%s: camp.study.%s must be 0..30" % (rid, key))
         # Ambient weather table (optional; absent = no weather system
-        # on this road).  Per-weather roll weight + duration range +
-        # extra rations/water burned per day.  Weights differ per road,
-        # so each act gets its own climate (desert act drinks more,
-        # northern act snows).
+        # on this road).  Per-weather roll weight + stay/decay fifths
+        # (chance the condition holds tomorrow, minus decay per
+        # consecutive day held: clear stays 4/5 forever with stay 4
+        # decay 0, rain fades 4/5 3/5 2/5 1/5 with stay 4 decay 1) +
+        # extra provisions burned per day + hunt jackpot-chance delta.
+        # Weights differ per road, so each act gets its own climate
+        # (desert roads run hot with no rain or fog, northern roads
+        # snow).  weather_max_shifts (default 1) caps how many times
+        # the weather may change in one trip: a trip holds at most
+        # two conditions (e.g. rainy then sunny, never sunny rainy
+        # sunny again).
         wx = doc.get("weather", None)
         wxrow = {}
         if wx is None:
-            wxrow = {n: {"weight": 0, "days_min": 1, "days_max": 1,
+            wxrow = {n: {"weight": 0, "stay": 0, "decay": 0,
                          "provisions": 0, "hunt": 0} for n in WEATHER_NAMES}
         else:
             if not isinstance(wx, dict):
@@ -403,13 +440,12 @@ def load_routes(scenes, event_ids, event_acts):
                 if not isinstance(wgt, int) or not (0 <= wgt <= 255):
                     fail("%s: weather.%s.weight must be 0..255"
                          % (rid, n))
-                for key in ("days_min", "days_max"):
-                    v = entry.get(key, 1)
-                    if not isinstance(v, int) or not (1 <= v <= 10):
-                        fail("%s: weather.%s.%s must be 1..10"
+                for key in ("stay", "decay"):
+                    v = entry.get(key, None)
+                    if not isinstance(v, int) or not (0 <= v <= 5):
+                        fail("%s: weather.%s.%s must be 0..5 fifths "
+                             "(chance out of 5 the weather holds tomorrow)"
                              % (rid, n, key))
-                if entry.get("days_max", 1) < entry.get("days_min", 1):
-                    fail("%s: weather.%s.days_max < days_min" % (rid, n))
                 for key in ("provisions",):
                     v = entry.get(key, 0)
                     if not isinstance(v, int) or not (-10 <= v <= 10):
@@ -421,8 +457,8 @@ def load_routes(scenes, event_ids, event_acts):
                         fail("%s: weather.%s.%s must be -100..100"
                              % (rid, n, key))
                 wxrow[n] = {"weight": wgt,
-                            "days_min": entry.get("days_min", 1),
-                            "days_max": entry.get("days_max", 1),
+                            "stay": entry.get("stay"),
+                            "decay": entry.get("decay"),
                             "provisions": entry.get("provisions", 0),
                             "hunt": entry.get("hunt", 0)}
             wsum = sum(wxrow[n]["weight"] for n in WEATHER_NAMES)
@@ -430,6 +466,11 @@ def load_routes(scenes, event_ids, event_acts):
                 fail("%s: weather weights sum to %d (max 255, fixed-bank "
                      "rejection sampling)" % (rid, wsum))
         doc["weather_row"] = wxrow
+        max_shifts = doc.get("weather_max_shifts", 1)
+        if not isinstance(max_shifts, int) or not (0 <= max_shifts <= 255):
+            fail("%s: weather_max_shifts must be 0..255 (max weather "
+                 "changes per trip, default 1)" % rid)
+        doc["weather_max_shifts"] = max_shifts
         act = doc.get("act")
         if not isinstance(act, int) or not (1 <= act <= 9):
             fail("%s: act must be 1..9 (the act this road belongs to)"
@@ -504,6 +545,25 @@ def load_routes(scenes, event_ids, event_acts):
             check_pool(pool, "pool")
             check_pool(surprise, "surprise_pool")
             m["surprise_pool"] = surprise
+            # Every weather the road allows must keep at least one
+            # admissible pool event, or the road would march eventless
+            # whenever that weather holds (weather-gated events filter
+            # the pool at stage time).  Instant methods run no events
+            # at all, so they are exempt.
+            if not pool:
+                continue
+            allowed = [n for n in WEATHER_NAMES if wxrow[n]["weight"] > 0]
+            for n in allowed:
+                bit = 1 << WEATHER_ID[n]
+                ok = False
+                for entry in pool:
+                    if event_masks[entry["event"]] & bit:
+                        ok = True
+                        break
+                if not ok:
+                    fail("%s/%s: no pool event stages in weather '%s' "
+                         "(every pool event is gated to other weathers)"
+                         % (rid, mid, n))
         routes.append(doc)
     if not routes:
         fail("no routes in journeys/routes/")
@@ -572,14 +632,16 @@ def emit(routes, events, scenes, battle_ids):
         wr = doc["weather_row"]
         lines.append("        { %s }, /* weather_weight (clear..fog) */"
                      % ", ".join(str(wr[n]["weight"]) for n in WEATHER_NAMES))
-        lines.append("        { %s }, /* weather_days_min */"
-                     % ", ".join(str(wr[n]["days_min"]) for n in WEATHER_NAMES))
-        lines.append("        { %s }, /* weather_days_max */"
-                     % ", ".join(str(wr[n]["days_max"]) for n in WEATHER_NAMES))
+        lines.append("        { %s }, /* weather_stay (fifths) */"
+                     % ", ".join(str(wr[n]["stay"]) for n in WEATHER_NAMES))
+        lines.append("        { %s }, /* weather_decay (fifths/day) */"
+                     % ", ".join(str(wr[n]["decay"]) for n in WEATHER_NAMES))
         lines.append("        { %s }, /* weather_prov (extra/day) */"
                      % ", ".join(str(wr[n]["provisions"]) for n in WEATHER_NAMES))
         lines.append("        { %s }, /* weather_hunt (jackpot-chance delta) */"
                      % ", ".join(str(wr[n]["hunt"]) for n in WEATHER_NAMES))
+        lines.append("        %d, /* weather_max_shifts (changes/trip) */"
+                     % doc["weather_max_shifts"])
         lines.append("        %d, /* method_count */" % len(doc["methods"]))
         lines.append("        {")
         for m in doc["methods"]:
@@ -638,6 +700,8 @@ def emit(routes, events, scenes, battle_ids):
             lines.append("        %d, /* victory_provisions */" % e["victory_provisions"])
             lines.append("        %d, /* late_enemy_hp */" % e["late_hp"])
             lines.append("        %s, /* text */" % c_str(e["text"]))
+            lines.append("        %d, /* weather_mask (admissible weathers) */"
+                         % e["weather_mask"])
             lines.append('        { "", "" }, /* opt_label (unused) */')
             lines.append("        { 0, 0 }, /* opt_risk (unused) */")
             lines.append("        {")
@@ -654,6 +718,8 @@ def emit(routes, events, scenes, battle_ids):
             lines.append("        0, /* victory_provisions (unused) */")
             lines.append("        0, /* late_enemy_hp (unused) */")
             lines.append("        %s, /* text */" % c_str(e["text"]))
+            lines.append("        %d, /* weather_mask (admissible weathers) */"
+                         % e["weather_mask"])
             lines.append('        { "", "" }, /* opt_label (unused) */')
             lines.append("        { 0, 0 }, /* opt_risk (unused) */")
             lines.append("        {")
@@ -672,6 +738,8 @@ def emit(routes, events, scenes, battle_ids):
             lines.append("        0, /* victory_provisions (unused) */")
             lines.append("        0, /* late_enemy_hp (unused) */")
             lines.append("        %s, /* text */" % c_str(e["text"]))
+            lines.append("        %d, /* weather_mask (admissible weathers) */"
+                         % e["weather_mask"])
             doc = e["doc"]
             lines.append("        { %s, %s }, /* opt_label */"
                          % (c_str(doc["opt1"]), c_str(doc["opt2"])))
@@ -740,44 +808,32 @@ void travel_wx_apply_banked(void)
     }
 }
 
-/* Starving-party ambush picker (this bank, next to its tables):
- * counts battle events in the route's SURPRISE pool (ambushes live
- * there; the marker pool is wide variety) and picks the k-th one
- * without 64x banked_copy() loops in the fixed bank.
- * In: g_bk_byte_a = route, g_bk_byte_b = method, g_bk_byte_c = rng.
- * Out: g_bk_byte_a = event index or TRAVEL_EVENT_NONE. */
-void travel_starve_battle_banked(void)
+/* Weather-gated pickers (this bank): the open-road marker-pool pick
+ * and the starving-party surprise-pool ambush pick.  Both read the
+ * WRAM staged route copy (s_route, always mapped and always in sync
+ * with the running journey), so host-side tests can shrink pools to
+ * single events.  Bodies stay tiny on purpose (AGENTS.md 52.19:
+ * SDCC miscompiles are layout-sensitive; one loop per helper, no
+ * calls inside loops, file-scope statics only): the admissibility
+ * rule is inlined at each site (an event stages unless it carries a
+ * weather whitelist the current condition is not on; climateless
+ * roads admit everything).
+ * Pool pick in: g_bk_byte_a = method, g_bk_byte_b = rng.
+ * Starve pick in: g_bk_byte_a = method, g_bk_byte_b = rng.
+ * Out (both): g_bk_byte_a = event index or TRAVEL_EVENT_NONE. */
+
+/* Masked rejection resample without % or / (AGENTS.md 52.18). */
+static uint8_t travel_resample(uint8_t pick, uint8_t count)
 {
-    uint8_t route;
-    uint8_t method;
-    uint8_t pick;
-    uint8_t i;
-    uint8_t count;
     uint8_t mask;
-    uint8_t ev;
-    const TravelMethod *m;
-    route = g_bk_byte_a;
-    method = g_bk_byte_b;
-    pick = g_bk_byte_c;
-    g_bk_byte_a = TRAVEL_EVENT_NONE;
-    if (route >= g_travel_route_count) return;
-    if (method >= g_travel_routes[route].method_count) return;
-    m = &g_travel_routes[route].methods[method];
-    count = 0;
-    for (i = 0; i < m->surprise_count; i++) {
-        ev = m->surprise_event[i];
-        if (g_travel_events[ev].kind == TRAVEL_EVENT_BATTLE) {
-            count++;
-        }
+    if (count <= 1) return 0;
+    mask = 1;
+    while (mask < (uint8_t)(count - 1)) {
+        mask = (uint8_t)((mask << 1) | 1);
     }
-    if (count == 0) return;
-    if (count > 1) {
-        mask = 1;
-        while (mask < (uint8_t)(count - 1)) {
-            mask = (uint8_t)((mask << 1) | 1);
-        }
-        pick = (uint8_t)(pick & mask);
-        if (pick >= count && !g_travel_rng) {
+    pick = (uint8_t)(pick & mask);
+    if (pick >= count) {
+        if (!g_travel_rng) {
             g_travel_rng = 0xACE1;
         }
         while (pick >= count) {
@@ -786,19 +842,126 @@ void travel_starve_battle_banked(void)
             g_travel_rng ^= (uint16_t)(g_travel_rng << 8);
             pick = (uint8_t)((uint8_t)g_travel_rng & mask);
         }
-    } else {
-        pick = 0;
     }
-    for (i = 0; i < m->surprise_count; i++) {
-        ev = m->surprise_event[i];
-        if (g_travel_events[ev].kind == TRAVEL_EVENT_BATTLE) {
-            if (pick == 0) {
-                g_bk_byte_a = ev;
-                return;
-            }
-            pick--;
+    return pick;
+}
+
+/* Admissible marker-pool weight sum for one method. */
+static uint8_t travel_pool_sum(uint8_t method)
+{
+    uint8_t i;
+    uint8_t ev;
+    uint8_t sum;
+    uint8_t wmask;
+    const TravelMethod *m;
+    if (method >= s_route.method_count) return 0;
+    m = &s_route.methods[method];
+    sum = 0;
+    for (i = 0; i < m->pool_count; i++) {
+        ev = m->pool_event[i];
+        if (ev >= g_travel_event_count) continue;
+        wmask = g_travel_events[ev].weather_mask;
+        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
+            g_travel_weather < TRAVEL_WEATHER_COUNT &&
+            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        sum = (uint8_t)(sum + m->pool_weight[i]);
+    }
+    return sum;
+}
+
+/* k-th admissible marker-pool event by weight (r < sum). */
+static void travel_pool_select(uint8_t method, uint8_t r)
+{
+    uint8_t i;
+    uint8_t ev;
+    uint8_t cum;
+    uint8_t wmask;
+    const TravelMethod *m;
+    m = &s_route.methods[method];
+    cum = 0;
+    for (i = 0; i < m->pool_count; i++) {
+        ev = m->pool_event[i];
+        if (ev >= g_travel_event_count) continue;
+        wmask = g_travel_events[ev].weather_mask;
+        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
+            g_travel_weather < TRAVEL_WEATHER_COUNT &&
+            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        cum = (uint8_t)(cum + m->pool_weight[i]);
+        if (r < cum) {
+            g_bk_byte_a = ev;
+            return;
         }
     }
+}
+
+void travel_pool_pick_banked(void)
+{
+    uint8_t method;
+    uint8_t sum;
+    method = g_bk_byte_a;
+    g_bk_byte_a = TRAVEL_EVENT_NONE;
+    sum = travel_pool_sum(method);
+    if (sum == 0) return;
+    travel_pool_select(method, travel_resample(g_bk_byte_b, sum));
+}
+
+/* Admissible surprise-pool battle count for one method. */
+static uint8_t travel_surprise_count(uint8_t method)
+{
+    uint8_t i;
+    uint8_t ev;
+    uint8_t count;
+    uint8_t wmask;
+    const TravelMethod *m;
+    if (method >= s_route.method_count) return 0;
+    m = &s_route.methods[method];
+    count = 0;
+    for (i = 0; i < m->surprise_count; i++) {
+        ev = m->surprise_event[i];
+        if (ev >= g_travel_event_count) continue;
+        if (g_travel_events[ev].kind != TRAVEL_EVENT_BATTLE) continue;
+        wmask = g_travel_events[ev].weather_mask;
+        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
+            g_travel_weather < TRAVEL_WEATHER_COUNT &&
+            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        count++;
+    }
+    return count;
+}
+
+/* k-th admissible surprise-pool battle. */
+static void travel_surprise_select(uint8_t method, uint8_t pick)
+{
+    uint8_t i;
+    uint8_t ev;
+    uint8_t wmask;
+    const TravelMethod *m;
+    m = &s_route.methods[method];
+    for (i = 0; i < m->surprise_count; i++) {
+        ev = m->surprise_event[i];
+        if (ev >= g_travel_event_count) continue;
+        if (g_travel_events[ev].kind != TRAVEL_EVENT_BATTLE) continue;
+        wmask = g_travel_events[ev].weather_mask;
+        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
+            g_travel_weather < TRAVEL_WEATHER_COUNT &&
+            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        if (pick == 0) {
+            g_bk_byte_a = ev;
+            return;
+        }
+        pick--;
+    }
+}
+
+void travel_starve_battle_banked(void)
+{
+    uint8_t method;
+    uint8_t count;
+    method = g_bk_byte_a;
+    g_bk_byte_a = TRAVEL_EVENT_NONE;
+    count = travel_surprise_count(method);
+    if (count == 0) return;
+    travel_surprise_select(method, travel_resample(g_bk_byte_b, count));
 }
 """
 
@@ -909,7 +1072,8 @@ def compile_all(out_path):
                     fail("%s: %s_effects.battle '%s' is not a battle event"
                          % (e["id"], opt, ref))
     routes = load_routes(scenes, {e["id"] for e in events},
-                         {e["id"]: e["acts"] for e in events})
+                         {e["id"]: e["acts"] for e in events},
+                         {e["id"]: e["weather_mask"] for e in events})
     for r in routes:
         for m in r["methods"]:
             for entry in m["pool"]:

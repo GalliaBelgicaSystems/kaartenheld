@@ -169,11 +169,16 @@ typedef struct {
     uint8_t study_lost_max;
     uint8_t study_prov;  /* extra provisions a study day costs (on top) */
     uint8_t weather_weight[TRAVEL_WEATHER_COUNT]; /* roll weights (0 = off) */
-    uint8_t weather_days_min[TRAVEL_WEATHER_COUNT]; /* duration range */
-    uint8_t weather_days_max[TRAVEL_WEATHER_COUNT];
+    uint8_t weather_stay[TRAVEL_WEATHER_COUNT];   /* fifths chance the
+     * condition holds tomorrow (0..5: 4 = 4/5 like sunny spells) */
+    uint8_t weather_decay[TRAVEL_WEATHER_COUNT];  /* fifths lost per
+     * consecutive day held (0..5: rain runs 4/5 3/5 2/5 1/5 with
+     * stay 4 decay 1, then it must change) */
     int8_t weather_prov[TRAVEL_WEATHER_COUNT];  /* extra provisions/day */
     int8_t weather_hunt[TRAVEL_WEATHER_COUNT];  /* jackpot-chance delta
      * while this weather holds (-100..+100, added to the base) */
+    uint8_t weather_max_shifts; /* weather changes allowed per trip
+     * (1: at most rainy-then-sunny, never sunny-rainy-sunny again) */
     uint8_t method_count;
     TravelMethod methods[TRAVEL_METHODS_MAX];
 } TravelRoute;
@@ -201,6 +206,8 @@ typedef struct {
     int8_t victory_provisions;      /* battle: loot provisions on victory */
     uint8_t late_hp;                /* battle: enemy_hp once DAY hits zero */
     char text[TRAVEL_TEXT_LEN + 1]; /* prompt (all kinds) */
+    uint8_t weather_mask; /* bit w set = stages while weather w holds
+     * (0xFF = any weather; compiler-checked whitelist) */
     char opt_label[2][TRAVEL_OPT_LEN + 1]; /* choice option labels */
     uint8_t opt_risk[2];            /* % chance option FAILS (pre-scaled) */
     TravelOutcome opt_ok[2];        /* success branches (opt1, opt2) */
@@ -275,12 +282,15 @@ extern uint8_t g_travel_warn;       /* starving-blink repaint request, paint-arm
 extern uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
 extern uint8_t g_travel_march_tick; /* frame counter between march steps */
 extern uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
-/* Active ambient weather (TRAVEL_WEATHER_* or NONE) + days left.
- * BSS zero boots CLEAR with no days left; the burn body rolls a fresh
- * condition whenever the counter hits zero, and travel_clear_state
- * resets to NONE at journey start, so the boot value never applies. */
+/* Active ambient weather (TRAVEL_WEATHER_* or NONE) + hold bookkeeping:
+ * g_travel_weather_held counts consecutive days under the current
+ * condition (drives the stay/decay fifths roll), g_travel_weather_shifts
+ * counts changes used against the route's weather_max_shifts latch.
+ * BSS zero boots CLEAR with no days held; travel_clear_state resets to
+ * NONE at journey start, so the boot value never applies. */
 extern uint8_t g_travel_weather;
-extern uint8_t g_travel_weather_left;
+extern uint8_t g_travel_weather_held;
+extern uint8_t g_travel_weather_shifts;
 
 /* Staged table rows (travel.c WRAM, copied from bank 14 on stage,
  * read by logic and render from WRAM -- never map a ROM window
@@ -291,9 +301,10 @@ extern TravelRoute s_route;
 extern TravelEvent s_event;
 extern TravelEventFail s_event_fail;
 
-/* No-arg banked weather-bake & starve-pick bodies (emitted into
+/* No-arg banked weather-bake, pool-pick & starve-pick bodies (emitted into
  * travel_content.c, ROM bank 14, next to the tables they read). */
 void travel_wx_apply_banked(void);
+void travel_pool_pick_banked(void);
 void travel_starve_battle_banked(void);
 
 /* Per-frame input/logic for the journey screen. */

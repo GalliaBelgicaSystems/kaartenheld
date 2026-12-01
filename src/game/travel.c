@@ -38,7 +38,8 @@ uint8_t g_travel_origin_y;
 uint16_t g_travel_rng;
 uint8_t g_travel_failed;
 uint8_t g_travel_weather;
-uint8_t g_travel_weather_left;
+uint8_t g_travel_weather_held;
+uint8_t g_travel_weather_shifts;
 uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX];
 uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX];
 uint8_t g_travel_mcount;
@@ -74,6 +75,9 @@ void travel_markers_gen_banked(void);
 void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
 void travel_cycle_choice_banked(void);
+
+/* Bank-14 road-event pool picker (weather-aware, next to its tables). */
+void travel_pool_pick_banked(void);
 
 /* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
 void signpost_nav_reset_banked(void);
@@ -628,9 +632,8 @@ static void travel_do_camp(Game *g, uint8_t action)
         roll = (uint8_t)rng_next();
         g_bk_call_bank = 14;
         g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
-        g_bk_byte_a = g_travel_route;
-        g_bk_byte_b = g_travel_method;
-        g_bk_byte_c = roll;
+        g_bk_byte_a = g_travel_method;
+        g_bk_byte_b = roll;
         banked_call_run();
         if (g_bk_byte_a != TRAVEL_EVENT_NONE) {
             travel_stage_pick(g, g_bk_byte_a);
@@ -659,47 +662,27 @@ static void travel_apply_weather(void)
 
 /* Stage an event: force != NONE stages that id directly (hunt/starve
  * ambush); NONE weighted-samples the route's road-event pool for rare
- * between-checkpoint encounters (river crossing, pack breaks, ruins, etc.). */
+ * between-checkpoint encounters, skipping weather-gated events the
+ * current condition is not on (bank-14 body, next to its tables).
+ * No admissible event: the march simply continues. */
 static void travel_stage_pick(Game *g, uint8_t force)
 {
-    const TravelMethod *m;
-    const uint8_t *weights;
-    const uint8_t *events;
-    uint8_t count;
-    uint8_t pick;
     uint8_t ev;
-    uint8_t i;
-    uint8_t cum;
-    uint8_t sum;
-    uint8_t mask;
     ev = force;
     if (ev == TRAVEL_EVENT_NONE) {
-        m = travel_method_ptr(g_travel_method);
-        weights = m->pool_weight;
-        events = m->pool_event;
-        count = m->pool_count;
-        sum = 0;
-        for (i = 0; i < count; i++) {
-            sum = (uint8_t)(sum + weights[i]);
-        }
-        pick = 0;
-        if (sum > 1) {
-            mask = 1;
-            while (mask < (uint8_t)(sum - 1)) {
-                mask = (uint8_t)((mask << 1) | 1);
-            }
-            do {
-                pick = (uint8_t)((uint8_t)rng_next() & mask);
-            } while (pick >= sum);
-        }
-        ev = 0;
-        cum = 0;
-        for (i = 0; i < count; i++) {
-            cum = (uint8_t)(cum + weights[i]);
-            if (pick < cum) {
-                ev = events[i];
-                break;
-            }
+        uint8_t r;
+        /* Roll BEFORE staging (AGENTS.md 52.31): rng_next() is itself
+         * a staged banked call and would clobber a staged target. */
+        r = (uint8_t)rng_next();
+        g_bk_call_bank = 14;
+        g_bk_call_target = (uint16_t)&travel_pool_pick_banked;
+        g_bk_byte_a = g_travel_method;
+        g_bk_byte_b = r;
+        banked_call_run();
+        ev = g_bk_byte_a;
+        if (ev == TRAVEL_EVENT_NONE) {
+            g->render_cache.valid = false;
+            return;
         }
     }
     g_travel_event = ev;
@@ -771,9 +754,8 @@ static void travel_advance(Game *g)
         if (prov <= 0 && hi < TRAVEL_STARVE_AMBUSH_CHANCE) {
             g_bk_call_bank = 14;
             g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
-            g_bk_byte_a = g_travel_route;
-            g_bk_byte_b = g_travel_method;
-            g_bk_byte_c = (uint8_t)roll;
+            g_bk_byte_a = g_travel_method;
+            g_bk_byte_b = (uint8_t)roll;
             banked_call_run();
             if (g_bk_byte_a != TRAVEL_EVENT_NONE) {
                 travel_stage_pick(g, g_bk_byte_a);

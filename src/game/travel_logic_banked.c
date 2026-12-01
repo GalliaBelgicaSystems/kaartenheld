@@ -154,22 +154,94 @@ static void tb_starve(uint8_t at_zero)
     }
 }
 
-/* Roll the ambient weather for a new day (travel stream).  No-op
- * while a condition is still in force or the road runs no climate. */
+/* Stay chance (fifths) for weather w held `held` consecutive days:
+ * stay minus decay per held day, floored at zero.  Sunny spells run
+ * stay 4 decay 0 (4/5 every day); rain runs stay 4 decay 1
+ * (4/5 then 3/5 then 2/5 then 1/5, then it must change). */
+static uint8_t tb_stay_chance(uint8_t w, uint8_t held)
+{
+    uint8_t c;
+    uint8_t drop;
+    uint8_t i;
+    if (w >= TRAVEL_WEATHER_COUNT) return 0;
+    c = s_route.weather_stay[w];
+    drop = s_route.weather_decay[w];
+    for (i = 0; i < held; i++) {
+        if (c <= drop) return 0;
+        c = (uint8_t)(c - drop);
+    }
+    return c;
+}
+
+/* Weighted index pick over uint8_t weights, skipping `except`
+ * (the incumbent weather when re-rolling after a change).
+ * Returns 0xFF when every other weight is zero. */
+static uint8_t tb_pick_weighted_except(const uint8_t *weights, uint8_t count,
+                                       uint8_t except)
+{
+    uint8_t i;
+    uint8_t sum;
+    uint8_t r;
+    uint8_t cum;
+    sum = 0;
+    for (i = 0; i < count; i++) {
+        if (i == except) continue;
+        sum = (uint8_t)(sum + weights[i]);
+    }
+    if (sum == 0) return 0xFF;
+    r = tb_roll(0, (uint8_t)(sum - 1));
+    cum = 0;
+    for (i = 0; i < count; i++) {
+        if (i == except) continue;
+        cum = (uint8_t)(cum + weights[i]);
+        if (r < cum) return i;
+    }
+    return 0;
+}
+
+/* Roll the ambient weather for a new day (travel stream).  The first
+ * roll of a trip is an open weighted pick; afterwards each day rolls
+ * stay-vs-change on fifths (tb_stay_chance).  A change re-rolls the
+ * weights minus the incumbent and trips the single-shift latch
+ * (weather_max_shifts, default 1): a trip holds at most two
+ * conditions, e.g. rainy then sunny, never sunny rainy sunny again.
+ * No-op on climateless roads (all weights zero). */
 static void tb_weather_roll(void)
 {
     uint8_t w;
-    if (g_travel_weather != TRAVEL_WEATHER_NONE &&
-        g_travel_weather_left > 0) return;
-    w = tb_pick_weighted(s_route.weather_weight, TRAVEL_WEATHER_COUNT);
+    uint8_t chance;
+    if (g_travel_weather == TRAVEL_WEATHER_NONE ||
+        g_travel_weather >= TRAVEL_WEATHER_COUNT) {
+        w = tb_pick_weighted(s_route.weather_weight, TRAVEL_WEATHER_COUNT);
+        if (w == 0xFF) {
+            g_travel_weather = TRAVEL_WEATHER_NONE;
+            g_travel_weather_held = 0;
+            g_travel_weather_shifts = 0;
+            return;
+        }
+        g_travel_weather = w;
+        g_travel_weather_held = 0;
+        g_travel_weather_shifts = 0;
+        return;
+    }
+    chance = tb_stay_chance(g_travel_weather, g_travel_weather_held);
+    if (tb_roll(1, 5) <= chance) {
+        if (g_travel_weather_held < 255) g_travel_weather_held++;
+        return;
+    }
+    if (g_travel_weather_shifts >= s_route.weather_max_shifts) {
+        if (g_travel_weather_held < 255) g_travel_weather_held++;
+        return;
+    }
+    w = tb_pick_weighted_except(s_route.weather_weight, TRAVEL_WEATHER_COUNT,
+                                g_travel_weather);
     if (w == 0xFF) {
-        g_travel_weather = TRAVEL_WEATHER_NONE;
-        g_travel_weather_left = 0;
+        if (g_travel_weather_held < 255) g_travel_weather_held++;
         return;
     }
     g_travel_weather = w;
-    g_travel_weather_left = tb_roll(s_route.weather_days_min[w],
-                                    s_route.weather_days_max[w]);
+    g_travel_weather_held = 0;
+    g_travel_weather_shifts++;
 }
 
 /* Burn Convergence days, route rations, starvation tallies, and flip
@@ -208,9 +280,6 @@ static void tb_burn_days(uint8_t n, uint8_t step_mode)
         }
         tb_starve((uint8_t)(tb_get(VARIABLE_ID_PROVISIONS) == 0 &&
                                rate > 0));
-        if (w != TRAVEL_WEATHER_NONE && g_travel_weather_left > 0) {
-            g_travel_weather_left--;
-        }
     }
     day = tb_get(VARIABLE_ID_DAY);
     if (day == 0 && tb_get(VARIABLE_ID_LORD_POWER) == 0) {
@@ -531,7 +600,8 @@ void travel_clear_state_banked(void)
     g_travel_noprov = 0;
     g_travel_failed = 0;
     g_travel_weather = TRAVEL_WEATHER_NONE;
-    g_travel_weather_left = 0;
+    g_travel_weather_held = 0;
+    g_travel_weather_shifts = 0;
     g_travel_mcount = 0;
     g_travel_mdone = 0;
     g_travel_mpending = TRAVEL_EVENT_NONE;

@@ -1,0 +1,27 @@
+{
+  "id": "muddy_trail",
+  "kind": "choice",
+  "text": "MUD SLOWS MARCH.",
+  "weather": ["rain", "storm"],
+  "opt1": "PUSH ON",
+  "opt1_effects": {
+    "text": "SLOG THROUGH.",
+    "risk": 50,
+    "delay": 1,
+    "fail": {
+      "text": "STUCK DEEP.",
+      "delay": 2
+    }
+  },
+  "opt2": "WAIT",
+  "opt2_effects": {
+    "text": "WAIT IT OUT.",
+    "risk": 50,
+    "days": 1,
+    "fail": {
+      "text": "RAIN WORSENS.",
+      "days": 1,
+      "hurt": 2
+    }
+  }
+}

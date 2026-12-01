@@ -8,8 +8,12 @@
     "risk": 50,
     "hurt": 4,
     "wx": {
-      "rain": {"hurt": 2},
-      "storm": {"hurt": 3}
+      "rain": {
+        "hurt": 2
+      },
+      "storm": {
+        "hurt": 3
+      }
     },
     "fail": {
       "text": "FALLING ROCKS.",
@@ -25,5 +29,9 @@
       "text": "LONG WAY.",
       "delay": 3
     }
-  }
+  },
+  "weather": [
+    "rain",
+    "storm"
+  ]
 }

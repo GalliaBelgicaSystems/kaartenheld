@@ -19,5 +19,9 @@
     "fail": {
       "text": "YOU WALK ON."
     }
-  }
+  },
+  "weather": [
+    "clear",
+    "heat"
+  ]
 }

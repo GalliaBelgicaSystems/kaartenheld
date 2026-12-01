@@ -19,12 +19,20 @@
     "risk": 50,
     "hurt": 5,
     "wx": {
-      "storm": {"hurt": 3},
-      "rain": {"hurt": 1}
+      "storm": {
+        "hurt": 3
+      },
+      "rain": {
+        "hurt": 1
+      }
     },
     "fail": {
       "text": "CAUGHT IN THE GALE.",
       "hurt": 8
     }
-  }
+  },
+  "weather": [
+    "rain",
+    "storm"
+  ]
 }
