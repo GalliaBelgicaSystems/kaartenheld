@@ -919,8 +919,9 @@ void travel_paint_banked(void)
         tp_idle_buttons();
         tp_cost_rate();
     } else if (view == TRAVEL_VIEW_MARCHING) {
-        tp_text(0, 9, g_travel_slow ? "  SLOWED BY BITES..."
-                                    : "  ON THE ROAD...", 20);
+        if (g_travel_slow) {
+            tp_text(0, 9, "  SLOWED BY BITES...", 20);
+        }
         tp_cost_rate();
     } else if (view == TRAVEL_VIEW_SUPPLY) {
         tp_supply(0, 9, "PROV");
