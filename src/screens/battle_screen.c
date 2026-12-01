@@ -96,7 +96,9 @@ void battle_screen_update(Game *g)
                  * (full health, all cards, escape the camp).  Defeat
                  * inside the camp itself re-captures: cleared guards
                  * stay cleared, so escape stays possible and the camp
-                 * can never become a game-over trap. */
+                 * can never become a game-over trap.  world_on_battle_end
+                 * with false only clears the encounter index (no defeat
+                 * marking), so running it before travel_capture is safe. */
                 if (game_travel_active() ||
                     vg->world.map_id == MAP_ACT2_KOBOLD_CAMP) {
                     travel_capture(g);

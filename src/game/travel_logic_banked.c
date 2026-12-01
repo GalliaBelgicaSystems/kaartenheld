@@ -89,7 +89,9 @@ static void tb_rng_step(void)
     g_travel_rng ^= (uint16_t)(g_travel_rng << 8);
 }
 
-/* Uniform range roll without % or /: masked rejection-sample under span. */
+/* Uniform range roll without % or /: masked rejection-sample under span.
+ * span == 0 means a full 256-value range (lo == 0, hi == 255): any byte
+ * goes, so step once and return the low byte. */
 static uint8_t tb_roll(uint8_t lo, uint8_t hi)
 {
     uint8_t span;
@@ -97,7 +99,11 @@ static uint8_t tb_roll(uint8_t lo, uint8_t hi)
     uint8_t r;
     if (hi <= lo) return lo;
     span = (uint8_t)(hi - lo + 1);
-    if (span == 0) return lo;
+    if (span == 0) {
+        tb_rng_step();
+        r = (uint8_t)g_travel_rng;
+        return (uint8_t)(lo + r);
+    }
     mask = 1;
     while (mask < (uint8_t)(span - 1)) {
         mask = (uint8_t)((mask << 1) | 1);
@@ -241,7 +247,7 @@ static void tb_weather_roll(void)
     }
     g_travel_weather = w;
     g_travel_weather_held = 0;
-    g_travel_weather_shifts++;
+    if (g_travel_weather_shifts < 255) g_travel_weather_shifts++;
 }
 
 /* Burn Convergence days, route rations, starvation tallies, and flip

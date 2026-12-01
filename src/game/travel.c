@@ -355,14 +355,20 @@ static void travel_return_origin(Game *g)
 void travel_capture(Game *g)
 {
     const SceneDefinition *def;
+    uint8_t spawn_x;
+    uint8_t spawn_y;
     if (!g) return;
     travel_set_hp(g, g->state.party.members[0].max_hp);
     travel_abandon(g);
     /* scene_spawn stages the camp's compiled spawn into g_bk_byte_b/c
      * (x/y), which scene_load consumes on the next line -- no
-     * hardcoded coordinates (the level owns its spawn). */
+     * hardcoded coordinates (the level owns its spawn).  Copy out
+     * first (AGENTS.md 52.31): scene_load stages its own dispatch,
+     * so the staging globals are not safe to read as its call args. */
     scene_spawn(MAP_ACT2_KOBOLD_CAMP);
-    scene_load(g, SCENE_ACT2_KOBOLD_CAMP, g_bk_byte_b, g_bk_byte_c);
+    spawn_x = g_bk_byte_b;
+    spawn_y = g_bk_byte_c;
+    scene_load(g, SCENE_ACT2_KOBOLD_CAMP, spawn_x, spawn_y);
     screen_change(g, SCREEN_OVERWORLD);
     def = scene_definition_for_map(g->world.map_id);
     audio_play_music(def ? def->music : MUSIC_DESOLATE);
@@ -396,7 +402,7 @@ static uint8_t travel_card_value(CardId id)
     return (uint8_t)(10 - power);
 }
 
-/* True when id was already robbed this faint (no double losses). */
+/* True when id was already robbed this faint (one copy per id). */
 static bool travel_card_taken(const CardId *taken, uint8_t n, CardId id)
 {
     uint8_t i;
@@ -406,9 +412,11 @@ static bool travel_card_taken(const CardId *taken, uint8_t n, CardId id)
     return false;
 }
 
-/* Rob a few cards: up to TRAVEL_FAINT_ROB_COUNT distinct deck copies,
- * value-weighted (weak cards go first), each leaving the deck and the
- * collection (never below DECK_MIN_CARDS). */
+/* Rob a few cards: up to TRAVEL_FAINT_ROB_COUNT distinct identities
+ * (one copy each), value-weighted (weak cards go first), each leaving
+ * the deck and the collection (never below DECK_MIN_CARDS).  Distinct
+ * ids, not distinct copies: a second copy of an already-robbed id is
+ * never taken twice in one faint. */
 static void travel_rob_cards(Game *g)
 {
     CardId taken[TRAVEL_FAINT_ROB_COUNT];
@@ -861,8 +869,11 @@ static void travel_update_event(Game *g)
         }
         return;
     }
-    if (input_pressed(INPUT_UP) || input_pressed(INPUT_DOWN) ||
-        input_pressed(INPUT_LEFT) || input_pressed(INPUT_RIGHT)) {
+    if (input_pressed(INPUT_UP) || input_pressed(INPUT_LEFT)) {
+        travel_cycle_choice(g, 1, 0);
+        return;
+    }
+    if (input_pressed(INPUT_DOWN) || input_pressed(INPUT_RIGHT)) {
         travel_cycle_choice(g, 1, 1);
         return;
     }
@@ -966,10 +977,10 @@ void travel_on_victory(void)
     }
     travel_marker_done();
     travel_burn(&g_game, s_event.victory_days, 0);
-    audio_play_music(MUSIC_OVERWORLD);
     if (travel_check_faint(&g_game)) {
         return;
     }
+    audio_play_music(MUSIC_OVERWORLD);
     g_travel_failed = 0;
     g_travel_msg = TRAVEL_MSG_WON;
 }

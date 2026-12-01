@@ -87,7 +87,9 @@
  * signpost turns the hero away with a dialogue box). */
 #define TRAVEL_MIN_PROVISIONS 5u
 
-/* Pending faint outcome (g_travel_faint, NONE when no faint waits). */
+/* Pending faint outcome (g_travel_faint, NONE when no faint waits).
+ * BSS boots 0 (SAFE), never NONE: only read when
+ * g_travel_msg == FAINTED, and travel_clear_state resets to NONE. */
 #define TRAVEL_FAINT_NONE 0xFF
 #define TRAVEL_FAINT_SAFE 0
 #define TRAVEL_FAINT_ROBBED 1
