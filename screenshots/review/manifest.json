@@ -32,8 +32,13 @@
     },
     {
       "file": "travel-chrome-idle.png",
-      "description": "Journey camp IDLE: real hero marches row 4 (walk frames 98/99 cycling with trip progress, idle 96 at events); 3-6 random road-marker dots on the row-5 track, last row DAYS shows trip remainder",
-      "taken_from": "81d60baa"
+      "description": "Journey camp IDLE: row-6 SUPPLIES LEFT nn / DAYS LEFT nn icon strip (trip remainder, never the global counter), HUNT/REST/STUDY boxes, row-16 forecast pointer + row-17 5-day weather strip",
+      "taken_from": "5c808d01"
+    },
+    {
+      "file": "travel-chrome-march.png",
+      "description": "Journey marching: row-8 live rate + crate + /DAY cost line, ON THE ROAD text, forecast strip + pointer tracking trip progress",
+      "taken_from": "5c808d01"
     },
     {
       "file": "travel-chrome-method.png",
