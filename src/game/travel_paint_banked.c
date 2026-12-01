@@ -619,8 +619,7 @@ static void tp_status_icons(void)
                   (uint8_t)(warn ? 5 : 0));
 }
 
-/* Step cost (row 8): live per-day rate + crate + /DAY.  Skipped in
- * CHECKPOINT (the HUNT/REST/STUDY boxes own the row there). */
+/* Step cost (row 8): live per-day rate + crate + /DAY. */
 static void tp_cost_rate(void)
 {
     int16_t rate;
@@ -765,21 +764,21 @@ static void tp_supply(uint8_t idx, uint8_t y, const char *label)
 static void tp_idle_buttons(void)
 {
     uint8_t y;
-    for (y = 7; y <= 10; y++) {
+    for (y = 9; y <= 12; y++) {
         tp_blank_span(0, 2, y);
         tp_blank_span(18, 20, y);
     }
-    tp_chrome_box(2, 7, 5, 4, s_hunt_tiles,
+    tp_chrome_box(2, 9, 5, 4, s_hunt_tiles,
                   (uint8_t)(g_travel_choice == TRAVEL_CAMP_HUNT));
-    tp_chrome_box(7, 7, 5, 4, s_rest_tiles,
+    tp_chrome_box(7, 9, 5, 4, s_rest_tiles,
                   (uint8_t)(g_travel_choice == TRAVEL_CAMP_REST));
-    tp_chrome_box(12, 7, 6, 4, s_study_tiles,
+    tp_chrome_box(12, 9, 6, 4, s_study_tiles,
                   (uint8_t)(g_travel_choice == TRAVEL_CAMP_STUDY));
-    for (y = 11; y <= 13; y++) {
+    for (y = 13; y <= 15; y++) {
         tp_blank_span(0, 6, y);
         tp_blank_span(14, 20, y);
     }
-    tp_chrome_box(6, 11, 8, 3, s_continue_tiles, 0);
+    tp_chrome_box(6, 13, 8, 3, s_continue_tiles, 0);
 }
 
 static void tp_message_view(const TravelEvent *e)
@@ -918,6 +917,7 @@ void travel_paint_banked(void)
     tp_progress_hero(view);
     if (view == TRAVEL_VIEW_CHECKPOINT) {
         tp_idle_buttons();
+        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_MARCHING) {
         tp_text(0, 9, g_travel_slow ? "  SLOWED BY BITES..."
                                     : "  ON THE ROAD...", 20);
