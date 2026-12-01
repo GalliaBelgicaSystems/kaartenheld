@@ -76,9 +76,6 @@ void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
 void travel_cycle_choice_banked(void);
 
-/* Bank-14 road-event pool picker (weather-aware, next to its tables). */
-void travel_pool_pick_banked(void);
-
 /* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
 void signpost_nav_reset_banked(void);
 
@@ -664,7 +661,11 @@ static void travel_apply_weather(void)
  * ambush); NONE weighted-samples the route's road-event pool for rare
  * between-checkpoint encounters, skipping weather-gated events the
  * current condition is not on (bank-14 body, next to its tables).
- * No admissible event: the march simply continues. */
+ * No admissible event: the march simply continues.  The open-road
+ * roll below draws the shared RNG stream while the banked body
+ * resamples from the travel RNG stream: a single-admissible pool is
+ * fully deterministic, but which event stages on a live road couples
+ * both streams (seeded tests pin the pool, not the roll). */
 static void travel_stage_pick(Game *g, uint8_t force)
 {
     uint8_t ev;

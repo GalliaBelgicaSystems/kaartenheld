@@ -173,7 +173,9 @@ typedef struct {
      * condition holds tomorrow (0..5: 4 = 4/5 like sunny spells) */
     uint8_t weather_decay[TRAVEL_WEATHER_COUNT];  /* fifths lost per
      * consecutive day held (0..5: rain runs 4/5 3/5 2/5 1/5 with
-     * stay 4 decay 1, then it must change) */
+     * stay 4 decay 1, then it must change -- unless the trip's single
+     * change is already used, in which case the latched condition
+     * holds (weather_max_shifts below always wins over decay) */
     int8_t weather_prov[TRAVEL_WEATHER_COUNT];  /* extra provisions/day */
     int8_t weather_hunt[TRAVEL_WEATHER_COUNT];  /* jackpot-chance delta
      * while this weather holds (-100..+100, added to the base) */

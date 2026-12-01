@@ -3,7 +3,10 @@
 Data for the travel-demo ROM's journey system (`kaartenheld-travel-demo.gb`).
 Compiled by `tools/screen_compiler/journey_compile.py` into
 `src/game/travel_content.c` (ROM bank 14); `make journeys` rebuilds it,
-`make journeys-check` fails loudly if the committed C is stale.
+`make journeys-check` fails loudly if the committed C is stale, and
+`make journeys-selftest` runs the compiler's own negative tests
+(unknown weather keys, stale duration keys, gated events on
+climateless roads, pools with no admissible event or battle).
 Never hand-edit the generated C — edit the JSON here instead.
 
 ## Routes (`routes/*.json`)
@@ -25,7 +28,9 @@ behave differently per act, and different roads draw different events:
 
 - `supply`: `provisions_price` (merchant gold cost PER PROVISION —
   one press buys one provision; each map's merchant stocks its
-  outgoing road's list price) plus
+  outgoing road's list price, with an ANY-map fallback row keeping
+  the old field-road pricing for any merchant map without its
+  own row) plus
   `provisions_per_day` (provisions burned per travel day —
   a desert route just eats more).
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
@@ -63,14 +68,16 @@ behave differently per act, and different roads draw different events:
 Weather is a journey condition, not just another encounter: each
 travel day rolls (or keeps) one condition on the travel stream, the
 route line shows it (`FIELD ROAD STORM`), and it changes what the
-road costs. Rain, fog, and heat all eat extra provisions (+1/day);
-cold snaps and wind spoil extra; storms and snow
-tax most. Five crossings keep a weather eye open (see `wx` below),
+road costs. Clear skies are free; rain, storm, heat, cold, wind,
+and fog all eat an extra provision a day, and snow taxes most (+2).
+Five crossings keep a weather eye open (see `wx` below),
 so rain on the river or fog on the shortcut genuinely hurts.
-Weather-gated events (see `weather` below) only stage under their
+Weather-gated events (see `only_in` below) only stage under their
 listed conditions, so every weather gets encounters that make sense
 for it: a fog bank in the fog, a muddy slog in the rain, a shimmering
-mirage in the heat.
+mirage in the heat. Once a trip's single change is used, the second
+condition holds for the rest of the march (even a decayed storm
+cannot change again) — at most two weathers per trip, never three.
 
 ## Events (`events/*.json`)
 
@@ -97,7 +104,7 @@ fails, so every choice can go either way.
 `acts` lists the acts an event may appear on (default: all); the
 compiler fails loudly if a route pools an event that does not admit
 the road's act, or stages a battle that does not admit it either.
-`weather` lists the weathers an event may stage in (default: any);
+`only_in` lists the weathers an event may stage in (default: any);
 gated events are filtered out of the pool while another condition
 holds, and the compiler fails loudly if a road's pool ends up with
 no admissible event for one of its allowed weathers. Gate sparingly

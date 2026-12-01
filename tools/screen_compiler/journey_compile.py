@@ -45,7 +45,7 @@ Event schemas (kind):
             active (e.g. rain makes a ford hurt more, fog eats a
             shortcut's save); battle options only support hurt.
             Optional acts (default: every act 1..9).
-            Optional weather list (default: any weather): the event
+            Optional only_in (default: any weather): the event
             only stages while one of the listed weathers holds
             (e.g. a fog event needs fog).  Pools must keep at least
             one admissible event for every weather the road allows,
@@ -74,6 +74,7 @@ LEVELS_DIR = REPO_ROOT / "levels"
 
 OUT_DEFAULT = REPO_ROOT / "src" / "game" / "travel_content.c"
 OUT_IDS_NAME = "travel_routes_generated.h"
+OUT_LAYOUT_NAME = "travel_layout.json"
 
 TRAVEL_POOL_MAX = 64
 TRAVEL_SURPRISE_MAX = 32
@@ -82,6 +83,78 @@ TRAVEL_NAME_LEN = 11
 TRAVEL_OPT_LEN = 8
 TRAVEL_METHODS_MAX = 2
 TRAVEL_BANK = 14
+
+# Canonical struct layout mirror (must match src/game/travel.h byte
+# for byte: SDCC packs these tables with no padding, verified against
+# the linked ROM).  Single source of truth for two artifacts:
+#  - build-time _Static_assert pins emitted into travel_content.c
+#    (a travel.h drift fails the link loudly, never silently), and
+#  - test-time offsets in travel_layout.json, so the verifier never
+#    hardcodes s_route addresses.
+# (struct, field) -> byte offset; SIZEOF -> struct byte size.
+LAYOUT_FIELDS = [
+    ("TravelRoute", "name", 0),
+    ("TravelRoute", "dest_scene", 21),
+    ("TravelRoute", "act", 22),
+    ("TravelRoute", "dest_x", 23),
+    ("TravelRoute", "dest_y", 24),
+    ("TravelRoute", "provisions_price", 25),
+    ("TravelRoute", "provisions_per_day", 26),
+    ("TravelRoute", "hunt_prov_min", 27),
+    ("TravelRoute", "hunt_prov_max", 28),
+    ("TravelRoute", "hunt_jackpot_min", 29),
+    ("TravelRoute", "hunt_jackpot_max", 30),
+    ("TravelRoute", "hunt_jackpot_chance", 31),
+    ("TravelRoute", "starve_prov_hp", 32),
+    ("TravelRoute", "starve_prov_every", 33),
+    ("TravelRoute", "hunt_delay_min", 34),
+    ("TravelRoute", "hunt_delay_max", 35),
+    ("TravelRoute", "rest_heal", 36),
+    ("TravelRoute", "rest_delay", 37),
+    ("TravelRoute", "study_save_min", 38),
+    ("TravelRoute", "study_save_max", 39),
+    ("TravelRoute", "study_lost_min", 40),
+    ("TravelRoute", "study_lost_max", 41),
+    ("TravelRoute", "study_prov", 42),
+    ("TravelRoute", "weather_weight", 43),
+    ("TravelRoute", "weather_stay", 51),
+    ("TravelRoute", "weather_decay", 59),
+    ("TravelRoute", "weather_prov", 67),
+    ("TravelRoute", "weather_hunt", 75),
+    ("TravelRoute", "weather_max_shifts", 83),
+    ("TravelRoute", "method_count", 84),
+    ("TravelRoute", "methods", 85),
+    ("TravelMethod", "name", 0),
+    ("TravelMethod", "cost_gold", 12),
+    ("TravelMethod", "steps", 14),
+    ("TravelMethod", "frequency", 15),
+    ("TravelMethod", "pool_count", 16),
+    ("TravelMethod", "pool_event", 17),
+    ("TravelMethod", "pool_weight", 81),
+    ("TravelMethod", "surprise_count", 145),
+    ("TravelMethod", "surprise_event", 146),
+    ("TravelMethod", "surprise_weight", 178),
+    ("TravelEvent", "kind", 0),
+    ("TravelEvent", "battle", 1),
+    ("TravelEvent", "enemy_name", 2),
+    ("TravelEvent", "enemy_hp", 14),
+    ("TravelEvent", "victory_gold", 15),
+    ("TravelEvent", "victory_days", 17),
+    ("TravelEvent", "victory_provisions", 18),
+    ("TravelEvent", "late_hp", 19),
+    ("TravelEvent", "text", 20),
+    ("TravelEvent", "weather_mask", 41),
+    ("TravelEvent", "opt_label", 42),
+    ("TravelEvent", "opt_risk", 60),
+    ("TravelEvent", "opt_ok", 62),
+]
+LAYOUT_SIZES = [
+    ("TravelRoute", 85 + TRAVEL_METHODS_MAX * 210),
+    ("TravelMethod", 210),
+    ("TravelEvent", 122),
+    ("TravelOutcome", 30),
+    ("TravelWxMod", 8),
+]
 
 # Fixed weather vocabulary (ids match travel.h TRAVEL_WEATHER_*).
 WEATHER_NAMES = ["clear", "rain", "storm", "heat",
@@ -143,20 +216,20 @@ def check_text(field, value, owner):
 
 
 def check_weather_list(doc, eid):
-    """Event weather whitelist: which weathers this event may stage in.
-    Absent means every weather (old files stay valid); otherwise a
-    non-empty list of weather names.  Returns an 8-bit admissibility
-    mask (bit w set = stages while weather w holds)."""
-    wx = doc.get("weather", None)
+    """Event weather whitelist (`only_in`): which weathers this event
+    may stage in.  Absent means every weather; otherwise a non-empty
+    list of weather names.  Returns an 8-bit admissibility mask
+    (bit w set = stages while weather w holds)."""
+    wx = doc.get("only_in", None)
     if wx is None:
         return 0xFF
     if not isinstance(wx, list) or not wx:
-        fail("%s: weather must be a non-empty list of weather names"
+        fail("%s: only_in must be a non-empty list of weather names"
              % eid)
     mask = 0
     for w in wx:
         if w not in WEATHER_ID:
-            fail("%s: weather unknown weather '%s'" % (eid, w))
+            fail("%s: only_in unknown weather '%s'" % (eid, w))
         mask |= (1 << WEATHER_ID[w])
     return mask
 
@@ -322,7 +395,7 @@ def load_events(battle_ids):
     return events
 
 
-def load_routes(scenes, event_ids, event_acts, event_masks):
+def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
     routes = []
     seen = set()
     for path in sorted(ROUTES_DIR.glob("*.json")):
@@ -436,12 +509,24 @@ def load_routes(scenes, event_ids, event_acts, event_masks):
                 entry = wx.get(n, {})
                 if not isinstance(entry, dict):
                     fail("%s: weather.%s must be an object" % (rid, n))
+                for key in entry.keys():
+                    if key not in ("weight", "stay", "decay",
+                                   "provisions", "hunt"):
+                        fail("%s: weather.%s unknown key '%s' (expected "
+                             "weight/stay/decay/provisions/hunt)"
+                             % (rid, n, key))
                 wgt = entry.get("weight", 0)
                 if not isinstance(wgt, int) or not (0 <= wgt <= 255):
                     fail("%s: weather.%s.weight must be 0..255"
                          % (rid, n))
                 for key in ("stay", "decay"):
-                    v = entry.get(key, None)
+                    if key not in entry:
+                        if wgt > 0:
+                            fail("%s: weather.%s.%s is required on a "
+                                 "rolled weather (0..5 fifths chance the "
+                                 "weather holds tomorrow)" % (rid, n, key))
+                        continue
+                    v = entry[key]
                     if not isinstance(v, int) or not (0 <= v <= 5):
                         fail("%s: weather.%s.%s must be 0..5 fifths "
                              "(chance out of 5 the weather holds tomorrow)"
@@ -457,8 +542,8 @@ def load_routes(scenes, event_ids, event_acts, event_masks):
                         fail("%s: weather.%s.%s must be -100..100"
                              % (rid, n, key))
                 wxrow[n] = {"weight": wgt,
-                            "stay": entry.get("stay"),
-                            "decay": entry.get("decay"),
+                            "stay": entry.get("stay", 0),
+                            "decay": entry.get("decay", 0),
                             "provisions": entry.get("provisions", 0),
                             "hunt": entry.get("hunt", 0)}
             wsum = sum(wxrow[n]["weight"] for n in WEATHER_NAMES)
@@ -545,25 +630,53 @@ def load_routes(scenes, event_ids, event_acts, event_masks):
             check_pool(pool, "pool")
             check_pool(surprise, "surprise_pool")
             m["surprise_pool"] = surprise
+            allowed = [n for n in WEATHER_NAMES if wxrow[n]["weight"] > 0]
+            if not allowed:
+                # Climateless road: NONE admits only ungated events, so
+                # a gated pool entry could never stage (dead content).
+                for entry in pool + surprise:
+                    if event_masks[entry["event"]] != 0xFF:
+                        fail("%s/%s: event '%s' is weather-gated but the "
+                             "road has no climate (it could never stage)"
+                             % (rid, mid, entry["event"]))
+                continue
             # Every weather the road allows must keep at least one
             # admissible pool event, or the road would march eventless
             # whenever that weather holds (weather-gated events filter
             # the pool at stage time).  Instant methods run no events
-            # at all, so they are exempt.
-            if not pool:
-                continue
-            allowed = [n for n in WEATHER_NAMES if wxrow[n]["weight"] > 0]
-            for n in allowed:
-                bit = 1 << WEATHER_ID[n]
-                ok = False
-                for entry in pool:
-                    if event_masks[entry["event"]] & bit:
-                        ok = True
-                        break
-                if not ok:
-                    fail("%s/%s: no pool event stages in weather '%s' "
-                         "(every pool event is gated to other weathers)"
-                         % (rid, mid, n))
+            # at all, so an empty pool is exempt.
+            if pool:
+                for n in allowed:
+                    bit = 1 << WEATHER_ID[n]
+                    ok = False
+                    for entry in pool:
+                        if event_masks[entry["event"]] & bit:
+                            ok = True
+                            break
+                    if not ok:
+                        fail("%s/%s: no pool event stages in weather '%s' "
+                             "(every pool event is gated to other weathers)"
+                             % (rid, mid, n))
+            # The starving-party ambush picker draws battles from the
+            # surprise pool the same way, so every allowed weather
+            # needs at least one admissible battle there too (an
+            # empty pick falls through to the hunger message, never
+            # a softlock, but a weather with no ambush at all would
+            # be a silent content gap).  An empty surprise pool is an
+            # explicit no-ambush road and is exempt.
+            if surprise:
+                for n in allowed:
+                    bit = 1 << WEATHER_ID[n]
+                    ok = False
+                    for entry in surprise:
+                        if event_kinds[entry["event"]] == "battle" and \
+                                event_masks[entry["event"]] & bit:
+                            ok = True
+                            break
+                    if not ok:
+                        fail("%s/%s: no surprise-pool battle stages in "
+                             "weather '%s' (every battle is gated to other "
+                             "weathers)" % (rid, mid, n))
         routes.append(doc)
     if not routes:
         fail("no routes in journeys/routes/")
@@ -599,8 +712,22 @@ def emit(routes, events, scenes, battle_ids):
     lines.append("")
     lines.append('#include "travel.h"')
     lines.append('#include "banked.h"')
+    lines.append('#include <stddef.h>')
     lines.append("")
     lines.append("#pragma bank %d" % TRAVEL_BANK)
+    lines.append("")
+    lines.append("/* Layout pins: the JSON above mirrors travel.h field order.")
+    lines.append(" * A travel.h drift fails the link loudly here, never")
+    lines.append(" * silently (and travel_layout.json keeps the verifier")
+    lines.append(" * from hardcoding offsets). */")
+    for struct, field, off in LAYOUT_FIELDS:
+        lines.append("typedef char travel_layout_ck_%s_%s"
+                     "[offsetof(%s, %s) == %d ? 1 : -1];"
+                     % (struct, field, struct, field, off))
+    for struct, size in LAYOUT_SIZES:
+        lines.append("typedef char travel_layout_ck_sizeof_%s"
+                     "[sizeof(%s) == %d ? 1 : -1];"
+                     % (struct, struct, size))
     lines.append("")
     lines.append("const TravelRoute g_travel_routes[] = {")
     for doc in routes:
@@ -813,14 +940,31 @@ void travel_wx_apply_banked(void)
  * WRAM staged route copy (s_route, always mapped and always in sync
  * with the running journey), so host-side tests can shrink pools to
  * single events.  Bodies stay tiny on purpose (AGENTS.md 52.19:
- * SDCC miscompiles are layout-sensitive; one loop per helper, no
- * calls inside loops, file-scope statics only): the admissibility
- * rule is inlined at each site (an event stages unless it carries a
- * weather whitelist the current condition is not on; climateless
- * roads admit everything).
+ * SDCC miscompiles are layout-sensitive: one loop per helper, no
+ * calls and no variable shifts inside loops).  Each entry resolves
+ * the live weather to a bit test ONCE (wbit/strict below); every
+ * loop then uses only byte compares and ANDs, which always compile
+ * cleanly.  Climateless roads (NONE) admit only ungated 0xFF events.
  * Pool pick in: g_bk_byte_a = method, g_bk_byte_b = rng.
  * Starve pick in: g_bk_byte_a = method, g_bk_byte_b = rng.
  * Out (both): g_bk_byte_a = event index or TRAVEL_EVENT_NONE. */
+
+/* Resolve the live weather to a loop-safe test: strict (climateless
+ * roads admit only ungated events) or a single bit to AND against
+ * each mask.  Called once per dispatch, never inside a loop. */
+static void travel_wx_mode(uint8_t *wbit, uint8_t *strict)
+{
+    if (g_travel_weather == TRAVEL_WEATHER_NONE) {
+        *wbit = 0;
+        *strict = 1;
+    } else if (g_travel_weather >= TRAVEL_WEATHER_COUNT) {
+        *wbit = 0xFF;
+        *strict = 0;
+    } else {
+        *wbit = (uint8_t)(1 << g_travel_weather);
+        *strict = 0;
+    }
+}
 
 /* Masked rejection resample without % or / (AGENTS.md 52.18). */
 static uint8_t travel_resample(uint8_t pick, uint8_t count)
@@ -847,7 +991,7 @@ static uint8_t travel_resample(uint8_t pick, uint8_t count)
 }
 
 /* Admissible marker-pool weight sum for one method. */
-static uint8_t travel_pool_sum(uint8_t method)
+static uint8_t travel_pool_sum(uint8_t method, uint8_t wbit, uint8_t strict)
 {
     uint8_t i;
     uint8_t ev;
@@ -861,16 +1005,19 @@ static uint8_t travel_pool_sum(uint8_t method)
         ev = m->pool_event[i];
         if (ev >= g_travel_event_count) continue;
         wmask = g_travel_events[ev].weather_mask;
-        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
-            g_travel_weather < TRAVEL_WEATHER_COUNT &&
-            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        if (strict) {
+            if (wmask != 0xFF) continue;
+        } else if ((uint8_t)(wmask & wbit) == 0) {
+            continue;
+        }
         sum = (uint8_t)(sum + m->pool_weight[i]);
     }
     return sum;
 }
 
 /* k-th admissible marker-pool event by weight (r < sum). */
-static void travel_pool_select(uint8_t method, uint8_t r)
+static void travel_pool_select(uint8_t method, uint8_t r,
+                               uint8_t wbit, uint8_t strict)
 {
     uint8_t i;
     uint8_t ev;
@@ -883,9 +1030,11 @@ static void travel_pool_select(uint8_t method, uint8_t r)
         ev = m->pool_event[i];
         if (ev >= g_travel_event_count) continue;
         wmask = g_travel_events[ev].weather_mask;
-        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
-            g_travel_weather < TRAVEL_WEATHER_COUNT &&
-            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        if (strict) {
+            if (wmask != 0xFF) continue;
+        } else if ((uint8_t)(wmask & wbit) == 0) {
+            continue;
+        }
         cum = (uint8_t)(cum + m->pool_weight[i]);
         if (r < cum) {
             g_bk_byte_a = ev;
@@ -898,15 +1047,20 @@ void travel_pool_pick_banked(void)
 {
     uint8_t method;
     uint8_t sum;
+    uint8_t wbit;
+    uint8_t strict;
     method = g_bk_byte_a;
     g_bk_byte_a = TRAVEL_EVENT_NONE;
-    sum = travel_pool_sum(method);
+    travel_wx_mode(&wbit, &strict);
+    sum = travel_pool_sum(method, wbit, strict);
     if (sum == 0) return;
-    travel_pool_select(method, travel_resample(g_bk_byte_b, sum));
+    travel_pool_select(method, travel_resample(g_bk_byte_b, sum),
+                       wbit, strict);
 }
 
 /* Admissible surprise-pool battle count for one method. */
-static uint8_t travel_surprise_count(uint8_t method)
+static uint8_t travel_surprise_count(uint8_t method,
+                                     uint8_t wbit, uint8_t strict)
 {
     uint8_t i;
     uint8_t ev;
@@ -921,16 +1075,19 @@ static uint8_t travel_surprise_count(uint8_t method)
         if (ev >= g_travel_event_count) continue;
         if (g_travel_events[ev].kind != TRAVEL_EVENT_BATTLE) continue;
         wmask = g_travel_events[ev].weather_mask;
-        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
-            g_travel_weather < TRAVEL_WEATHER_COUNT &&
-            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        if (strict) {
+            if (wmask != 0xFF) continue;
+        } else if ((uint8_t)(wmask & wbit) == 0) {
+            continue;
+        }
         count++;
     }
     return count;
 }
 
 /* k-th admissible surprise-pool battle. */
-static void travel_surprise_select(uint8_t method, uint8_t pick)
+static void travel_surprise_select(uint8_t method, uint8_t pick,
+                                   uint8_t wbit, uint8_t strict)
 {
     uint8_t i;
     uint8_t ev;
@@ -942,9 +1099,11 @@ static void travel_surprise_select(uint8_t method, uint8_t pick)
         if (ev >= g_travel_event_count) continue;
         if (g_travel_events[ev].kind != TRAVEL_EVENT_BATTLE) continue;
         wmask = g_travel_events[ev].weather_mask;
-        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
-            g_travel_weather < TRAVEL_WEATHER_COUNT &&
-            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        if (strict) {
+            if (wmask != 0xFF) continue;
+        } else if ((uint8_t)(wmask & wbit) == 0) {
+            continue;
+        }
         if (pick == 0) {
             g_bk_byte_a = ev;
             return;
@@ -957,11 +1116,15 @@ void travel_starve_battle_banked(void)
 {
     uint8_t method;
     uint8_t count;
+    uint8_t wbit;
+    uint8_t strict;
     method = g_bk_byte_a;
     g_bk_byte_a = TRAVEL_EVENT_NONE;
-    count = travel_surprise_count(method);
+    travel_wx_mode(&wbit, &strict);
+    count = travel_surprise_count(method, wbit, strict);
     if (count == 0) return;
-    travel_surprise_select(method, travel_resample(g_bk_byte_b, count));
+    travel_surprise_select(method, travel_resample(g_bk_byte_b, count),
+                           wbit, strict);
 }
 """
 
@@ -1053,6 +1216,24 @@ def emit_route_ids(routes, events):
     return "\n".join(lines)
 
 
+def emit_layout(routes):
+    """Test-readable struct offsets (travel_layout.json): the verifier
+    derives every s_route address from this instead of hardcoding
+    them, so a layout change cannot silently desync the tests (and
+    the _Static_assert pins above fail the link first anyway)."""
+    fields = {}
+    for struct, field, off in LAYOUT_FIELDS:
+        fields.setdefault(struct, {})[field] = off
+    sizes = dict(LAYOUT_SIZES)
+    methods = {}
+    for doc in routes:
+        methods[doc["id"]] = {m["id"]: i for i, m in enumerate(doc["methods"])}
+    return json.dumps({"fields": fields, "sizes": sizes,
+                       "methods": methods,
+                       "route_order": [doc["id"] for doc in routes]},
+                      indent=2) + "\n"
+
+
 def compile_all(out_path):
     battle_ids = load_battle_ids()
     scenes = load_registry()
@@ -1073,7 +1254,8 @@ def compile_all(out_path):
                          % (e["id"], opt, ref))
     routes = load_routes(scenes, {e["id"] for e in events},
                          {e["id"]: e["acts"] for e in events},
-                         {e["id"]: e["weather_mask"] for e in events})
+                         {e["id"]: e["weather_mask"] for e in events},
+                         {e["id"]: e["kind"] for e in events})
     for r in routes:
         for m in r["methods"]:
             for entry in m["pool"]:
@@ -1092,26 +1274,205 @@ def compile_all(out_path):
                                  % (eid, ref, by_id[ref]["acts"], r["act"]))
     text = emit(routes, events, scenes, battle_ids)
     hdr = emit_route_ids(routes, events)
+    layout = emit_layout(routes)
     if out_path is not None:
         out_path.write_text(text, encoding="utf-8")
         (out_path.parent / OUT_IDS_NAME).write_text(hdr, encoding="utf-8")
-    return text, hdr
+        (out_path.parent / OUT_LAYOUT_NAME).write_text(layout, encoding="utf-8")
+    return text, hdr, layout
+
+
+def run_selftest():
+    """Compiler negative tests (no ROM build): each case stages a temp
+    journeys tree and asserts compile_all either succeeds or fails
+    with the expected message.  Run with --self-test."""
+    import tempfile
+    global ROUTES_DIR, EVENTS_DIR, REGISTRY, LEVELS_DIR
+    saved = (ROUTES_DIR, EVENTS_DIR, REGISTRY, LEVELS_DIR)
+
+    CAMP = {
+        "hunt": {"provisions_min": 2, "provisions_max": 8,
+                 "delay_min": 0, "delay_max": 1,
+                 "jackpot_min": 20, "jackpot_max": 30,
+                 "jackpot_chance": 30},
+        "rest": {"heal": 5, "delay": 1},
+        "starve": {"provisions_hp": 5, "provisions_every": 2},
+        "study": {"save_min": 0, "save_max": 2,
+                  "lost_min": 0, "lost_max": 2, "provisions": 6},
+    }
+
+    def choice(eid, extra=None):
+        opt = {"text": "DID IT.", "risk": 50,
+               "fail": {"text": "NO DEAL."}}
+        doc = {"id": eid, "kind": "choice", "text": "PROMPT HERE.",
+               "opt1": "GO", "opt1_effects": dict(opt),
+               "opt2": "STAY", "opt2_effects": dict(opt)}
+        if extra:
+            doc.update(extra)
+        return doc
+
+    def battle(eid, extra=None):
+        doc = {"id": eid, "kind": "battle", "text": "AMBUSH HERE.",
+               "battle": "BATTLE_SLIME", "enemy_name": "SLIME",
+               "enemy_hp": 5, "victory_gold": 8, "victory_days": 1,
+               "victory_provisions": 3, "late_enemy_hp": 9}
+        if extra:
+            doc.update(extra)
+        return doc
+
+    def route(rid, pool, surprise, weather, max_shifts=1):
+        return {"id": rid, "name": "TEST ROAD",
+                "start": "SC1", "destination": "SC2",
+                "origin_biome": "forest", "destination_biome": "village",
+                "dest_x": 0, "dest_y": 0,
+                "supply": {"provisions_price": 2, "provisions_per_day": 2},
+                "camp": CAMP, "weather": weather,
+                "weather_max_shifts": max_shifts,
+                "methods": [{"id": "foot", "name": "WALK",
+                             "cost_gold": 0, "steps": 4,
+                             "frequency": 8, "pool": pool,
+                             "surprise_pool": surprise,
+                             "surprise_frequency": 8 if surprise else 0}],
+                "act": 2}
+
+    CLEAR = {"weight": 100, "stay": 4, "decay": 0,
+             "provisions": 0, "hunt": 0}
+
+    results = []
+
+    def attempt(label, route_docs, event_docs, expect=None):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "levels").mkdir()
+            (tmp / "routes").mkdir()
+            (tmp / "events").mkdir()
+            (tmp / "registry.json").write_text(
+                json.dumps({"scenes": {"SC1": 0, "SC2": 1}}),
+                encoding="utf-8")
+            for sid in ("SC1", "SC2"):
+                (tmp / "levels" / ("%s.json" % sid.lower())).write_text(
+                    json.dumps({"id": sid,
+                                "map": {"width": 20, "height": 18}}),
+                    encoding="utf-8")
+            for rid, doc in route_docs.items():
+                (tmp / "routes" / (rid + ".json")).write_text(
+                    json.dumps(doc), encoding="utf-8")
+            for eid, doc in event_docs.items():
+                (tmp / "events" / (eid + ".json")).write_text(
+                    json.dumps(doc), encoding="utf-8")
+            globals()["ROUTES_DIR"] = tmp / "routes"
+            globals()["EVENTS_DIR"] = tmp / "events"
+            globals()["REGISTRY"] = tmp / "registry.json"
+            globals()["LEVELS_DIR"] = tmp / "levels"
+            try:
+                _, _, layout = compile_all(None)
+            except ValueError as ex:
+                if expect is None:
+                    raise AssertionError(
+                        "%s: unexpected failure: %s" % (label, ex))
+                if expect not in str(ex):
+                    raise AssertionError(
+                        "%s: wrong failure: %r (want %r)"
+                        % (label, str(ex), expect))
+                results.append("%s: rejected (%s)" % (label, expect))
+            else:
+                if expect is not None:
+                    raise AssertionError(
+                        "%s: expected failure %r, compiled clean"
+                        % (label, expect))
+                results.append("%s: ok" % label)
+                return layout
+            finally:
+                (globals()["ROUTES_DIR"],
+                 globals()["EVENTS_DIR"],
+                 globals()["REGISTRY"],
+                 globals()["LEVELS_DIR"]) = saved
+        return None
+
+    fog_only = {"only_in": ["fog"]}
+    rain_battle = battle("bt_rain", {"only_in": ["rain"]})
+    # 1. Positive control: universal pool + battle surprise compile,
+    # and the layout sidecar carries the pinned offsets.
+    layout = attempt(
+        "positive",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")})
+    assert '"weather_stay": 51' in layout, layout
+    assert '"foot": 0' in layout, layout
+    # 2. Stale duration keys are rejected, not silently ignored.
+    attempt(
+        "stale-days_min",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                       [{"event": "bt_ok", "weight": 3}],
+                       {"clear": dict(CLEAR, days_min=1)})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="unknown key")
+    # 3. Gated pool entry on a climateless road is dead content.
+    attempt(
+        "climateless-gated-pool",
+        {"r_ok": route("r_ok", [{"event": "ev_fog", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}], {})},
+        {"ev_fog": choice("ev_fog", fog_only),
+         "bt_ok": battle("bt_ok")},
+        expect="no climate")
+    # 4. Allowed weather with no admissible pool event.
+    attempt(
+        "rain-without-admissible-pool",
+        {"r_ok": route("r_ok", [{"event": "ev_fog", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"rain": {"weight": 100, "stay": 4,
+                                          "decay": 1, "provisions": 1,
+                                          "hunt": -10}})},
+        {"ev_fog": choice("ev_fog", fog_only),
+         "bt_ok": battle("bt_ok")},
+        expect="no pool event stages in weather 'rain'")
+    # 5. Surprise pool with no admissible battle.
+    attempt(
+        "surprise-without-admissible-battle",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                               [{"event": "ev_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)})},
+        {"ev_ok": choice("ev_ok")},
+        expect="no surprise-pool battle stages in weather 'clear'")
+    # 6. Gated surprise battle on a climateless road.
+    attempt(
+        "climateless-gated-surprise",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                               [{"event": "bt_rain", "weight": 3}], {})},
+        {"ev_ok": choice("ev_ok"), "bt_rain": rain_battle},
+        expect="no climate")
+    print("journeys self-test: %d cases green" % len(results))
+    for line in results:
+        print("  %s" % line)
+    return 0
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--all", action="store_true", required=True)
+    ap.add_argument("--all", action="store_true", required=False)
     ap.add_argument("-o", dest="out", default=None)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--self-test", action="store_true",
+                    help="run the compiler's own negative tests and exit")
     args = ap.parse_args()
     try:
+        if args.self_test:
+            return run_selftest()
+        if not args.all:
+            print("journey_compile: need --all (or --self-test)",
+                  file=sys.stderr)
+            return 2
         out = Path(args.out) if args.out else OUT_DEFAULT
         if args.check:
-            fresh, fresh_hdr = compile_all(None)
+            fresh, fresh_hdr, fresh_layout = compile_all(None)
             want = out.read_text(encoding="utf-8")
             hdr_path = out.parent / OUT_IDS_NAME
             want_hdr = hdr_path.read_text(encoding="utf-8") if hdr_path.exists() else ""
-            if fresh != want or fresh_hdr != want_hdr:
+            layout_path = out.parent / OUT_LAYOUT_NAME
+            want_layout = layout_path.read_text(encoding="utf-8") if layout_path.exists() else ""
+            if fresh != want or fresh_hdr != want_hdr or fresh_layout != want_layout:
                 print("journeys-check: committed travel content is stale "
                       "(re-run journey_compile.py --all)", file=sys.stderr)
                 return 1

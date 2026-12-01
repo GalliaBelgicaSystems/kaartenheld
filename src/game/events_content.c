@@ -75,6 +75,17 @@ const EventDefinition g_events[] = {
         1,
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_DESOLATE_TO_FIELD, 0, 0 }}
     },
+    {
+        /* Legacy fallback: any other merchant map (today only the
+         * unwired act-1 village) keeps the old field-road pricing
+         * instead of silently losing its shop.  Specific rows above
+         * win by first-match order. */
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, EVENT_MAP_ANY,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 0, 0 }}
+    },
     /* Signpost journeys (travel demo): NO event rows.  Interacting
      * with a signpost falls through to its actor dialogue
      * (field/village/desolate_signpost, choice kind SIGNPOST): the

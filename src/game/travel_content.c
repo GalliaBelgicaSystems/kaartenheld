@@ -6,8 +6,73 @@
 
 #include "travel.h"
 #include "banked.h"
+#include <stddef.h>
 
 #pragma bank 14
+
+/* Layout pins: the JSON above mirrors travel.h field order.
+ * A travel.h drift fails the link loudly here, never
+ * silently (and travel_layout.json keeps the verifier
+ * from hardcoding offsets). */
+typedef char travel_layout_ck_TravelRoute_name[offsetof(TravelRoute, name) == 0 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_dest_scene[offsetof(TravelRoute, dest_scene) == 21 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_act[offsetof(TravelRoute, act) == 22 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_dest_x[offsetof(TravelRoute, dest_x) == 23 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_dest_y[offsetof(TravelRoute, dest_y) == 24 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_provisions_price[offsetof(TravelRoute, provisions_price) == 25 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_provisions_per_day[offsetof(TravelRoute, provisions_per_day) == 26 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_prov_min[offsetof(TravelRoute, hunt_prov_min) == 27 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_prov_max[offsetof(TravelRoute, hunt_prov_max) == 28 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_jackpot_min[offsetof(TravelRoute, hunt_jackpot_min) == 29 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_jackpot_max[offsetof(TravelRoute, hunt_jackpot_max) == 30 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_jackpot_chance[offsetof(TravelRoute, hunt_jackpot_chance) == 31 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_starve_prov_hp[offsetof(TravelRoute, starve_prov_hp) == 32 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_starve_prov_every[offsetof(TravelRoute, starve_prov_every) == 33 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_delay_min[offsetof(TravelRoute, hunt_delay_min) == 34 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_delay_max[offsetof(TravelRoute, hunt_delay_max) == 35 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_rest_heal[offsetof(TravelRoute, rest_heal) == 36 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_rest_delay[offsetof(TravelRoute, rest_delay) == 37 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_study_save_min[offsetof(TravelRoute, study_save_min) == 38 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_study_save_max[offsetof(TravelRoute, study_save_max) == 39 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_study_lost_min[offsetof(TravelRoute, study_lost_min) == 40 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_study_lost_max[offsetof(TravelRoute, study_lost_max) == 41 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_study_prov[offsetof(TravelRoute, study_prov) == 42 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_weight[offsetof(TravelRoute, weather_weight) == 43 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_stay[offsetof(TravelRoute, weather_stay) == 51 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_decay[offsetof(TravelRoute, weather_decay) == 59 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_prov[offsetof(TravelRoute, weather_prov) == 67 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_hunt[offsetof(TravelRoute, weather_hunt) == 75 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_max_shifts[offsetof(TravelRoute, weather_max_shifts) == 83 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_method_count[offsetof(TravelRoute, method_count) == 84 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_methods[offsetof(TravelRoute, methods) == 85 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_name[offsetof(TravelMethod, name) == 0 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_cost_gold[offsetof(TravelMethod, cost_gold) == 12 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_steps[offsetof(TravelMethod, steps) == 14 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_frequency[offsetof(TravelMethod, frequency) == 15 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_pool_count[offsetof(TravelMethod, pool_count) == 16 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_pool_event[offsetof(TravelMethod, pool_event) == 17 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_pool_weight[offsetof(TravelMethod, pool_weight) == 81 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_surprise_count[offsetof(TravelMethod, surprise_count) == 145 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_surprise_event[offsetof(TravelMethod, surprise_event) == 146 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_surprise_weight[offsetof(TravelMethod, surprise_weight) == 178 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_kind[offsetof(TravelEvent, kind) == 0 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_battle[offsetof(TravelEvent, battle) == 1 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_enemy_name[offsetof(TravelEvent, enemy_name) == 2 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_enemy_hp[offsetof(TravelEvent, enemy_hp) == 14 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_victory_gold[offsetof(TravelEvent, victory_gold) == 15 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_victory_days[offsetof(TravelEvent, victory_days) == 17 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_victory_provisions[offsetof(TravelEvent, victory_provisions) == 18 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_late_hp[offsetof(TravelEvent, late_hp) == 19 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_text[offsetof(TravelEvent, text) == 20 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_weather_mask[offsetof(TravelEvent, weather_mask) == 41 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_opt_label[offsetof(TravelEvent, opt_label) == 42 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_opt_risk[offsetof(TravelEvent, opt_risk) == 60 ? 1 : -1];
+typedef char travel_layout_ck_TravelEvent_opt_ok[offsetof(TravelEvent, opt_ok) == 62 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 505 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelMethod[sizeof(TravelMethod) == 210 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelEvent[sizeof(TravelEvent) == 122 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelOutcome[sizeof(TravelOutcome) == 30 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelWxMod[sizeof(TravelWxMod) == 8 ? 1 : -1];
 
 const TravelRoute g_travel_routes[] = {
     { /* desolate_to_field */
@@ -17,11 +82,11 @@ const TravelRoute g_travel_routes[] = {
         5, 7, /* dest_x, dest_y */
         1, /* provisions_price */
         2, /* provisions_per_day */
-        2, /* hunt_prov_min */
-        8, /* hunt_prov_max */
+        3, /* hunt_prov_min */
+        10, /* hunt_prov_max */
         20, /* hunt_jackpot_min */
         30, /* hunt_jackpot_max */
-        20, /* hunt_jackpot_chance */
+        30, /* hunt_jackpot_chance */
         5, /* starve_prov_hp */
         2, /* starve_prov_every */
         0, /* hunt_delay_min */
@@ -3336,14 +3401,31 @@ void travel_wx_apply_banked(void)
  * WRAM staged route copy (s_route, always mapped and always in sync
  * with the running journey), so host-side tests can shrink pools to
  * single events.  Bodies stay tiny on purpose (AGENTS.md 52.19:
- * SDCC miscompiles are layout-sensitive; one loop per helper, no
- * calls inside loops, file-scope statics only): the admissibility
- * rule is inlined at each site (an event stages unless it carries a
- * weather whitelist the current condition is not on; climateless
- * roads admit everything).
+ * SDCC miscompiles are layout-sensitive: one loop per helper, no
+ * calls and no variable shifts inside loops).  Each entry resolves
+ * the live weather to a bit test ONCE (wbit/strict below); every
+ * loop then uses only byte compares and ANDs, which always compile
+ * cleanly.  Climateless roads (NONE) admit only ungated 0xFF events.
  * Pool pick in: g_bk_byte_a = method, g_bk_byte_b = rng.
  * Starve pick in: g_bk_byte_a = method, g_bk_byte_b = rng.
  * Out (both): g_bk_byte_a = event index or TRAVEL_EVENT_NONE. */
+
+/* Resolve the live weather to a loop-safe test: strict (climateless
+ * roads admit only ungated events) or a single bit to AND against
+ * each mask.  Called once per dispatch, never inside a loop. */
+static void travel_wx_mode(uint8_t *wbit, uint8_t *strict)
+{
+    if (g_travel_weather == TRAVEL_WEATHER_NONE) {
+        *wbit = 0;
+        *strict = 1;
+    } else if (g_travel_weather >= TRAVEL_WEATHER_COUNT) {
+        *wbit = 0xFF;
+        *strict = 0;
+    } else {
+        *wbit = (uint8_t)(1 << g_travel_weather);
+        *strict = 0;
+    }
+}
 
 /* Masked rejection resample without % or / (AGENTS.md 52.18). */
 static uint8_t travel_resample(uint8_t pick, uint8_t count)
@@ -3370,7 +3452,7 @@ static uint8_t travel_resample(uint8_t pick, uint8_t count)
 }
 
 /* Admissible marker-pool weight sum for one method. */
-static uint8_t travel_pool_sum(uint8_t method)
+static uint8_t travel_pool_sum(uint8_t method, uint8_t wbit, uint8_t strict)
 {
     uint8_t i;
     uint8_t ev;
@@ -3384,16 +3466,19 @@ static uint8_t travel_pool_sum(uint8_t method)
         ev = m->pool_event[i];
         if (ev >= g_travel_event_count) continue;
         wmask = g_travel_events[ev].weather_mask;
-        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
-            g_travel_weather < TRAVEL_WEATHER_COUNT &&
-            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        if (strict) {
+            if (wmask != 0xFF) continue;
+        } else if ((uint8_t)(wmask & wbit) == 0) {
+            continue;
+        }
         sum = (uint8_t)(sum + m->pool_weight[i]);
     }
     return sum;
 }
 
 /* k-th admissible marker-pool event by weight (r < sum). */
-static void travel_pool_select(uint8_t method, uint8_t r)
+static void travel_pool_select(uint8_t method, uint8_t r,
+                               uint8_t wbit, uint8_t strict)
 {
     uint8_t i;
     uint8_t ev;
@@ -3406,9 +3491,11 @@ static void travel_pool_select(uint8_t method, uint8_t r)
         ev = m->pool_event[i];
         if (ev >= g_travel_event_count) continue;
         wmask = g_travel_events[ev].weather_mask;
-        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
-            g_travel_weather < TRAVEL_WEATHER_COUNT &&
-            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        if (strict) {
+            if (wmask != 0xFF) continue;
+        } else if ((uint8_t)(wmask & wbit) == 0) {
+            continue;
+        }
         cum = (uint8_t)(cum + m->pool_weight[i]);
         if (r < cum) {
             g_bk_byte_a = ev;
@@ -3421,15 +3508,20 @@ void travel_pool_pick_banked(void)
 {
     uint8_t method;
     uint8_t sum;
+    uint8_t wbit;
+    uint8_t strict;
     method = g_bk_byte_a;
     g_bk_byte_a = TRAVEL_EVENT_NONE;
-    sum = travel_pool_sum(method);
+    travel_wx_mode(&wbit, &strict);
+    sum = travel_pool_sum(method, wbit, strict);
     if (sum == 0) return;
-    travel_pool_select(method, travel_resample(g_bk_byte_b, sum));
+    travel_pool_select(method, travel_resample(g_bk_byte_b, sum),
+                       wbit, strict);
 }
 
 /* Admissible surprise-pool battle count for one method. */
-static uint8_t travel_surprise_count(uint8_t method)
+static uint8_t travel_surprise_count(uint8_t method,
+                                     uint8_t wbit, uint8_t strict)
 {
     uint8_t i;
     uint8_t ev;
@@ -3444,16 +3536,19 @@ static uint8_t travel_surprise_count(uint8_t method)
         if (ev >= g_travel_event_count) continue;
         if (g_travel_events[ev].kind != TRAVEL_EVENT_BATTLE) continue;
         wmask = g_travel_events[ev].weather_mask;
-        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
-            g_travel_weather < TRAVEL_WEATHER_COUNT &&
-            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        if (strict) {
+            if (wmask != 0xFF) continue;
+        } else if ((uint8_t)(wmask & wbit) == 0) {
+            continue;
+        }
         count++;
     }
     return count;
 }
 
 /* k-th admissible surprise-pool battle. */
-static void travel_surprise_select(uint8_t method, uint8_t pick)
+static void travel_surprise_select(uint8_t method, uint8_t pick,
+                                   uint8_t wbit, uint8_t strict)
 {
     uint8_t i;
     uint8_t ev;
@@ -3465,9 +3560,11 @@ static void travel_surprise_select(uint8_t method, uint8_t pick)
         if (ev >= g_travel_event_count) continue;
         if (g_travel_events[ev].kind != TRAVEL_EVENT_BATTLE) continue;
         wmask = g_travel_events[ev].weather_mask;
-        if (g_travel_weather != TRAVEL_WEATHER_NONE &&
-            g_travel_weather < TRAVEL_WEATHER_COUNT &&
-            (((wmask >> g_travel_weather) & 1) == 0)) continue;
+        if (strict) {
+            if (wmask != 0xFF) continue;
+        } else if ((uint8_t)(wmask & wbit) == 0) {
+            continue;
+        }
         if (pick == 0) {
             g_bk_byte_a = ev;
             return;
@@ -3480,9 +3577,13 @@ void travel_starve_battle_banked(void)
 {
     uint8_t method;
     uint8_t count;
+    uint8_t wbit;
+    uint8_t strict;
     method = g_bk_byte_a;
     g_bk_byte_a = TRAVEL_EVENT_NONE;
-    count = travel_surprise_count(method);
+    travel_wx_mode(&wbit, &strict);
+    count = travel_surprise_count(method, wbit, strict);
     if (count == 0) return;
-    travel_surprise_select(method, travel_resample(g_bk_byte_b, count));
+    travel_surprise_select(method, travel_resample(g_bk_byte_b, count),
+                           wbit, strict);
 }

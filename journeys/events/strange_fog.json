@@ -24,7 +24,7 @@
       "delay": 2
     }
   },
-  "weather": [
+  "only_in": [
     "fog"
   ]
 }

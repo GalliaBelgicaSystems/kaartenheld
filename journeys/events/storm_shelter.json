@@ -31,7 +31,7 @@
       "hurt": 8
     }
   },
-  "weather": [
+  "only_in": [
     "rain",
     "storm"
   ]

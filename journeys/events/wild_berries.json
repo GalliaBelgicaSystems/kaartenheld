@@ -20,7 +20,7 @@
       "text": "YOU WALK ON."
     }
   },
-  "weather": [
+  "only_in": [
     "clear",
     "heat"
   ]

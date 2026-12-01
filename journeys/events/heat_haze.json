@@ -2,7 +2,6 @@
   "id": "heat_haze",
   "kind": "choice",
   "text": "HEAT SHIMMERS FAR.",
-  "weather": ["heat"],
   "opt1": "PUSH ON",
   "opt1_effects": {
     "text": "STEADY PACE.",
@@ -24,5 +23,8 @@
       "text": "LONG SHADE.",
       "days": 2
     }
-  }
+  },
+  "only_in": [
+    "heat"
+  ]
 }

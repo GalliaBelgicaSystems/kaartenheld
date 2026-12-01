@@ -30,7 +30,7 @@
       "delay": 3
     }
   },
-  "weather": [
+  "only_in": [
     "rain",
     "storm"
   ]

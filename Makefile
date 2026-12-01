@@ -511,6 +511,9 @@ journeys:
 journeys-check:
 	@python3 tools/screen_compiler/journey_compile.py --all --check
 
+journeys-selftest:
+	@python3 tools/screen_compiler/journey_compile.py --self-test
+
 # Travel strip art: assets/travels/<biome>.json (one layout per biome,
 # see assets/travels/README.md) is the source of truth for the journey
 # backdrop tiles.  The compiler resolves the named tileset tiles per
