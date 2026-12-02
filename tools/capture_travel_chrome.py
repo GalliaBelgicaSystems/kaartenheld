@@ -10,7 +10,9 @@ import sys
 
 sys.path.insert(0, os.path.join("tools"))
 from verify_travel_demo import (D, boot_to_overworld, pick_pages_to,
-                                confirm_dest, SCREEN_DIALOGUE)
+                                confirm_dest, SCREEN_DIALOGUE,
+                                SCREEN_OVERWORLD,
+                                SCREEN_JOURNEY, SCREEN_ITEM)
 
 OUT = os.path.join("screenshots", "review")
 
@@ -41,9 +43,45 @@ def main():
         confirm_dest(d)  # destination confirmed -> method row
         assert d.wait_for(lambda: d.text_has("< WALK"), ticks=300), d.rows()
         shot(d, "travel-chrome-method.png")
-        d.press("a", settle=20)  # WALK (default) -> camp IDLE
-        assert d.wait_for(lambda: d.text_has("SUPPLIES:"), ticks=300), d.rows()
+        d.press("a", settle=0)  # WALK (default) -> journey marching
+        assert d.wait_for(lambda: d.text_has("TRAVELING"), ticks=300), d.rows()
+        d.tick(2)  # open road, before the first auto-step (cost row shows)
+        shot(d, "travel-chrome-march.png")
+        d.tick(150)  # auto-march reaches the first white dot and waits
         shot(d, "travel-chrome-idle.png")
+    finally:
+        d.close()
+    # Second session: supply shop + HERO gear list (fresh hero, no
+    # journey state to disturb the chrome shots above).
+    d = D()
+    try:
+        boot_to_overworld(d)
+        st = d.scene()
+        for b in ("down", "right", "right"):
+            d.press(b, settle=20)
+        d.press("down", settle=12)  # bump the merchant: supply opens
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                          ticks=300), d.screen()
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
+        shot(d, "travel-chrome-supply.png")
+        d.press("down", settle=12)  # BOOTS row
+        d.press("a", settle=20)  # buy boots (100 -> 50G)
+        assert d.wait_for(lambda: d.text_has("BOOTS OWNED"),
+                          ticks=300), d.rows()
+        shot(d, "travel-chrome-supply-bought.png")
+        d.press("b", settle=20)  # leave the shop
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        d.press("start", settle=20)  # quick screen
+        assert d.wait_for(lambda: d.screen() == SCREEN_ITEM,
+                          ticks=300), d.screen()
+        for _ in range(10):
+            if d.text_has("GEAR"):
+                break
+            d.press("right", settle=20)
+        assert d.text_has("GEAR"), d.rows()
+        shot(d, "travel-chrome-hero-gear.png")
+        d.press("b", settle=20)
     finally:
         d.close()
 

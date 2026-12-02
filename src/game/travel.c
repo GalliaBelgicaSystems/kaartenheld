@@ -25,7 +25,18 @@ uint8_t g_travel_total;
 uint8_t g_travel_left;
 uint8_t g_travel_event;
 uint8_t g_travel_choice;
+uint8_t g_travel_qty;        /* supply-shop quantity selector (1..99, BSS zero) */
+uint8_t g_travel_shop_msg;   /* supply-shop message (TRAVEL_SHOP_MSG_*, BSS zero) */
 uint8_t g_travel_msg;
+uint8_t g_travel_wrate;      /* effective provisions/day for the HUD row (BSS zero) */
+
+/* Shared paint scratch (one set for the bank-13 journey paint and the
+ * bank-8 supply paint: the fixed dispatch runs exactly one per frame). */
+char g_tp_line[21];
+uint8_t g_tp_row_used[18];
+uint8_t g_tp_n;
+volatile uint8_t *g_tp_dst;
+char *g_tp_buf;
 uint8_t g_travel_seen;
 uint8_t g_travel_in_ruins;
 uint8_t g_travel_amount;
@@ -36,10 +47,13 @@ uint8_t g_travel_origin_scene;
 uint8_t g_travel_origin_x;
 uint8_t g_travel_origin_y;
 uint16_t g_travel_rng;
+uint16_t g_travel_wxrng;     /* weather RNG stream (banked bodies) */
 uint8_t g_travel_failed;
 uint8_t g_travel_weather;
 uint8_t g_travel_weather_held;
 uint8_t g_travel_weather_shifts;
+uint8_t g_travel_wx_hist[4];
+uint8_t g_travel_wx_future[4];
 uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX];
 uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX];
 uint8_t g_travel_mcount;
@@ -52,10 +66,15 @@ uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
 
 /* Staged table rows: copied from bank 14 on stage, read by logic
  * and render from WRAM (never map a ROM window around a render).
- * Non-static: banked paint/logic bodies read them straight from WRAM. */
+ * Non-static so the banked paint/logic bodies read them straight from WRAM. */
 TravelRoute s_route;
 TravelEvent s_event;
 TravelEventFail s_event_fail;
+/* Active journey strip staging (bank-14 tables -> WRAM at load). */
+uint8_t g_travel_strip_cells[32];
+uint8_t g_travel_strip_pals[32];
+uint8_t g_travel_strip_ramps[24];
+uint8_t g_travel_strip_valid;
 
 static void travel_arrive(Game *g);
 static void travel_return_origin(Game *g);
@@ -75,6 +94,9 @@ void travel_markers_gen_banked(void);
 void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
 void travel_cycle_choice_banked(void);
+/* Supply bodies (bank 8, src/game/travel_supply_banked.c) and the
+ * forecast peek (bank 11) are declared in travel.h; no local
+ * duplicates (one declaration per body). */
 
 /* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
 void signpost_nav_reset_banked(void);
@@ -95,7 +117,11 @@ static const TravelMethod *travel_method_ptr(uint8_t idx)
 
 static void travel_load_route(uint8_t route)
 {
-    /* Constant method indices avoid variable-stride multiplies in fixed bank. */
+    /* Constant method indices avoid variable-stride multiplies in fixed bank.
+     * Strip staging also lives here (not in the bank-14 chrome loader):
+     * bank 14 is table-full, and the fixed bank has room.  Stride and
+     * offsets come from the struct (sizeof/offsetof), never magic
+     * numbers; the walk is pure addition, never * (AGENTS.md 52.18). */
     banked_copy(14, (uint8_t *)&s_route,
                 (const uint8_t *)&g_travel_routes[route],
                 (uint8_t)offsetof(TravelRoute, methods));
@@ -105,6 +131,38 @@ static void travel_load_route(uint8_t route)
     banked_copy(14, (uint8_t *)&s_route.methods[1],
                 (const uint8_t *)&g_travel_routes[route].methods[1],
                 (uint8_t)sizeof(TravelMethod));
+    /* Stage the active route's strip cells/pals/ramps for the bank-13
+     * journey paint (WRAM staging, read straight from WRAM -- never map
+     * a ROM window around a render).  Addition-walked struct stride
+     * (sizeof/offsetof, never magic numbers), no multiplies. */
+    {
+        const uint8_t *src;
+        uint8_t i;
+        uint8_t art_count;
+        banked_copy(14, &art_count, &travel_art_strip_count, 1);
+        if (route >= art_count) {
+            for (i = 0; i < 32; i++) {
+                g_travel_strip_cells[i] = 0;
+                g_travel_strip_pals[i] = 0;
+            }
+            for (i = 0; i < 24; i++) {
+                g_travel_strip_ramps[i] = 0;
+            }
+            g_travel_strip_valid = 0;
+        } else {
+            src = (const uint8_t *)&travel_art_strips[0];
+            for (i = 0; i < route; i++) {
+                src = &src[sizeof(TravelArtStrip)];
+            }
+            banked_copy(14, g_travel_strip_cells,
+                        &src[offsetof(TravelArtStrip, cells)], 32);
+            banked_copy(14, g_travel_strip_pals,
+                        &src[offsetof(TravelArtStrip, pals)], 32);
+            banked_copy(14, g_travel_strip_ramps,
+                        &src[offsetof(TravelArtStrip, ramps)], 24);
+            g_travel_strip_valid = 1;
+        }
+    }
 }
 
 static void travel_load_event(uint8_t event)
@@ -165,6 +223,18 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     }
     g_travel_total = m->steps;
     g_travel_left = m->steps;
+    /* Walking boots: a quarter fewer steps (>>2 floors: 10->8, 8->6,
+     * 16->12; >>2 is a shift, never the forbidden / or %).  Shaved
+     * before marker generation so checkpoint thresholds match the
+     * shorter trip.  Carriages (steps == 0) return above, so boots
+     * only ever shorten walks. */
+    if ((game_variable_get(&g->state, VARIABLE_ID_TRAVEL_GEAR) &
+         (int16_t)TRAVEL_GEAR_BOOTS) != 0) {
+        uint8_t shave;
+        shave = (uint8_t)(m->steps >> 2);
+        g_travel_total = (uint8_t)(g_travel_total - shave);
+        g_travel_left = (uint8_t)(g_travel_left - shave);
+    }
     /* Seed the travel stream from the shared RNG (nonzero prevents fixed point). */
     g_travel_rng = rng_next();
     if (!g_travel_rng) g_travel_rng = 0xACE1;
@@ -246,35 +316,63 @@ static void travel_exit_to_overworld(Game *g)
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Buy one unit of provisions if affordable. */
+/* Single staging helper for the three bank-8 supply bodies (fixed-bank
+ * diet: one wrapper instead of three near-identical ones).  Unused
+ * g_bk_byte_a values are harmless: bodies that don't take an argument
+ * never read it. */
+static void travel_call_supply(Game *g, uint16_t target, uint8_t arg)
+{
+    if (!g) return;
+    g_bk_call_bank = 8;
+    g_bk_call_target = target;
+    g_bk_byte_a = arg;
+    banked_call_run();
+}
+
+/* Buy g_travel_qty provisions at once (bank-8 body, capped at 99).
+ * All-or-nothing: a poorer purse bloups and buys nothing. */
 static void travel_buy_supply(Game *g)
 {
-    int16_t price;
-    int16_t gold;
-    if (!g) return;
-    price = (int16_t)s_route.provisions_price;
-    gold = currency_get(&g->state, CURRENCY_ID_GOLD);
-    if (gold < price) {
-        audio_play_sfx(SFX_BACK);
-        return;
-    }
-    if (price > 0) {
-        currency_add(&g->state, CURRENCY_ID_GOLD, (int16_t)(0 - price));
-    }
-    game_variable_add(&g->state, VARIABLE_ID_PROVISIONS, 1);
-    audio_play_sfx(SFX_CASH);
-    g->render_cache.valid = false;
+    travel_call_supply(g, (uint16_t)&travel_supply_buy_banked, 0);
+}
+
+/* Nudge the supply quantity (bank-8 body, clamps 1..affordable/99). */
+static void travel_adjust_qty(Game *g, uint8_t inc)
+{
+    travel_call_supply(g, (uint16_t)&travel_supply_qty_banked, inc);
+}
+
+/* Buy-once travel gear (bank-8 body, choice in g_bk_byte_a). */
+static void travel_buy_gear(Game *g, uint8_t choice)
+{
+    travel_call_supply(g, (uint16_t)&travel_supply_gear_banked, choice);
 }
 
 static void travel_update_supply(Game *g)
 {
     if (!g) return;
-    if (input_pressed(INPUT_UP) || input_pressed(INPUT_LEFT)) {
-        travel_cycle_choice(g, 1, 0);
+    if (input_pressed(INPUT_UP)) {
+        travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 0);
         return;
     }
-    if (input_pressed(INPUT_DOWN) || input_pressed(INPUT_RIGHT)) {
-        travel_cycle_choice(g, 1, 1);
+    if (input_pressed(INPUT_DOWN)) {
+        travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 1);
+        return;
+    }
+    if (input_pressed(INPUT_LEFT)) {
+        if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
+            travel_adjust_qty(g, 0);
+        } else {
+            travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 0);
+        }
+        return;
+    }
+    if (input_pressed(INPUT_RIGHT)) {
+        if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
+            travel_adjust_qty(g, 1);
+        } else {
+            travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 1);
+        }
         return;
     }
     if (input_pressed(INPUT_B)) {
@@ -282,10 +380,12 @@ static void travel_update_supply(Game *g)
         return;
     }
     if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
-        if (g_travel_choice >= 1) {
+        if (g_travel_choice == TRAVEL_SUPPLY_LEAVE) {
             travel_exit_to_overworld(g);
-        } else {
+        } else if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
             travel_buy_supply(g);
+        } else {
+            travel_buy_gear(g, g_travel_choice);
         }
     }
 }
@@ -731,6 +831,14 @@ static void travel_advance(Game *g)
     m = travel_method_ptr(g_travel_method);
     g_travel_left--;
     travel_burn(g, 1, 1);
+    /* Record the step's weather for the forecast strip (ring indexed
+     * by step & 3; extensions append, shortcuts never rewrite it). */
+    {
+        uint8_t done_now;
+        done_now = (uint8_t)(g_travel_total - g_travel_left);
+        g_travel_wx_hist[(uint8_t)((uint8_t)(done_now - 1) & 3)] =
+            g_travel_weather;
+    }
     /* Deliberate order: a faint beats arrival, even on the final step.
      * Collapsing at the gates and being dragged home (or waking at the
      * destination) is the documented gamble, not an oversight. */

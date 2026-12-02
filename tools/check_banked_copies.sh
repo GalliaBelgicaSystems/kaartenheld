@@ -89,7 +89,7 @@ for f in $(grep -rl "^#pragma bank" src --include='*.c' | LC_ALL=C sort); do
     fi
 done
 if [ "${CHECK_TRAVEL:-0}" = "1" ]; then
-    for f in src/game/travel_paint_banked.c src/game/travel_logic_banked.c src/game/travel_content.c src/game/travel_chrome_content.c src/game/signpost_nav_banked.c src/game/events_content.c src/game/slime_trio_spawn_banked.c; do
+    for f in src/game/travel_paint_banked.c src/game/travel_supply_banked.c src/game/travel_logic_banked.c src/game/travel_content.c src/game/travel_chrome_content.c src/game/signpost_nav_banked.c src/game/events_content.c src/game/slime_trio_spawn_banked.c; do
         count=$((count + 1))
         if ! $CC -S -DTRAVEL_DEMO $INCLUDES -o "$tmp/out.asm" "$f" \
                 2>"$tmp/err.txt"; then

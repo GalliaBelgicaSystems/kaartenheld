@@ -4,9 +4,19 @@
 #include <gb/gb.h>
 #include <gb/cgb.h>
 #include "game.h"
+#include "travel.h"
 #include "ui.h"
 #include "banked.h"
 #include "game_ids.h"
+
+/* Blank-loop bound for the HERO filler rows (shared with the gear
+ * block below): demo builds show gear on rows 11-14, main ROMs keep
+ * the original single blank loop bit-identical. */
+#ifdef TRAVEL_DEMO
+#define ST_HERO_BLANK_TOP 11
+#else
+#define ST_HERO_BLANK_TOP 11
+#endif
 
 /* ── HERO-tab content, bank-13 body ────────────────────────────────
  * The hero/wallet summary + hero-status portrait moved out of
@@ -245,8 +255,33 @@ void item_status_render_banked(void)
         ST_DRAW_TEXT(10, 7, NULL, 10);
     }
 
-    for (hy = 8; hy <= 14; hy++)
+    for (hy = 8; hy <= 10; hy++)
         ST_DRAW_TEXT(0, hy, NULL, 20);
+
+#ifdef TRAVEL_DEMO
+    /* Travel-demo road gear (bought in the supply shop): names + owned
+     * state, so the hero can check the kit on this screen.  Rows 11-14
+     * sit under the blank filler, above the row-15 border.  Main ROMs
+     * keep the single blank loop below bit-identical (bound macro). */
+    {
+        int16_t gear =
+            g->state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
+        ST_DRAW_TEXT(0, 11, "GEAR", 4);
+        ST_DRAW_TEXT(4, 11, NULL, 16);
+        ST_DRAW_TEXT(0, 12, "BOOTS", 5);
+        ST_DRAW_TEXT(5, 12, NULL, 4);
+        ST_DRAW_TEXT(9, 12, (((uint8_t)gear & TRAVEL_GEAR_BOOTS) != 0) ? "OWNED" : "-----", 11);
+        ST_DRAW_TEXT(0, 13, "UMBRELLA", 8);
+        ST_DRAW_TEXT(8, 13, NULL, 1);
+        ST_DRAW_TEXT(9, 13, (((uint8_t)gear & TRAVEL_GEAR_UMBRELLA) != 0) ? "OWNED" : "-----", 11);
+        ST_DRAW_TEXT(0, 14, "LANTERN", 7);
+        ST_DRAW_TEXT(7, 14, NULL, 2);
+        ST_DRAW_TEXT(9, 14, (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0) ? "OWNED" : "-----", 11);
+    }
+#else
+    for (hy = ST_HERO_BLANK_TOP; hy <= 14; hy++)
+        ST_DRAW_TEXT(0, hy, NULL, 20);
+#endif
 
     for (hx = 0; hx < 20; hx++)
         menu_stamp_chrome(15, hx, UI_TILE_MENUS_BOTTOM_BORDER);

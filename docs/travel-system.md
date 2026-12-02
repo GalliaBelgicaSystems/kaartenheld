@@ -655,7 +655,10 @@ is allowed — the fixed-bank wrapper never rolls (AGENTS.md §52.18).
 
 Journeys place 4–6 visible white checkpoints on the row-5 track
 (distinct cols 4–15, rolled at journey start from the journey RNG
-stream, so scenario seeds pin the layout). The hero marches
+stream, so scenario seeds pin the layout). The first checkpoint
+always lands within five steps: one dot is forced into the earliest
+cols whose reach threshold is <= 5 done (clamped to 5 done for
+hypothetically long routes). The hero marches
 automatically between checkpoints (playing his walk cycle) and stops
 indefinitely on each white checkpoint so the player assesses HP,
 supplies, and days and picks HUNT, REST, STUDY MAP, or [B] CONTINUE.

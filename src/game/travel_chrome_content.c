@@ -14,13 +14,17 @@
 
 #pragma bank 14
 
-const uint8_t travel_chrome_tiles[640] = {
+const uint8_t travel_chrome_tiles[800] = {
 #include "gfx/travel_chrome_tiles.inc"
 };
 
 /* One-shot streamer: LCD is off on journey first-entry (full redraw),
  * so plain writes are safe; BANKED_VRAM_WRITE keeps same-screen
- * restreams (battle->journey) safe too. */
+ * restreams (battle->journey) safe too.  Two windows: the 40 box/floor/
+ * marker/supplies/weather cells at UI_TILE_TRAVEL_CHROME_BASE (208-247)
+ * plus the 10 SUPPLIES/DAYS label slices (sheet row 2) at
+ * UI_TILE_TRAVEL_LABEL_BASE (198-207); then the shared scenery tile
+ * pool at TP_STRIP_VRAM_BASE (128+, same bank as the tables). */
 void travel_chrome_load_banked(void)
 {
     uint8_t i;
@@ -30,6 +34,24 @@ void travel_chrome_load_banked(void)
     for (i = 0; i < UI_TILE_TRAVEL_CHROME_COUNT; i++) {
         dst = (volatile uint8_t *)(0x8000u + ((uint16_t)(UI_TILE_TRAVEL_CHROME_BASE + i) << 4));
         src = &travel_chrome_tiles[(uint16_t)i << 4];
+        for (n = 0; n < 16; n++) {
+            BANKED_VRAM_WRITE(dst, *src);
+            dst++;
+            src++;
+        }
+    }
+    for (i = 0; i < UI_TILE_TRAVEL_LABEL_COUNT; i++) {
+        dst = (volatile uint8_t *)(0x8000u + ((uint16_t)(UI_TILE_TRAVEL_LABEL_BASE + i) << 4));
+        src = &travel_chrome_tiles[(uint16_t)((uint8_t)(UI_TILE_TRAVEL_CHROME_COUNT + i)) << 4];
+        for (n = 0; n < 16; n++) {
+            BANKED_VRAM_WRITE(dst, *src);
+            dst++;
+            src++;
+        }
+    }
+    dst = (volatile uint8_t *)(0x8000u + ((uint16_t)TP_STRIP_VRAM_BASE << 4));
+    src = travel_art_tiles;
+    for (i = 0; i < travel_art_tile_count; i++) {
         for (n = 0; n < 16; n++) {
             BANKED_VRAM_WRITE(dst, *src);
             dst++;
