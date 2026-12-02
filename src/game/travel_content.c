@@ -3389,16 +3389,17 @@ void travel_wx_apply_banked(void)
     if (g_travel_weather == TRAVEL_WEATHER_NONE) return;
     if (s_event.kind != TRAVEL_EVENT_CHOICE) return;
     /* Lit-lantern latch for the fog check below (legacy tier-0 bits
-     * guide forever; tiered lanterns go dark at 0% durability). */
+     * guide on ownership alone; tiered lanterns need durability).
+     * Packing lives once in travel.h (macros); this template only
+     * binds it to the staged row. */
     gear = g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
-    ltier = (uint8_t)(((uint8_t)gear >> TRAVEL_GEAR_LANTERN_TIER_SHIFT) &
-                      TRAVEL_GEAR_LANTERN_TIER_MASK);
+    ltier = TRAVEL_LANTERN_TIEROF(gear);
     ldur = 0;
     if (gear >= 0) {
-        ldur = (uint8_t)((uint16_t)gear >> 8);
+        ldur = TRAVEL_GEAR_DUROF(gear);
     }
-    /* Lit-lantern latch shares the bank-11 active rule: legacy tier-0
-     * bits guide on ownership alone, tiered lanterns need durability. */
+    /* Shared bank-11 active rule: legacy tier-0 bits guide on
+     * ownership alone, tiered lanterns need durability. */
     llit = (uint8_t)((ltier == 0) ? (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0)
                                   : (ldur > 0));
     for (i = 0; i < g_travel_wxmod_count; i++) {

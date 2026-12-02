@@ -118,15 +118,20 @@
  * the gems pattern: generic storage, so saves cover it with no
  * transport churn).  Each slot ALSO carries a tier + durability:
  * boots in VARIABLE_ID_GEAR_BOOTS, umbrella in
- * VARIABLE_ID_GEAR_UMBRELLA (lo byte tier 0-3, hi byte durability
+ * VARIABLE_ID_GEAR_UMBRELLA (lo byte tier, hi byte durability
  * 0-100), lantern tier in TRAVEL_GEAR bits 3-4 with durability in the
  * same variable's hi byte (bits 8-15).  Tier 0 + ownership bit is the
  * legacy flat item (full effect, never wears): reachable only via
  * debug staging, never the shop -- the shop always writes tier >= 1
  * with durability 100.  Durability falls per burned travel day (never
- * outside travel); 0% disables the slot's effect.  Prices are data
- * here, never hardcoded in logic: the bank-11 burn/wear body, the
- * bank-8 shop buy and both paints read these. */
+ * outside travel); 0% disables the slot's effect.
+ *
+ * Tuning (tier names, prices, wear rates, per-tier effect params)
+ * lives in the gear JSON files, compiled by tools/screen_compiler/
+ * gear_compile.py into gear_shop_generated.h (bank-8 shop) and
+ * gear_logic_generated.h (bank-11 logic).  Nothing here names a
+ * tier, price, or wear rate: this header carries only structure
+ * (slots, bits, packing). */
 #define TRAVEL_GEAR_BOOTS          0x01u
 #define TRAVEL_GEAR_UMBRELLA       0x02u
 #define TRAVEL_GEAR_LANTERN        0x04u
@@ -138,40 +143,22 @@
 #define TRAVEL_SLOT_UMBRELLA 1u
 #define TRAVEL_SLOT_LANTERN  2u
 
-/* Tier ids (0 = none/legacy, higher = better material). */
+/* Tier 0 = none/legacy (never a table row; tables index tier - 1). */
 #define TRAVEL_TIER_NONE 0u
-#define TRAVEL_BOOTS_CLOTH   1u
-#define TRAVEL_BOOTS_RUBBER  2u
-#define TRAVEL_BOOTS_LEATHER 3u
-#define TRAVEL_BOOTS_MAX     3u
-#define TRAVEL_UMBRELLA_WOODEN  1u
-#define TRAVEL_UMBRELLA_CLOTH   2u
-#define TRAVEL_UMBRELLA_MITHRIL 3u
-#define TRAVEL_UMBRELLA_MAX     3u
-#define TRAVEL_LANTERN_CANDLE 1u
-#define TRAVEL_LANTERN_OIL    2u
-#define TRAVEL_LANTERN_MAX    2u
 
-/* Upgrade-in-place prices (gold for the target tier; re-buying a full
- * max tier restores it to 100). */
-#define TRAVEL_BOOTS_PRICE_CLOTH   50u
-#define TRAVEL_BOOTS_PRICE_RUBBER  80u
-#define TRAVEL_BOOTS_PRICE_LEATHER 120u
-#define TRAVEL_UMBRELLA_PRICE_WOODEN  30u
-#define TRAVEL_UMBRELLA_PRICE_CLOTH   60u
-#define TRAVEL_UMBRELLA_PRICE_MITHRIL 100u
-#define TRAVEL_LANTERN_PRICE_CANDLE 30u
-#define TRAVEL_LANTERN_PRICE_OIL    60u
-
-/* Durability lost per burned travel day (better material, slower wear). */
-#define TRAVEL_WEAR_BOOTS_CLOTH   4u
-#define TRAVEL_WEAR_BOOTS_RUBBER  2u
-#define TRAVEL_WEAR_BOOTS_LEATHER 1u
-#define TRAVEL_WEAR_UMBRELLA_WOODEN  3u
-#define TRAVEL_WEAR_UMBRELLA_CLOTH   2u
-#define TRAVEL_WEAR_UMBRELLA_MITHRIL 1u
-#define TRAVEL_WEAR_LANTERN_CANDLE 4u
-#define TRAVEL_WEAR_LANTERN_OIL    2u
+/* Bit layout, single source of truth: boots in VARIABLE_ID_GEAR_BOOTS,
+ * umbrella in VARIABLE_ID_GEAR_UMBRELLA (lo byte tier, hi byte
+ * durability 0-100); lantern tier in TRAVEL_GEAR bits 3-4 with
+ * durability in the same variable's hi byte.  Banks wrap these in
+ * tiny helpers (a banked body cannot call across banks, AGENTS.md
+ * 52.11.1) but never re-derive a shift or mask.  Macro arguments
+ * must be side-effect-free (they may evaluate more than once). */
+#define TRAVEL_GEAR_TIEROF(v) ((uint8_t)(((uint8_t)(v)) & 3u))
+#define TRAVEL_GEAR_DUROF(v) ((uint8_t)(((uint16_t)(v)) >> 8))
+#define TRAVEL_GEAR_PACK(t, d) ((int16_t)(((int16_t)((uint8_t)(t) & 3u)) | ((int16_t)(((uint16_t)(d)) << 8))))
+#define TRAVEL_LANTERN_TIEROF(v) ((uint8_t)((((uint8_t)(v)) >> TRAVEL_GEAR_LANTERN_TIER_SHIFT) & TRAVEL_GEAR_LANTERN_TIER_MASK))
+#define TRAVEL_LANTERN_KEEPMASK 0xE7u
+#define TRAVEL_LANTERN_PACK(keep, t, d) ((int16_t)(((int16_t)((uint8_t)(keep) & TRAVEL_LANTERN_KEEPMASK)) | ((int16_t)((uint8_t)((uint8_t)(t) << TRAVEL_GEAR_LANTERN_TIER_SHIFT))) | ((int16_t)(((uint16_t)(d)) << 8))))
 
 /* Supply-shop rows (g_travel_choice order). */
 #define TRAVEL_SUPPLY_PROV     0

@@ -6,6 +6,8 @@
 #include "rpg/state.h"
 #include "game_ids.h"
 
+#include "gear_shop_generated.h"
+
 #pragma bank 8
 
 /* ── Travel-demo supply-shop paint (travel-demo ROM only, bank 8) ───
@@ -200,13 +202,15 @@ static uint8_t sp_gear_tier(uint8_t slot);
 static uint8_t sp_gear_dur(uint8_t slot);
 static uint8_t sp_gear_max(uint8_t slot);
 static uint8_t sp_gear_price(uint8_t slot, uint8_t tier);
+static uint8_t sp_gear_fix_price(uint8_t slot, uint8_t tier, uint8_t dur);
 
 /* One gear row: "> BOOTS 50G" (first tier), "> BOOTS UP 80G"
  * (upgrade to the next tier), "> BOOTS FIX 120G" (re-buy a worn max
- * tier back to 100), "> BOOTS MAX" (topped and fresh).  The price
- * shown is always the next purchase; the owned tier + durability
- * live on the HERO tab.  Fits 20 cols by construction (longest:
- * "> UMBRELLA UP 100G" at 18). */
+ * tier: full price under half durability, half at half or better),
+ * "> BOOTS MAX" (topped and fresh).  The price shown is always the
+ * next purchase; the owned tier + durability live on the HERO tab.
+ * Fits 20 cols by construction (longest: "> UMBRELLA FIX 100G"
+ * at 19). */
 static void sp_gear(uint8_t idx, uint8_t y, const char *label,
                     uint8_t slot)
 {
@@ -221,7 +225,7 @@ static void sp_gear(uint8_t idx, uint8_t y, const char *label,
         sp_puts("MAX");
     } else if (tier >= max) {
         sp_puts("FIX ");
-        sp_put_u16((uint16_t)sp_gear_price(slot, max));
+        sp_put_u16((uint16_t)sp_gear_fix_price(slot, max, dur));
         sp_putc('G');
     } else if (tier == TRAVEL_TIER_NONE) {
         sp_put_u16((uint16_t)sp_gear_price(slot, 1));
@@ -344,25 +348,23 @@ static void sp_tb_add_gold(int16_t delta)
 }
 
 /* ── Tiered gear access (bank-8 mirror of the bank-11 helpers) ────
- * Packing (travel.h): boots in VARIABLE_ID_GEAR_BOOTS, umbrella in
- * VARIABLE_ID_GEAR_UMBRELLA (lo byte tier 0-3, hi byte durability
- * 0-100); lantern tier in gear-bitmask bits 3-4, durability in the
- * same variable's hi byte.  Duplicated here because a banked body
- * cannot call across banks (AGENTS.md 52.11.1): KEEP IN SYNC. */
+ * Packing lives once in travel.h (TRAVEL_GEAR_*OF/PACK macros);
+ * these thin wrappers only bind it to sp_tb_get/sp_tb_set.
+ * Duplicated per bank because a banked body cannot call across
+ * banks (AGENTS.md 52.11.1): KEEP IN SYNC. */
 static uint8_t sp_gear_tier(uint8_t slot)
 {
     int16_t v;
     if (slot == TRAVEL_SLOT_BOOTS) {
         v = sp_tb_get(VARIABLE_ID_GEAR_BOOTS);
-        return (uint8_t)((uint8_t)v & 3u);
+        return TRAVEL_GEAR_TIEROF(v);
     }
     if (slot == TRAVEL_SLOT_UMBRELLA) {
         v = sp_tb_get(VARIABLE_ID_GEAR_UMBRELLA);
-        return (uint8_t)((uint8_t)v & 3u);
+        return TRAVEL_GEAR_TIEROF(v);
     }
     v = sp_tb_get(VARIABLE_ID_TRAVEL_GEAR);
-    return (uint8_t)(((uint8_t)v >> TRAVEL_GEAR_LANTERN_TIER_SHIFT) &
-                     TRAVEL_GEAR_LANTERN_TIER_MASK);
+    return TRAVEL_LANTERN_TIEROF(v);
 }
 
 static uint8_t sp_gear_dur(uint8_t slot)
@@ -376,23 +378,19 @@ static uint8_t sp_gear_dur(uint8_t slot)
         v = sp_tb_get(VARIABLE_ID_TRAVEL_GEAR);
     }
     if (v < 0) return 0;
-    return (uint8_t)((uint16_t)v >> 8);
+    return TRAVEL_GEAR_DUROF(v);
 }
 
 static void sp_gear_store(uint8_t slot, uint8_t tier, uint8_t dur)
 {
     int16_t packed;
     if (slot == TRAVEL_SLOT_LANTERN) {
-        int16_t keep;
-        keep = (int16_t)((uint8_t)sp_tb_get(VARIABLE_ID_TRAVEL_GEAR) & 0xE7u);
-        packed = (int16_t)((int16_t)keep |
-                 (int16_t)((uint8_t)((uint8_t)tier << TRAVEL_GEAR_LANTERN_TIER_SHIFT)) |
-                 (int16_t)((uint16_t)dur << 8));
+        packed = TRAVEL_LANTERN_PACK(sp_tb_get(VARIABLE_ID_TRAVEL_GEAR),
+                                     tier, dur);
         sp_tb_set(VARIABLE_ID_TRAVEL_GEAR, packed);
         return;
     }
-    packed = (int16_t)((int16_t)(uint8_t)(tier & 3u) |
-             (int16_t)((uint16_t)dur << 8));
+    packed = TRAVEL_GEAR_PACK(tier, dur);
     if (slot == TRAVEL_SLOT_BOOTS) {
         sp_tb_set(VARIABLE_ID_GEAR_BOOTS, packed);
     } else {
@@ -400,30 +398,42 @@ static void sp_gear_store(uint8_t slot, uint8_t tier, uint8_t dur)
     }
 }
 
-/* Top tier per slot (switch, never arithmetic on ids). */
+/* Top tier per slot, from the generated tuning (see gear/). */
 static uint8_t sp_gear_max(uint8_t slot)
 {
-    if (slot == TRAVEL_SLOT_LANTERN) return TRAVEL_LANTERN_MAX;
-    if (slot == TRAVEL_SLOT_UMBRELLA) return TRAVEL_UMBRELLA_MAX;
-    return TRAVEL_BOOTS_MAX;
+    if (slot == TRAVEL_SLOT_LANTERN) return GEAR_LANTERN_TIERS;
+    if (slot == TRAVEL_SLOT_UMBRELLA) return GEAR_UMBRELLA_TIERS;
+    return GEAR_BOOTS_TIERS;
+}
+
+/* Restore price for a worn max tier: half the tier price while at
+ * least half the durability remains (shifts only), full price below
+ * that.  A 99% re-buy costs half, a 0% one costs full. */
+static uint8_t sp_gear_fix_price(uint8_t slot, uint8_t tier, uint8_t dur)
+{
+    uint8_t full;
+    full = sp_gear_price(slot, tier);
+    if (dur >= 50) {
+        return (uint8_t)(full >> 1);
+    }
+    return full;
 }
 
 /* Price OF a tier (1..max): the shop sells a linear track, paying
- * the target tier's price each step.  Switches, never * (52.18). */
+ * the target tier's price each step.  Indexed from the generated
+ * tuning (see gear/); clamped so staged garbage can never index
+ * past a table.  No * (AGENTS.md 52.18). */
 static uint8_t sp_gear_price(uint8_t slot, uint8_t tier)
 {
-    if (slot == TRAVEL_SLOT_BOOTS) {
-        if (tier == TRAVEL_BOOTS_CLOTH) return TRAVEL_BOOTS_PRICE_CLOTH;
-        if (tier == TRAVEL_BOOTS_RUBBER) return TRAVEL_BOOTS_PRICE_RUBBER;
-        return TRAVEL_BOOTS_PRICE_LEATHER;
-    }
-    if (slot == TRAVEL_SLOT_UMBRELLA) {
-        if (tier == TRAVEL_UMBRELLA_WOODEN) return TRAVEL_UMBRELLA_PRICE_WOODEN;
-        if (tier == TRAVEL_UMBRELLA_CLOTH) return TRAVEL_UMBRELLA_PRICE_CLOTH;
-        return TRAVEL_UMBRELLA_PRICE_MITHRIL;
-    }
-    if (tier == TRAVEL_LANTERN_CANDLE) return TRAVEL_LANTERN_PRICE_CANDLE;
-    return TRAVEL_LANTERN_PRICE_OIL;
+    uint8_t max;
+    uint8_t i;
+    max = sp_gear_max(slot);
+    if (tier < 1) tier = 1;
+    if (tier > max) tier = max;
+    i = (uint8_t)(tier - 1);
+    if (slot == TRAVEL_SLOT_BOOTS) return GEAR_BOOTS_PRICE[i];
+    if (slot == TRAVEL_SLOT_UMBRELLA) return GEAR_UMBRELLA_PRICE[i];
+    return GEAR_LANTERN_PRICE[i];
 }
 
 /* Affordable-and-fitting quantity ceiling: what the purse covers
@@ -579,7 +589,7 @@ void travel_supply_gear_banked(void)
         return;
     }
     if (tier >= max) {
-        price = sp_gear_price(slot, max);
+        price = sp_gear_fix_price(slot, max, dur);
     } else {
         price = sp_gear_price(slot, (uint8_t)(tier + 1));
     }

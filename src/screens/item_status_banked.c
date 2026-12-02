@@ -289,13 +289,12 @@ void item_status_render_banked(void)
             g->state.variables.values[VARIABLE_ID_GEAR_BOOTS - 1];
         umbv =
             g->state.variables.values[VARIABLE_ID_GEAR_UMBRELLA - 1];
-        btier = (uint8_t)((uint8_t)bootv & 3u);
-        bdur = (uint8_t)((uint16_t)bootv >> 8);
-        utier = (uint8_t)((uint8_t)umbv & 3u);
-        udur = (uint8_t)((uint16_t)umbv >> 8);
-        ltier = (uint8_t)(((uint8_t)gear >> TRAVEL_GEAR_LANTERN_TIER_SHIFT) &
-                          TRAVEL_GEAR_LANTERN_TIER_MASK);
-        ldur = (uint8_t)((uint16_t)gear >> 8);
+        btier = TRAVEL_GEAR_TIEROF(bootv);
+        bdur = TRAVEL_GEAR_DUROF(bootv);
+        utier = TRAVEL_GEAR_TIEROF(umbv);
+        udur = TRAVEL_GEAR_DUROF(umbv);
+        ltier = TRAVEL_LANTERN_TIEROF(gear);
+        ldur = TRAVEL_GEAR_DUROF(gear);
         ST_DRAW_TEXT(0, 11, "GEAR %", 6);
         ST_DRAW_TEXT(6, 11, NULL, 14);
         ST_DRAW_TEXT(0, 12, "BOOTS", 5);

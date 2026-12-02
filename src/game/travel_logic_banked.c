@@ -4,6 +4,7 @@
 #include "game_ids.h"
 #include "banked.h"
 #include "travel.h"
+#include "gear_logic_generated.h"
 
 /* ── Travel simulation & camp logic (travel-demo ROM only, bank 11) ─
  * Keeps pure WRAM travel math out of the fixed bank (AGENTS.md 52.18):
@@ -55,23 +56,31 @@ static uint8_t tb_has_gear(uint8_t bit)
     return (uint8_t)(((uint8_t)v & bit) != 0);
 }
 
-/* Gear tier (0-3) for a TRAVEL_SLOT_*: boots/umbrella pack tier in
- * their variable's lo byte, lantern in the gear bitmask bits 3-4.
- * Masked to two bits so staged garbage can never index past a table. */
+/* Gear tier for a TRAVEL_SLOT_*, clamped to the slot's generated
+ * tier count so staged garbage can never index past a table (tier 0
+ * is the legacy flat bit).  Packing comes from travel.h. */
 static uint8_t tb_gear_tier(uint8_t slot)
 {
     int16_t v;
+    uint8_t max;
+    uint8_t tier;
     if (slot == TRAVEL_SLOT_BOOTS) {
         v = tb_get(VARIABLE_ID_GEAR_BOOTS);
-        return (uint8_t)((uint8_t)v & 3u);
-    }
-    if (slot == TRAVEL_SLOT_UMBRELLA) {
+        max = GEAR_BOOTS_TIERS;
+    } else if (slot == TRAVEL_SLOT_UMBRELLA) {
         v = tb_get(VARIABLE_ID_GEAR_UMBRELLA);
-        return (uint8_t)((uint8_t)v & 3u);
+        max = GEAR_UMBRELLA_TIERS;
+    } else {
+        v = tb_get(VARIABLE_ID_TRAVEL_GEAR);
+        max = GEAR_LANTERN_TIERS;
     }
-    v = tb_get(VARIABLE_ID_TRAVEL_GEAR);
-    return (uint8_t)(((uint8_t)v >> TRAVEL_GEAR_LANTERN_TIER_SHIFT) &
-                     TRAVEL_GEAR_LANTERN_TIER_MASK);
+    if (slot == TRAVEL_SLOT_LANTERN) {
+        tier = TRAVEL_LANTERN_TIEROF(v);
+    } else {
+        tier = TRAVEL_GEAR_TIEROF(v);
+    }
+    if (tier > max) tier = max;
+    return tier;
 }
 
 /* Gear durability (0-100) for a TRAVEL_SLOT_*: boots/umbrella pack it
@@ -88,7 +97,7 @@ static uint8_t tb_gear_dur(uint8_t slot)
         v = tb_get(VARIABLE_ID_TRAVEL_GEAR);
     }
     if (v < 0) return 0;
-    return (uint8_t)((uint16_t)v >> 8);
+    return TRAVEL_GEAR_DUROF(v);
 }
 
 /* Pack a tiered slot back into its variable (wear path below). */
@@ -96,16 +105,12 @@ static void tb_gear_store(uint8_t slot, uint8_t tier, uint8_t dur)
 {
     int16_t packed;
     if (slot == TRAVEL_SLOT_LANTERN) {
-        int16_t keep;
-        keep = (int16_t)((uint8_t)tb_get(VARIABLE_ID_TRAVEL_GEAR) & 0xE7u);
-        packed = (int16_t)((int16_t)keep |
-                 (int16_t)((uint8_t)((uint8_t)tier << TRAVEL_GEAR_LANTERN_TIER_SHIFT)) |
-                 (int16_t)((uint16_t)dur << 8));
+        packed = TRAVEL_LANTERN_PACK(tb_get(VARIABLE_ID_TRAVEL_GEAR),
+                                     tier, dur);
         tb_set(VARIABLE_ID_TRAVEL_GEAR, packed);
         return;
     }
-    packed = (int16_t)((int16_t)(uint8_t)(tier & 3u) |
-             (int16_t)((uint16_t)dur << 8));
+    packed = TRAVEL_GEAR_PACK(tier, dur);
     if (slot == TRAVEL_SLOT_BOOTS) {
         tb_set(VARIABLE_ID_GEAR_BOOTS, packed);
     } else {
@@ -128,21 +133,16 @@ static uint8_t tb_gear_active(uint8_t slot)
     return (uint8_t)(tb_gear_dur(slot) > 0);
 }
 
-/* Material wear rate for one burned travel day (switches, never *). */
+/* Material wear rate for one burned travel day: indexed from the
+ * generated per-slot table (see gear/).  No switches, no * / %
+ * (AGENTS.md 52.11.3/52.18). */
 static uint8_t tb_wear_rate(uint8_t slot, uint8_t tier)
 {
-    if (slot == TRAVEL_SLOT_BOOTS) {
-        if (tier == TRAVEL_BOOTS_CLOTH) return TRAVEL_WEAR_BOOTS_CLOTH;
-        if (tier == TRAVEL_BOOTS_RUBBER) return TRAVEL_WEAR_BOOTS_RUBBER;
-        return TRAVEL_WEAR_BOOTS_LEATHER;
-    }
-    if (slot == TRAVEL_SLOT_UMBRELLA) {
-        if (tier == TRAVEL_UMBRELLA_WOODEN) return TRAVEL_WEAR_UMBRELLA_WOODEN;
-        if (tier == TRAVEL_UMBRELLA_CLOTH) return TRAVEL_WEAR_UMBRELLA_CLOTH;
-        return TRAVEL_WEAR_UMBRELLA_MITHRIL;
-    }
-    if (tier == TRAVEL_LANTERN_CANDLE) return TRAVEL_WEAR_LANTERN_CANDLE;
-    return TRAVEL_WEAR_LANTERN_OIL;
+    uint8_t i;
+    i = (uint8_t)(tier - 1);
+    if (slot == TRAVEL_SLOT_BOOTS) return GEAR_BOOTS_WEAR[i];
+    if (slot == TRAVEL_SLOT_UMBRELLA) return GEAR_UMBRELLA_WEAR[i];
+    return GEAR_LANTERN_WEAR[i];
 }
 
 /* One durability wear step (called once per burned travel day, never
@@ -276,14 +276,16 @@ static void tb_add_steps(uint8_t delay)
 
 /* Effective rations burned per travel day: route base plus today's
  * weather extra (floored at zero).  Umbrella tiers round their
- * weather's positive tax down (wooden halves it, cloth+ erase it);
- * lantern tiers erase fog's.  Single source of truth for the burn path
- * below and the HUD rate row (baked by the forecast peek every frame).
+ * weather's positive tax down (wooden ceil-halves it, so it still
+ * pays the shipped +1 tax in full; cloth+ erase it); lantern tiers
+ * erase fog's.  Single source of truth for the burn path below and
+ * the HUD rate row (baked by the forecast peek every frame).
  * No * / % (AGENTS.md 52.11.3). */
 static int16_t tb_step_rate(void)
 {
     int16_t rate;
     uint8_t w;
+    uint8_t tier;
     rate = (int16_t)s_route.provisions_per_day;
     w = g_travel_weather;
     if (w != TRAVEL_WEATHER_NONE) {
@@ -292,11 +294,16 @@ static int16_t tb_step_rate(void)
         if (wprov > 0) {
             if (w == TRAVEL_WEATHER_RAIN &&
                 tb_gear_active(TRAVEL_SLOT_UMBRELLA)) {
-                if (tb_gear_tier(TRAVEL_SLOT_UMBRELLA) ==
-                    TRAVEL_UMBRELLA_WOODEN) {
-                    wprov = (int8_t)(wprov >> 1);
-                } else {
+                /* Ceil-half the tax (never below 1 while any tax
+                 * remains): on the shipped +1 rain tax wooden pays
+                 * in full, which is exactly why cloth is worth
+                 * the upgrade.  Legacy tier-0 bits erase like cloth. */
+                tier = tb_gear_tier(TRAVEL_SLOT_UMBRELLA);
+                if (tier == TRAVEL_TIER_NONE ||
+                    GEAR_UMBRELLA_TAXDIV[(uint8_t)(tier - 1)] == 0) {
                     wprov = 0;
+                } else {
+                    wprov = (int8_t)(((uint8_t)wprov + 1u) >> 1);
                 }
             }
             if (w == TRAVEL_WEATHER_FOG &&
@@ -616,16 +623,19 @@ void travel_camp_banked(void)
         chance = (int16_t)s_route.hunt_jackpot_chance;
         if (g_travel_weather != TRAVEL_WEATHER_NONE) {
             int8_t whunt;
+            uint8_t utier;
             whunt = s_route.weather_hunt[g_travel_weather];
             /* Halved scouting penalties: rain with the umbrella, fog
-             * with the lantern (data-driven: never worse than base).
-             * Wooden umbrellas halve like cloth; mithril erases a
-             * negative rain penalty outright. */
+             * with the lantern (never worse than base).  Mithril
+             * erases a negative rain penalty outright (hunt mode 1).
+             * Legacy tier-0 bits halve like the base tiers. */
             if (g_travel_weather == TRAVEL_WEATHER_RAIN &&
                 tb_gear_active(TRAVEL_SLOT_UMBRELLA)) {
-                if (tb_gear_tier(TRAVEL_SLOT_UMBRELLA) ==
-                    TRAVEL_UMBRELLA_MITHRIL) {
-                    if (whunt < 0) whunt = 0;
+                utier = tb_gear_tier(TRAVEL_SLOT_UMBRELLA);
+                if (utier != TRAVEL_TIER_NONE &&
+                    GEAR_UMBRELLA_HUNTMODE[(uint8_t)(utier - 1)] == 1 &&
+                    whunt < 0) {
+                    whunt = 0;
                 } else {
                     whunt = tb_halve_penalty(whunt);
                 }
@@ -659,18 +669,26 @@ void travel_camp_banked(void)
         return;
     }
     if (action == TRAVEL_CAMP_REST) {
-        roll = tb_roll(1, 100);
-        tb_burn_days(1, 0);
-        if (g_game.state.party.members[0].hp == 0) return;
+        /* Snapshot the camp's protection BEFORE the burn: the weather
+         * roll inside tb_burn_days advances the day, but the rest
+         * happens under the weather the player saw when choosing, and
+         * a candle at 4% or less still lights the rest that spends
+         * it (durability falls after).  Roll order on the travel
+         * stream is unchanged (main roll, then blowout). */
         lantern = tb_gear_active(TRAVEL_SLOT_LANTERN);
         ltier = tb_gear_tier(TRAVEL_SLOT_LANTERN);
         /* Candles blow out in the rain (1/2): the camp sits unlit
-         * and the night ambush roll applies.  Oil lamps burn on. */
-        if (lantern && ltier == TRAVEL_LANTERN_CANDLE &&
+         * and the night ambush roll applies.  Oil lamps burn on.
+         * Legacy tier-0 bits never blow out. */
+        if (lantern && ltier != TRAVEL_TIER_NONE &&
+            GEAR_LANTERN_BLOWOUT[(uint8_t)(ltier - 1)] != 0 &&
             g_travel_weather == TRAVEL_WEATHER_RAIN &&
             tb_roll(1, 2) == 1) {
             lantern = 0;
         }
+        roll = tb_roll(1, 100);
+        tb_burn_days(1, 0);
+        if (g_game.state.party.members[0].hp == 0) return;
         if (!lantern && roll <= 20) {
             /* Night ambush (1/5 unlit; a lit camp stays hidden):
              * fixed side stages an act-appropriate road battle. */
@@ -721,13 +739,17 @@ void travel_camp_banked(void)
     }
     if (net < 0) {
         uint8_t extra;
+        uint8_t cushion;
         extra = (uint8_t)(0 - net);
-        /* Lantern: lost steps shrink by 2, floored at zero.  Getting
-         * lost still happens (the survey day and its 6 rations still
-         * burn), it just never costs steps.  A spent (0%) lantern
-         * guides no one. */
+        /* Lantern: lost steps shrink by the tier cushion, floored at
+         * zero.  Getting lost still happens (the survey day and its
+         * 6 rations still burn), it just never costs steps.  A spent
+         * (0%) lantern guides no one; legacy tier-0 bits cushion 2. */
         if (tb_gear_active(TRAVEL_SLOT_LANTERN)) {
-            extra = (extra <= 2) ? 0 : (uint8_t)(extra - 2);
+            ltier = tb_gear_tier(TRAVEL_SLOT_LANTERN);
+            cushion = (ltier == TRAVEL_TIER_NONE)
+                ? 2 : GEAR_LANTERN_CUSHION[(uint8_t)(ltier - 1)];
+            extra = (extra <= cushion) ? 0 : (uint8_t)(extra - cushion);
         }
         tb_add_steps(extra);
         g_travel_amount = 0;
@@ -999,29 +1021,33 @@ void travel_clear_state_banked(void)
     }
 }
 
-/* Boots step shave (bank 11): tiered material shave, shifts only
- * (never * / %, AGENTS.md 52.18): cloth eighths, rubber quarters
- * (the old flat boots), leather quarters+eighths.  Gated on the
- * shared active check (legacy tier-0 bits shave quarters, a 0%-worn
- * pair shaves nothing) so staged tiered gear without the ownership
- * bit behaves exactly like shop-bought kit.
+/* Boots step shave (bank 11): tiered material shave from the
+ * generated shift table (see gear/: shave_a always applies,
+ * shave_b 0xFF means single shift).  Gated on the shared active
+ * check (legacy tier-0 bits shave quarters, a 0%-worn pair shaves
+ * nothing) so staged tiered gear without the ownership bit behaves
+ * exactly like shop-bought kit.
  * In: g_bk_byte_a = method steps. Out: g_bk_byte_b = shave. */
 void travel_boots_shave_banked(void)
 {
     uint8_t steps;
     uint8_t tier;
     uint8_t shave;
+    uint8_t i;
+    uint8_t b;
     steps = g_bk_byte_a;
     shave = 0;
     if (tb_gear_active(TRAVEL_SLOT_BOOTS)) {
         tier = tb_gear_tier(TRAVEL_SLOT_BOOTS);
-        if (tier == TRAVEL_BOOTS_CLOTH) {
-            shave = (uint8_t)(steps >> 3);
-        } else if (tier == TRAVEL_BOOTS_LEATHER) {
-            shave = (uint8_t)((uint8_t)(steps >> 2) +
-                              (uint8_t)(steps >> 3));
-        } else {
+        if (tier == TRAVEL_TIER_NONE) {
             shave = (uint8_t)(steps >> 2);
+        } else {
+            i = (uint8_t)(tier - 1);
+            shave = (uint8_t)(steps >> GEAR_BOOTS_SHAVE_A[i]);
+            b = GEAR_BOOTS_SHAVE_B[i];
+            if (b != 0xFF) {
+                shave = (uint8_t)((uint8_t)shave + (uint8_t)(steps >> b));
+            }
         }
     }
     g_bk_byte_b = shave;

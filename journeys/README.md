@@ -36,15 +36,12 @@ behave differently per act, and different roads draw different events:
   own row) plus
   `provisions_per_day` (provisions burned per travel day —
   a desert route just eats more).  The shop also sells buy-once
-  road gear out of GameState in material tiers, upgrade in place
-  (boots cloth 50G → rubber 80G → leather 120G: −12%/−25%/−37%
-  steps; umbrella wooden 30G → cloth 60G → mithril 100G: halved/zero
-  rain ration tax, halved/erased rain hunt penalty; lantern candle
-  30G → oil lamp 60G: no fog ration tax, softened fog hunt penalty,
-  gentler getting-lost, calm fog navigation, no night-ambush on
-  rest) — prices live in `src/game/travel.h`, not here.  Gear wears
-  per burned travel day and goes dark at 0% (HERO tab shows tier +
-  percent); see "Supply shop & forecast strip" below.
+  road gear out of GameState in material tiers, upgrade in place.
+  All tuning (tier names, prices, wear per day, per-tier effects)
+  lives in gear/*.json, compiled into per-bank ROM tables; the shop
+  rows sell the next tier up, the HERO tab shows tier + durability
+  percent.  Gear wears per burned travel day and goes dark at 0%;
+  see "Supply shop & forecast strip" below.
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
   range plus detour range, plus a rare `jackpot` haul that can
   rescue a starving party; green roads roll it at 30%, the desert
@@ -144,20 +141,19 @@ it): a `SUPPLY` title, a `GOLD` row, one row per good, a `LEAVE`
 row, and a message line (`BOUGHT!` / `NEED GOLD!` / `OWNED!` /
 `FULL!`). The provisions row carries a `<qty>` lock-in selector
 (LEFT/RIGHT sizes it, A buys the whole quantity at once); the gear
-rows sell tiered road kit, upgrade in place (A buys the next tier):
-boots cloth 50G → rubber 80G → leather 120G, umbrella wooden 30G →
-cloth 60G → mithril 100G, lantern candle 30G → oil lamp 60G. The row
-shows the next purchase (`50G` first tier, `UP 80G` upgrade,
-`FIX 120G` re-buy a worn max tier back to 100, `MAX` topped and
+rows sell tiered road kit, upgrade in place (A buys the next tier;
+all numbers come from gear/*.json). The row
+shows the next purchase (`50G` first tier, `UP` an upgrade,
+`FIX` re-buy a worn max tier (half price at/above half
+durability, full price below), `MAX` topped and
 fresh); `OWNED!` only fires on a fresh max tier. The quantity never
 exceeds what the purse covers or what fits under
 the 99-stock cap, and a full stockroom refuses with `FULL!` instead
 of charging for rations you never receive.
 
 Gear wears only while travelling: every burned travel day costs
-durability by material (boots cloth 4 / rubber 2 / leather 1,
-umbrella wooden 3 / cloth 2 / mithril 1, lantern candle 4 / oil 2
-per day), floored at 0. A 0% slot goes dark until replaced or
+durability by the tier's wear rate (see gear/*.json), floored at 0.
+A 0% slot goes dark until replaced or
 re-bought: no step shave, full rain/fog taxes, no hunt softening,
 no navigation cancel, no rest protection. The HERO tab lists each
 slot as tier + percent (`BOOTS 2 85` = tier-2 boots at 85%; tiers

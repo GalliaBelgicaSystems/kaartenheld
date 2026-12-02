@@ -1,0 +1,8 @@
+{
+  "slot": "lantern",
+  "doc": "Rest lanterns: each travel step spends usage percent; a 0% lantern guards nothing. blowout 1 means the tier can gutter out in the rain (1/2 per rest); cushion is the lost-steps reduction on map study.",
+  "tiers": [
+    {"id": "CANDLE", "name": "Candle", "price": 30, "usage_per_step": 4, "blowout": 1, "cushion": 2},
+    {"id": "OIL", "name": "Oil Lamp", "price": 60, "usage_per_step": 2, "blowout": 0, "cushion": 2}
+  ]
+}

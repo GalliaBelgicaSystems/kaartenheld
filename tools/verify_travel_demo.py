@@ -10,6 +10,9 @@ inside `nix develop` for PyBoy)
            tiered boot shave (cloth 8->7, rubber 8->6, leather 8->5)
   wear:    per-day durability loss, 0% disables the slot, FIX
            re-buy restores, candle blows out in rain, oil never does
+  repair:  FIX pricing (half at/above half durability, full below)
+  fog:     lit lantern cancels the fog navigation extra (+2 steps),
+           spent/unlit camps eat the full +4
   limits:  NEED GOLD on a broke purse, qty clamps 1..affordable,
            FULL at 99 stock without charging, zeroed entry attrs
   forecast: 4 peeked days vs 4 burned days (march + camp HUNT),
@@ -1169,12 +1172,37 @@ def _gear_var(d):
     return d.r.variable(14)
 
 
+_GEAR_JSON = None
+
+
+def _gear_json():
+    """Gear tuning, the same source the ROM tables compile from."""
+    global _GEAR_JSON
+    if _GEAR_JSON is None:
+        import json
+        _GEAR_JSON = {}
+        for slot in ("boots", "umbrella", "lantern"):
+            with open("gear/%s.json" % slot, encoding="utf-8") as f:
+                _GEAR_JSON[slot] = json.load(f)["tiers"]
+    return _GEAR_JSON
+
+
+def _gear_price(slot, tier):
+    """Shop price of a 1-based tier (upgrade target)."""
+    return _gear_json()[slot][tier - 1]["price"]
+
+
+def _gear_wear(slot, tier):
+    """Durability percent spent per travel step (gear/*.json)."""
+    return _gear_json()[slot][tier - 1]["usage_per_step"]
+
+
 def test_gear():
-    """Tiered supply gear: per-slot tracks (boots 50/80/120, umbrella
-    30/60/100, lantern 30/60), UP/FIX/MAX rows, NEED GOLD! on short
-    purse, tier+durability vars, HERO tab tier/percent numbers, tiered
-    boot shave on the act-1 road (cloth 8->7, rubber 8->6,
-    leather 8->5)."""
+    """Tiered supply gear (prices/tiers from gear/*.json, the same
+    source the ROM tables compile from): per-slot tracks with UP/FIX/
+    MAX rows, NEED GOLD! on short purse, tier+durability vars, HERO
+    tab tier/percent numbers, tiered boot shave on the act-1 road
+    (cloth 8->7, rubber 8->6, leather 8->5)."""
     d = D()
     try:
         boot_to_overworld(d)
@@ -1187,76 +1215,92 @@ def test_gear():
         assert d.wait_for(lambda: d.text_has("GOLD: 100"),
                           ticks=300), d.rows()
         assert _gear_var(d) == 0, _gear_var(d)
-        # Boots track: cloth 50G -> rubber 80G -> leather 120G, then MAX.
+        gold = 100
+        # Boots track through every tier, then MAX.
         d.press("down", settle=12)
-        assert d.wait_for(lambda: d.text_has("> BOOTS 50G"), ticks=200), d.rows()
+        assert d.wait_for(lambda: d.text_has("> BOOTS %dG" % _gear_price("boots", 1)),
+                          ticks=200), d.rows()
         d.press("a", settle=20)
-        assert d.gold() == 50, d.gold()
+        gold -= _gear_price("boots", 1)
+        assert d.gold() == gold, d.gold()
         assert _gear_var(d) == 1, _gear_var(d)
         assert d.r.variable(15) == (1 | (100 << 8)), d.r.variable(15)
-        assert d.text_has("BOOTS UP 80G"), d.rows()
+        assert d.text_has("BOOTS UP %dG" % _gear_price("boots", 2)), d.rows()
         assert d.text_has("BOUGHT!"), d.rows()
-        print("gear OK: cloth boots bought (100 -> 50G, tier 1 @100%)")
+        print("gear OK: cloth boots bought (tier 1 @100%)")
         d.press("a", settle=20)  # re-press: upgrade costs, short purse
-        assert d.gold() == 50, d.gold()
+        assert d.gold() == gold, d.gold()
         assert d.r.variable(15) == (1 | (100 << 8)), d.r.variable(15)
         assert d.text_has("NEED GOLD!"), d.rows()
-        print("gear OK: rubber upgrade refused at 50G (NEED GOLD!)")
-        d.poke_gold(100)
+        print("gear OK: rubber upgrade refused (NEED GOLD!)")
+        d.poke_gold(_gear_price("boots", 2) + 20)
+        gold = _gear_price("boots", 2) + 20
         d.press("a", settle=20)
-        assert d.gold() == 20, d.gold()
+        gold -= _gear_price("boots", 2)
+        assert d.gold() == gold, d.gold()
         assert d.r.variable(15) == (2 | (100 << 8)), d.r.variable(15)
-        assert d.text_has("BOOTS UP 120G"), d.rows()
+        assert d.text_has("BOOTS UP %dG" % _gear_price("boots", 3)), d.rows()
         print("gear OK: rubber boots (tier 2 @100%)")
-        d.poke_gold(200)
+        d.poke_gold(_gear_price("boots", 3) + 80)
+        gold = _gear_price("boots", 3) + 80
         d.press("a", settle=20)
-        assert d.gold() == 80, d.gold()
+        gold -= _gear_price("boots", 3)
+        assert d.gold() == gold, d.gold()
         assert d.r.variable(15) == (3 | (100 << 8)), d.r.variable(15)
         assert d.text_has("BOOTS MAX"), d.rows()
         assert d.text_has("BOUGHT!"), d.rows()
         print("gear OK: leather boots (tier 3 @100%, MAX row)")
         d.press("a", settle=20)  # re-press: topped and fresh, no charge
-        assert d.gold() == 80, d.gold()
+        assert d.gold() == gold, d.gold()
         assert d.text_has("OWNED!"), d.rows()
         print("gear OK: leather re-press reports OWNED, gold kept")
-        # Umbrella track: wooden 30G -> cloth 60G -> mithril 100G.
+        # Umbrella track through every tier.
         d.press("down", settle=12)
-        assert d.wait_for(lambda: d.text_has("> UMBRELLA 30G"),
+        assert d.wait_for(lambda: d.text_has("> UMBRELLA %dG" % _gear_price("umbrella", 1)),
                           ticks=200), d.rows()
         d.press("a", settle=20)
-        assert d.gold() == 50, d.gold()
+        gold -= _gear_price("umbrella", 1)
+        assert d.gold() == gold, d.gold()
         assert _gear_var(d) == 3, _gear_var(d)
         assert d.r.variable(16) == (1 | (100 << 8)), d.r.variable(16)
-        assert d.text_has("UMBRELLA UP 60G"), d.rows()
-        print("gear OK: wooden umbrella bought (80 -> 50G, tier 1 @100%)")
-        d.poke_gold(200)
+        assert d.text_has("UMBRELLA UP %dG" % _gear_price("umbrella", 2)), d.rows()
+        print("gear OK: wooden umbrella bought (tier 1 @100%)")
+        d.poke_gold(_gear_price("umbrella", 2) + _gear_price("umbrella", 3))
+        gold = _gear_price("umbrella", 2) + _gear_price("umbrella", 3)
         d.press("a", settle=20)
-        assert d.gold() == 140, d.gold()
+        gold -= _gear_price("umbrella", 2)
+        assert d.gold() == gold, d.gold()
         assert d.r.variable(16) == (2 | (100 << 8)), d.r.variable(16)
         print("gear OK: cloth umbrella (tier 2 @100%)")
         d.press("a", settle=20)
-        assert d.gold() == 40, d.gold()
+        gold -= _gear_price("umbrella", 3)
+        assert d.gold() == gold, d.gold()
         assert d.r.variable(16) == (3 | (100 << 8)), d.r.variable(16)
         assert d.text_has("UMBRELLA MAX"), d.rows()
         print("gear OK: mithril umbrella (tier 3 @100%, MAX row)")
-        # Lantern track: candle 30G -> oil 60G, short purse refused.
+        # Lantern track: candle, short purse refused, then oil.
         d.press("down", settle=12)
-        assert d.wait_for(lambda: d.text_has("> LANTERN 30G"),
+        assert d.wait_for(lambda: d.text_has("> LANTERN %dG" % _gear_price("lantern", 1)),
                           ticks=200), d.rows()
+        d.poke_gold(_gear_price("lantern", 1))
+        gold = _gear_price("lantern", 1)
         d.press("a", settle=20)
-        assert d.gold() == 10, d.gold()
+        gold -= _gear_price("lantern", 1)
+        assert d.gold() == gold, d.gold()
         assert (_gear_var(d) & 0x07) == 7, _gear_var(d)
         assert (d.r.variable(14) & 0x18) == 0x08, d.r.variable(14)
-        assert d.text_has("LANTERN UP 60G"), d.rows()
-        print("gear OK: candle bought (40 -> 10G, tier 1)")
+        assert d.text_has("LANTERN UP %dG" % _gear_price("lantern", 2)), d.rows()
+        print("gear OK: candle bought (tier 1)")
         d.press("a", settle=20)
-        assert d.gold() == 10, d.gold()
+        assert d.gold() == gold, d.gold()
         assert d.text_has("NEED GOLD!"), d.rows()
-        print("gear OK: oil lamp refused at 10G (NEED GOLD!)")
-        d.poke_gold(100)
-        assert d.gold() == 100, d.gold()
+        print("gear OK: oil lamp refused (NEED GOLD!)")
+        d.poke_gold(_gear_price("lantern", 2) + 40)
+        gold = _gear_price("lantern", 2) + 40
+        assert d.gold() == gold, d.gold()
         d.press("a", settle=20)
-        assert d.gold() == 40, d.gold()
+        gold -= _gear_price("lantern", 2)
+        assert d.gold() == gold, d.gold()
         assert (d.r.variable(14) & 0x18) == 0x10, d.r.variable(14)
         assert d.text_has("LANTERN MAX"), d.rows()
         print("gear OK: oil lamp bought (tier 2, MAX row)")
@@ -1420,9 +1464,9 @@ def test_gear_wear():
         assert travel_choice(d) == 1
         d.press("a", settle=30)
         assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300), d.rows()
-        assert (d.r.variable(15) >> 8) == 96, d.r.variable(15)
+        assert (d.r.variable(15) >> 8) == 100 - _gear_wear("boots", 1), d.r.variable(15)
         d.press("a", settle=12)
-        print("wear OK: cloth boots 100 -> 96 after one rest-day")
+        print("wear OK: cloth boots 100 -> %d after one rest-day" % (100 - _gear_wear("boots", 1)))
         _stage_checkpoint(d)
         _force_weather(d, 0)
         _poke_slot(d, 15, 2, 100)
@@ -1434,31 +1478,36 @@ def test_gear_wear():
         assert travel_choice(d) == 1
         d.press("a", settle=30)
         assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300), d.rows()
-        assert (d.r.variable(15) >> 8) == 98, d.r.variable(15)
+        assert (d.r.variable(15) >> 8) == 100 - _gear_wear("boots", 2), d.r.variable(15)
         d.press("a", settle=12)
-        print("wear OK: rubber boots 100 -> 98 after one rest-day")
+        print("wear OK: rubber boots 100 -> %d after one rest-day" % (100 - _gear_wear("boots", 2)))
 
-        # 2. Worn umbrella pays the full rain tax (working wooden
-        # halves it): the baked rate rises when durability hits 0.
-        # No march needed: the forecast peek bakes the live rate, but
-        # only on repaint, so nudge the cursor (invalidates) first.
+        # 2. Umbrella tiers in the rain: cloth erases the +1 tax,
+        # wooden ceil-halves it (pays in full), a worn slot pays it
+        # too.  No march needed: the forecast peek bakes the live
+        # rate, but only on repaint, so nudge the cursor (invalidates)
+        # first.
         _stage_checkpoint(d)
         _force_weather(d, 1)
-        _poke_slot(d, 16, 1, 100)
+        _poke_slot(d, 16, 2, 100)
         _poke_lantern(d, 2, 100)
         d.poke_php(max_hp)
         d.pb.memory[addr_prov] = raw[0]
         d.pb.memory[addr_prov + 1] = raw[1]
         d.press("up", settle=12)  # cycle cursor: repaint + peek
         d.tick(4)
-        working_rate = tbyte(d, "g_travel_wrate")
+        cloth_rate = tbyte(d, "g_travel_wrate")
+        _poke_slot(d, 16, 1, 100)
+        d.press("up", settle=12)  # repaint + peek again
+        d.tick(4)
+        wooden_rate = tbyte(d, "g_travel_wrate")
         _poke_slot(d, 16, 1, 0)
         d.press("up", settle=12)  # repaint + peek again
         d.tick(4)
         worn_rate = tbyte(d, "g_travel_wrate")
-        assert worn_rate > working_rate, (working_rate, worn_rate)
-        print("wear OK: rain rate %d working -> %d worn" %
-              (working_rate, worn_rate))
+        assert cloth_rate == 3, (cloth_rate,)
+        assert wooden_rate == 4 and worn_rate == 4, (wooden_rate, worn_rate)
+        print("wear OK: rain rate cloth 3, wooden 4, worn 4")
 
         # 3. Worn lantern guards nothing: rests ambush again.
         saw_fight = False
@@ -1545,6 +1594,157 @@ def test_gear_wear():
                 "oil lamp ambushed in rain on seed %d!" % seed
             d.press("a", settle=12)
         print("wear OK: oil lamp never blows out (30 seeds, zero fights)")
+        # Clear-weather control: the same candle never blows out when
+        # it is not raining (blowout is rain-specific, and a lit camp
+        # never ambushes).
+        for seed in range(1, 30):
+            _stage_checkpoint(d)
+            _force_weather(d, 0)
+            _poke_lantern(d, 1, 100)
+            d.poke_php(max_hp)
+            d.pb.memory[addr_prov] = raw[0]
+            d.pb.memory[addr_prov + 1] = raw[1]
+            _poke_u16(d, "g_travel_rng", (seed * 1231) & 0x7FFF)
+            d.tick(2)
+            d.press("down", settle=12)  # HUNT -> REST
+            assert travel_choice(d) == 1
+            d.press("a", settle=30)
+            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
+                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
+            assert not d.text_has("[A] FIGHT"), \
+                "candle ambushed in clear weather on seed %d!" % seed
+            d.press("a", settle=12)
+        print("wear OK: candle holds every clear rest (30 seeds, zero fights)")
+        # Mithril erases the rain hunt penalty while wooden only
+        # halves it: seed 29 rolls r1=27 (clean hunt) then r2=29,
+        # which lands a normal haul at wooden chance 25 and a jackpot
+        # at mithril chance 30.
+        for tier, want_jackpot in ((1, False), (3, True)):
+            _stage_checkpoint(d)
+            _force_weather(d, 1)
+            _poke_slot(d, 16, tier, 100)
+            d.poke_php(max_hp)
+            d.pb.memory[addr_prov] = raw[0]
+            d.pb.memory[addr_prov + 1] = raw[1]
+            _poke_u16(d, "g_travel_rng", 29)
+            d.tick(2)
+            assert travel_choice(d) == 0, travel_choice(d)
+            d.press("a", settle=30)
+            assert d.wait_for(lambda: d.text_has("YOU HUNT DEER."),
+                              ticks=300), d.rows()
+            got = tbyte(d, "g_travel_amount")
+            if want_jackpot:
+                assert got >= 20, (tier, got)
+            else:
+                assert got <= 8, (tier, got)
+            d.press("a", settle=12)
+        print("wear OK: wooden hunts normal, mithril jackpots (seed 29)")
+    finally:
+        d.close()
+
+
+def _fog_follow_delta(lantern_var14):
+    """Fresh journey: force the pool to [wrong_sign] on every step,
+    latch FOG, stage the lantern (None = unlit campsite), walk to the
+    event and FOLLOW with a forced-success risk roll.  Returns the
+    trip-length delta: fog adds +2 lost steps unless a lit lantern
+    cancels the navigation extra."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        select_foot(d)
+        idx = _event_index("wrong_sign")
+        s_route = d.r.sym.wram("s_route")
+        _fq, _fn, _fe, _fw = _foot_offsets(d)
+        d.pb.memory[_fq] = 255
+        d.pb.memory[_fn] = 1
+        d.pb.memory[_fe] = idx
+        d.pb.memory[_fw] = 100
+        _poke_provisions(d, 50)
+        if lantern_var14 is not None:
+            _poke_variable(d, 14, lantern_var14)
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 7
+        d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 1
+        d.pb.memory[s_route + _SROUTE_STAY + 7] = 5
+        d.tick(2)
+        # Re-stage a long trip so every checkpoint gets consumed and the
+        # road opens: with the shipped dense markers each step would
+        # otherwise stop at a checkpoint and the pool would never roll.
+        _stage_checkpoint(d)
+        ev = _wait_staged_event(d)
+        assert ev == idx, (ev, d.rows())
+        assert d.wait_for(lambda: d.text_has("SIGN LOOKS WRONG"),
+                          ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("FOLLOW"), ticks=200), d.rows()
+        total0 = d.total_steps()
+        _poke_u16(d, "g_rng_state", 1)  # forced success (risk 50)
+        d.press("a", settle=30)  # FOLLOW
+        assert d.wait_for(lambda: d.text_has("WRONG WAY!"),
+                          ticks=300), d.rows()
+        delta = d.total_steps() - total0
+        d.press("a", settle=20)  # dismiss
+        return delta
+    finally:
+        d.close()
+
+
+def test_gear_fog():
+    """Fog navigation cancel needs a lit lantern: oil and legacy flat
+    bits hold the shortcut at +2 lost steps in fog, while a spent or
+    missing lantern eats the full +4."""
+    assert _fog_follow_delta(4 | (2 << 3) | (100 << 8)) == 2, "oil"
+    print("fog OK: oil lamp cancels the fog extra (+2 steps)")
+    assert _fog_follow_delta(4) == 2, "legacy"
+    print("fog OK: legacy lantern cancels the fog extra (+2 steps)")
+    assert _fog_follow_delta(4 | (1 << 3) | 0) == 4, "worn"
+    print("fog OK: spent lantern eats the fog extra (+4 steps)")
+    assert _fog_follow_delta(None) == 4, "unlit"
+    print("fog OK: unlit camp eats the fog extra (+4 steps)")
+
+
+def test_gear_fix():
+    """FIX re-buy: a worn max tier restores to 100 at half price while
+    at/above half durability, full price below (prices from
+    gear/*.json, the same source the ROM tables compile from)."""
+    import struct
+    full = _gear_price("boots", 3)
+    d = D()
+    try:
+        boot_to_overworld(d)
+        for b in ("down", "right", "right"):
+            d.press(b, settle=20)
+        d.press("down", settle=12)  # bump the merchant: supply opens
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                          ticks=300), d.screen()
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
+        paddr = d.r.state + OFF_VARIABLES + 2 * (15 - 1)
+        raw = struct.pack("<h", 3 | (99 << 8))
+        d.pb.memory[paddr] = raw[0]
+        d.pb.memory[paddr + 1] = raw[1]
+        d.press("down", settle=12)  # BOOTS row
+        assert d.wait_for(lambda: d.text_has("> BOOTS FIX %dG" % (full // 2)),
+                          ticks=200), d.rows()
+        d.poke_gold(full // 2)
+        d.press("a", settle=20)
+        assert d.gold() == 0, d.gold()
+        assert d.r.variable(15) == (3 | (100 << 8)), d.r.variable(15)
+        assert d.text_has("BOUGHT!"), d.rows()
+        print("gear-fix OK: 99%% leather restored for half price (%dG)" % (full // 2))
+        raw = struct.pack("<h", 3 | (30 << 8))
+        d.pb.memory[paddr] = raw[0]
+        d.pb.memory[paddr + 1] = raw[1]
+        d.tick(2)
+        d.press("up", settle=12)  # PROV: repaint on cursor move
+        d.press("down", settle=12)  # back to BOOTS, repainted
+        assert d.wait_for(lambda: d.text_has("> BOOTS FIX %dG" % full),
+                          ticks=200), d.rows()
+        d.poke_gold(full)
+        d.press("a", settle=20)
+        assert d.gold() == 0, d.gold()
+        assert d.r.variable(15) == (3 | (100 << 8)), d.r.variable(15)
+        assert d.text_has("BOUGHT!"), d.rows()
+        print("gear-fix OK: 30%% leather restored for full price (%dG)" % full)
     finally:
         d.close()
 
@@ -1636,15 +1836,18 @@ def _study_seed():
     raise AssertionError("no LOST seed found")
 
 
-def _study_run(lantern):
+def _study_run(gear14):
     """Boot to a checkpoint, force the study outcome, resolve STUDY.
+    gear14 stages the lantern variable (None = unlit, 4 = legacy
+    flat bit, or a packed tier+durability value); the same forced
+    +2-step LOST costs 2 steps unlit and 0 steps lit either way.
     Returns (d, left_before, left_after); caller owns the session."""
     d = D()
     boot_to_journey(d)
     select_foot(d)
-    if lantern:
-        _poke_variable(d, 14, 4)
-        assert d.r.variable(14) == 4, d.r.variable(14)
+    if gear14 is not None:
+        _poke_variable(d, 14, gear14)
+        assert d.r.variable(14) == gear14, d.r.variable(14)
     _poke_u16(d, "g_travel_rng", _study_seed())
     left0 = d.pb.memory[d.r.sym.wram("g_travel_left")]
     assert _camp_goto(d, 2), d.rows()  # STUDY
@@ -1659,10 +1862,11 @@ def test_study_lantern():
     """Lantern study cushion: the same forced +2-step LOST costs 2
     steps unlit and 0 steps lit (the day + 6 survey rations still
     burn, and the outcome still shows -- getting lost doesn't
-    disappear)."""
+    disappear).  A tiered oil lamp cushions exactly like the legacy
+    flat bit."""
     d = None
     try:
-        d, left0, left1 = _study_run(False)
+        d, left0, left1 = _study_run(None)
         assert left1 == left0 + 2, (left0, left1)
         assert d.text_has("+2 STEP"), d.rows()
         print("study OK: unlit LOST costs +2 steps")
@@ -1671,10 +1875,19 @@ def test_study_lantern():
             d.close()
     d = None
     try:
-        d, left0, left1 = _study_run(True)
+        d, left0, left1 = _study_run(4)
         assert left1 == left0, (left0, left1)
         assert not d.text_has("STEP"), d.rows()
         print("study OK: lit LOST costs no steps, message stays")
+    finally:
+        if d is not None:
+            d.close()
+    d = None
+    try:
+        d, left0, left1 = _study_run(4 | (2 << 3) | (100 << 8))
+        assert left1 == left0, (left0, left1)
+        assert not d.text_has("STEP"), d.rows()
+        print("study OK: tiered oil LOST costs no steps, message stays")
     finally:
         if d is not None:
             d.close()
@@ -3432,6 +3645,10 @@ if __name__ == "__main__":
         test_gear()
     elif mode == "wear":
         test_gear_wear()
+    elif mode == "repair":
+        test_gear_fix()
+    elif mode == "fog":
+        test_gear_fog()
     elif mode == "limits":
         test_shop_limits()
     elif mode == "forecast":

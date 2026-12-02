@@ -676,22 +676,34 @@ empty-combo back-out bloups instead).
 ## Equipment tiers & durability
 
 Road kit comes in material tiers, bought upgrade-in-place at the
-supply shop (prices live in `src/game/travel.h`): boots cloth 50G →
-rubber 80G → leather 120G, umbrella wooden 30G → cloth 60G →
-mithril 100G, lantern candle 30G → oil lamp 60G. The shop row shows
-the next purchase (`UP 80G`, `FIX 120G` to restore a worn max tier,
-`MAX` when topped and fresh); the HERO tab lists each slot as tier +
-durability percent (`BOOTS 2 85`).
+supply shop.  All tuning lives in gear/*.json (tiers, prices, wear
+rates, per-tier effect params), compiled by
+tools/screen_compiler/gear_compile.py into per-bank ROM tables, so
+the JSON files are the only place a number is written: boots run
+cloth → rubber → leather (each step shaves more off the trip),
+umbrellas wooden → cloth → mithril (rain-tax relief then
+hunt-penalty erasure), lanterns candle → oil lamp (the candle can
+blow out in the rain, oil never does).  The shop row shows the next
+purchase (`UP`, `FIX` to restore a worn max tier -- half price
+at/above half durability, full price below, `MAX` when topped and
+fresh); the HERO tab lists each slot as tier + durability percent
+(`BOOTS 2 85`).
 
-Better materials shave more steps (cloth eighths, rubber quarters,
-leather quarters+eighths), halve more of the rain ration tax (wooden
-halves, cloth+ erase) and hunt penalty (mithril erases a negative
-rain penalty outright), and wear slower: every burned travel day
-costs durability (boots 4/2/1, umbrella 3/2/1, lantern candle 4 /
-oil 2 per day), floored at zero. A 0% slot goes dark until replaced:
-no shave, full taxes, no fog-navigation cancel, and no rest
-protection. Candles blow out in the rain (1/2 per rest, then the
-night-ambush roll applies); oil lamps burn on.
+Better materials shave more steps, round the rain ration tax down,
+erase hunt penalties, and wear slower: every burned travel day
+costs durability by the tier's wear rate, floored at zero. A 0%
+slot goes dark until replaced: no shave, full taxes, no
+fog-navigation cancel, and no rest protection. Candles blow out in
+the rain (1/2 per rest, then the night-ambush roll applies); oil
+lamps burn on.
+
+Two deliberate asymmetries. Boots apply once, at journey start, so
+wear during a trip only matters for the next one: they are a
+cross-trip sink, and a 0% pair "going dark" means the next trip
+starts unshaved. And tiers buy days and safety, not gold profit: a
+saved step is worth about a day's rations plus a day off the
+Convergence countdown, so cloth roughly breaks even in gold over
+its life while leather mostly buys schedule.
 
 Storage is generic GameState variables (boots/umbrella tier + percent
 in variables 15/16, lantern tier + percent packed into variable 14),
