@@ -541,8 +541,11 @@ static void tb_burn_days(uint8_t n, uint8_t step_mode)
         } else if (prov > 0) {
             tb_set(VARIABLE_ID_PROVISIONS, 0);
         }
-        tb_starve((uint8_t)(tb_get(VARIABLE_ID_PROVISIONS) == 0 &&
-                               rate > 0));
+        /* Only days that begin at zero provisions count as starving:
+         * eating the last ration exactly (or part of the day's need)
+         * is not going hungry.  `prov` still holds the pre-burn
+         * stock here (the writes above go straight to state). */
+        tb_starve((uint8_t)(prov == 0 && rate > 0));
         /* Gear wears one material step per burned day (travel only:
          * the shop never touches durability). */
         tb_wear_step();

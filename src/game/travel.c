@@ -680,8 +680,8 @@ static void travel_resolve_help(Game *g)
         return;
     }
     travel_marker_done();
-    /* A choice that burns the last rations faints right away instead
-     * of waiting for the next step's burn. */
+    /* A choice whose burn leaves the party starving faints right away
+     * instead of waiting for the next step's burn. */
     if (travel_check_faint(g)) {
         return;
     }
