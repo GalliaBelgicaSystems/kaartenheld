@@ -14,7 +14,7 @@
 
 #pragma bank 14
 
-const uint8_t travel_chrome_tiles[960] = {
+const uint8_t travel_chrome_tiles[800] = {
 #include "gfx/travel_chrome_tiles.inc"
 };
 

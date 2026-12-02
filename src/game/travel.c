@@ -28,6 +28,15 @@ uint8_t g_travel_choice;
 uint8_t g_travel_qty;        /* supply-shop quantity selector (1..99, BSS zero) */
 uint8_t g_travel_shop_msg;   /* supply-shop message (TRAVEL_SHOP_MSG_*, BSS zero) */
 uint8_t g_travel_msg;
+uint8_t g_travel_wrate;      /* effective provisions/day for the HUD row (BSS zero) */
+
+/* Shared paint scratch (one set for the bank-13 journey paint and the
+ * bank-8 supply paint: the fixed dispatch runs exactly one per frame). */
+char g_tp_line[21];
+uint8_t g_tp_row_used[18];
+uint8_t g_tp_n;
+volatile uint8_t *g_tp_dst;
+char *g_tp_buf;
 uint8_t g_travel_seen;
 uint8_t g_travel_in_ruins;
 uint8_t g_travel_amount;
@@ -38,6 +47,7 @@ uint8_t g_travel_origin_scene;
 uint8_t g_travel_origin_x;
 uint8_t g_travel_origin_y;
 uint16_t g_travel_rng;
+uint16_t g_travel_wxrng;     /* weather RNG stream (banked bodies) */
 uint8_t g_travel_failed;
 uint8_t g_travel_weather;
 uint8_t g_travel_weather_held;
@@ -84,10 +94,9 @@ void travel_markers_gen_banked(void);
 void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
 void travel_cycle_choice_banked(void);
-void travel_supply_qty_banked(void);
-void travel_supply_buy_banked(void);
-void travel_supply_gear_banked(void);
-void travel_wx_peek_banked(void);
+/* Supply bodies (bank 8, src/game/travel_supply_banked.c) and the
+ * forecast peek (bank 11) are declared in travel.h; no local
+ * duplicates (one declaration per body). */
 
 /* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
 void signpost_nav_reset_banked(void);
@@ -108,7 +117,11 @@ static const TravelMethod *travel_method_ptr(uint8_t idx)
 
 static void travel_load_route(uint8_t route)
 {
-    /* Constant method indices avoid variable-stride multiplies in fixed bank. */
+    /* Constant method indices avoid variable-stride multiplies in fixed bank.
+     * Strip staging also lives here (not in the bank-14 chrome loader):
+     * bank 14 is table-full, and the fixed bank has room.  Stride and
+     * offsets come from the struct (sizeof/offsetof), never magic
+     * numbers; the walk is pure addition, never * (AGENTS.md 52.18). */
     banked_copy(14, (uint8_t *)&s_route,
                 (const uint8_t *)&g_travel_routes[route],
                 (uint8_t)offsetof(TravelRoute, methods));
@@ -119,8 +132,9 @@ static void travel_load_route(uint8_t route)
                 (const uint8_t *)&g_travel_routes[route].methods[1],
                 (uint8_t)sizeof(TravelMethod));
     /* Stage the active route's strip cells/pals/ramps for the bank-13
-     * paint (bank 13 was full for the art tables).  Addition-walked
-     * 96-byte stride, no multiplies in fixed bank. */
+     * journey paint (WRAM staging, read straight from WRAM -- never map
+     * a ROM window around a render).  Addition-walked struct stride
+     * (sizeof/offsetof, never magic numbers), no multiplies. */
     {
         const uint8_t *src;
         uint8_t i;
@@ -138,11 +152,14 @@ static void travel_load_route(uint8_t route)
         } else {
             src = (const uint8_t *)&travel_art_strips[0];
             for (i = 0; i < route; i++) {
-                src += 96;
+                src = &src[sizeof(TravelArtStrip)];
             }
-            banked_copy(14, g_travel_strip_cells, src + 2, 32);
-            banked_copy(14, g_travel_strip_pals, src + 34, 32);
-            banked_copy(14, g_travel_strip_ramps, src + 66, 24);
+            banked_copy(14, g_travel_strip_cells,
+                        &src[offsetof(TravelArtStrip, cells)], 32);
+            banked_copy(14, g_travel_strip_pals,
+                        &src[offsetof(TravelArtStrip, pals)], 32);
+            banked_copy(14, g_travel_strip_ramps,
+                        &src[offsetof(TravelArtStrip, ramps)], 24);
             g_travel_strip_valid = 1;
         }
     }
@@ -299,34 +316,36 @@ static void travel_exit_to_overworld(Game *g)
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Buy g_travel_qty provisions at once (bank-11 body, capped at 99).
+/* Single staging helper for the three bank-8 supply bodies (fixed-bank
+ * diet: one wrapper instead of three near-identical ones).  Unused
+ * g_bk_byte_a values are harmless: bodies that don't take an argument
+ * never read it. */
+static void travel_call_supply(Game *g, uint16_t target, uint8_t arg)
+{
+    if (!g) return;
+    g_bk_call_bank = 8;
+    g_bk_call_target = target;
+    g_bk_byte_a = arg;
+    banked_call_run();
+}
+
+/* Buy g_travel_qty provisions at once (bank-8 body, capped at 99).
  * All-or-nothing: a poorer purse bloups and buys nothing. */
 static void travel_buy_supply(Game *g)
 {
-    if (!g) return;
-    g_bk_call_bank = 11;
-    g_bk_call_target = (uint16_t)&travel_supply_buy_banked;
-    banked_call_run();
+    travel_call_supply(g, (uint16_t)&travel_supply_buy_banked, 0);
 }
 
-/* Nudge the supply quantity (bank-11 body, clamps 1..affordable/99). */
+/* Nudge the supply quantity (bank-8 body, clamps 1..affordable/99). */
 static void travel_adjust_qty(Game *g, uint8_t inc)
 {
-    if (!g) return;
-    g_bk_call_bank = 11;
-    g_bk_call_target = (uint16_t)&travel_supply_qty_banked;
-    g_bk_byte_a = inc;
-    banked_call_run();
+    travel_call_supply(g, (uint16_t)&travel_supply_qty_banked, inc);
 }
 
-/* Buy-once travel gear (bank-11 body, choice in g_bk_byte_a). */
+/* Buy-once travel gear (bank-8 body, choice in g_bk_byte_a). */
 static void travel_buy_gear(Game *g, uint8_t choice)
 {
-    if (!g) return;
-    g_bk_call_bank = 11;
-    g_bk_call_target = (uint16_t)&travel_supply_gear_banked;
-    g_bk_byte_a = choice;
-    banked_call_run();
+    travel_call_supply(g, (uint16_t)&travel_supply_gear_banked, choice);
 }
 
 static void travel_update_supply(Game *g)

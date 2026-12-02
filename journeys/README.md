@@ -126,7 +126,31 @@ that weather holds — rain and storm sharpen a ford or a climb
 (+hurt), fog eats a shortcut's saving (−save) or stretches a wrong
 turn (+delay). Battle options only sharpen `hurt`. The deltas bake
 into the staged event (both branches), so the outcome lines already
-show the weather-sharpened numbers.
+show the weather-sharpened numbers. A lantern in the pack cancels
+the fog navigation extras (delay/save only — a mixed fog delta still
+applies in full, so no penalty is ever silently dropped).
+
+## Supply shop & forecast strip
+
+Each map's supply merchant opens a menu-style shop (no map behind
+it): a `SUPPLY` title, a `GOLD` row, one row per good, a `LEAVE`
+row, and a message line (`BOUGHT!` / `NEED GOLD!` / `OWNED!` /
+`FULL!`). The provisions row carries a `<qty>` lock-in selector
+(LEFT/RIGHT sizes it, A buys the whole quantity at once); the gear
+rows sell buy-once road kit (boots 50G, umbrella 30G, lantern 30G).
+The quantity never exceeds what the purse covers or what fits under
+the 99-stock cap, and a full stockroom refuses with `FULL!` instead
+of charging for rations you never receive.
+
+The journey screen's last two rows are the forecast strip: row 16
+holds the pointer tile under today, row 17 the 5-day window (last
+observed days, then today, then the next four peeked weathers —
+`g_travel_wx_future`, rolled from a dedicated weather stream so
+camp rolls and event picks can never reshuffle it). The window
+slides from the first step, so the strip always shows today plus
+four forecast days; the history ring only scrolls into view on the
+last four steps. Only sun and rain icons exist on the sheet, so
+fog/snow/wind all render as rain for now.
 
 ## Event list
 

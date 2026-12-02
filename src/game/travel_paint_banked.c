@@ -15,7 +15,7 @@
  * same-screen updates (same_screen == 1, LCD on) diff-skip against
  * g_ui_screen_buf so cursor moves and view switches have zero flash.
  *
- * Performance: hot cell loops advance row pointers (s_dst++/s_buf++)
+ * Performance: hot cell loops advance row pointers (g_tp_dst++/g_tp_buf++)
  * inline instead of recomputing 2D addresses per cell, and text writes
  * only touch VBK=1 when clearing a non-ASCII chrome/strip mark (>=0x80).
  */
@@ -25,12 +25,8 @@
 #define CHROME_CURSOR_CELL 0xFEu
 #define TP_HEART_MARK      ((char)0xBFu)
 
-/* File-static scratch (WRAM, never stack: AGENTS.md 52.14). */
-static char s_line[21];
-static uint8_t s_row_used[18];
-static uint8_t s_n;
-static volatile uint8_t *s_dst;
-static char *s_buf;
+/* Shared paint scratch lives in travel.c (g_tp_*, one set for both
+ * paint banks).  File-static below: only this TU's tables. */
 /* Forecast-strip window (rows 16-17): window offset + done count. */
 static uint8_t s_wx_off;
 static uint8_t s_wx_dn;
@@ -93,14 +89,14 @@ static uint8_t tp_u16(uint16_t v, char *dst)
 
 static void tp_putc(char ch)
 {
-    if (s_n < 20) s_line[s_n++] = ch;
+    if (g_tp_n < 20) g_tp_line[g_tp_n++] = ch;
 }
 
 static void tp_puts(const char *s)
 {
     if (!s) return;
-    while (*s != '\0' && s_n < 20) {
-        s_line[s_n++] = *s++;
+    while (*s != '\0' && g_tp_n < 20) {
+        g_tp_line[g_tp_n++] = *s++;
     }
 }
 
@@ -131,7 +127,6 @@ static void tp_attr_write(volatile uint8_t *dst, uint8_t attr)
  * travel1 brown-on-white, like the box chrome). */
 static uint8_t tp_chrome_slot(uint8_t idx)
 {
-    if (idx >= 40) return 1;
     if (idx >= 36) return 1;
     if (idx >= 32) return 3;
     if (idx >= 29) return 2;
@@ -142,21 +137,21 @@ static void tp_blank_span(uint8_t x0, uint8_t x1, uint8_t y)
 {
     uint8_t x;
     uint8_t old;
-    s_row_used[y] = 1;
+    g_tp_row_used[y] = 1;
     VBK_REG = 0;
-    s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x0);
-    s_buf = &g_ui_screen_buf[y][x0];
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x0);
+    g_tp_buf = &g_ui_screen_buf[y][x0];
     for (x = x0; x < x1; x++) {
-        old = (uint8_t)*s_buf;
+        old = (uint8_t)*g_tp_buf;
         if (old != (uint8_t)' ') {
-            tp_sync_write(s_dst, ui_font_tile_base);
-            *s_buf = ' ';
+            tp_sync_write(g_tp_dst, ui_font_tile_base);
+            *g_tp_buf = ' ';
             if (old >= 0x80u) {
-                tp_attr_write(s_dst, 0);
+                tp_attr_write(g_tp_dst, 0);
             }
         }
-        s_dst++;
-        s_buf++;
+        g_tp_dst++;
+        g_tp_buf++;
     }
 }
 
@@ -169,23 +164,23 @@ static void tp_chrome_box(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h,
     uint8_t idx;
     char mark;
     for (r = 0; r < h; r++) {
-        s_row_used[(uint8_t)(y0 + r)] = 1;
+        g_tp_row_used[(uint8_t)(y0 + r)] = 1;
         VBK_REG = 0;
-        s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)(y0 + r) << 5) + x0);
-        s_buf = &g_ui_screen_buf[(uint8_t)(y0 + r)][x0];
+        g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)(y0 + r) << 5) + x0);
+        g_tp_buf = &g_ui_screen_buf[(uint8_t)(y0 + r)][x0];
         for (c = 0; c < w; c++) {
             idx = *tiles++;
             if (idx == CHROME_CURSOR_CELL) {
                 idx = selected ? 8u : 7u;
             }
             mark = (char)(0x80u + idx);
-            if (*s_buf != mark) {
-                tp_sync_write(s_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
-                *s_buf = mark;
-                tp_attr_write(s_dst, tp_chrome_slot(idx));
+            if (*g_tp_buf != mark) {
+                tp_sync_write(g_tp_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
+                *g_tp_buf = mark;
+                tp_attr_write(g_tp_dst, tp_chrome_slot(idx));
             }
-            s_dst++;
-            s_buf++;
+            g_tp_dst++;
+            g_tp_buf++;
         }
     }
 }
@@ -199,7 +194,7 @@ static void tp_cell(uint8_t x, uint8_t y, uint8_t idx)
     uint8_t tile;
     char mark;
     if (y >= 18 || x >= 20) return;
-    s_row_used[y] = 1;
+    g_tp_row_used[y] = 1;
     mark = (char)(0x80u + idx);
     if (idx >= 40) {
         tile = (uint8_t)(UI_TILE_TRAVEL_LABEL_BASE + (uint8_t)(idx - 40));
@@ -207,12 +202,12 @@ static void tp_cell(uint8_t x, uint8_t y, uint8_t idx)
         tile = (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx);
     }
     VBK_REG = 0;
-    s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
-    s_buf = &g_ui_screen_buf[y][x];
-    if (*s_buf != mark) {
-        tp_sync_write(s_dst, tile);
-        *s_buf = mark;
-        tp_attr_write(s_dst, tp_chrome_slot(idx));
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
+    g_tp_buf = &g_ui_screen_buf[y][x];
+    if (*g_tp_buf != mark) {
+        tp_sync_write(g_tp_dst, tile);
+        *g_tp_buf = mark;
+        tp_attr_write(g_tp_dst, tp_chrome_slot(idx));
     }
 }
 
@@ -221,16 +216,16 @@ static void tp_digit(uint8_t x, uint8_t y, char ch)
 {
     uint8_t old;
     if (y >= 18 || x >= 20) return;
-    s_row_used[y] = 1;
+    g_tp_row_used[y] = 1;
     VBK_REG = 0;
-    s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
-    s_buf = &g_ui_screen_buf[y][x];
-    old = (uint8_t)*s_buf;
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
+    g_tp_buf = &g_ui_screen_buf[y][x];
+    old = (uint8_t)*g_tp_buf;
     if (old != (uint8_t)ch) {
-        tp_sync_write(s_dst, (uint8_t)(ui_font_tile_base + (uint8_t)(ch - ' ')));
-        *s_buf = ch;
+        tp_sync_write(g_tp_dst, (uint8_t)(ui_font_tile_base + (uint8_t)(ch - ' ')));
+        *g_tp_buf = ch;
         if (old >= 0x80u) {
-            tp_attr_write(s_dst, 0);
+            tp_attr_write(g_tp_dst, 0);
         }
     }
 }
@@ -258,19 +253,19 @@ static void tp_wash_ground(void)
     char mark;
     tp_blank_span(0, 2, 4);
     VBK_REG = 0;
-    s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)4 << 5) + 2);
-    s_buf = &g_ui_screen_buf[4][2];
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)4 << 5) + 2);
+    g_tp_buf = &g_ui_screen_buf[4][2];
     f = 0;
     for (x = 2; x < 18; x++) {
         idx = (uint8_t)(TCHROME_FOREST_FLOOR_ICON_1 + f);
         mark = (char)(0x80u + idx);
-        if (*s_buf != mark) {
-            tp_sync_write(s_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
-            *s_buf = mark;
-            tp_attr_write(s_dst, 2);
+        if (*g_tp_buf != mark) {
+            tp_sync_write(g_tp_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
+            *g_tp_buf = mark;
+            tp_attr_write(g_tp_dst, 2);
         }
-        s_dst++;
-        s_buf++;
+        g_tp_dst++;
+        g_tp_buf++;
         f = (f == 2) ? 0 : (uint8_t)(f + 1);
     }
     tp_blank_span(18, 20, 4);
@@ -292,10 +287,10 @@ static void tp_markers(void)
     uint8_t x;
     uint8_t idx;
     char mark;
-    s_row_used[5] = 1;
+    g_tp_row_used[5] = 1;
     VBK_REG = 0;
-    s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)5 << 5) + 2);
-    s_buf = &g_ui_screen_buf[5][2];
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)5 << 5) + 2);
+    g_tp_buf = &g_ui_screen_buf[5][2];
     for (x = 2; x < 18; x++) {
         if (x == 2) {
             idx = TCHROME_START_MARKER_BROWN_TOP;
@@ -305,13 +300,13 @@ static void tp_markers(void)
             idx = tp_marker_dot(x);
         }
         mark = (char)(0x80u + idx);
-        if (*s_buf != mark) {
-            tp_sync_write(s_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
-            *s_buf = mark;
-            tp_attr_write(s_dst, 3);
+        if (*g_tp_buf != mark) {
+            tp_sync_write(g_tp_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
+            *g_tp_buf = mark;
+            tp_attr_write(g_tp_dst, 3);
         }
-        s_dst++;
-        s_buf++;
+        g_tp_dst++;
+        g_tp_buf++;
     }
 }
 
@@ -343,23 +338,23 @@ static void tp_strip_cells(void)
     if (!g_travel_strip_valid) return;
     i = 0;
     for (r = 2; r < 4; r++) {
-        s_row_used[r] = 1;
+        g_tp_row_used[r] = 1;
         VBK_REG = 0;
-        s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)r << 5) + 2);
-        s_buf = &g_ui_screen_buf[r][2];
+        g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)r << 5) + 2);
+        g_tp_buf = &g_ui_screen_buf[r][2];
         for (c = 0; c < 16; c++) {
             pal = g_travel_strip_pals[i];
             if (pal <= 2) {
                 tile = g_travel_strip_cells[i];
                 mark = (char)(0xC0u + tile);
-                if (*s_buf != mark) {
-                    tp_sync_write(s_dst, (uint8_t)(TP_STRIP_VRAM_BASE + tile));
-                    *s_buf = mark;
-                    tp_attr_write(s_dst, s_strip_slots[pal]);
+                if (*g_tp_buf != mark) {
+                    tp_sync_write(g_tp_dst, (uint8_t)(TP_STRIP_VRAM_BASE + tile));
+                    *g_tp_buf = mark;
+                    tp_attr_write(g_tp_dst, s_strip_slots[pal]);
                 }
             }
-            s_dst++;
-            s_buf++;
+            g_tp_dst++;
+            g_tp_buf++;
             i++;
         }
     }
@@ -415,12 +410,12 @@ static void tp_text(uint8_t x, uint8_t y, const char *text, uint8_t max_chars)
     uint8_t old;
     uint8_t ended;
     if (y >= 18 || x >= 20) return;
-    s_row_used[y] = 1;
+    g_tp_row_used[y] = 1;
     if ((uint8_t)(x + max_chars) > 20) max_chars = (uint8_t)(20 - x);
     VBK_REG = 0;
     ended = (text == NULL);
-    s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
-    s_buf = &g_ui_screen_buf[y][x];
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
+    g_tp_buf = &g_ui_screen_buf[y][x];
     for (i = 0; i < max_chars; i++) {
         if (!ended) {
             ch = text[i];
@@ -431,23 +426,23 @@ static void tp_text(uint8_t x, uint8_t y, const char *text, uint8_t max_chars)
         } else {
             ch = ' ';
         }
-        old = (uint8_t)*s_buf;
+        old = (uint8_t)*g_tp_buf;
         if (old != (uint8_t)ch) {
-            tp_sync_write(s_dst, (uint8_t)(ui_font_tile_base + (uint8_t)(ch - ' ')));
-            *s_buf = ch;
+            tp_sync_write(g_tp_dst, (uint8_t)(ui_font_tile_base + (uint8_t)(ch - ' ')));
+            *g_tp_buf = ch;
             if (old >= 0x80u) {
-                tp_attr_write(s_dst, 0);
+                tp_attr_write(g_tp_dst, 0);
             }
         }
-        s_dst++;
-        s_buf++;
+        g_tp_dst++;
+        g_tp_buf++;
     }
 }
 
 static void tp_line_done(uint8_t y)
 {
-    s_line[s_n] = '\0';
-    tp_text(0, y, s_line, 20);
+    g_tp_line[g_tp_n] = '\0';
+    tp_text(0, y, g_tp_line, 20);
 }
 
 /* First-entry full clear + centered title (LCD off). */
@@ -473,10 +468,17 @@ static void tp_frame_init(const char *title)
     tp_text((uint8_t)((20 - len) >> 1), 0, title, 20);
 }
 
-/* Shared strip geometry: 5-day window over [0, len) with the pointer
- * at done.  Window slides once the pointer reaches the last slot;
- * slots past the goal stay blank.  Trip extensions append future,
- * shortcuts drop the tail; history never rewrites. */
+/* Shared strip geometry: 5-day window over [0, len).  The window
+ * slides from the first step (off = min(done, len - 5)), so the strip
+ * always shows the current day plus the next four forecast days; the
+ * pointer sits on slot 0 until the last 4 steps, when the history ring
+ * scrolls into view on its left.  Slots past the goal stay blank.
+ * Trip extensions append future, shortcuts drop the tail; the history
+ * ring keeps the last four observed step weathers (it rewrites every
+ * four steps by design).  Note the today slot always mirrors the last
+ * observed day (there is no roll for a day not yet stepped), so in the
+ * tail it can repeat the newest history icon -- that is the pointer's
+ * "you are here", not a second day. */
 static void tp_wx_window(void)
 {
     uint8_t len;
@@ -549,29 +551,29 @@ static void tp_lastrow(void)
     int16_t gold;
     gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
     if (gold < 0) gold = 0;
-    s_row_used[17] = 1;
+    g_tp_row_used[17] = 1;
     VBK_REG = 0;
-    s_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)17 << 5));
-    s_buf = &g_ui_screen_buf[17][0];
-    if (*s_buf != ' ') {
-        tp_sync_write(s_dst, ui_font_tile_base);
-        *s_buf = ' ';
-        tp_attr_write(s_dst, 0);
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)17 << 5));
+    g_tp_buf = &g_ui_screen_buf[17][0];
+    if (*g_tp_buf != ' ') {
+        tp_sync_write(g_tp_dst, ui_font_tile_base);
+        *g_tp_buf = ' ';
+        tp_attr_write(g_tp_dst, 0);
     }
-    s_dst++;
-    s_buf++;
-    if (*s_buf != TP_HEART_MARK) {
-        tp_sync_write(s_dst, UI_TILE_TRAVEL_HEART);
-        *s_buf = TP_HEART_MARK;
-        tp_attr_write(s_dst, 5);
+    g_tp_dst++;
+    g_tp_buf++;
+    if (*g_tp_buf != TP_HEART_MARK) {
+        tp_sync_write(g_tp_dst, UI_TILE_TRAVEL_HEART);
+        *g_tp_buf = TP_HEART_MARK;
+        tp_attr_write(g_tp_dst, 5);
     }
-    s_n = 0;
+    g_tp_n = 0;
     tp_put_u16(g_game.state.party.members[0].hp);
     tp_puts("  ");
     tp_put_u16((uint16_t)gold);
     tp_putc('G');
-    s_line[s_n] = '\0';
-    tp_text(2, 17, s_line, 13);
+    g_tp_line[g_tp_n] = '\0';
+    tp_text(2, 17, g_tp_line, 13);
     tp_wx_strip();
 }
 
@@ -619,15 +621,13 @@ static void tp_status_icons(void)
                   (uint8_t)(warn ? 5 : 0));
 }
 
-/* Step cost (row 8): live per-day rate + crate + /DAY. */
+/* Step cost (row 8): the effective per-day rate, baked by the
+ * bank-11 forecast peek every frame from the same helper as the burn
+ * path -- the row can never disagree with what steps actually burn. */
 static void tp_cost_rate(void)
 {
     int16_t rate;
-    rate = (int16_t)s_route.provisions_per_day;
-    if (g_travel_weather != TRAVEL_WEATHER_NONE) {
-        rate = (int16_t)(rate + (int16_t)s_route.weather_prov[g_travel_weather]);
-        if (rate < 0) rate = 0;
-    }
+    rate = (int16_t)g_travel_wrate;
     if (rate > 9) rate = 9;
     tp_blank_span(0, 8, 8);
     tp_digit(8, 8, (char)('0' + (uint8_t)rate));
@@ -643,7 +643,7 @@ static void tp_wx_pointer(void)
 {
     uint8_t k;
     uint8_t pos;
-    s_row_used[16] = 1;
+    g_tp_row_used[16] = 1;
     if (g_travel_total == 0) {
         tp_text(0, 16, "", 20);
         return;
@@ -665,7 +665,7 @@ static void tp_delta_part(int16_t v, char unit)
 {
     uint16_t mag;
     if (v == 0) return;
-    if (s_n != 0) tp_putc(' ');
+    if (g_tp_n != 0) tp_putc(' ');
     if (v < 0) {
         tp_putc('-');
         mag = (uint16_t)(0 - v);
@@ -682,7 +682,7 @@ static void tp_delta_unit(int16_t v, const char *word)
 {
     uint16_t mag;
     if (v == 0) return;
-    if (s_n != 0) tp_putc(' ');
+    if (g_tp_n != 0) tp_putc(' ');
     if (v < 0) {
         tp_putc('-');
         mag = (uint16_t)(0 - v);
@@ -702,7 +702,7 @@ static void tp_outcome(const TravelOutcome *o)
     int16_t steps;
     hp = (int16_t)((int16_t)o->heal - (int16_t)o->hurt);
     steps = (int16_t)((int16_t)o->delay - (int16_t)o->save);
-    s_n = 0;
+    g_tp_n = 0;
     tp_delta_part(o->gold, 'G');
     tp_delta_part(o->prov, 'P');
     if (hp != 0) {
@@ -717,7 +717,7 @@ static void tp_outcome(const TravelOutcome *o)
 /* "> HELP IGNORE" / "  HELP>IGNORE". */
 static void tp_options(const TravelEvent *e)
 {
-    s_n = 0;
+    g_tp_n = 0;
     tp_putc((g_travel_choice == 0) ? '>' : ' ');
     tp_putc(' ');
     tp_puts(e->opt_label[0]);
@@ -729,7 +729,7 @@ static void tp_options(const TravelEvent *e)
 /* "+8G LOOT!" / "+8G +3P LOOT!". */
 static void tp_loot(const TravelEvent *e)
 {
-    s_n = 0;
+    g_tp_n = 0;
     tp_putc('+');
     tp_put_u16((uint16_t)e->victory_gold);
     tp_putc('G');
@@ -778,26 +778,26 @@ static void tp_message_view(const TravelEvent *e)
     } else if (g_travel_msg == TRAVEL_MSG_WON) {
         tp_loot(e);
         if (e->victory_days > 0) {
-            s_n = 0;
+            g_tp_n = 0;
             tp_delta_unit((int16_t)e->victory_days, " DAY");
             tp_line_done(11);
         }
     } else if (g_travel_msg == TRAVEL_MSG_HUNTED) {
         tp_text(0, 9, "YOU HUNT DEER.", 20);
-        s_n = 0;
+        g_tp_n = 0;
         tp_putc('+');
         tp_put_u16(g_travel_amount);
         tp_puts(" PROV");
         tp_line_done(11);
         if (g_travel_extra > 0) {
-            s_n = 0;
+            g_tp_n = 0;
             tp_delta_unit((int16_t)g_travel_extra, " STEP");
             tp_line_done(12);
         }
     } else if (g_travel_msg == TRAVEL_MSG_HUNT_HURT) {
         tp_text(0, 9, "INJURED WITH KNIFE!", 20);
         if (g_travel_amount > 0) {
-            s_n = 0;
+            g_tp_n = 0;
             tp_putc('-');
             tp_put_u16(g_travel_amount);
             tp_puts(" HP");
@@ -806,7 +806,7 @@ static void tp_message_view(const TravelEvent *e)
     } else if (g_travel_msg == TRAVEL_MSG_RESTED) {
         tp_text(0, 9, "YOU REST.", 20);
         if (g_travel_amount > 0) {
-            s_n = 0;
+            g_tp_n = 0;
             tp_putc('+');
             tp_put_u16(g_travel_amount);
             tp_puts(" HP");
@@ -815,7 +815,7 @@ static void tp_message_view(const TravelEvent *e)
             tp_text(0, 11, "FULL HP.", 20);
         }
         if (g_travel_extra > 0) {
-            s_n = 0;
+            g_tp_n = 0;
             tp_delta_unit((int16_t)g_travel_extra, " STEP");
             tp_line_done(12);
         }
@@ -841,14 +841,14 @@ static void tp_message_view(const TravelEvent *e)
         if (g_travel_amount == 0) {
             tp_text(0, 11, "NO SHORTCUT.", 20);
         } else {
-            s_n = 0;
+            g_tp_n = 0;
             tp_delta_unit((int16_t)(0 - (int16_t)g_travel_amount), " STEP");
             tp_line_done(11);
         }
     } else if (g_travel_msg == TRAVEL_MSG_LOST) {
         tp_text(0, 9, "YOU GET LOST.", 20);
         if (g_travel_extra > 0) {
-            s_n = 0;
+            g_tp_n = 0;
             tp_delta_unit((int16_t)g_travel_extra, " STEP");
             tp_line_done(12);
         }
@@ -880,15 +880,15 @@ void travel_paint_banked(void)
     same_screen = g_bk_byte_a;
     e = &s_event;
     for (y = 0; y < 18; y++) {
-        s_row_used[y] = 0;
+        g_tp_row_used[y] = 0;
     }
     view = tp_current_view(e);
     if (!same_screen) {
         tp_frame_init("TRAVELING...");
         tp_strip_load();
     } else {
-        s_row_used[0] = 1;
-        s_row_used[1] = 1;
+        g_tp_row_used[0] = 1;
+        g_tp_row_used[1] = 1;
     }
     /* The supply shop paints from bank 8 (this bank is at the brim):
      * the fixed wrapper dispatches there when g_travel_supply is set,
@@ -926,7 +926,7 @@ void travel_paint_banked(void)
     tp_wx_pointer();
     if (same_screen) {
         for (y = 2; y < 18; y++) {
-            if (!s_row_used[y]) {
+            if (!g_tp_row_used[y]) {
                 tp_text(0, y, "", 20);
             }
         }

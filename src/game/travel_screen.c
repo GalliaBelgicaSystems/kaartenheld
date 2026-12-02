@@ -7,15 +7,11 @@
 
 /* Journey screen (travel-demo ROM only).  Paint lives in bank 13
  * (travel_paint_banked.c) and the supply-shop paint in bank 8
- * (travel_supply_paint_banked.c: bank 13 is at the brim); chrome tiles
- * live in bank 14 next to the journey tables.  This TU keeps only the
- * thin sequential dispatches (never nested), first-entry CRAM/OAM
- * setup, and render-cache update. */
-
-void travel_paint_banked(void);
-void travel_supply_paint_banked(void);
-void travel_chrome_load_banked(void);
-void travel_wx_peek_banked(void);
+ * (travel_supply_banked.c: bank 13 is at the brim); chrome tiles
+ * live in bank 14 next to the journey tables.  All banked bodies are
+ * declared once in travel.h -- never locally here (one declaration per
+ * body).  This TU keeps only the thin sequential dispatches (never
+ * nested), first-entry CRAM/OAM setup, and render-cache update. */
 
 void travel_screen_update(Game *g)
 {

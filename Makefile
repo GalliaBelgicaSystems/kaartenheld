@@ -48,7 +48,7 @@ CONTENT_SRCS = $(SRC_DIR)/game/scenes_content.c $(SRC_DIR)/game/actors_content.c
 # memory budget; linked into OBJS_TRAVEL only.
 TRAVEL_SRCS = $(SRC_DIR)/game/travel.c $(SRC_DIR)/game/travel_screen.c \
 	$(SRC_DIR)/game/travel_content.c $(SRC_DIR)/game/travel_paint_banked.c \
-	$(SRC_DIR)/game/travel_supply_paint_banked.c \
+	$(SRC_DIR)/game/travel_supply_banked.c \
 	$(SRC_DIR)/game/travel_logic_banked.c $(SRC_DIR)/game/travel_art_content.c \
 	$(SRC_DIR)/game/travel_chrome_content.c $(SRC_DIR)/game/signpost_nav_banked.c
 SRCS := $(filter-out $(TEST_CONTENT_SRCS) $(TRAVEL_SRCS),$(SRCS))
@@ -397,12 +397,17 @@ gfx: manifest
 	# ── Travel chrome (assets/travel-tile.png, 20 cols × 3 rows) ────────
 	# Ramps come from assets/palette.txt (TRAVEL set) via
 	# tools/palette_compiler.py (make manifest): box/labels travel1,
-	# floors travel2, brown markers travel3, grey markers travel4.
+	# floors travel2, brown markers travel3.
 	# Sheet order is row-major = assets/travel-tileset.csv order =
 	# TCHROME_* order.
 	@python3 tools/png2gb.py assets/travel-tile.png --name travel_chrome_tiles \
 		--shade-map generated/tiles/shades/travel_chrome.json --raw \
-		-o $(GFX_OUT_DIR)/travel_chrome_tiles.inc
+		-o $(GFX_OUT_DIR)/travel_chrome_tiles.tmp
+	# Row-2 cols 10-19 are 10 blank sheet cells the loader never reads
+	# (tiles 50-59: bank-14 budget).  The guard fails loudly if art ever
+	# lands there; only the used 50 tiles reach the array.
+	@python3 -c 'import re; p="$(GFX_OUT_DIR)/travel_chrome_tiles.tmp"; s=open(p).read(); blocks=re.split(r"/\* tile \d+ \*/", s); assert len(blocks) == 61, len(blocks); vals=[int(x,16) for x in re.findall(r"0x([0-9A-Fa-f]+)", "".join(blocks[51:]))]; assert len(vals) == 160 and all(v == 0 for v in vals), "travel chrome tiles 50-59 must stay blank"; s = s[:s.index("/* tile 50 */")]; s = s.replace("(60 tiles)", "(50 tiles, blanks trimmed)"); open("$(GFX_OUT_DIR)/travel_chrome_tiles.inc","w").write(s)'
+	@rm $(GFX_OUT_DIR)/travel_chrome_tiles.tmp
 	# ── Studio splash logo (assets/gallia_belgica_systems.png, 13x5) ──────
 	# Fixed global shade map -> one CGB palette [white, red, blue, black]
 	# rendered by the bank-11 splash body.  LLM-only content (no editor view).

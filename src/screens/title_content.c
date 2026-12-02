@@ -204,11 +204,13 @@ static void title_draw_menu(uint8_t index)
  * and the overworld choice prompts.  The third paste mirrors cell 0
  * horizontally (bit-reversed bytes) over the font's '<' (tile 28): the
  * signpost method row's "< WALK" then shows a finger pointing left,
- * mirroring the finger pointing right of "CARRIAGE 250G >".  BG copies
+ * mirroring the finger pointing right of "CARRIAGE 250G >".  The travel
+ * supply shop deliberately reuses the pair for its quantity lock-in
+ * ("<5>": left finger, digits, right finger -- verified on the
+ * travel-chrome-supply screenshot).  BG copies
  * only, never the 0x8000 sprite duplicate -- overworld '>' sprites (exit
- * markers, the staircase actor) keep the classic glyph, and '<' appears
- * in no other BG text (signpost JSON brackets are stripped by the picker
- * paint).  The semantic screen buffer keeps the plain '<' / '>' / '^'
+ * markers, the staircase actor) keep the classic glyph.  The semantic
+ * screen buffer keeps the plain '<' / '>' / '^'
  * characters the harness asserts on, and the tilemap keeps the same ids,
  * so no text or vram_row assertion can see the change: only the pixels
  * differ.  Lives in bank 9 (242 B free in the release layout) because

@@ -3389,12 +3389,13 @@ void travel_wx_apply_banked(void)
         if (m->event != g_travel_event) continue;
         if (m->weather != g_travel_weather) continue;
         /* Lantern: fog stops twisting navigation (its delay/save
-         * extras fall away; the base outcome and any hurt/prov/day
-         * deltas stay). */
+         * extras fall away; mixed mods still apply in full, so a future
+         * fog mod carrying hurt/prov/days is never silently dropped). */
         if (m->weather == TRAVEL_WEATHER_FOG &&
             (g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &
              TRAVEL_GEAR_LANTERN) != 0 &&
-            (m->delay != 0 || m->save != 0)) continue;
+            (m->delay != 0 || m->save != 0) &&
+            m->hurt == 0 && m->days == 0 && m->prov == 0) continue;
         if (m->option == 0) {
             wx_apply_outcome(&s_event.opt_ok[0], m);
             wx_apply_outcome(&s_event_fail.opt[0], m);

@@ -3407,6 +3407,14 @@ bank (§52.11.1); prefer data-driven placement (compiler-emitted sections)
 over hand-split files; the fixed bank can never grow, so it is not a spill
 target for anything.
 
+Tight-budget watchlist (travel-demo ROM, `make memmap`): bank 14 sits near
+its ceiling (journey tables + chrome tiles + strip art share it; the chrome
+sheet's 10 blank cells are trimmed out of the linked array by the gfx rule
+with a fail-loud guard), and the fixed bank (`_CODE`/`_HOME`) has about a
+hundred bytes of headroom -- new fixed-bank code must be matched by a
+move-out elsewhere.  Bank 13 holds the item-cluster bodies plus the journey
+paint (the supply-shop paint lives in bank 8 for exactly this reason).
+
 ## 55.6 VRAM / palette ownership across screens
 
 World tile art lives in VRAM block 1 (slots 128+) and battle enemy art

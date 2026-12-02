@@ -33,13 +33,15 @@ static void tb_set(VariableId v, int16_t value)
     g_game.state.variables.values[v - 1] = value;
 }
 
-/* Signed provisions delta, floored at zero. */
+/* Signed provisions delta, saturated 0..99 like the display strip
+ * (the status row caps at two digits, so stock and display agree). */
 static void tb_add_prov(int8_t delta)
 {
     int16_t v;
     if (delta == 0) return;
     v = (int16_t)(tb_get(VARIABLE_ID_PROVISIONS) + (int16_t)delta);
     if (v < 0) v = 0;
+    if (v > 99) v = 99;
     tb_set(VARIABLE_ID_PROVISIONS, v);
 }
 
@@ -152,6 +154,45 @@ static void tb_add_steps(uint8_t delay)
     g_travel_left = (uint8_t)(g_travel_left + delay);
 }
 
+/* Effective rations burned per travel day: route base plus today's
+ * weather extra (floored at zero).  Umbrella / lantern round their
+ * weather's positive tax to zero; heavier taxes are untouched.  Single
+ * source of truth for the burn path below and the HUD rate row (baked
+ * by the forecast peek every frame).  No * / % (AGENTS.md 52.11.3). */
+static int16_t tb_step_rate(void)
+{
+    int16_t rate;
+    uint8_t w;
+    rate = (int16_t)s_route.provisions_per_day;
+    w = g_travel_weather;
+    if (w != TRAVEL_WEATHER_NONE) {
+        int8_t wprov;
+        wprov = s_route.weather_prov[w];
+        if (wprov > 0) {
+            if (w == TRAVEL_WEATHER_RAIN &&
+                tb_has_gear(TRAVEL_GEAR_UMBRELLA)) {
+                wprov = 0;
+            }
+            if (w == TRAVEL_WEATHER_FOG &&
+                tb_has_gear(TRAVEL_GEAR_LANTERN)) {
+                wprov = 0;
+            }
+        }
+        rate = (int16_t)(rate + (int16_t)wprov);
+        if (rate < 0) rate = 0;
+    }
+    return rate;
+}
+
+/* Halve a non-positive penalty without ever improving past zero:
+ * -10 -> -5, -5 -> -2.  Data-driven: smaller (or positive) table
+ * values pass through untouched, so gear can never make a road worse. */
+static int8_t tb_halve_penalty(int8_t v)
+{
+    if (v >= 0) return v;
+    return (int8_t)(-((-(int16_t)v) >> 1));
+}
+
 static void tb_starve(uint8_t at_zero)
 {
     /* No HP damage on the road: consecutive turns at zero provisions
@@ -209,7 +250,92 @@ static uint8_t tb_pick_weighted_except(const uint8_t *weights, uint8_t count,
     return 0;
 }
 
-/* Roll the ambient weather for a new day (travel stream).  The first
+/* ── Dedicated weather RNG stream ───────────────────────────────
+ * Weather rolls (stay/decay/latch + weighted picks) run on their own
+ * xorshift stream, seeded once per journey from the travel stream.
+ * Camp actions, event picks and surprise rolls keep consuming the
+ * travel stream, so forecasting (peek) and player actions can never
+ * reshuffle the weather -- the peeked strip stays exact.  Byte-for-byte
+ * mirrors of the travel-stream helpers above (duplicated, not
+ * parameterized: one call per helper, no indirection in hot rolls). */
+
+/* Inline xorshift step on the weather stream. */
+static void tb_wx_step(void)
+{
+    g_travel_wxrng ^= (uint16_t)(g_travel_wxrng << 7);
+    g_travel_wxrng ^= (uint16_t)(g_travel_wxrng >> 9);
+    g_travel_wxrng ^= (uint16_t)(g_travel_wxrng << 8);
+}
+
+/* Uniform range roll without % or /: masked rejection-sample under span. */
+static uint8_t tb_wx_roll(uint8_t lo, uint8_t hi)
+{
+    uint8_t span;
+    uint8_t mask;
+    uint8_t r;
+    if (hi <= lo) return lo;
+    span = (uint8_t)(hi - lo + 1);
+    if (span == 0) return lo;
+    mask = 1;
+    while (mask < (uint8_t)(span - 1)) {
+        mask = (uint8_t)((mask << 1) | 1);
+    }
+    do {
+        tb_wx_step();
+        r = (uint8_t)((uint8_t)g_travel_wxrng & mask);
+    } while (r >= span);
+    return (uint8_t)(lo + r);
+}
+
+/* Weighted index pick over uint8_t weights (compiler enforces sum <= 255).
+ * Returns 0xFF when all weights are zero. */
+static uint8_t tb_wx_pick_weighted(const uint8_t *weights, uint8_t count)
+{
+    uint8_t i;
+    uint8_t sum;
+    uint8_t r;
+    uint8_t cum;
+    sum = 0;
+    for (i = 0; i < count; i++) {
+        sum = (uint8_t)(sum + weights[i]);
+    }
+    if (sum == 0) return 0xFF;
+    r = tb_wx_roll(0, (uint8_t)(sum - 1));
+    cum = 0;
+    for (i = 0; i < count; i++) {
+        cum = (uint8_t)(cum + weights[i]);
+        if (r < cum) return i;
+    }
+    return 0;
+}
+
+/* Weighted index pick over uint8_t weights, skipping `except`
+ * (the incumbent weather when re-rolling after a change).
+ * Returns 0xFF when every other weight is zero. */
+static uint8_t tb_wx_pick_weighted_except(const uint8_t *weights, uint8_t count,
+                                          uint8_t except)
+{
+    uint8_t i;
+    uint8_t sum;
+    uint8_t r;
+    uint8_t cum;
+    sum = 0;
+    for (i = 0; i < count; i++) {
+        if (i == except) continue;
+        sum = (uint8_t)(sum + weights[i]);
+    }
+    if (sum == 0) return 0xFF;
+    r = tb_wx_roll(0, (uint8_t)(sum - 1));
+    cum = 0;
+    for (i = 0; i < count; i++) {
+        if (i == except) continue;
+        cum = (uint8_t)(cum + weights[i]);
+        if (r < cum) return i;
+    }
+    return 0;
+}
+
+/* Roll the ambient weather for a new day (weather stream).  The first
  * roll of a trip is an open weighted pick; afterwards each day rolls
  * stay-vs-change on fifths (tb_stay_chance).  A change re-rolls the
  * weights minus the incumbent and trips the single-shift latch
@@ -222,7 +348,7 @@ static void tb_weather_roll(void)
     uint8_t chance;
     if (g_travel_weather == TRAVEL_WEATHER_NONE ||
         g_travel_weather >= TRAVEL_WEATHER_COUNT) {
-        w = tb_pick_weighted(s_route.weather_weight, TRAVEL_WEATHER_COUNT);
+        w = tb_wx_pick_weighted(s_route.weather_weight, TRAVEL_WEATHER_COUNT);
         if (w == 0xFF) {
             g_travel_weather = TRAVEL_WEATHER_NONE;
             g_travel_weather_held = 0;
@@ -235,7 +361,7 @@ static void tb_weather_roll(void)
         return;
     }
     chance = tb_stay_chance(g_travel_weather, g_travel_weather_held);
-    if (tb_roll(1, 5) <= chance) {
+    if (tb_wx_roll(1, 5) <= chance) {
         if (g_travel_weather_held < 255) g_travel_weather_held++;
         return;
     }
@@ -243,8 +369,8 @@ static void tb_weather_roll(void)
         if (g_travel_weather_held < 255) g_travel_weather_held++;
         return;
     }
-    w = tb_pick_weighted_except(s_route.weather_weight, TRAVEL_WEATHER_COUNT,
-                                g_travel_weather);
+    w = tb_wx_pick_weighted_except(s_route.weather_weight, TRAVEL_WEATHER_COUNT,
+                                   g_travel_weather);
     if (w == 0xFF) {
         if (g_travel_weather_held < 255) g_travel_weather_held++;
         return;
@@ -263,7 +389,6 @@ static void tb_burn_days(uint8_t n, uint8_t step_mode)
     int16_t day;
     int16_t prov;
     int16_t rate;
-    uint8_t w;
     if (step_mode) {
         tb_weather_roll();
         n = (g_travel_weather == TRAVEL_WEATHER_SNOW || g_travel_slow) ? 2 : 1;
@@ -272,29 +397,12 @@ static void tb_burn_days(uint8_t n, uint8_t step_mode)
         if (!step_mode) {
             tb_weather_roll();
         }
-        w = g_travel_weather;
         day = tb_get(VARIABLE_ID_DAY);
         if (day > 0) {
             tb_set(VARIABLE_ID_DAY, (int16_t)(day - 1));
         }
         prov = tb_get(VARIABLE_ID_PROVISIONS);
-        rate = (int16_t)s_route.provisions_per_day;
-        if (w != TRAVEL_WEATHER_NONE) {
-            int8_t wprov;
-            wprov = s_route.weather_prov[w];
-            /* Umbrella / lantern round their weather's ration tax to
-             * zero (the +1 becomes +0; heavier taxes are untouched). */
-            if (w == TRAVEL_WEATHER_RAIN &&
-                tb_has_gear(TRAVEL_GEAR_UMBRELLA)) {
-                wprov = 0;
-            }
-            if (w == TRAVEL_WEATHER_FOG &&
-                tb_has_gear(TRAVEL_GEAR_LANTERN)) {
-                wprov = 0;
-            }
-            rate = (int16_t)(rate + (int16_t)wprov);
-            if (rate < 0) rate = 0;
-        }
+        rate = tb_step_rate();
         if (prov > rate) {
             tb_set(VARIABLE_ID_PROVISIONS, (int16_t)(prov - rate));
         } else if (prov > 0) {
@@ -367,15 +475,15 @@ void travel_camp_banked(void)
         if (g_travel_weather != TRAVEL_WEATHER_NONE) {
             int8_t whunt;
             whunt = s_route.weather_hunt[g_travel_weather];
-            /* Halved scouting penalties: rain -10 -> -5 with the
-             * umbrella, fog -5 -> -2 with the lantern. */
+            /* Halved scouting penalties: rain with the umbrella, fog
+             * with the lantern (data-driven: never worse than base). */
             if (g_travel_weather == TRAVEL_WEATHER_RAIN &&
                 tb_has_gear(TRAVEL_GEAR_UMBRELLA)) {
-                whunt = -5;
+                whunt = tb_halve_penalty(whunt);
             }
             if (g_travel_weather == TRAVEL_WEATHER_FOG &&
                 tb_has_gear(TRAVEL_GEAR_LANTERN)) {
-                whunt = -2;
+                whunt = tb_halve_penalty(whunt);
             }
             chance += (int16_t)whunt;
         }
@@ -576,6 +684,12 @@ void travel_markers_gen_banked(void)
     g_travel_mcount = 0;
     g_travel_mdone = 0;
     if (g_travel_total == 0) return;
+    /* Seed the weather stream from one travel draw: camp rolls, marker
+     * rolls and event picks keep consuming the travel stream without
+     * ever reshuffling the weather (and the shared-RNG stream that
+     * faint/risk rolls draw from is untouched). */
+    tb_rng_step();
+    g_travel_wxrng = g_travel_rng;
     count = tb_roll(TRAVEL_MARKERS_MIN, TRAVEL_MARKERS_MAX);
     /* First checkpoint within five steps: thresholds grow with col, so
      * the earliest col whose reach exceeds 5 caps an early window; a
@@ -644,10 +758,14 @@ void travel_marker_step_banked(void)
     g_bk_byte_b = 1;
 }
 
-/* Forecast peek (WRAM history + future, rows 16-17): clones the travel
- * RNG + weather latch, rolls four days ahead with the same
+/* Forecast peek (WRAM history + future, rows 16-17): clones the weather
+ * stream + latch, rolls four days ahead with the same
  * stay/decay/latch walk, parks them in g_travel_wx_future, then
  * restores the live state so looks never consume the live stream.
+ * Camp hunts, marker rolls and event picks draw from the travel
+ * stream, so the peeked strip stays exact across player actions.
+ * Also bakes the effective ration rate (same helper as the burn path)
+ * for the HUD row, so the display can never disagree with the burn.
  * Self-contained like the other bank-11 bodies (no fixed calls). */
 void travel_wx_peek_banked(void)
 {
@@ -656,10 +774,11 @@ void travel_wx_peek_banked(void)
     uint8_t sv_s;
     uint16_t sv_rng;
     uint8_t i;
+    int16_t rate;
     sv_w = g_travel_weather;
     sv_h = g_travel_weather_held;
     sv_s = g_travel_weather_shifts;
-    sv_rng = g_travel_rng;
+    sv_rng = g_travel_wxrng;
     for (i = 0; i < 4; i++) {
         tb_weather_roll();
         g_travel_wx_future[i] = g_travel_weather;
@@ -667,7 +786,9 @@ void travel_wx_peek_banked(void)
     g_travel_weather = sv_w;
     g_travel_weather_held = sv_h;
     g_travel_weather_shifts = sv_s;
-    g_travel_rng = sv_rng;
+    g_travel_wxrng = sv_rng;
+    rate = tb_step_rate();
+    g_travel_wrate = (uint8_t)(rate > 9 ? 9 : rate);
 }
 
 /* Journey state reset (checkpoints zero with the rest). */
@@ -681,6 +802,7 @@ void travel_clear_state_banked(void)
     g_travel_choice = 0;
     g_travel_qty = 1;
     g_travel_shop_msg = TRAVEL_SHOP_MSG_NONE;
+    g_travel_wrate = 0;
     g_travel_faint = TRAVEL_FAINT_NONE;
     g_travel_seen = 0;
     g_travel_in_ruins = 0;
@@ -691,6 +813,7 @@ void travel_clear_state_banked(void)
     g_travel_weather = TRAVEL_WEATHER_NONE;
     g_travel_weather_held = 0;
     g_travel_weather_shifts = 0;
+    g_travel_wxrng = 0;
     g_travel_mcount = 0;
     g_travel_mdone = 0;
     g_travel_mpending = TRAVEL_EVENT_NONE;
@@ -726,122 +849,3 @@ void travel_cycle_choice_banked(void)
     g_game.render_cache.valid = false;
 }
 
-/* Supply-shop quantity nudge (bank 11).  In: g_bk_byte_a (0 = less,
- * 1 = more).  Clamps 1..99 and never above what the purse affords
- * (floored at 1 so a broke hero still sees <1> and bloups on buy).
- * Division-free: the affordable count is found by repeated subtraction. */
-void travel_supply_qty_banked(void)
-{
-    uint8_t inc;
-    uint8_t price;
-    int16_t gold;
-    int16_t rest;
-    uint8_t afford;
-    uint8_t max;
-    uint8_t q;
-    inc = g_bk_byte_a;
-    price = s_route.provisions_price;
-    if (price == 0) {
-        max = 99;
-    } else {
-        gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
-        rest = gold;
-        afford = 0;
-        while (rest >= (int16_t)price && afford < 99) {
-            rest = (int16_t)(rest - (int16_t)price);
-            afford++;
-        }
-        max = afford;
-        if (max == 0) max = 1;
-    }
-    q = g_travel_qty;
-    if (q < 1) q = 1;
-    if (q > 99) q = 99;
-    if (inc) {
-        q = (q >= max) ? max : (uint8_t)(q + 1);
-    } else {
-        q = (q <= 1) ? 1 : (uint8_t)(q - 1);
-    }
-    g_travel_qty = q;
-    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
-    g_game.render_cache.valid = false;
-}
-
-/* Bulk provisions buy (bank 11): buys the whole locked-in quantity in
- * one go.  All-or-nothing (a short purse bloups, buys nothing).  The
- * total is summed, never multiplied (no * in banked bodies, 52.11.3). */
-void travel_supply_buy_banked(void)
-{
-    uint8_t price;
-    uint8_t q;
-    uint8_t i;
-    uint16_t total;
-    int16_t gold;
-    price = s_route.provisions_price;
-    q = g_travel_qty;
-    if (q < 1) q = 1;
-    if (q > 99) q = 99;
-    total = 0;
-    for (i = 0; i < q; i++) {
-        total = (uint16_t)(total + (uint16_t)price);
-    }
-    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
-    if (gold < (int16_t)total) {
-        g_travel_shop_msg = TRAVEL_SHOP_MSG_POOR;
-        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
-        g_game.render_cache.valid = false;
-        return;
-    }
-    if (total > 0) {
-        tb_add_gold((int16_t)(0 - (int16_t)total));
-    }
-    tb_add_prov((int8_t)q);
-    g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
-    g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
-    g_game.render_cache.valid = false;
-}
-
-/* One-shot gear buy (bank 11).  In: g_bk_byte_a = supply row
- * (TRAVEL_SUPPLY_BOOTS/UMBRELLA/LANTERN).  Buy-once: re-presses
- * report OWNED and a short purse reports NEED GOLD, both on the
- * row-17 message line (main-shop style) with a back blip. */
-void travel_supply_gear_banked(void)
-{
-    uint8_t choice;
-    uint8_t price;
-    uint8_t bit;
-    int16_t gold;
-    choice = g_bk_byte_a;
-    if (choice == TRAVEL_SUPPLY_BOOTS) {
-        price = TRAVEL_GEAR_BOOTS_PRICE;
-        bit = TRAVEL_GEAR_BOOTS;
-    } else if (choice == TRAVEL_SUPPLY_UMBRELLA) {
-        price = TRAVEL_GEAR_UMBRELLA_PRICE;
-        bit = TRAVEL_GEAR_UMBRELLA;
-    } else if (choice == TRAVEL_SUPPLY_LANTERN) {
-        price = TRAVEL_GEAR_LANTERN_PRICE;
-        bit = TRAVEL_GEAR_LANTERN;
-    } else {
-        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
-        return;
-    }
-    if (tb_has_gear(bit)) {
-        g_travel_shop_msg = TRAVEL_SHOP_MSG_OWNED;
-        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
-        g_game.render_cache.valid = false;
-        return;
-    }
-    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
-    if (gold < (int16_t)price) {
-        g_travel_shop_msg = TRAVEL_SHOP_MSG_POOR;
-        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
-        g_game.render_cache.valid = false;
-        return;
-    }
-    tb_add_gold((int16_t)(0 - (int16_t)price));
-    tb_set(VARIABLE_ID_TRAVEL_GEAR,
-           (int16_t)(tb_get(VARIABLE_ID_TRAVEL_GEAR) | (int16_t)bit));
-    g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
-    g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
-    g_game.render_cache.valid = false;
-}

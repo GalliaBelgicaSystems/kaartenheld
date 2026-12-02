@@ -955,12 +955,13 @@ void travel_wx_apply_banked(void)
         if (m->event != g_travel_event) continue;
         if (m->weather != g_travel_weather) continue;
         /* Lantern: fog stops twisting navigation (its delay/save
-         * extras fall away; the base outcome and any hurt/prov/day
-         * deltas stay). */
+         * extras fall away; mixed mods still apply in full, so a future
+         * fog mod carrying hurt/prov/days is never silently dropped). */
         if (m->weather == TRAVEL_WEATHER_FOG &&
             (g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &
              TRAVEL_GEAR_LANTERN) != 0 &&
-            (m->delay != 0 || m->save != 0)) continue;
+            (m->delay != 0 || m->save != 0) &&
+            m->hurt == 0 && m->days == 0 && m->prov == 0) continue;
         if (m->option == 0) {
             wx_apply_outcome(&s_event.opt_ok[0], m);
             wx_apply_outcome(&s_event_fail.opt[0], m);
@@ -1273,6 +1274,32 @@ def emit_layout(routes):
                       indent=2) + "\n"
 
 
+def check_signpost_fare():
+    # The signpost picker hardcodes the carriage fare (bank 11 has no
+    # room to read the route table for a label): every instant paid
+    # method in every route must agree with SIGNPOST_CARRIAGE_COST, or
+    # the picker advertises a fare the gate doesn't charge.
+    nav = REPO_ROOT / "src" / "game" / "signpost_nav_banked.c"
+    m = re.search(r"#define SIGNPOST_CARRIAGE_COST (\d+)",
+                  nav.read_text(encoding="utf-8"))
+    if not m:
+        fail("signpost_nav_banked.c: SIGNPOST_CARRIAGE_COST macro not found")
+    macro = int(m.group(1))
+    fares = set()
+    for path in sorted(ROUTES_DIR.glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for meth in doc.get("methods", []):
+            if meth.get("steps", -1) == 0 and meth.get("cost_gold", 0) > 0:
+                fares.add(meth["cost_gold"])
+    if not fares:
+        return  # foot-only fixture sets (self-test) carry no fare
+    if len(fares) != 1:
+        fail("carriage fares disagree across routes: %s" % sorted(fares))
+    if macro != next(iter(fares)):
+        fail("SIGNPOST_CARRIAGE_COST %d != route carriage fare %d"
+             % (macro, next(iter(fares))))
+
+
 def compile_all(out_path):
     battle_ids = load_battle_ids()
     scenes = load_registry()
@@ -1295,6 +1322,7 @@ def compile_all(out_path):
                          {e["id"]: e["acts"] for e in events},
                          {e["id"]: e["weather_mask"] for e in events},
                          {e["id"]: e["kind"] for e in events})
+    check_signpost_fare()
     for r in routes:
         for m in r["methods"]:
             for entry in m["pool"]:

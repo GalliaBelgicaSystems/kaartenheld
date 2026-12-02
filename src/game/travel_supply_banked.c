@@ -27,12 +27,8 @@
  * protocol changes.
  */
 
-/* File-static scratch (WRAM, never stack: AGENTS.md 52.14). */
-static char s8_line[21];
-static uint8_t s8_row_used[18];
-static uint8_t s8_n;
-static volatile uint8_t *s8_dst;
-static char *s8_buf;
+/* Shared paint scratch lives in travel.c (g_tp_*, one set for both
+ * paint banks).  No file-static data below: only code. */
 
 /* Decimal, subtraction only (no / or % in banked bodies). */
 static uint8_t sp_u16(uint16_t v, char *dst)
@@ -61,14 +57,14 @@ static uint8_t sp_u16(uint16_t v, char *dst)
 
 static void sp_putc(char ch)
 {
-    if (s8_n < 20) s8_line[s8_n++] = ch;
+    if (g_tp_n < 20) g_tp_line[g_tp_n++] = ch;
 }
 
 static void sp_puts(const char *s)
 {
     if (!s) return;
-    while (*s != '\0' && s8_n < 20) {
-        s8_line[s8_n++] = *s++;
+    while (*s != '\0' && g_tp_n < 20) {
+        g_tp_line[g_tp_n++] = *s++;
     }
 }
 
@@ -104,12 +100,12 @@ static void sp_text(uint8_t x, uint8_t y, const char *text, uint8_t max_chars)
     uint8_t old;
     uint8_t ended;
     if (y >= 18 || x >= 20) return;
-    s8_row_used[y] = 1;
+    g_tp_row_used[y] = 1;
     if ((uint8_t)(x + max_chars) > 20) max_chars = (uint8_t)(20 - x);
     VBK_REG = 0;
     ended = (text == NULL);
-    s8_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
-    s8_buf = &g_ui_screen_buf[y][x];
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
+    g_tp_buf = &g_ui_screen_buf[y][x];
     for (i = 0; i < max_chars; i++) {
         if (!ended) {
             ch = text[i];
@@ -120,23 +116,23 @@ static void sp_text(uint8_t x, uint8_t y, const char *text, uint8_t max_chars)
         } else {
             ch = ' ';
         }
-        old = (uint8_t)*s8_buf;
+        old = (uint8_t)*g_tp_buf;
         if (old != (uint8_t)ch) {
-            sp_sync_write(s8_dst, (uint8_t)(ui_font_tile_base + (uint8_t)(ch - ' ')));
-            *s8_buf = ch;
+            sp_sync_write(g_tp_dst, (uint8_t)(ui_font_tile_base + (uint8_t)(ch - ' ')));
+            *g_tp_buf = ch;
             if (old >= 0x80u) {
-                sp_attr_write(s8_dst, 0);
+                sp_attr_write(g_tp_dst, 0);
             }
         }
-        s8_dst++;
-        s8_buf++;
+        g_tp_dst++;
+        g_tp_buf++;
     }
 }
 
 static void sp_line_done(uint8_t y)
 {
-    s8_line[s8_n] = '\0';
-    sp_text(0, y, s8_line, 20);
+    g_tp_line[g_tp_n] = '\0';
+    sp_text(0, y, g_tp_line, 20);
 }
 
 /* First-entry full clear (LCD off).  The title paints below every frame
@@ -160,7 +156,7 @@ static void sp_frame_clear(void)
 /* Shared "> LABEL " row head (provisions + gear rows share one copy). */
 static void sp_row_head(uint8_t idx, const char *label)
 {
-    s8_n = 0;
+    g_tp_n = 0;
     sp_putc((idx == g_travel_choice) ? '>' : ' ');
     sp_putc(' ');
     sp_puts(label);
@@ -228,12 +224,12 @@ static void sp_supply_shop(void)
     if (gold < 0) gold = 0;
     sp_text(7, 0, "SUPPLY", 6);
     /* Separator drawn, not a 20-byte literal (keeps bank 8 lean). */
-    s8_n = 0;
+    g_tp_n = 0;
     for (i = 0; i < 20; i++) {
         sp_putc('-');
     }
     sp_line_done(1);
-    s8_n = 0;
+    g_tp_n = 0;
     sp_puts("  GOLD: ");
     sp_put_u16((uint16_t)gold);
     sp_line_done(3);
@@ -251,6 +247,8 @@ static void sp_supply_shop(void)
         sp_text(0, 17, "NEED GOLD!", 20);
     } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_OWNED) {
         sp_text(0, 17, "OWNED!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
+        sp_text(0, 17, "FULL!", 20);
     } else {
         sp_text(0, 17, "", 20);
     }
@@ -268,7 +266,7 @@ void travel_supply_paint_banked(void)
     uint8_t y;
     same_screen = g_bk_byte_a;
     for (y = 0; y < 18; y++) {
-        s8_row_used[y] = 0;
+        g_tp_row_used[y] = 0;
     }
     if (!same_screen) {
         sp_frame_clear();
@@ -276,9 +274,219 @@ void travel_supply_paint_banked(void)
     sp_supply_shop();
     if (same_screen) {
         for (y = 2; y < 18; y++) {
-            if (!s8_row_used[y]) {
+            if (!g_tp_row_used[y]) {
                 sp_text(0, y, "", 20);
             }
         }
     }
+}
+
+/* ── Supply-shop logic (bank 8, with the shop paint above) ─────────
+ * Moved out of bank 11 (travel_logic_banked.c), which sits exactly at
+ * 16 KB: the shop bodies read only WRAM (GameState, g_travel_* staging,
+ * s_route), never banked tables, so any bank works.  The tiny GameState
+ * helpers below duplicate the bank-11 originals (a banked body cannot
+ * call across banks, AGENTS.md 52.11.1): KEEP IN SYNC. */
+#define TB_GOLD_MAX 9999 /* keep in sync with travel_logic_banked.c */
+
+static int16_t sp_tb_get(VariableId v)
+{
+    if (v == 0 || v > MAX_STATE_VARIABLES) return 0;
+    return g_game.state.variables.values[v - 1];
+}
+
+static void sp_tb_set(VariableId v, int16_t value)
+{
+    if (v == 0 || v > MAX_STATE_VARIABLES) return;
+    g_game.state.variables.values[v - 1] = value;
+}
+
+/* Signed provisions delta, saturated 0..99 like the display strip. */
+static void sp_tb_add_prov(int8_t delta)
+{
+    int16_t v;
+    if (delta == 0) return;
+    v = (int16_t)(sp_tb_get(VARIABLE_ID_PROVISIONS) + (int16_t)delta);
+    if (v < 0) v = 0;
+    if (v > 99) v = 99;
+    sp_tb_set(VARIABLE_ID_PROVISIONS, v);
+}
+
+/* Signed gold delta, saturated to 0..9999 (matches currency_add_banked). */
+static void sp_tb_add_gold(int16_t delta)
+{
+    int16_t v;
+    if (delta == 0) return;
+    if (delta > TB_GOLD_MAX) delta = TB_GOLD_MAX;
+    if (delta < (int16_t)(0 - TB_GOLD_MAX)) delta = (int16_t)(0 - TB_GOLD_MAX);
+    v = (int16_t)(g_game.state.currency.amount[CURRENCY_ID_GOLD - 1] + delta);
+    if (v > TB_GOLD_MAX) v = TB_GOLD_MAX;
+    if (v < 0) v = 0;
+    g_game.state.currency.amount[CURRENCY_ID_GOLD - 1] = v;
+}
+
+/* Owned-gear bit test on the generic travel-gear variable bitmask. */
+static uint8_t sp_tb_has_gear(uint8_t bit)
+{
+    int16_t v;
+    v = sp_tb_get(VARIABLE_ID_TRAVEL_GEAR);
+    return (uint8_t)(((uint8_t)v & bit) != 0);
+}
+
+/* Affordable-and-fitting quantity ceiling: what the purse covers
+ * AND what fits under the 99-stock cap, floored at 1 so a broke or
+ * full hero still sees <1> (the buy then explains itself). */
+static uint8_t sp_tb_supply_max(void)
+{
+    uint8_t price;
+    int16_t gold;
+    int16_t rest;
+    uint8_t afford;
+    uint8_t room;
+    uint8_t max;
+    price = s_route.provisions_price;
+    if (price == 0) {
+        return 99;
+    }
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    rest = gold;
+    afford = 0;
+    while (rest >= (int16_t)price && afford < 99) {
+        rest = (int16_t)(rest - (int16_t)price);
+        afford++;
+    }
+    room = 99;
+    {
+        int16_t count;
+        count = sp_tb_get(VARIABLE_ID_PROVISIONS);
+        if (count >= 0 && count < 99) {
+            room = (uint8_t)(99 - count);
+        } else if (count >= 99) {
+            room = 0;
+        }
+    }
+    max = (afford < room) ? afford : room;
+    if (max == 0) max = 1;
+    return max;
+}
+void travel_supply_qty_banked(void)
+{
+    uint8_t inc;
+    uint8_t max;
+    uint8_t q;
+    inc = g_bk_byte_a;
+    max = sp_tb_supply_max();
+    q = g_travel_qty;
+    if (q < 1) q = 1;
+    if (q > 99) q = 99;
+    if (inc) {
+        q = (q >= max) ? max : (uint8_t)(q + 1);
+    } else {
+        q = (q <= 1) ? 1 : (uint8_t)(q - 1);
+    }
+    g_travel_qty = q;
+    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    g_game.render_cache.valid = false;
+}
+
+/* Bulk provisions buy (bank 8): buys the whole locked-in quantity in
+ * one go.  You pay for what fits: the quantity is capped by remaining
+ * stock room (99-stock cap), and a short purse or a full stockroom
+ * bloups with NEED GOLD / FULL instead of charging for rations you
+ * never receive.  Sums, never multiplies (no * in banked bodies). */
+void travel_supply_buy_banked(void)
+{
+    uint8_t price;
+    uint8_t q;
+    uint8_t i;
+    uint8_t eff;
+    uint16_t total;
+    int16_t gold;
+    int16_t room;
+    price = s_route.provisions_price;
+    q = g_travel_qty;
+    if (q < 1) q = 1;
+    if (q > 99) q = 99;
+    room = (int16_t)(99 - sp_tb_get(VARIABLE_ID_PROVISIONS));
+    if (room <= 0) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_FULL;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    eff = (q <= (uint8_t)room) ? q : (uint8_t)room;
+    total = 0;
+    for (i = 0; i < eff; i++) {
+        total = (uint16_t)(total + (uint16_t)price);
+    }
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (gold < (int16_t)total) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_POOR;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    if (total > 0) {
+        sp_tb_add_gold((int16_t)(0 - (int16_t)total));
+    }
+    sp_tb_add_prov((int8_t)eff);
+    /* Re-clamp the selector to the new purse: it never offers more
+     * than the next press can actually buy. */
+    q = g_travel_qty;
+    {
+        uint8_t max;
+        max = sp_tb_supply_max();
+        if (q > max) {
+            q = max;
+            g_travel_qty = q;
+        }
+    }
+    g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
+    g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
+    g_game.render_cache.valid = false;
+}
+
+/* One-shot gear buy (bank 8).  In: g_bk_byte_a = supply row
+ * (TRAVEL_SUPPLY_BOOTS/UMBRELLA/LANTERN).  Buy-once: re-presses
+ * report OWNED and a short purse reports NEED GOLD, both on the
+ * row-17 message line (main-shop style) with a back blip. */
+void travel_supply_gear_banked(void)
+{
+    uint8_t choice;
+    uint8_t price;
+    uint8_t bit;
+    int16_t gold;
+    choice = g_bk_byte_a;
+    if (choice == TRAVEL_SUPPLY_BOOTS) {
+        price = TRAVEL_GEAR_BOOTS_PRICE;
+        bit = TRAVEL_GEAR_BOOTS;
+    } else if (choice == TRAVEL_SUPPLY_UMBRELLA) {
+        price = TRAVEL_GEAR_UMBRELLA_PRICE;
+        bit = TRAVEL_GEAR_UMBRELLA;
+    } else if (choice == TRAVEL_SUPPLY_LANTERN) {
+        price = TRAVEL_GEAR_LANTERN_PRICE;
+        bit = TRAVEL_GEAR_LANTERN;
+    } else {
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        return;
+    }
+    if (sp_tb_has_gear(bit)) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_OWNED;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (gold < (int16_t)price) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_POOR;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    sp_tb_add_gold((int16_t)(0 - (int16_t)price));
+    sp_tb_set(VARIABLE_ID_TRAVEL_GEAR,
+           (int16_t)(sp_tb_get(VARIABLE_ID_TRAVEL_GEAR) | (int16_t)bit));
+    g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
+    g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
+    g_game.render_cache.valid = false;
 }

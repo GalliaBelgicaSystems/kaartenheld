@@ -136,6 +136,7 @@
 #define TRAVEL_SHOP_MSG_BOUGHT 1
 #define TRAVEL_SHOP_MSG_POOR   2
 #define TRAVEL_SHOP_MSG_OWNED  3
+#define TRAVEL_SHOP_MSG_FULL   4
 
 /* Auto-march cadence between checkpoints (frames per step/day) and
  * contextual open-road roll odds (out of 256 per open-road step). */
@@ -283,6 +284,10 @@ extern uint8_t g_travel_choice;
 extern uint8_t g_travel_qty;   /* supply-shop quantity selector (1..99) */
 extern uint8_t g_travel_shop_msg; /* supply-shop message (TRAVEL_SHOP_MSG_*) */
 extern uint8_t g_travel_msg;
+extern uint8_t g_travel_wrate; /* effective provisions/day, baked by the
+                                * forecast peek every frame (bank 11) for
+                                * the journey HUD row -- one source of
+                                * truth with the burn path. */
 extern uint8_t g_travel_seen;    /* an event rolled this journey (guarantee) */
 extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=unlooted, 2=already looted) */
 extern uint8_t g_travel_amount;  /* camp result size (provisions/heal/steps saved) */
@@ -293,6 +298,11 @@ extern uint8_t g_travel_origin_scene; /* journey start (faints may send you back
 extern uint8_t g_travel_origin_x;
 extern uint8_t g_travel_origin_y;
 extern uint16_t g_travel_rng;    /* camp-action RNG stream (banked bodies) */
+extern uint16_t g_travel_wxrng;  /* weather RNG stream (banked bodies):
+                                  * seeded once per journey from the
+                                  * travel stream; rolled only by weather
+                                  * rolls and the forecast peek (which
+                                  * clones + restores it) */
 extern uint8_t g_travel_failed;  /* last choice failed its risk roll */
 /* Random white checkpoints (travel-tileset.csv "step marker"):
  * 4-6 per journey at distinct track cols 4-15.  The hero marches
@@ -345,11 +355,31 @@ extern TravelEventFail s_event_fail;
 void travel_wx_apply_banked(void);
 void travel_pool_pick_banked(void);
 void travel_starve_battle_banked(void);
-/* Forecast peek (bank 11): clones the travel RNG + weather state,
- * rolls four days ahead with the same stay/decay/latch walk and parks
- * them in g_travel_wx_future, then restores the live state.  Called
- * from fixed code before the bank-13 paint; the paint never rolls. */
+/* Forecast peek (bank 11): clones the weather stream + latch, rolls
+ * four days ahead with the same stay/decay/latch walk and parks them
+ * in g_travel_wx_future, then restores the live state.  Also bakes the
+ * effective ration rate for the HUD row.  Called from fixed code before
+ * paint; the paint never rolls. */
 void travel_wx_peek_banked(void);
+/* Supply-shop bodies (bank 8, src/game/travel_supply_banked.c): the
+ * fixed screen dispatches here for the supply view.  One declaration
+ * each, here -- never duplicated per-TU. */
+void travel_supply_qty_banked(void);
+void travel_supply_buy_banked(void);
+void travel_supply_gear_banked(void);
+void travel_supply_paint_banked(void);
+
+/* Shared paint scratch (WRAM BSS, defined once in travel.c).  The
+ * journey paint (bank 13) and the supply-shop paint (bank 8) never run
+ * in the same frame (fixed-dispatch if/else), so they share one set
+ * instead of paying for two (follows the item screens' s_ic_* pattern).
+ * Helpers stay duplicated per bank (AGENTS.md 52.11.1 forbids
+ * cross-bank calls); only the data is shared. */
+extern char g_tp_line[21];
+extern uint8_t g_tp_row_used[18];
+extern uint8_t g_tp_n;
+extern volatile uint8_t *g_tp_dst;
+extern char *g_tp_buf;
 
 /* Per-frame input/logic for the journey screen. */
 void travel_update(struct Game *g);
@@ -391,7 +421,7 @@ extern uint8_t g_travel_strip_pals[32];
 extern uint8_t g_travel_strip_ramps[24];
 extern uint8_t g_travel_strip_valid;
 
-/* ── Travel chrome tiles (assets/travel-tile.png, 20x2 sheet) ──────
+/* ── Travel chrome tiles (assets/travel-tile.png, 20x3 sheet) ──────
  * Invariant journey UI: box, icons, label slices, progress markers,
  * forest floors. Names follow assets/travel-tileset.csv in sheet
  * row-major order. Loaded by travel_chrome_load_banked() into the
