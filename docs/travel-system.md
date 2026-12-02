@@ -664,7 +664,9 @@ indefinitely on each white checkpoint so the player assesses HP,
 supplies, and days and picks HUNT, REST, STUDY MAP, or [B] CONTINUE.
 Each checkpoint action triggers a positive or negative outcome (hunt:
 provisions/jackpot haul, knife injury, or wildlife ambush; rest: HP
-heal or mosquito slowdown until the next checkpoint; study: shortcut
+heal, mosquito slowdown until the next checkpoint, or a night ambush
+on a 1/5 roll -- a lantern in the pack keeps the camp hidden, so lit
+rests never ambush; study: shortcut
 or getting lost), consumes the dot, and resumes marching toward the
 next checkpoint. Between checkpoints, rare random road events (river
 crossing, torn pack, ambush, ruins, etc.) can interrupt the march.

@@ -452,6 +452,8 @@ void travel_camp_banked(void)
     uint8_t new_hp;
     int16_t net;
     int16_t chance;
+    uint8_t lantern;
+    uint8_t slow_cut;
     action = g_bk_byte_a;
     g_bk_byte_b = TRAVEL_CAMP_RES_MSG;
     g_bk_byte_c = SFX_CONFIRM;
@@ -526,7 +528,17 @@ void travel_camp_banked(void)
         roll = tb_roll(1, 100);
         tb_burn_days(1, 0);
         if (g_game.state.party.members[0].hp == 0) return;
-        if (roll <= 25) {
+        lantern = tb_has_gear(TRAVEL_GEAR_LANTERN);
+        if (!lantern && roll <= 20) {
+            /* Night ambush (1/5 unlit; a lit camp stays hidden):
+             * fixed side stages an act-appropriate road battle. */
+            g_bk_byte_b = TRAVEL_CAMP_RES_AMBUSH;
+            return;
+        }
+        /* Mosquito slowdown stays an absolute 1/4 either way: the
+         * ambush eats rolls 1..20, so the unlit slow band is 21..45. */
+        slow_cut = lantern ? 25 : 45;
+        if (roll <= slow_cut) {
             /* Negative rest event: mosquitoes slow travel until next stop. */
             g_travel_slow = 1;
             g_travel_amount = 0;

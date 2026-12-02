@@ -1900,6 +1900,7 @@ def _walk_leg_econ(d, scene_id, label):
                     assert _camp_goto(d, 1), d.rows()
                     d.press("a", settle=30)
                     assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
+                                      or d.text_has("[A] FIGHT")
                                       or d.screen() == 3,
                                       ticks=300), d.rows()
                     if d.screen() == SCREEN_JOURNEY:
@@ -2103,8 +2104,10 @@ def test_camp():
     """Checkpoint action loop (shipped tuning):
     - Hero stops at white checkpoints and NEVER auto-advances.
     - HUNT yields deer/jackpot haul, knife injury (-2 HP), or wildlife ambush.
-    - REST heals HP or triggers mosquito slowdown (2 days/step, clears at
-      next checkpoint).
+    - REST heals HP, triggers mosquito slowdown (2 days/step, clears at
+      next checkpoint), or -- on an unlit 1/5 roll -- a night ambush
+      battle (a lantern in the pack keeps the camp hidden: lit rests
+      never ambush).
     - STUDY saves/loses steps; studying on an empty belly faints on the
       second consecutive dry day (never a game over on the road)."""
     import struct
@@ -2162,24 +2165,39 @@ def test_camp():
             (saw_haul, saw_jackpot, saw_hurt, saw_ambush)
         print("hunt OK: deer haul, jackpot, knife injury, and wildlife ambush verified")
 
-        # 3. Exercise REST across seeds: must observe both heal (+5 HP) AND
-        # mosquito slowdown (g_travel_slow=1, SLOWED BY BITES..., clears on stop).
-        saw_heal = saw_slow = False
-        for seed in range(1, 30):
-            if saw_heal and saw_slow:
+        # 3. Exercise REST across seeds: must observe heal (+5 HP),
+        # mosquito slowdown (g_travel_slow=1, SLOWED BY BITES..., clears
+        # on stop), AND a night ambush battle (unlit 1/5 roll).
+        saw_heal = saw_slow = saw_rest_ambush = False
+        rest_ambush_seeds = []
+        for seed in range(1, 50):
+            if saw_heal and saw_slow and saw_rest_ambush:
                 break
             _stage_checkpoint(d)
             d.poke_php(10)
             raw = struct.pack("<h", 50)
             d.pb.memory[addr_prov] = raw[0]
             d.pb.memory[addr_prov + 1] = raw[1]
-            _poke_u16(d, "g_travel_rng", seed * 1231)
+            _poke_u16(d, "g_travel_rng", (seed * 1231) & 0x7FFF)
             d.tick(2)
             d.press("down", settle=12)  # HUNT -> REST
             assert travel_choice(d) == 1
             d.press("a", settle=30)
-            assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300), d.rows()
-            if d.text_has("EATEN BY MOSQUITOES"):
+            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
+                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
+            if d.text_has("[A] FIGHT"):
+                saw_rest_ambush = True
+                rest_ambush_seeds.append(seed)
+                d.press("a", settle=30)
+                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
+                                  ticks=600)
+                assert win_fight(d)
+                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                                  ticks=600)
+                assert d.wait_for(lambda: d.text_has("[A] CONTINUE"),
+                                  ticks=300)
+                d.press("a", settle=12)
+            elif d.text_has("EATEN BY MOSQUITOES"):
                 saw_slow = True
                 assert tbyte(d, "g_travel_slow") == 1
                 assert d.r.hero()["hp"] == 10
@@ -2191,7 +2209,47 @@ def test_camp():
                 saw_heal = True
                 assert d.r.hero()["hp"] == 15
                 d.press("a", settle=12)
-        assert saw_heal and saw_slow, (saw_heal, saw_slow)
+        assert saw_heal and saw_slow and saw_rest_ambush, \
+            (saw_heal, saw_slow, saw_rest_ambush)
+        assert rest_ambush_seeds, "no unlit rest-ambush seed recorded?"
+        # 3b. Lit rests never ambush: the same seeds that ambushed unlit
+        # stay quiet with the lantern, and a full lit sweep sees no
+        # FIGHT at all (heal + slowdown still occur).
+        _poke_variable(d, 14, 4)
+        assert d.r.variable(14) == 4, d.r.variable(14)
+        lit_heal = lit_slow = False
+        lit_checked = set()
+        for seed in list(range(1, 50)) + rest_ambush_seeds:
+            if (lit_heal and lit_slow
+                    and all(s in lit_checked for s in rest_ambush_seeds)):
+                break
+            lit_checked.add(seed)
+            _stage_checkpoint(d)
+            d.poke_php(10)
+            raw = struct.pack("<h", 50)
+            d.pb.memory[addr_prov] = raw[0]
+            d.pb.memory[addr_prov + 1] = raw[1]
+            _poke_u16(d, "g_travel_rng", (seed * 1231) & 0x7FFF)
+            d.tick(2)
+            d.press("down", settle=12)  # HUNT -> REST
+            assert travel_choice(d) == 1
+            d.press("a", settle=30)
+            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
+                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
+            assert not d.text_has("[A] FIGHT"), \
+                "lit rest ambushed on seed %d!" % seed
+            if d.text_has("EATEN BY MOSQUITOES"):
+                lit_slow = True
+                d.press("a", settle=12)
+            else:
+                assert d.text_has("YOU REST."), d.rows()
+                lit_heal = True
+                d.press("a", settle=12)
+        assert lit_heal and lit_slow, (lit_heal, lit_slow)
+        _poke_variable(d, 14, 0)
+        assert d.r.variable(14) == 0, d.r.variable(14)
+        print("rest OK: heal (+5 HP), mosquito slowdown (+clear at checkpoint),"
+              " night ambush unlit-only (lantern suppresses) verified")
         # Re-reaching a checkpoint clears g_travel_slow
         d.pb.memory[d.r.sym.wram("g_travel_slow")] = 1
         d.pb.memory[d.r.sym.wram("g_travel_mdone")] = 0
@@ -2202,9 +2260,8 @@ def test_camp():
         d.pb.memory[d.r.sym.wram("g_travel_marching")] = 1
         wait_idle(d)
         assert tbyte(d, "g_travel_slow") == 0, "slow did not clear at checkpoint!"
-        print("rest OK: heal (+5 HP) and mosquito slowdown (+clear at checkpoint) verified")
 
-        # 3b. Starving on open road does NOT force an ambush: hero marches
+        # 3c. Starving on open road does NOT force an ambush: hero marches
         # cleanly to the next white checkpoint so the player can hunt.
         _stage_checkpoint(d)
         d.poke_php(15)
@@ -2548,7 +2605,14 @@ def test_fixes():
         d.pb.memory[addr_prov] = raw[0]
         d.pb.memory[addr_prov + 1] = raw[1]
         # Force CLEAR weather, latched (shifts=max) with stay=5 so the
-        # stay roll cannot leave: rate == 3, and non-mosquito REST roll
+        # stay roll cannot leave: rate == 2, and non-mosquito REST roll
+        # (lantern-lit, so the forced roll cannot ambush either).
+        # Direct poke, no tick: any marched frame would burn a day and
+        # poison the exact-rations assert below.
+        addr_gear = d.r.state + OFF_VARIABLES + 2 * (14 - 1)
+        raw = struct.pack("<h", 4)
+        d.pb.memory[addr_gear] = raw[0]
+        d.pb.memory[addr_gear + 1] = raw[1]
         s_route = d.r.sym.wram("s_route")
         d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0
         d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
@@ -2574,6 +2638,9 @@ def test_fixes():
         assert d.prov() == 0, d.prov()
         assert d.pb.memory[d.r.sym.wram("g_travel_noprov")] == 0, \
             "exact rations counted as starving day!"
+        raw = struct.pack("<h", 0)
+        d.pb.memory[addr_gear] = raw[0]
+        d.pb.memory[addr_gear + 1] = raw[1]
         d.press("a", settle=20)
         # Pause cleanly before snow test so auto-march doesn't steal a step
         _stage_checkpoint(d)

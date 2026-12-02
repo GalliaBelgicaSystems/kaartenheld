@@ -39,7 +39,7 @@ behave differently per act, and different roads draw different events:
   road gear out of GameState (boots 50G: −25% steps; umbrella 30G:
   no rain ration tax, halved rain hunt penalty; lantern 30G: no fog
   ration tax, softened fog hunt penalty, gentler getting-lost,
-  calm fog navigation) — prices live in `src/game/travel.h`, not here.
+  calm fog navigation, no night-ambush on rest) — prices live in `src/game/travel.h`, not here.
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
   range plus detour range, plus a rare `jackpot` haul that can
   rescue a starving party; green roads roll it at 30%, the desert
@@ -128,7 +128,9 @@ turn (+delay). Battle options only sharpen `hurt`. The deltas bake
 into the staged event (both branches), so the outcome lines already
 show the weather-sharpened numbers. A lantern in the pack cancels
 the fog navigation extras (delay/save only — a mixed fog delta still
-applies in full, so no penalty is ever silently dropped).
+applies in full, so no penalty is ever silently dropped) and keeps
+a resting camp hidden: unlit rests roll a 1/5 night ambush, lit
+rests never do.
 
 ## Supply shop & forecast strip
 
