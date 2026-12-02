@@ -3382,8 +3382,25 @@ void travel_wx_apply_banked(void)
 {
     uint8_t i;
     const TravelWxMod *m;
+    int16_t gear;
+    uint8_t ltier;
+    uint8_t ldur;
+    uint8_t llit;
     if (g_travel_weather == TRAVEL_WEATHER_NONE) return;
     if (s_event.kind != TRAVEL_EVENT_CHOICE) return;
+    /* Lit-lantern latch for the fog check below (legacy tier-0 bits
+     * guide forever; tiered lanterns go dark at 0% durability). */
+    gear = g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
+    ltier = (uint8_t)(((uint8_t)gear >> TRAVEL_GEAR_LANTERN_TIER_SHIFT) &
+                      TRAVEL_GEAR_LANTERN_TIER_MASK);
+    ldur = 0;
+    if (gear >= 0) {
+        ldur = (uint8_t)((uint16_t)gear >> 8);
+    }
+    /* Lit-lantern latch shares the bank-11 active rule: legacy tier-0
+     * bits guide on ownership alone, tiered lanterns need durability. */
+    llit = (uint8_t)((ltier == 0) ? (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0)
+                                  : (ldur > 0));
     for (i = 0; i < g_travel_wxmod_count; i++) {
         m = &g_travel_wxmods[i];
         if (m->event != g_travel_event) continue;
@@ -3392,8 +3409,7 @@ void travel_wx_apply_banked(void)
          * extras fall away; mixed mods still apply in full, so a future
          * fog mod carrying hurt/prov/days is never silently dropped). */
         if (m->weather == TRAVEL_WEATHER_FOG &&
-            (g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &
-             TRAVEL_GEAR_LANTERN) != 0 &&
+            llit &&
             (m->delay != 0 || m->save != 0) &&
             m->hurt == 0 && m->days == 0 && m->prov == 0) continue;
         if (m->option == 0) {

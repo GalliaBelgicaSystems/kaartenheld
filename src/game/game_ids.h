@@ -161,10 +161,22 @@ typedef enum {
     VARIABLE_ID_PROVISIONS        = 12,  /* journey provisions (3 burned per travel day) */
     VARIABLE_ID_TRAVEL_GEAR       = 14,  /* travel-demo merchant gear bitmask (gems pattern:
                                         * bit 0 = walking boots, 1 = umbrella, 2 = lantern.
-                                        * Generic storage, so saves/snapshots cover it
-                                        * with no transport churn) */
-    VARIABLE_ID_WATER_RETIRED      = 13   /* retired: water folded into provisions (never reuse
+                                        * Tier/durability: bits 3-4 = lantern tier (0 =
+                                        * legacy flat bit: full effect, never wears --
+                                        * debug staging only, never the shop; 1 = candle,
+                                        * 2 = oil lamp), bits 8-15 = lantern durability
+                                        * 0-100 (0% = disabled). Bits 5-7 spare.
+                                        * Boots/umbrella tier+durability live in
+                                        * VARIABLES 15/16 (lo byte tier, hi byte
+                                        * durability). Generic storage, so saves/snapshots
+                                        * cover it with no transport churn) */
+    VARIABLE_ID_WATER_RETIRED      = 13,  /* retired: water folded into provisions (never reuse
                                         * without a save-format audit; gameplay must not read it) */
+    VARIABLE_ID_GEAR_BOOTS        = 15,  /* boots tier (lo byte, 0-3) + durability (hi byte,
+                                        * 0-100): cloth/rubber/leather. 0% disables the
+                                        * step shave. Tier ids in travel.h. */
+    VARIABLE_ID_GEAR_UMBRELLA     = 16   /* umbrella tier (lo, 0-3) + durability (hi, 0-100):
+                                        * wooden/cloth/mithril. 0% disables rain relief. */
 } VariableIdNamed;
 
 /* Named currencies.  CURRENCY_ID_x - 1 indexes CurrencyState.amount[].

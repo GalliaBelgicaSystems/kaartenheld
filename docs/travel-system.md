@@ -673,6 +673,31 @@ crossing, torn pack, ambush, ruins, etc.) can interrupt the march.
 Fleeing road battles is impossible — the journey is one way (the
 empty-combo back-out bloups instead).
 
+## Equipment tiers & durability
+
+Road kit comes in material tiers, bought upgrade-in-place at the
+supply shop (prices live in `src/game/travel.h`): boots cloth 50G →
+rubber 80G → leather 120G, umbrella wooden 30G → cloth 60G →
+mithril 100G, lantern candle 30G → oil lamp 60G. The shop row shows
+the next purchase (`UP 80G`, `FIX 120G` to restore a worn max tier,
+`MAX` when topped and fresh); the HERO tab lists each slot as tier +
+durability percent (`BOOTS 2 85`).
+
+Better materials shave more steps (cloth eighths, rubber quarters,
+leather quarters+eighths), halve more of the rain ration tax (wooden
+halves, cloth+ erase) and hunt penalty (mithril erases a negative
+rain penalty outright), and wear slower: every burned travel day
+costs durability (boots 4/2/1, umbrella 3/2/1, lantern candle 4 /
+oil 2 per day), floored at zero. A 0% slot goes dark until replaced:
+no shave, full taxes, no fog-navigation cancel, and no rest
+protection. Candles blow out in the rain (1/2 per rest, then the
+night-ambush roll applies); oil lamps burn on.
+
+Storage is generic GameState variables (boots/umbrella tier + percent
+in variables 15/16, lantern tier + percent packed into variable 14),
+so saves, snapshots, and scenario descriptors cover the kit with no
+transport churn.
+
 ---
 
 # 15. Conditions

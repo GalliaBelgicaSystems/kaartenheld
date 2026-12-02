@@ -94,6 +94,7 @@ void travel_markers_gen_banked(void);
 void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
 void travel_cycle_choice_banked(void);
+void travel_boots_shave_banked(void);
 /* Supply bodies (bank 8, src/game/travel_supply_banked.c) and the
  * forecast peek (bank 11) are declared in travel.h; no local
  * duplicates (one declaration per body). */
@@ -223,18 +224,18 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     }
     g_travel_total = m->steps;
     g_travel_left = m->steps;
-    /* Walking boots: a quarter fewer steps (>>2 floors: 10->8, 8->6,
-     * 16->12; >>2 is a shift, never the forbidden / or %).  Shaved
-     * before marker generation so checkpoint thresholds match the
-     * shorter trip.  Carriages (steps == 0) return above, so boots
-     * only ever shorten walks. */
-    if ((game_variable_get(&g->state, VARIABLE_ID_TRAVEL_GEAR) &
-         (int16_t)TRAVEL_GEAR_BOOTS) != 0) {
-        uint8_t shave;
-        shave = (uint8_t)(m->steps >> 2);
-        g_travel_total = (uint8_t)(g_travel_total - shave);
-        g_travel_left = (uint8_t)(g_travel_left - shave);
-    }
+    /* Walking boots shave steps by material (bank-11 body: the fixed
+     * bank is full, AGENTS.md 52.18): cloth eighths, rubber quarters
+     * (the old flat boots), leather quarters+eighths.  Shaved before
+     * marker generation so checkpoint thresholds match the shorter
+     * trip.  Carriages (steps == 0) return above, so boots only ever
+     * shorten walks. */
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_boots_shave_banked;
+    g_bk_byte_a = m->steps;
+    banked_call_run();
+    g_travel_total = (uint8_t)(g_travel_total - g_bk_byte_b);
+    g_travel_left = (uint8_t)(g_travel_left - g_bk_byte_b);
     /* Seed the travel stream from the shared RNG (nonzero prevents fixed point). */
     g_travel_rng = rng_next();
     if (!g_travel_rng) g_travel_rng = 0xACE1;

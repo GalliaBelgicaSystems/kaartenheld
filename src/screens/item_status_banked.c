@@ -128,6 +128,11 @@ static void st_format_uint(uint16_t uval, char *out)
     *out = '\0';
 }
 
+/* Forward declaration: defined with the number helpers below, used
+ * by the gear rows (C89, one definition each). */
+static void st_draw_rjust(uint8_t y, uint8_t start_col, uint8_t end_col,
+                          uint16_t v);
+
 /* Right-aligned number in [start_col..end_col], padding leading cells
  * with spaces in one left-to-right pass (6-byte stack scratch: no WRAM
  * growth, AGENTS.md 52.24). */
@@ -259,24 +264,64 @@ void item_status_render_banked(void)
         ST_DRAW_TEXT(0, hy, NULL, 20);
 
 #ifdef TRAVEL_DEMO
-    /* Travel-demo road gear (bought in the supply shop): names + owned
-     * state, so the hero can check the kit on this screen.  Rows 11-14
-     * sit under the blank filler, above the row-15 border.  Main ROMs
-     * keep the single blank loop below bit-identical (bound macro). */
+    /* Travel-demo road gear (bought in the supply shop): tier digit +
+     * wear percentage per slot (" 2      85" = tier 2 at 85%; tiers
+     * 1/2/3 map to the materials in travel.h), legacy flat bits
+     * ("OWNED", debug staging only) or "-----".  Rows 11-14 sit under
+     * the blank filler, above the row-15 border.  Main ROMs keep the
+     * single blank loop below bit-identical (bound macro).  Display
+     * follows the shared active rule (tier > 0 shows numbers with or
+     * without the ownership bit); reads are live every paint so wear
+     * and shop buys repaint at once. */
     {
-        int16_t gear =
+        int16_t gear;
+        int16_t bootv;
+        int16_t umbv;
+        uint8_t btier;
+        uint8_t bdur;
+        uint8_t utier;
+        uint8_t udur;
+        uint8_t ltier;
+        uint8_t ldur;
+        gear =
             g->state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
-        ST_DRAW_TEXT(0, 11, "GEAR", 4);
-        ST_DRAW_TEXT(4, 11, NULL, 16);
+        bootv =
+            g->state.variables.values[VARIABLE_ID_GEAR_BOOTS - 1];
+        umbv =
+            g->state.variables.values[VARIABLE_ID_GEAR_UMBRELLA - 1];
+        btier = (uint8_t)((uint8_t)bootv & 3u);
+        bdur = (uint8_t)((uint16_t)bootv >> 8);
+        utier = (uint8_t)((uint8_t)umbv & 3u);
+        udur = (uint8_t)((uint16_t)umbv >> 8);
+        ltier = (uint8_t)(((uint8_t)gear >> TRAVEL_GEAR_LANTERN_TIER_SHIFT) &
+                          TRAVEL_GEAR_LANTERN_TIER_MASK);
+        ldur = (uint8_t)((uint16_t)gear >> 8);
+        ST_DRAW_TEXT(0, 11, "GEAR %", 6);
+        ST_DRAW_TEXT(6, 11, NULL, 14);
         ST_DRAW_TEXT(0, 12, "BOOTS", 5);
         ST_DRAW_TEXT(5, 12, NULL, 4);
-        ST_DRAW_TEXT(9, 12, (((uint8_t)gear & TRAVEL_GEAR_BOOTS) != 0) ? "OWNED" : "-----", 11);
+        if (btier == TRAVEL_TIER_NONE) {
+            ST_DRAW_TEXT(9, 12, (((uint8_t)gear & TRAVEL_GEAR_BOOTS) != 0) ? "OWNED" : "-----", 11);
+        } else {
+            st_draw_rjust(12, 9, 10, (uint16_t)btier);
+            st_draw_rjust(12, 11, 19, (uint16_t)bdur);
+        }
         ST_DRAW_TEXT(0, 13, "UMBRELLA", 8);
         ST_DRAW_TEXT(8, 13, NULL, 1);
-        ST_DRAW_TEXT(9, 13, (((uint8_t)gear & TRAVEL_GEAR_UMBRELLA) != 0) ? "OWNED" : "-----", 11);
+        if (utier == TRAVEL_TIER_NONE) {
+            ST_DRAW_TEXT(9, 13, (((uint8_t)gear & TRAVEL_GEAR_UMBRELLA) != 0) ? "OWNED" : "-----", 11);
+        } else {
+            st_draw_rjust(13, 9, 10, (uint16_t)utier);
+            st_draw_rjust(13, 11, 19, (uint16_t)udur);
+        }
         ST_DRAW_TEXT(0, 14, "LANTERN", 7);
         ST_DRAW_TEXT(7, 14, NULL, 2);
-        ST_DRAW_TEXT(9, 14, (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0) ? "OWNED" : "-----", 11);
+        if (ltier == TRAVEL_TIER_NONE) {
+            ST_DRAW_TEXT(9, 14, (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0) ? "OWNED" : "-----", 11);
+        } else {
+            st_draw_rjust(14, 9, 10, (uint16_t)ltier);
+            st_draw_rjust(14, 11, 19, (uint16_t)ldur);
+        }
     }
 #else
     for (hy = ST_HERO_BLANK_TOP; hy <= 14; hy++)
