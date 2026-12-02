@@ -35,8 +35,8 @@
 00:C4000 00003EFE
 00:54000 00003F25
 00:E4000 00003F66
-00:D4000 00003F77
 00:B4000 00003FC4
+00:D4000 00003FC7
 00:64000 00003FE7
 00:0200 00007D38
 00:FF30 AUD3WAVE
@@ -1311,7 +1311,7 @@
 00:7DEF _travel_on_victory
 00:72B9 _travel_open_supply
 00:E7573 _travel_p
-00:D7E02 _travel_paint_banked
+00:D7E52 _travel_paint_banked
 00:E7573 _travel_pool_pick_banked
 00:7B6D _travel_r
 00:B76BF _travel_resolve_help_banked
@@ -2137,7 +2137,7 @@
 00:34EB l__CODE_10
 00:3FC4 l__CODE_11
 00:3EFE l__CODE_12
-00:3F77 l__CODE_13
+00:3FC7 l__CODE_13
 00:3F66 l__CODE_14
 00:3418 l__CODE_15
 00:3E0A l__CODE_2
@@ -2556,7 +2556,7 @@
 00:7DEF travel_on_victory
 00:72B9 travel_open_supply
 00:E7573 travel_p
-00:D7E02 travel_paint_banked
+00:D7E52 travel_paint_banked
 00:E7573 travel_pool_pick_banked
 00:7B6D travel_r
 00:B76BF travel_resolve_help_banked

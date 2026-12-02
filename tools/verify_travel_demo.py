@@ -1324,8 +1324,8 @@ def test_gear():
         assert d.text_has("BOOTS"), d.rows()
         assert d.text_has("UMBRELLA"), d.rows()
         assert d.text_has("LANTERN"), d.rows()
-        assert d.wait_for(lambda: d.text_has("3      100"), ticks=300), d.rows()
-        assert d.text_has("2      100"), d.rows()
+        assert d.wait_for(lambda: d.text_has("3     100%"), ticks=300), d.rows()
+        assert d.text_has("2     100%"), d.rows()
         print("gear OK: HERO tab lists tier + durability numbers")
         d.press("b", settle=20)  # close quick screen
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,

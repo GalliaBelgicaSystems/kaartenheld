@@ -156,7 +156,7 @@ durability by the tier's wear rate (see gear/*.json), floored at 0.
 A 0% slot goes dark until replaced or
 re-bought: no step shave, full rain/fog taxes, no hunt softening,
 no navigation cancel, no rest protection. The HERO tab lists each
-slot as tier + percent (`BOOTS 2 85` = tier-2 boots at 85%; tiers
+slot as tier + percent (`BOOTS 2 85%` = tier-2 boots at 85%; tiers
 1/2/3 map to the materials above in buy order).
 
 The journey screen's last two rows are the forecast strip: row 16

@@ -265,7 +265,7 @@ void item_status_render_banked(void)
 
 #ifdef TRAVEL_DEMO
     /* Travel-demo road gear (bought in the supply shop): tier digit +
-     * wear percentage per slot (" 2      85" = tier 2 at 85%; tiers
+     * usage percent per slot (" 2      85%" = tier 2 at 85%; tiers
      * 1/2/3 map to the materials in gear/), legacy flat bits
      * ("OWNED", debug staging only) or "-----".  Rows 11-14 sit under
      * the blank filler, above the row-15 border.  Main ROMs keep the
@@ -303,7 +303,8 @@ void item_status_render_banked(void)
             ST_DRAW_TEXT(9, 12, (((uint8_t)gear & TRAVEL_GEAR_BOOTS) != 0) ? "OWNED" : "-----", 11);
         } else {
             st_draw_rjust(12, 9, 10, (uint16_t)btier);
-            st_draw_rjust(12, 11, 19, (uint16_t)bdur);
+            st_draw_rjust(12, 11, 18, (uint16_t)bdur);
+            ST_DRAW_TEXT(19, 12, "%", 1);
         }
         ST_DRAW_TEXT(0, 13, "UMBRELLA", 8);
         ST_DRAW_TEXT(8, 13, NULL, 1);
@@ -311,7 +312,8 @@ void item_status_render_banked(void)
             ST_DRAW_TEXT(9, 13, (((uint8_t)gear & TRAVEL_GEAR_UMBRELLA) != 0) ? "OWNED" : "-----", 11);
         } else {
             st_draw_rjust(13, 9, 10, (uint16_t)utier);
-            st_draw_rjust(13, 11, 19, (uint16_t)udur);
+            st_draw_rjust(13, 11, 18, (uint16_t)udur);
+            ST_DRAW_TEXT(19, 13, "%", 1);
         }
         ST_DRAW_TEXT(0, 14, "LANTERN", 7);
         ST_DRAW_TEXT(7, 14, NULL, 2);
@@ -319,7 +321,8 @@ void item_status_render_banked(void)
             ST_DRAW_TEXT(9, 14, (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0) ? "OWNED" : "-----", 11);
         } else {
             st_draw_rjust(14, 9, 10, (uint16_t)ltier);
-            st_draw_rjust(14, 11, 19, (uint16_t)ldur);
+            st_draw_rjust(14, 11, 18, (uint16_t)ldur);
+            ST_DRAW_TEXT(19, 14, "%", 1);
         }
     }
 #else

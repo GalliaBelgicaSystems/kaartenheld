@@ -687,7 +687,7 @@ blow out in the rain, oil never does).  The shop row shows the next
 purchase (`UP`, `FIX` to restore a worn max tier -- half price
 at/above half durability, full price below, `MAX` when topped and
 fresh); the HERO tab lists each slot as tier + durability percent
-(`BOOTS 2 85`).
+(`BOOTS 2 85%`).
 
 Better materials shave more steps, round the rain ration tax down,
 erase hunt penalties, and wear slower: every burned travel day
