@@ -36,12 +36,12 @@ GEAR_DIR = REPO_ROOT / "gear"
 SLOT_ORDER = ("boots", "umbrella", "lantern")
 
 # Per-slot tier parameter schema: field -> (kind, lo, hi).
-# kind "u8": plain uint8; "shift": 0..7 shift count (0xFF = none);
-# "flag01": must be 0 or 1.
+# kind "u8": plain uint8; "shift": 1..7 shift count (0xFF = none; 0
+# would shave 100% of steps and zero the journey).
 SLOT_SCHEMAS = {
     "boots": {
-        "shave_a": ("shift", 0, 7),
-        "shave_b": ("shift_opt", 0, 7),
+        "shave_a": ("shift", 1, 7),
+        "shave_b": ("shift_opt", 1, 7),
     },
     "umbrella": {
         "tax_div": ("enum", (0, 2)),
@@ -145,10 +145,10 @@ def build_logic(docs):
         up = slot.upper()
         n = len(tiers)
         lines.append("/* %s: %s */" % (slot, ", ".join(
-            "%s usage %d" % (t["id"], t["usage_per_step"]) for t in tiers)))
+            "%s usage %d" % (t["id"], t["usage_per_day"]) for t in tiers)))
         lines.append("#define GEAR_%s_TIERS %d" % (up, n))
         lines.append("static const uint8_t GEAR_%s_WEAR[%d] = %s;" % (
-            up, n, _c_list(t["usage_per_step"] for t in tiers)))
+            up, n, _c_list(t["usage_per_day"] for t in tiers)))
         if slot == "boots":
             lines.append("static const uint8_t GEAR_BOOTS_SHAVE_A[%d] = %s;" % (
                 n, _c_list(t["shave_a"] for t in tiers)))
@@ -175,9 +175,9 @@ def self_test():
     shipped gear/ must compile to the known tuning."""
     errors = []
     bad_dup = {"slot": "boots", "tiers": [
-        {"id": "CLOTH", "name": "x", "price": 1, "usage_per_step": 1,
+        {"id": "CLOTH", "name": "x", "price": 1, "usage_per_day": 1,
          "shave_a": 3, "shave_b": None},
-        {"id": "CLOTH", "name": "y", "price": 1, "usage_per_step": 1,
+        {"id": "CLOTH", "name": "y", "price": 1, "usage_per_day": 1,
          "shave_a": 3, "shave_b": None},
     ]}
     errs = []
@@ -185,18 +185,40 @@ def self_test():
     assert any("duplicate" in e for e in errs), errs
     errs = []
     bad_price = {"slot": "boots", "tiers": [
-        {"id": "CLOTH", "name": "x", "price": 500, "usage_per_step": 1,
+        {"id": "CLOTH", "name": "x", "price": 500, "usage_per_day": 1,
          "shave_a": 3, "shave_b": None},
     ]}
     _validate_doc("boots", bad_price, errs)
     assert any("price" in e for e in errs), errs
     errs = []
     bad_tax = {"slot": "umbrella", "tiers": [
-        {"id": "WOODEN", "name": "x", "price": 1, "usage_per_step": 1,
+        {"id": "WOODEN", "name": "x", "price": 1, "usage_per_day": 1,
          "tax_div": 3, "hunt": 0},
     ]}
     _validate_doc("umbrella", bad_tax, errs)
     assert any("tax_div" in e for e in errs), errs
+    errs = []
+    bad_many = {"slot": "lantern", "tiers": [
+        {"id": "T%d" % i, "name": "x", "price": 10, "usage_per_day": 1,
+         "blowout": 0, "cushion": 1}
+        for i in range(1, 5)
+    ]}
+    _validate_doc("lantern", bad_many, errs)
+    assert any("at most 3" in e for e in errs), errs
+    errs = []
+    bad_shift0 = {"slot": "boots", "tiers": [
+        {"id": "ALL", "name": "x", "price": 10, "usage_per_day": 1,
+         "shave_a": 0, "shave_b": None},
+    ]}
+    _validate_doc("boots", bad_shift0, errs)
+    assert any("shave_a" in e for e in errs), errs
+    errs = []
+    bad_shave100 = {"slot": "boots", "tiers": [
+        {"id": "ALL", "name": "x", "price": 10, "usage_per_day": 1,
+         "shave_a": 1, "shave_b": 1},
+    ]}
+    _validate_doc("boots", bad_shave100, errs)
+    assert any("100%" in e for e in errs), errs
     # Shipped tuning spot-checks (pins the compiler mapping, not values).
     docs = load_all(errors)
     assert docs is not None, errors
@@ -214,6 +236,9 @@ def _validate_doc(slot, doc, errors):
     tiers = doc.get("tiers")
     if not isinstance(tiers, list) or not tiers:
         errors.append("tiers must be a non-empty list")
+        return
+    if len(tiers) > 3:
+        errors.append("tiers must have at most 3 entries (2-bit tier field)")
         return
     seen = set()
     for n, t in enumerate(tiers, start=1):
@@ -234,10 +259,10 @@ def _validate_doc(slot, doc, errors):
         if not isinstance(price, int) or isinstance(price, bool) \
                 or not (1 <= price <= 255):
             errors.append("%s: price must be an int 1..255" % where)
-        usage = t.get("usage_per_step")
+        usage = t.get("usage_per_day")
         if not isinstance(usage, int) or isinstance(usage, bool) \
                 or not (0 <= usage <= 255):
-            errors.append("%s: usage_per_step must be an int 0..255" % where)
+            errors.append("%s: usage_per_day must be an int 0..255" % where)
         for field, (kind, *bounds) in schema.items():
             v = t.get(field)
             if kind == "shift_opt" and v is None:
@@ -254,6 +279,14 @@ def _validate_doc(slot, doc, errors):
                 if v not in allowed:
                     errors.append("%s: %s must be one of %s"
                                   % (where, field, sorted(allowed)))
+        if slot == "boots":
+            sa = t.get("shave_a")
+            sb = t.get("shave_b")
+            if isinstance(sa, int) and not isinstance(sa, bool) and 1 <= sa <= 7:
+                if sb is None or (isinstance(sb, int) and not isinstance(sb, bool) and 1 <= sb <= 7):
+                    frac = (128 >> sa) + (0 if sb is None else (128 >> sb))
+                    if frac >= 128:
+                        errors.append("%s: combined boot shave reaches 100%%" % where)
 
 
 def main(argv=None):

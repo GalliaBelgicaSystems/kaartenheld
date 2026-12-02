@@ -1,9 +1,9 @@
 {
   "slot": "boots",
-  "doc": "Walking boots: each travel step spends usage percent; a 0% pair shaves nothing. Shave is shifts-only (shave_b null = single shift).",
+  "doc": "Walking boots: each burned travel day spends usage percent; a 0% pair shaves nothing. Shave is shifts-only (shave_b null = single shift).",
   "tiers": [
-    {"id": "CLOTH", "name": "Cloth Boots", "price": 50, "usage_per_step": 4, "shave_a": 3, "shave_b": null},
-    {"id": "RUBBER", "name": "Rubber Boots", "price": 80, "usage_per_step": 2, "shave_a": 2, "shave_b": null},
-    {"id": "LEATHER", "name": "Leather Boots", "price": 120, "usage_per_step": 1, "shave_a": 2, "shave_b": 3}
+    {"id": "CLOTH", "name": "Cloth Boots", "price": 50, "usage_per_day": 4, "shave_a": 3, "shave_b": null},
+    {"id": "RUBBER", "name": "Rubber Boots", "price": 80, "usage_per_day": 2, "shave_a": 2, "shave_b": null},
+    {"id": "LEATHER", "name": "Leather Boots", "price": 120, "usage_per_day": 1, "shave_a": 2, "shave_b": 3}
   ]
 }

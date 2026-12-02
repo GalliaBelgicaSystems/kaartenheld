@@ -414,7 +414,9 @@ static uint8_t sp_gear_fix_price(uint8_t slot, uint8_t tier, uint8_t dur)
     uint8_t full;
     full = sp_gear_price(slot, tier);
     if (dur >= 50) {
-        return (uint8_t)(full >> 1);
+        uint8_t half;
+        half = (uint8_t)(full >> 1);
+        return half ? half : 1;
     }
     return full;
 }

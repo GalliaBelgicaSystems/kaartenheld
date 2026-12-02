@@ -552,7 +552,7 @@ static void tb_burn_days(uint8_t n, uint8_t step_mode)
          * eating the last ration exactly (or part of the day's need)
          * is not going hungry.  `prov` still holds the pre-burn
          * stock here (the writes above go straight to state). */
-        tb_starve((uint8_t)(prov == 0 && rate > 0));
+        tb_starve((uint8_t)(prov <= 0 && rate > 0));
         /* Gear wears one material step per burned day (travel only:
          * the shop never touches durability). */
         tb_wear_step();
@@ -674,9 +674,10 @@ void travel_camp_banked(void)
          * happens under the weather the player saw when choosing, and
          * a candle at 4% or less still lights the rest that spends
          * it (durability falls after).  Roll order on the travel
-         * stream is unchanged (main roll, then blowout). */
+         * stream stays main roll then blowout. */
         lantern = tb_gear_active(TRAVEL_SLOT_LANTERN);
         ltier = tb_gear_tier(TRAVEL_SLOT_LANTERN);
+        roll = tb_roll(1, 100);
         /* Candles blow out in the rain (1/2): the camp sits unlit
          * and the night ambush roll applies.  Oil lamps burn on.
          * Legacy tier-0 bits never blow out. */
@@ -686,15 +687,15 @@ void travel_camp_banked(void)
             tb_roll(1, 2) == 1) {
             lantern = 0;
         }
-        roll = tb_roll(1, 100);
-        tb_burn_days(1, 0);
-        if (g_game.state.party.members[0].hp == 0) return;
         if (!lantern && roll <= 20) {
             /* Night ambush (1/5 unlit; a lit camp stays hidden):
-             * fixed side stages an act-appropriate road battle. */
+             * fixed side stages an act-appropriate road battle (whose
+             * victory burns the day, matching HUNT ambushes). */
             g_bk_byte_b = TRAVEL_CAMP_RES_AMBUSH;
             return;
         }
+        tb_burn_days(1, 0);
+        if (g_game.state.party.members[0].hp == 0) return;
         /* Mosquito slowdown stays an absolute 1/4 either way: the
          * ambush eats rolls 1..20, so the unlit slow band is 21..45. */
         slow_cut = lantern ? 25 : 45;
@@ -718,7 +719,11 @@ void travel_camp_banked(void)
         return;
     }
     /* Study the map: survey costs extra rations, may shave steps or
-     * add lost ones, and never promises a shortcut. */
+     * add lost ones, and never promises a shortcut.  Snapshot lantern
+     * protection BEFORE the burn so a 2%/4% lantern cushions the
+     * survey that spends its last durability. */
+    lantern = tb_gear_active(TRAVEL_SLOT_LANTERN);
+    ltier = tb_gear_tier(TRAVEL_SLOT_LANTERN);
     saved = tb_roll(s_route.study_save_min, s_route.study_save_max);
     lost = tb_roll(s_route.study_lost_min, s_route.study_lost_max);
     net = (int16_t)((int16_t)saved - (int16_t)lost);
@@ -745,8 +750,7 @@ void travel_camp_banked(void)
          * zero.  Getting lost still happens (the survey day and its
          * 6 rations still burn), it just never costs steps.  A spent
          * (0%) lantern guides no one; legacy tier-0 bits cushion 2. */
-        if (tb_gear_active(TRAVEL_SLOT_LANTERN)) {
-            ltier = tb_gear_tier(TRAVEL_SLOT_LANTERN);
+        if (lantern) {
             cushion = (ltier == TRAVEL_TIER_NONE)
                 ? 2 : GEAR_LANTERN_CUSHION[(uint8_t)(ltier - 1)];
             extra = (extra <= cushion) ? 0 : (uint8_t)(extra - cushion);
@@ -1047,6 +1051,9 @@ void travel_boots_shave_banked(void)
             b = GEAR_BOOTS_SHAVE_B[i];
             if (b != 0xFF) {
                 shave = (uint8_t)((uint8_t)shave + (uint8_t)(steps >> b));
+            }
+            if (steps > 0 && shave >= steps) {
+                shave = (uint8_t)(steps - 1);
             }
         }
     }

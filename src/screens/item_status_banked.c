@@ -9,15 +9,6 @@
 #include "banked.h"
 #include "game_ids.h"
 
-/* Blank-loop bound for the HERO filler rows (shared with the gear
- * block below): demo builds show gear on rows 11-14, main ROMs keep
- * the original single blank loop bit-identical. */
-#ifdef TRAVEL_DEMO
-#define ST_HERO_BLANK_TOP 11
-#else
-#define ST_HERO_BLANK_TOP 11
-#endif
-
 /* ── HERO-tab content, bank-13 body ────────────────────────────────
  * The hero/wallet summary + hero-status portrait moved out of
  * bank 2 (item_content_banked.c), which sits hard against 16 KB in the
@@ -180,6 +171,15 @@ static void st_actor_hide(uint8_t entry)
     re[2] = 0;
 }
 
+#ifdef TRAVEL_DEMO
+static uint8_t st_gear_dur(int16_t v)
+{
+    uint8_t d;
+    d = TRAVEL_GEAR_DUROF(v);
+    return (d & 0x80u) ? 0 : d;
+}
+#endif
+
 void item_status_render_banked(void)
 {
     Game *g = (Game *)g_bk_ptr_a;
@@ -266,13 +266,13 @@ void item_status_render_banked(void)
 #ifdef TRAVEL_DEMO
     /* Travel-demo road gear (bought in the supply shop): tier digit +
      * wear percentage per slot (" 2      85" = tier 2 at 85%; tiers
-     * 1/2/3 map to the materials in travel.h), legacy flat bits
+     * 1/2/3 map to the materials in gear/), legacy flat bits
      * ("OWNED", debug staging only) or "-----".  Rows 11-14 sit under
      * the blank filler, above the row-15 border.  Main ROMs keep the
-     * single blank loop below bit-identical (bound macro).  Display
-     * follows the shared active rule (tier > 0 shows numbers with or
-     * without the ownership bit); reads are live every paint so wear
-     * and shop buys repaint at once. */
+     * single blank loop below bit-identical.  Display follows the
+     * shared active rule (tier > 0 shows numbers with or without the
+     * ownership bit, negative staged values read as 0%); reads are
+     * live every paint so wear and shop buys repaint at once. */
     {
         int16_t gear;
         int16_t bootv;
@@ -290,11 +290,11 @@ void item_status_render_banked(void)
         umbv =
             g->state.variables.values[VARIABLE_ID_GEAR_UMBRELLA - 1];
         btier = TRAVEL_GEAR_TIEROF(bootv);
-        bdur = TRAVEL_GEAR_DUROF(bootv);
+        bdur = st_gear_dur(bootv);
         utier = TRAVEL_GEAR_TIEROF(umbv);
-        udur = TRAVEL_GEAR_DUROF(umbv);
+        udur = st_gear_dur(umbv);
         ltier = TRAVEL_LANTERN_TIEROF(gear);
-        ldur = TRAVEL_GEAR_DUROF(gear);
+        ldur = st_gear_dur(gear);
         ST_DRAW_TEXT(0, 11, "GEAR %", 6);
         ST_DRAW_TEXT(6, 11, NULL, 14);
         ST_DRAW_TEXT(0, 12, "BOOTS", 5);
@@ -323,7 +323,7 @@ void item_status_render_banked(void)
         }
     }
 #else
-    for (hy = ST_HERO_BLANK_TOP; hy <= 14; hy++)
+    for (hy = 11; hy <= 14; hy++)
         ST_DRAW_TEXT(0, hy, NULL, 20);
 #endif
 

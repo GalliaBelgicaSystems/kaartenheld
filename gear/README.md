@@ -2,7 +2,7 @@
 
 `boots.json`, `umbrella.json`, `lantern.json` are the single source
 of truth for travel-gear tuning: tiers (id, display name), shop price
-in gold, usage percent spent per travel step, and per-tier effect
+in gold, usage percent spent per burned travel day, and per-tier effect
 params (boot step-shave shifts, umbrella rain-tax/hunt modes,
 lantern rain-blowout flag and study cushion). The ROM never
 hardcodes these numbers.

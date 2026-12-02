@@ -158,7 +158,7 @@
 #define TRAVEL_GEAR_PACK(t, d) ((int16_t)(((int16_t)((uint8_t)(t) & 3u)) | ((int16_t)(((uint16_t)(d)) << 8))))
 #define TRAVEL_LANTERN_TIEROF(v) ((uint8_t)((((uint8_t)(v)) >> TRAVEL_GEAR_LANTERN_TIER_SHIFT) & TRAVEL_GEAR_LANTERN_TIER_MASK))
 #define TRAVEL_LANTERN_KEEPMASK 0xE7u
-#define TRAVEL_LANTERN_PACK(keep, t, d) ((int16_t)(((int16_t)((uint8_t)(keep) & TRAVEL_LANTERN_KEEPMASK)) | ((int16_t)((uint8_t)((uint8_t)(t) << TRAVEL_GEAR_LANTERN_TIER_SHIFT))) | ((int16_t)(((uint16_t)(d)) << 8))))
+#define TRAVEL_LANTERN_PACK(keep, t, d) ((int16_t)(((int16_t)((uint8_t)(keep) & TRAVEL_LANTERN_KEEPMASK)) | ((int16_t)((uint8_t)(((uint8_t)(t) & TRAVEL_GEAR_LANTERN_TIER_MASK) << TRAVEL_GEAR_LANTERN_TIER_SHIFT))) | ((int16_t)(((uint16_t)(d)) << 8))))
 
 /* Supply-shop rows (g_travel_choice order). */
 #define TRAVEL_SUPPLY_PROV     0

@@ -1,9 +1,9 @@
 {
   "slot": "umbrella",
-  "doc": "Rain umbrellas: each travel step spends usage percent; a 0% umbrella gives no rain relief. tax_div 0 erases the positive rain tax, 2 ceil-halves it; hunt 0 halves a negative rain jackpot delta, 1 erases it.",
+  "doc": "Rain umbrellas: each burned travel day spends usage percent; a 0% umbrella gives no rain relief. tax_div 0 erases the positive rain tax, 2 ceil-halves it; hunt 0 halves a negative rain jackpot delta, 1 erases it.",
   "tiers": [
-    {"id": "WOODEN", "name": "Wooden Umbrella", "price": 30, "usage_per_step": 3, "tax_div": 2, "hunt": 0},
-    {"id": "CLOTH", "name": "Cloth Umbrella", "price": 60, "usage_per_step": 2, "tax_div": 0, "hunt": 0},
-    {"id": "MITHRIL", "name": "Mithril Umbrella", "price": 100, "usage_per_step": 1, "tax_div": 0, "hunt": 1}
+    {"id": "WOODEN", "name": "Wooden Umbrella", "price": 30, "usage_per_day": 3, "tax_div": 2, "hunt": 0},
+    {"id": "CLOTH", "name": "Cloth Umbrella", "price": 60, "usage_per_day": 2, "tax_div": 0, "hunt": 0},
+    {"id": "MITHRIL", "name": "Mithril Umbrella", "price": 100, "usage_per_day": 1, "tax_div": 0, "hunt": 1}
   ]
 }
