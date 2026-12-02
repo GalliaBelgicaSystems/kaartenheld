@@ -78,6 +78,7 @@ SCREEN_OVERWORLD = 0
 SCREEN_BATTLE = 2
 SCREEN_JOURNEY = 16
 SCREEN_DIALOGUE = 1
+SCREEN_ITEM = 6
 SCENE_FIELD = 0
 SCENE_ACT2_FIELD = 24
 SCENE_ACT2_TOWN = 25
@@ -1171,6 +1172,24 @@ def test_gear():
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
         assert _gear_var(d) == 7, _gear_var(d)
+        # HERO tab lists the kit: START opens the quick screen, RIGHT
+        # tabs DECK -> QUEST -> HERO.
+        d.press("start", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_ITEM,
+                          ticks=300), d.screen()
+        for _ in range(10):
+            if d.text_has("GEAR"):
+                break
+            d.press("right", settle=20)
+        assert d.text_has("GEAR"), d.rows()
+        assert d.text_has("BOOTS"), d.rows()
+        assert d.text_has("UMBRELLA"), d.rows()
+        assert d.text_has("LANTERN"), d.rows()
+        assert d.wait_for(lambda: d.text_has("OWNED"), ticks=300), d.rows()
+        print("gear OK: HERO tab lists the kit")
+        d.press("b", settle=20)  # close quick screen
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
         for b in ("left", "left", "up", "down"):
             d.press(b, settle=20)
         st = d.scene()
