@@ -2,9 +2,11 @@
 
 Usage: python3 tools/verify_travel_demo.py [MODE] (from repo root,
 inside `nix develop` for PyBoy)
-  premium: carriage instant travel (-50G, no days, no events)
+  premium: carriage instant travel (-250G, no days, no events)
   nogold:  refused carriage (gold/days untouched)
   supply:  field merchant provisions shop + leave
+  gear:    buy-once boots/umbrella/lantern, OWNED/NEED GOLD paths,
+           bits persist, boots shave the act-1 road 8 -> 6
   starve:  starving draws ambushes on hunger days 1 and 5 only
            (forced starve pool: markers pure NEEDS, surprise
            ambush-only at frequency 0; rebuild ROM first):
@@ -1013,20 +1015,20 @@ def test_premium():
     try:
         boot_to_picker(d)
         confirm_dest(d)  # method row, default WALK
-        d.poke_gold(60)
-        assert d.gold() == 60, d.gold()
+        d.poke_gold(300)
+        assert d.gold() == 300, d.gold()
         d.press("left", settle=12)  # toggle to CARRIAGE
-        assert d.wait_for(lambda: d.text_has("CARRIAGE 50G >"),
+        assert d.wait_for(lambda: d.text_has("CARRIAGE 250G >"),
                           ticks=200), d.rows()
         d.press("a", settle=30)  # confirm: pay and arrive
         assert d.wait_for(lambda: d.scene()["scene_id"] == SCENE_ACT2_TOWN,
                           ticks=600), d.scene()
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (2, 7), st
-        assert d.gold() == 10, d.gold()  # 60 - 50 fare
+        assert d.gold() == 50, d.gold()  # 300 - 250 fare
         assert d.day() == 180, d.day()  # instantaneous: no days burned
         assert d.screen() == SCREEN_OVERWORLD, d.screen()
-        print("premium OK: -50G, instant arrival, day untouched")
+        print("premium OK: -250G, instant arrival, day untouched")
     finally:
         d.close()
 
@@ -1037,13 +1039,13 @@ def test_nogold():
     try:
         boot_to_picker(d)
         confirm_dest(d)  # method row, default WALK
-        assert d.gold() == 20, d.gold()
+        assert d.gold() == 100, d.gold()
         d.press("left", settle=12)  # toggle to CARRIAGE
-        assert d.wait_for(lambda: d.text_has("CARRIAGE 50G >"), ticks=200)
+        assert d.wait_for(lambda: d.text_has("CARRIAGE 250G >"), ticks=200)
         d.press("a", settle=20)  # confirm: refused
-        assert d.wait_for(lambda: d.text_has("NEED 50G!"),
+        assert d.wait_for(lambda: d.text_has("NEED 250G!"),
                           ticks=300), d.rows()
-        assert d.gold() == 20, d.gold()
+        assert d.gold() == 100, d.gold()
         assert d.screen() == SCREEN_DIALOGUE, d.screen()
         assert d.day() == 180, d.day()
         d.press("b", settle=20)  # back out of the picker to the field
@@ -1070,15 +1072,28 @@ def test_supply():
                           ticks=300), d.screen()
         assert d.wait_for(lambda: d.text_has("PROV"), ticks=300), d.rows()
         assert d.text_has("LEAVE"), d.rows()
+        assert d.text_has("SUPPLY"), d.rows()
+        assert d.text_has("BOOTS"), d.rows()
+        assert d.text_has("UMBRELLA"), d.rows()
+        assert d.text_has("LANTERN"), d.rows()
+        assert d.text_has("50G"), d.rows()
+        assert d.text_has("30G"), d.rows()
         assert d.prov() == 36, d.prov()
-        d.press("a", settle=20)  # buy PROV (2G)
-        assert d.gold() == 18, d.gold()
+        assert d.gold() == 100, d.gold()
+        assert d.wait_for(lambda: d.text_has("<1>"), ticks=300), d.rows()
+        d.press("a", settle=20)  # buy 1 PROV (2G)
+        assert d.gold() == 98, d.gold()
         assert d.prov() == 37, d.prov()
-        d.tick(10)
-        assert d.row_attrs(6)[8] == 0 and d.row_attrs(6)[9] == 0, \
-            d.row_attrs(6)
-        print("supply OK: no red warn while fed")
-        d.press("down", settle=12)  # select LEAVE
+        d.press("right", settle=12)  # lock in a quantity of 2
+        assert d.wait_for(lambda: d.text_has("<2>"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("4G"), ticks=300), d.rows()
+        d.press("a", settle=20)  # buy 2 PROV at once (4G)
+        assert d.gold() == 94, d.gold()
+        assert d.prov() == 39, d.prov()
+        print("supply OK: single + bulk quantity buy")
+        assert d.text_has("BOUGHT!"), d.rows()
+        print("supply OK: bought message")
+        d.press("up", settle=12)  # wrap 0 -> LEAVE (5 rows now)
         assert d.wait_for(lambda: d.text_has("> LEAVE"), ticks=200), d.rows()
         d.press("a", settle=20)  # leave
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
@@ -1086,6 +1101,88 @@ def test_supply():
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (7, 8), st
         print("supply OK: bought provisions, left unmoved")
+    finally:
+        d.close()
+
+
+def _gear_var(d):
+    """Travel-gear bitmask (VARIABLE_ID_TRAVEL_GEAR = 14)."""
+    return d.r.variable(14)
+
+
+def test_gear():
+    """Supply gear: buy-once boots/umbrella/lantern (50/30/30), OWNED on
+    re-press, NEED GOLD! when short, bits persist in variable 14, and
+    boots shave the act-1 road 8 -> 6 steps on the next journey."""
+    d = D()
+    try:
+        boot_to_overworld(d)
+        for b in ("down", "right", "right"):
+            d.press(b, settle=20)
+        d.press("down", settle=12)  # bump the merchant: supply opens
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
+                          ticks=300), d.screen()
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("GOLD: 100"),
+                          ticks=300), d.rows()
+        assert _gear_var(d) == 0, _gear_var(d)
+        # Boots (row 1, 50G).
+        d.press("down", settle=12)
+        assert d.wait_for(lambda: d.text_has("> BOOTS"), ticks=200), d.rows()
+        d.press("a", settle=20)
+        assert d.gold() == 50, d.gold()
+        assert _gear_var(d) == 1, _gear_var(d)
+        assert d.text_has("BOOTS OWNED"), d.rows()
+        assert d.text_has("BOUGHT!"), d.rows()
+        print("gear OK: boots bought (100 -> 50G, bit 0)")
+        d.press("a", settle=20)  # re-press: owned, no charge
+        assert d.gold() == 50, d.gold()
+        assert d.text_has("OWNED!"), d.rows()
+        print("gear OK: boots re-press reports OWNED, gold kept")
+        # Umbrella (row 2, 30G).
+        d.press("down", settle=12)
+        assert d.wait_for(lambda: d.text_has("> UMBRELLA"),
+                          ticks=200), d.rows()
+        d.press("a", settle=20)
+        assert d.gold() == 20, d.gold()
+        assert _gear_var(d) == 3, _gear_var(d)
+        print("gear OK: umbrella bought (50 -> 20G, bit 1)")
+        # Lantern (row 3, 30G) with a short purse: refused.
+        d.press("down", settle=12)
+        assert d.wait_for(lambda: d.text_has("> LANTERN"),
+                          ticks=200), d.rows()
+        d.press("a", settle=20)
+        assert d.gold() == 20, d.gold()
+        assert _gear_var(d) == 3, _gear_var(d)
+        assert d.text_has("NEED GOLD!"), d.rows()
+        print("gear OK: lantern refused at 20G (NEED GOLD!)")
+        d.poke_gold(100)
+        assert d.gold() == 100, d.gold()
+        d.press("a", settle=20)
+        assert d.gold() == 70, d.gold()
+        assert _gear_var(d) == 7, _gear_var(d)
+        assert d.text_has("LANTERN OWNED"), d.rows()
+        print("gear OK: lantern bought after restock (bit 2)")
+        # Leave via the row-4 LEAVE and prove the kit persists into
+        # the journey: act-1 FIELD ROAD walks 8 -> 6 steps in boots.
+        d.press("down", settle=12)
+        assert d.wait_for(lambda: d.text_has("> LEAVE"), ticks=200), d.rows()
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        assert _gear_var(d) == 7, _gear_var(d)
+        for b in ("left", "left", "up", "down"):
+            d.press(b, settle=20)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (5, 8), st
+        d.press("a", settle=30)
+        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
+                          ticks=300), d.screen()
+        pick_walk(d, "FIELD ROAD")
+        assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
+        select_foot(d)
+        assert d.total_steps() == 6, d.total_steps()
+        print("gear OK: boots shave 8 -> 6 steps, flags survive the shop")
     finally:
         d.close()
 
@@ -1485,7 +1582,7 @@ def _camp_goto(d, target):
 
 def _buy_all_provisions(d):
     """Buy provisions with all affordable gold, then leave the shop."""
-    for _ in range(40):
+    for _ in range(60):
         if d.gold() < 2:
             break
         d.press("a", settle=20)
@@ -2704,6 +2801,8 @@ if __name__ == "__main__":
         test_premium()
     elif mode == "supply":
         test_supply()
+    elif mode == "gear":
+        test_gear()
     elif mode == "starve":
         test_starve()
     elif mode == "nogold":

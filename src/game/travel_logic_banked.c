@@ -43,6 +43,16 @@ static void tb_add_prov(int8_t delta)
     tb_set(VARIABLE_ID_PROVISIONS, v);
 }
 
+/* Travel-gear ownership (one GameState variable bitmask, the gems
+ * pattern: generic storage, no struct growth).  Read live every time --
+ * shop buys land mid-frame.  No * / % anywhere (AGENTS.md 52.11.3). */
+static uint8_t tb_has_gear(uint8_t bit)
+{
+    int16_t v;
+    v = tb_get(VARIABLE_ID_TRAVEL_GEAR);
+    return (uint8_t)(((uint8_t)v & bit) != 0);
+}
+
 /* Signed gold delta, saturated to 0..9999 (matches currency_add_banked). */
 static void tb_add_gold(int16_t delta)
 {
@@ -270,7 +280,19 @@ static void tb_burn_days(uint8_t n, uint8_t step_mode)
         prov = tb_get(VARIABLE_ID_PROVISIONS);
         rate = (int16_t)s_route.provisions_per_day;
         if (w != TRAVEL_WEATHER_NONE) {
-            rate = (int16_t)(rate + (int16_t)s_route.weather_prov[w]);
+            int8_t wprov;
+            wprov = s_route.weather_prov[w];
+            /* Umbrella / lantern round their weather's ration tax to
+             * zero (the +1 becomes +0; heavier taxes are untouched). */
+            if (w == TRAVEL_WEATHER_RAIN &&
+                tb_has_gear(TRAVEL_GEAR_UMBRELLA)) {
+                wprov = 0;
+            }
+            if (w == TRAVEL_WEATHER_FOG &&
+                tb_has_gear(TRAVEL_GEAR_LANTERN)) {
+                wprov = 0;
+            }
+            rate = (int16_t)(rate + (int16_t)wprov);
             if (rate < 0) rate = 0;
         }
         if (prov > rate) {
@@ -343,7 +365,19 @@ void travel_camp_banked(void)
          * and weakened when hunting on an empty stomach. */
         chance = (int16_t)s_route.hunt_jackpot_chance;
         if (g_travel_weather != TRAVEL_WEATHER_NONE) {
-            chance += (int16_t)s_route.weather_hunt[g_travel_weather];
+            int8_t whunt;
+            whunt = s_route.weather_hunt[g_travel_weather];
+            /* Halved scouting penalties: rain -10 -> -5 with the
+             * umbrella, fog -5 -> -2 with the lantern. */
+            if (g_travel_weather == TRAVEL_WEATHER_RAIN &&
+                tb_has_gear(TRAVEL_GEAR_UMBRELLA)) {
+                whunt = -5;
+            }
+            if (g_travel_weather == TRAVEL_WEATHER_FOG &&
+                tb_has_gear(TRAVEL_GEAR_LANTERN)) {
+                whunt = -2;
+            }
+            chance += (int16_t)whunt;
         }
         if (hungry) {
             chance = (int16_t)(chance - 10);
@@ -411,9 +445,17 @@ void travel_camp_banked(void)
         return;
     }
     if (net < 0) {
-        tb_add_steps((uint8_t)(0 - net));
+        uint8_t extra;
+        extra = (uint8_t)(0 - net);
+        /* Lantern: lost steps shrink by 2, floored at zero.  Getting
+         * lost still happens (the survey day and its 6 rations still
+         * burn), it just never costs steps. */
+        if (tb_has_gear(TRAVEL_GEAR_LANTERN)) {
+            extra = (extra <= 2) ? 0 : (uint8_t)(extra - 2);
+        }
+        tb_add_steps(extra);
         g_travel_amount = 0;
-        g_travel_extra = (uint8_t)(0 - net);
+        g_travel_extra = extra;
         g_travel_msg = TRAVEL_MSG_LOST;
         return;
     }
@@ -637,6 +679,8 @@ void travel_clear_state_banked(void)
     g_travel_event = TRAVEL_EVENT_NONE;
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_choice = 0;
+    g_travel_qty = 1;
+    g_travel_shop_msg = TRAVEL_SHOP_MSG_NONE;
     g_travel_faint = TRAVEL_FAINT_NONE;
     g_travel_seen = 0;
     g_travel_in_ruins = 0;
@@ -679,5 +723,125 @@ void travel_cycle_choice_banked(void)
             ? max : (uint8_t)(g_travel_choice - 1);
     }
     g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    g_game.render_cache.valid = false;
+}
+
+/* Supply-shop quantity nudge (bank 11).  In: g_bk_byte_a (0 = less,
+ * 1 = more).  Clamps 1..99 and never above what the purse affords
+ * (floored at 1 so a broke hero still sees <1> and bloups on buy).
+ * Division-free: the affordable count is found by repeated subtraction. */
+void travel_supply_qty_banked(void)
+{
+    uint8_t inc;
+    uint8_t price;
+    int16_t gold;
+    int16_t rest;
+    uint8_t afford;
+    uint8_t max;
+    uint8_t q;
+    inc = g_bk_byte_a;
+    price = s_route.provisions_price;
+    if (price == 0) {
+        max = 99;
+    } else {
+        gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+        rest = gold;
+        afford = 0;
+        while (rest >= (int16_t)price && afford < 99) {
+            rest = (int16_t)(rest - (int16_t)price);
+            afford++;
+        }
+        max = afford;
+        if (max == 0) max = 1;
+    }
+    q = g_travel_qty;
+    if (q < 1) q = 1;
+    if (q > 99) q = 99;
+    if (inc) {
+        q = (q >= max) ? max : (uint8_t)(q + 1);
+    } else {
+        q = (q <= 1) ? 1 : (uint8_t)(q - 1);
+    }
+    g_travel_qty = q;
+    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    g_game.render_cache.valid = false;
+}
+
+/* Bulk provisions buy (bank 11): buys the whole locked-in quantity in
+ * one go.  All-or-nothing (a short purse bloups, buys nothing).  The
+ * total is summed, never multiplied (no * in banked bodies, 52.11.3). */
+void travel_supply_buy_banked(void)
+{
+    uint8_t price;
+    uint8_t q;
+    uint8_t i;
+    uint16_t total;
+    int16_t gold;
+    price = s_route.provisions_price;
+    q = g_travel_qty;
+    if (q < 1) q = 1;
+    if (q > 99) q = 99;
+    total = 0;
+    for (i = 0; i < q; i++) {
+        total = (uint16_t)(total + (uint16_t)price);
+    }
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (gold < (int16_t)total) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_POOR;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    if (total > 0) {
+        tb_add_gold((int16_t)(0 - (int16_t)total));
+    }
+    tb_add_prov((int8_t)q);
+    g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
+    g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
+    g_game.render_cache.valid = false;
+}
+
+/* One-shot gear buy (bank 11).  In: g_bk_byte_a = supply row
+ * (TRAVEL_SUPPLY_BOOTS/UMBRELLA/LANTERN).  Buy-once: re-presses
+ * report OWNED and a short purse reports NEED GOLD, both on the
+ * row-17 message line (main-shop style) with a back blip. */
+void travel_supply_gear_banked(void)
+{
+    uint8_t choice;
+    uint8_t price;
+    uint8_t bit;
+    int16_t gold;
+    choice = g_bk_byte_a;
+    if (choice == TRAVEL_SUPPLY_BOOTS) {
+        price = TRAVEL_GEAR_BOOTS_PRICE;
+        bit = TRAVEL_GEAR_BOOTS;
+    } else if (choice == TRAVEL_SUPPLY_UMBRELLA) {
+        price = TRAVEL_GEAR_UMBRELLA_PRICE;
+        bit = TRAVEL_GEAR_UMBRELLA;
+    } else if (choice == TRAVEL_SUPPLY_LANTERN) {
+        price = TRAVEL_GEAR_LANTERN_PRICE;
+        bit = TRAVEL_GEAR_LANTERN;
+    } else {
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        return;
+    }
+    if (tb_has_gear(bit)) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_OWNED;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (gold < (int16_t)price) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_POOR;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    tb_add_gold((int16_t)(0 - (int16_t)price));
+    tb_set(VARIABLE_ID_TRAVEL_GEAR,
+           (int16_t)(tb_get(VARIABLE_ID_TRAVEL_GEAR) | (int16_t)bit));
+    g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
+    g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
     g_game.render_cache.valid = false;
 }

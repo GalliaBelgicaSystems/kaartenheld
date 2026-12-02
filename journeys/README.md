@@ -29,12 +29,17 @@ Each route carries its own economy and tuning, so the same road can
 behave differently per act, and different roads draw different events:
 
 - `supply`: `provisions_price` (merchant gold cost PER PROVISION —
-  one press buys one provision; each map's merchant stocks its
+  the shop's `<qty>` selector locks a quantity, one press buys the
+  whole lot; each map's merchant stocks its
   outgoing road's list price, with an ANY-map fallback row keeping
   the old field-road pricing for any merchant map without its
   own row) plus
   `provisions_per_day` (provisions burned per travel day —
-  a desert route just eats more).
+  a desert route just eats more).  The shop also sells buy-once
+  road gear out of GameState (boots 50G: −25% steps; umbrella 30G:
+  no rain ration tax, halved rain hunt penalty; lantern 30G: no fog
+  ration tax, softened fog hunt penalty, gentler getting-lost,
+  calm fog navigation) — prices live in `src/game/travel.h`, not here.
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
   range plus detour range, plus a rare `jackpot` haul that can
   rescue a starving party; green roads roll it at 30%, the desert

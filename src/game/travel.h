@@ -111,6 +111,32 @@
 #define TRAVEL_CAMP_REST 1
 #define TRAVEL_CAMP_STUDY 2
 
+/* ── Supply-shop travel gear (travel-demo merchant) ──────────────
+ * Ownership is one GameState variable bitmask (VARIABLE_ID_TRAVEL_GEAR,
+ * the gems pattern: generic storage, so saves cover it with no
+ * transport churn).  Prices are data here, never hardcoded in logic:
+ * the bank-11 buy body and the bank-13 paint both read these. */
+#define TRAVEL_GEAR_BOOTS          0x01u
+#define TRAVEL_GEAR_UMBRELLA       0x02u
+#define TRAVEL_GEAR_LANTERN        0x04u
+#define TRAVEL_GEAR_BOOTS_PRICE    50u
+#define TRAVEL_GEAR_UMBRELLA_PRICE 30u
+#define TRAVEL_GEAR_LANTERN_PRICE  30u
+
+/* Supply-shop rows (g_travel_choice order). */
+#define TRAVEL_SUPPLY_PROV     0
+#define TRAVEL_SUPPLY_BOOTS    1
+#define TRAVEL_SUPPLY_UMBRELLA 2
+#define TRAVEL_SUPPLY_LANTERN  3
+#define TRAVEL_SUPPLY_LEAVE    4
+#define TRAVEL_SUPPLY_MAX      4
+
+/* Supply-shop message (g_travel_shop_msg, row 17 like the main shop). */
+#define TRAVEL_SHOP_MSG_NONE   0
+#define TRAVEL_SHOP_MSG_BOUGHT 1
+#define TRAVEL_SHOP_MSG_POOR   2
+#define TRAVEL_SHOP_MSG_OWNED  3
+
 /* Auto-march cadence between checkpoints (frames per step/day) and
  * contextual open-road roll odds (out of 256 per open-road step). */
 #define TRAVEL_MARCH_FRAMES 16u
@@ -254,6 +280,8 @@ extern uint8_t g_travel_total;
 extern uint8_t g_travel_left;
 extern uint8_t g_travel_event;
 extern uint8_t g_travel_choice;
+extern uint8_t g_travel_qty;   /* supply-shop quantity selector (1..99) */
+extern uint8_t g_travel_shop_msg; /* supply-shop message (TRAVEL_SHOP_MSG_*) */
 extern uint8_t g_travel_msg;
 extern uint8_t g_travel_seen;    /* an event rolled this journey (guarantee) */
 extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=unlooted, 2=already looted) */

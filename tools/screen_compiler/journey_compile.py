@@ -739,6 +739,8 @@ def emit(routes, events, scenes, battle_ids):
     lines.append("")
     lines.append('#include "travel.h"')
     lines.append('#include "banked.h"')
+    lines.append('#include "game.h"')
+    lines.append('#include "game_ids.h"')
     lines.append('#include <stddef.h>')
     lines.append("")
     lines.append("#pragma bank %d" % TRAVEL_BANK)
@@ -952,6 +954,13 @@ void travel_wx_apply_banked(void)
         m = &g_travel_wxmods[i];
         if (m->event != g_travel_event) continue;
         if (m->weather != g_travel_weather) continue;
+        /* Lantern: fog stops twisting navigation (its delay/save
+         * extras fall away; the base outcome and any hurt/prov/day
+         * deltas stay). */
+        if (m->weather == TRAVEL_WEATHER_FOG &&
+            (g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &
+             TRAVEL_GEAR_LANTERN) != 0 &&
+            (m->delay != 0 || m->save != 0)) continue;
         if (m->option == 0) {
             wx_apply_outcome(&s_event.opt_ok[0], m);
             wx_apply_outcome(&s_event_fail.opt[0], m);

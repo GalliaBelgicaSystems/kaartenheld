@@ -742,23 +742,109 @@ static void tp_loot(const TravelEvent *e)
     tp_line_done(9);
 }
 
-/* One supply row: "> PROV 6 2G". */
-static void tp_supply(uint8_t idx, uint8_t y, const char *label)
+/* Shared "> LABEL " row head (provisions + gear rows share it, so
+ * bank 13 -- already at the brim -- pays for one copy, not three). */
+static void tp_row_head(uint8_t idx, const char *label)
 {
-    int16_t count;
-    if (!label) return;
-    count = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
-    if (count < 0) count = 0;
     s_n = 0;
     tp_putc((idx == g_travel_choice) ? '>' : ' ');
     tp_putc(' ');
     tp_puts(label);
     tp_putc(' ');
+}
+
+/* One supply row: "> PROV 36 <5> 10G" (owned, <qty> selector with
+ * left/right cursors, whole-quantity total).  The '<'/'>' pair is the
+ * lock-in control: LEFT/RIGHT sizes the quantity, A buys it all at once. */
+static void tp_supply(uint8_t idx, uint8_t y, const char *label)
+{
+    int16_t count;
+    uint8_t qty;
+    uint8_t i;
+    uint16_t total;
+    if (!label) return;
+    count = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
+    if (count < 0) count = 0;
+    qty = g_travel_qty;
+    if (qty < 1) qty = 1;
+    if (qty > 99) qty = 99;
+    total = 0;
+    for (i = 0; i < qty; i++) {
+        total = (uint16_t)(total + (uint16_t)s_route.provisions_price);
+    }
+    tp_row_head(idx, label);
     tp_put_u16((uint16_t)count);
     tp_putc(' ');
-    tp_put_u16(s_route.provisions_price);
+    tp_putc('<');
+    tp_put_u16((uint16_t)qty);
+    tp_putc('>');
+    tp_putc(' ');
+    tp_put_u16(total);
     tp_putc('G');
     tp_line_done(y);
+}
+
+/* One gear row: "> BOOTS 50G" or "  BOOTS OWNED".  Owned state is
+ * read live from the gear bitmask so a purchase repaints at once. */
+static void tp_gear(uint8_t idx, uint8_t y, const char *label,
+                    uint8_t price, uint8_t bit)
+{
+    int16_t gear;
+    uint8_t owned;
+    gear = g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
+    owned = (uint8_t)(((uint8_t)gear & bit) != 0);
+    tp_row_head(idx, label);
+    if (owned) {
+        tp_puts("OWNED");
+    } else {
+        tp_put_u16((uint16_t)price);
+        tp_putc('G');
+    }
+    tp_line_done(y);
+}
+
+/* Supply shop (main-shop layout, no map behind it): centered title,
+ * gold row, one row per good, leave row, message row.  The shared map
+ * painters are skipped for this view, so nothing underneath can ghost
+ * through; diff-skipped text keeps cursor moves flash-free. */
+static void tp_supply_shop(void)
+{
+    int16_t gold;
+    uint8_t i;
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (gold < 0) gold = 0;
+    tp_text(7, 0, "SUPPLY", 6);
+    /* Separator drawn, not a 20-byte literal (bank 13 is at the brim). */
+    s_n = 0;
+    for (i = 0; i < 20; i++) {
+        tp_putc('-');
+    }
+    tp_line_done(1);
+    s_n = 0;
+    tp_puts("  GOLD: ");
+    tp_put_u16((uint16_t)gold);
+    tp_line_done(3);
+    tp_supply(TRAVEL_SUPPLY_PROV, 5, "PROV");
+    tp_gear(TRAVEL_SUPPLY_BOOTS, 6, "BOOTS",
+            TRAVEL_GEAR_BOOTS_PRICE, TRAVEL_GEAR_BOOTS);
+    tp_gear(TRAVEL_SUPPLY_UMBRELLA, 7, "UMBRELLA",
+            TRAVEL_GEAR_UMBRELLA_PRICE, TRAVEL_GEAR_UMBRELLA);
+    tp_gear(TRAVEL_SUPPLY_LANTERN, 8, "LANTERN",
+            TRAVEL_GEAR_LANTERN_PRICE, TRAVEL_GEAR_LANTERN);
+    tp_text(0, 9, (g_travel_choice == TRAVEL_SUPPLY_LEAVE) ? "> LEAVE" : "  LEAVE", 20);
+    if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
+        tp_text(0, 17, "BOUGHT!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_POOR) {
+        tp_text(0, 17, "NEED GOLD!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_OWNED) {
+        tp_text(0, 17, "OWNED!", 20);
+    } else {
+        tp_text(0, 17, "", 20);
+    }
+    /* Journey hero parks offscreen: the shop shows no map.  The
+     * overworld and journey paints reposition OAM on exit. */
+    shadow_OAM[PLAYER_SPRITE_NUM].x = 0;
+    shadow_OAM[PLAYER_SPRITE_NUM].y = 0;
 }
 
 static void tp_idle_buttons(void)
@@ -903,47 +989,49 @@ void travel_paint_banked(void)
     }
     view = tp_current_view(e);
     if (!same_screen) {
-        tp_frame_init("TRAVELING...");
-        tp_strip_load();
+        tp_frame_init(view == TRAVEL_VIEW_SUPPLY ? "SUPPLY" : "TRAVELING...");
+        if (view != TRAVEL_VIEW_SUPPLY) {
+            tp_strip_load();
+        }
     } else {
         s_row_used[0] = 1;
         s_row_used[1] = 1;
     }
-    tp_strip_cells();
-    tp_wash_ground();
-    tp_markers();
-    tp_status_icons();
-    tp_lastrow();
-    tp_progress_hero(view);
-    if (view == TRAVEL_VIEW_CHECKPOINT) {
-        tp_idle_buttons();
-        tp_cost_rate();
-    } else if (view == TRAVEL_VIEW_MARCHING) {
-        if (g_travel_slow) {
-            tp_text(0, 9, "  SLOWED BY BITES...", 20);
-        }
-        tp_cost_rate();
-    } else if (view == TRAVEL_VIEW_SUPPLY) {
-        tp_supply(0, 9, "PROV");
-        tp_text(0, 13, (g_travel_choice == 1) ? "> LEAVE" : "  LEAVE", 20);
-        tp_cost_rate();
-    } else if (view == TRAVEL_VIEW_AMBUSH) {
-        tp_text(0, 9, e->text, 20);
-        tp_text(0, 11, "[A] FIGHT", 20);
-        tp_cost_rate();
-    } else if (view == TRAVEL_VIEW_HELP) {
-        tp_text(0, 9, e->text, 20);
-        tp_options(e);
-        tp_cost_rate();
-    } else if (view == TRAVEL_VIEW_RUINS) {
-        tp_text(0, 9, e->text, 20);
-        tp_text(0, 11, (g_travel_choice == 0) ? ">EXPLORE IGNORE" : " EXPLORE>IGNORE", 20);
-        tp_cost_rate();
+    if (view == TRAVEL_VIEW_SUPPLY) {
+        tp_supply_shop();
     } else {
-        tp_message_view(e);
-        tp_cost_rate();
+        tp_strip_cells();
+        tp_wash_ground();
+        tp_markers();
+        tp_status_icons();
+        tp_lastrow();
+        tp_progress_hero(view);
+        if (view == TRAVEL_VIEW_CHECKPOINT) {
+            tp_idle_buttons();
+            tp_cost_rate();
+        } else if (view == TRAVEL_VIEW_MARCHING) {
+            if (g_travel_slow) {
+                tp_text(0, 9, "  SLOWED BY BITES...", 20);
+            }
+            tp_cost_rate();
+        } else if (view == TRAVEL_VIEW_AMBUSH) {
+            tp_text(0, 9, e->text, 20);
+            tp_text(0, 11, "[A] FIGHT", 20);
+            tp_cost_rate();
+        } else if (view == TRAVEL_VIEW_HELP) {
+            tp_text(0, 9, e->text, 20);
+            tp_options(e);
+            tp_cost_rate();
+        } else if (view == TRAVEL_VIEW_RUINS) {
+            tp_text(0, 9, e->text, 20);
+            tp_text(0, 11, (g_travel_choice == 0) ? ">EXPLORE IGNORE" : " EXPLORE>IGNORE", 20);
+            tp_cost_rate();
+        } else {
+            tp_message_view(e);
+            tp_cost_rate();
+        }
+        tp_wx_pointer();
     }
-    tp_wx_pointer();
     if (same_screen) {
         for (y = 2; y < 18; y++) {
             if (!s_row_used[y]) {

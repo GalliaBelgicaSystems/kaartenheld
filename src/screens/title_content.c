@@ -204,7 +204,7 @@ static void title_draw_menu(uint8_t index)
  * and the overworld choice prompts.  The third paste mirrors cell 0
  * horizontally (bit-reversed bytes) over the font's '<' (tile 28): the
  * signpost method row's "< WALK" then shows a finger pointing left,
- * mirroring the finger pointing right of "CARRIAGE 50G >".  BG copies
+ * mirroring the finger pointing right of "CARRIAGE 250G >".  BG copies
  * only, never the 0x8000 sprite duplicate -- overworld '>' sprites (exit
  * markers, the staircase actor) keep the classic glyph, and '<' appears
  * in no other BG text (signpost JSON brackets are stripped by the picker

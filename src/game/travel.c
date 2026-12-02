@@ -25,6 +25,8 @@ uint8_t g_travel_total;
 uint8_t g_travel_left;
 uint8_t g_travel_event;
 uint8_t g_travel_choice;
+uint8_t g_travel_qty;        /* supply-shop quantity selector (1..99, BSS zero) */
+uint8_t g_travel_shop_msg;   /* supply-shop message (TRAVEL_SHOP_MSG_*, BSS zero) */
 uint8_t g_travel_msg;
 uint8_t g_travel_seen;
 uint8_t g_travel_in_ruins;
@@ -82,6 +84,9 @@ void travel_markers_gen_banked(void);
 void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
 void travel_cycle_choice_banked(void);
+void travel_supply_qty_banked(void);
+void travel_supply_buy_banked(void);
+void travel_supply_gear_banked(void);
 void travel_wx_peek_banked(void);
 
 /* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
@@ -201,6 +206,18 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     }
     g_travel_total = m->steps;
     g_travel_left = m->steps;
+    /* Walking boots: a quarter fewer steps (>>2 floors: 10->8, 8->6,
+     * 16->12; >>2 is a shift, never the forbidden / or %).  Shaved
+     * before marker generation so checkpoint thresholds match the
+     * shorter trip.  Carriages (steps == 0) return above, so boots
+     * only ever shorten walks. */
+    if ((game_variable_get(&g->state, VARIABLE_ID_TRAVEL_GEAR) &
+         (int16_t)TRAVEL_GEAR_BOOTS) != 0) {
+        uint8_t shave;
+        shave = (uint8_t)(m->steps >> 2);
+        g_travel_total = (uint8_t)(g_travel_total - shave);
+        g_travel_left = (uint8_t)(g_travel_left - shave);
+    }
     /* Seed the travel stream from the shared RNG (nonzero prevents fixed point). */
     g_travel_rng = rng_next();
     if (!g_travel_rng) g_travel_rng = 0xACE1;
@@ -282,35 +299,61 @@ static void travel_exit_to_overworld(Game *g)
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Buy one unit of provisions if affordable. */
+/* Buy g_travel_qty provisions at once (bank-11 body, capped at 99).
+ * All-or-nothing: a poorer purse bloups and buys nothing. */
 static void travel_buy_supply(Game *g)
 {
-    int16_t price;
-    int16_t gold;
     if (!g) return;
-    price = (int16_t)s_route.provisions_price;
-    gold = currency_get(&g->state, CURRENCY_ID_GOLD);
-    if (gold < price) {
-        audio_play_sfx(SFX_BACK);
-        return;
-    }
-    if (price > 0) {
-        currency_add(&g->state, CURRENCY_ID_GOLD, (int16_t)(0 - price));
-    }
-    game_variable_add(&g->state, VARIABLE_ID_PROVISIONS, 1);
-    audio_play_sfx(SFX_CASH);
-    g->render_cache.valid = false;
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_supply_buy_banked;
+    banked_call_run();
+}
+
+/* Nudge the supply quantity (bank-11 body, clamps 1..affordable/99). */
+static void travel_adjust_qty(Game *g, uint8_t inc)
+{
+    if (!g) return;
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_supply_qty_banked;
+    g_bk_byte_a = inc;
+    banked_call_run();
+}
+
+/* Buy-once travel gear (bank-11 body, choice in g_bk_byte_a). */
+static void travel_buy_gear(Game *g, uint8_t choice)
+{
+    if (!g) return;
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_supply_gear_banked;
+    g_bk_byte_a = choice;
+    banked_call_run();
 }
 
 static void travel_update_supply(Game *g)
 {
     if (!g) return;
-    if (input_pressed(INPUT_UP) || input_pressed(INPUT_LEFT)) {
-        travel_cycle_choice(g, 1, 0);
+    if (input_pressed(INPUT_UP)) {
+        travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 0);
         return;
     }
-    if (input_pressed(INPUT_DOWN) || input_pressed(INPUT_RIGHT)) {
-        travel_cycle_choice(g, 1, 1);
+    if (input_pressed(INPUT_DOWN)) {
+        travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 1);
+        return;
+    }
+    if (input_pressed(INPUT_LEFT)) {
+        if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
+            travel_adjust_qty(g, 0);
+        } else {
+            travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 0);
+        }
+        return;
+    }
+    if (input_pressed(INPUT_RIGHT)) {
+        if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
+            travel_adjust_qty(g, 1);
+        } else {
+            travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 1);
+        }
         return;
     }
     if (input_pressed(INPUT_B)) {
@@ -318,10 +361,12 @@ static void travel_update_supply(Game *g)
         return;
     }
     if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
-        if (g_travel_choice >= 1) {
+        if (g_travel_choice == TRAVEL_SUPPLY_LEAVE) {
             travel_exit_to_overworld(g);
-        } else {
+        } else if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
             travel_buy_supply(g);
+        } else {
+            travel_buy_gear(g, g_travel_choice);
         }
     }
 }
