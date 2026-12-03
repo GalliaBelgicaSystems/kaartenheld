@@ -14,7 +14,7 @@ import os
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LEVELS_DIR = REPO_ROOT / "levels"
@@ -22,10 +22,11 @@ TILES_DIR = REPO_ROOT / "tools" / "level_editor" / "public" / "tiles" / "cryos_d
 OUT_DIR = REPO_ROOT / "screenshots" / "review"
 SCALE = 4
 
-ENEMY_COLORS = {
-    "kobold": (224, 48, 48, 255),
-    "bat": (224, 160, 48, 255),
-    "slime": (48, 192, 48, 255),
+ENEMIES_DIR = REPO_ROOT / "tools" / "level_editor" / "public" / "tiles" / "enemies"
+ENEMY_SPRITES = {
+    "kobold": "kobold_f0.png",
+    "bat": "bat_f0.png",
+    "slime": "slime_f0.png",
 }
 
 ROOM_IDS = ["dungeon_eagle_room_%d" % n for n in range(1, 18)]
@@ -62,17 +63,16 @@ def main():
         if missing:
             print("%s: %d missing tiles" % (rid, missing), file=sys.stderr)
             return 1
-        draw = ImageDraw.Draw(canvas)
         for o in lvl.get("objects", []):
             if o.get("type") != "enemy":
                 continue
             et = o.get("properties", {}).get("enemy_type", "")
-            color = ENEMY_COLORS.get(et)
-            if color is None:
+            sprite = ENEMY_SPRITES.get(et)
+            if sprite is None:
                 continue
+            sp = Image.open(ENEMIES_DIR / sprite).convert("RGBA")
             x0, y0 = o["position"]["x"] * 8, o["position"]["y"] * 8
-            draw.ellipse([x0 + 1, y0 + 1, x0 + 6, y0 + 6],
-                         fill=color, outline=(0, 0, 0, 255))
+            canvas.paste(sp, (x0, y0), sp)
         out = OUT_DIR / ("dungeon-eagle-room-%d.png" % int(rid.rsplit("_", 1)[1]))
         canvas.resize((w * 8 * SCALE, h * 8 * SCALE), Image.NEAREST).save(out)
         print("saved %s (%dx%d cells)" % (out.relative_to(REPO_ROOT), w, h))
