@@ -54,7 +54,13 @@ const CardDefinition g_cards[] = {
     /* Quest key (the dog's field-cache key): same SPECIAL treatment.
      * Held as a card so the trade, the locked chest, and the snapshot
      * all ride the existing item-count machinery. */
-    { CARD_OLD_KEY,       CARD_TYPE_SPECIAL, 2, 0,  0, 1, CARD_EFFECT_NONE,          BATTLE_CARD_TYPE_SWORD,     0, 0, STATUS_NONE,       0,   "OLD KEY"  }
+    { CARD_OLD_KEY,       CARD_TYPE_SPECIAL, 2, 0,  0, 1, CARD_EFFECT_NONE,          BATTLE_CARD_TYPE_SWORD,     0, 0, STATUS_NONE,       0,   "OLD KEY"  },
+    /* Dungeon small key (Eagle rooms 2-3 chests grant 3 each; one key
+     * opens one locked door and breaks).  SPECIAL like the shop keys:
+     * listed in the DECK tab, never deckable, never sold.  Power 3
+     * keeps it distinct from SHOPKEYS/BONE/OLD_KEY (0/1/2): the
+     * collection merge would fold identical SPECIAL rows into one. */
+    { CARD_SMALL_KEY,     CARD_TYPE_SPECIAL, 3, 0,  0, 1, CARD_EFFECT_NONE,          BATTLE_CARD_TYPE_SWORD,     0, 0, STATUS_NONE,       0,   "SMALL KEY" }
 };
 
 /* Keep the register-time count in game_ids.h in sync with this table. */

@@ -36,7 +36,12 @@
                                                    * Lord's flat-6 swing (blocks alone) */
 #define CARD_BONE         (CARD_FIRST_GAME + 9)   /* quest bone (skeleton -> dog trade) */
 #define CARD_OLD_KEY      (CARD_FIRST_GAME + 10)  /* quest key (the dog's field-cache key) */
-#define GAME_CARD_COUNT    11
+#define CARD_SMALL_KEY    (CARD_FIRST_GAME + 11)  /* Eagle-dungeon small key: unlocks one
+                                                   * locked door (consumed).  Power 3 keeps
+                                                   * it distinct from the other SPECIALs
+                                                   * (the collection merge folds identical
+                                                   * rows into one). */
+#define GAME_CARD_COUNT    12
 
 /* ── Events (engine range: NONE=0; game range >= 0x80) ── */
 #define EVENT_ID_TOWN_ARRIVAL    (EVENT_ID_FIRST_GAME + 0)
@@ -67,22 +72,31 @@
 #define EVENT_ID_QUEST_EARLY_DONE (EVENT_ID_FIRST_GAME + 22)
 #define EVENT_ID_VILLAGE_GUARDS (EVENT_ID_FIRST_GAME + 23)
 #define EVENT_ID_SKELETON_ASK   (EVENT_ID_FIRST_GAME + 24)
-#define EVENT_ID_SKELETON_DESC  (EVENT_ID_FIRST_GAME + 25)
-#define EVENT_ID_DOG_HINT       (EVENT_ID_FIRST_GAME + 26)
-#define EVENT_ID_DOG_ASK        (EVENT_ID_FIRST_GAME + 27)
-#define EVENT_ID_DOG_THANKS     (EVENT_ID_FIRST_GAME + 28)
+#define EVENT_ID_DUNGEON_KEY_WEST (EVENT_ID_FIRST_GAME + 25) /* Eagle room-2 chest: grants 3 small keys */
+#define EVENT_ID_DUNGEON_KEY_EAST (EVENT_ID_FIRST_GAME + 26) /* Eagle room-3 chest: grants 3 small keys */
+#define EVENT_ID_DUNGEON_DOOR_LOCKED (EVENT_ID_FIRST_GAME + 27) /* any locked dungeon door, keyless bump */
+#define EVENT_ID_DUNGEON_DOOR_1_UNLOCK (EVENT_ID_FIRST_GAME + 28) /* entrance-north door (room 1 <-> 4) */
+#define EVENT_ID_DUNGEON_DOOR_2_UNLOCK (EVENT_ID_FIRST_GAME + 29) /* Keese-trap north door (room 7 <-> 8) */
+#define EVENT_ID_DUNGEON_DOOR_3_UNLOCK (EVENT_ID_FIRST_GAME + 30) /* map-room north door (room 9 <-> 10) */
+#define EVENT_ID_DUNGEON_DOOR_4_UNLOCK (EVENT_ID_FIRST_GAME + 31) /* water-walkway north door (10 <-> 11) */
+#define EVENT_ID_DUNGEON_DOOR_5_UNLOCK (EVENT_ID_FIRST_GAME + 32) /* Goriya-room west door (11 <-> 12) */
+#define EVENT_ID_DUNGEON_DOOR_6_UNLOCK (EVENT_ID_FIRST_GAME + 33) /* boomerang-room east door (14 <-> 15) */
+#define EVENT_ID_SKELETON_DESC  (EVENT_ID_FIRST_GAME + 34)
+#define EVENT_ID_DOG_HINT       (EVENT_ID_FIRST_GAME + 35)
+#define EVENT_ID_DOG_ASK        (EVENT_ID_FIRST_GAME + 36)
+#define EVENT_ID_DOG_THANKS     (EVENT_ID_FIRST_GAME + 37)
 #ifdef TRAVEL_DEMO
-#define EVENT_ID_TRAVEL_DEMO    (EVENT_ID_FIRST_GAME + 29)
-#define EVENT_ID_TRAVEL_SUPPLY  (EVENT_ID_FIRST_GAME + 30)
-#define EVENT_ID_RUINS_CHEST    (EVENT_ID_FIRST_GAME + 31)
-#define EVENT_ID_RUINS_EXIT     (EVENT_ID_FIRST_GAME + 32)
-#define EVENT_ID_RUINS_CHEST_EMPTY (EVENT_ID_FIRST_GAME + 33)
-#define EVENT_ID_TRAVEL_DEMO_ACT1 (EVENT_ID_FIRST_GAME + 34)
-#define EVENT_ID_TRAVEL_RETURN  (EVENT_ID_FIRST_GAME + 35)
-#define EVENT_ID_TRAVEL_DESOLATE_RETURN (EVENT_ID_FIRST_GAME + 37)
-#define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 36)
+#define EVENT_ID_TRAVEL_DEMO    (EVENT_ID_FIRST_GAME + 38)
+#define EVENT_ID_TRAVEL_SUPPLY  (EVENT_ID_FIRST_GAME + 39)
+#define EVENT_ID_RUINS_CHEST    (EVENT_ID_FIRST_GAME + 40)
+#define EVENT_ID_RUINS_EXIT     (EVENT_ID_FIRST_GAME + 41)
+#define EVENT_ID_RUINS_CHEST_EMPTY (EVENT_ID_FIRST_GAME + 42)
+#define EVENT_ID_TRAVEL_DEMO_ACT1 (EVENT_ID_FIRST_GAME + 43)
+#define EVENT_ID_TRAVEL_RETURN  (EVENT_ID_FIRST_GAME + 44)
+#define EVENT_ID_TRAVEL_DESOLATE_RETURN (EVENT_ID_FIRST_GAME + 46)
+#define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 45)
 #else
-#define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 29)
+#define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 38)
 #endif
 
 /* ── Dialogues (engine range: NONE=0; game range >= 0x80) ──
@@ -137,11 +151,21 @@ typedef enum {
                                           * dialogue played (advancing 5 rows) */
     STORY_FLAG_ID_WAKE_CHEST = 14, /* act-2 wake-cache AP chest opened
                                     * (one-shot loot state, like FIELD_CHEST) */
+    STORY_FLAG_ID_DUNGEON_KEY_WEST = 15, /* Eagle room-2 key chest opened
+                                          * (grants 3 small keys, one-shot) */
+    STORY_FLAG_ID_DUNGEON_KEY_EAST = 16, /* Eagle room-3 key chest opened
+                                          * (grants 3 small keys, one-shot) */
+    STORY_FLAG_ID_DUNGEON_DOOR_1 = 17, /* entrance-north door open (1 <-> 4) */
+    STORY_FLAG_ID_DUNGEON_DOOR_2 = 18, /* Keese-trap north door open (7 <-> 8) */
+    STORY_FLAG_ID_DUNGEON_DOOR_3 = 19, /* map-room north door open (9 <-> 10) */
+    STORY_FLAG_ID_DUNGEON_DOOR_4 = 20, /* water-walkway north door open (10/11) */
+    STORY_FLAG_ID_DUNGEON_DOOR_5 = 21, /* Goriya-room west door open (11/12) */
+    STORY_FLAG_ID_DUNGEON_DOOR_6 = 22, /* boomerang-room east door open (14/15) */
 #ifdef TRAVEL_DEMO
-    STORY_FLAG_ID_RUINS_CHEST = 15, /* sunken-ruins AP chest (demo only) */
-    STORY_FLAG_ID_COUNT        = 16
+    STORY_FLAG_ID_RUINS_CHEST = 23, /* sunken-ruins AP chest (demo only) */
+    STORY_FLAG_ID_COUNT        = 24
 #else
-    STORY_FLAG_ID_COUNT        = 15
+    STORY_FLAG_ID_COUNT        = 23
 #endif
 } StoryFlagId;
 
@@ -210,21 +234,18 @@ typedef enum {
 
 /* Bank holding the event table (src/game/events_content.c).  The engine
  * reads rows through banked_copy(), so the table is free to live in any
- * bank: bank 10 hosts it because bank 2 (cards catalog + the DECK view
- * build) is full.  Keep in sync with events_content.c's `#pragma bank`. */
-/* The travel-demo event table (loop legs) outgrew bank 10, so the
- * travel build keeps the table in the bank-12 spill bank instead.
- * Main ROMs keep bank 10 (byte-identical objects).  The slime-trio
- * spawn body moves with it (it scans the table in-bank). */
+ * bank: bank 11 hosts it (moved from bank 10 when the Eagle-dungeon
+ * rows overflowed debug bank 10; bank 11 has room in every build).
+ * Keep in sync with events_content.c's `#pragma bank`. */
+/* The travel-demo event table (loop legs) once lived in the bank-12
+ * spill bank; all builds now share bank 11 (room to spare everywhere).
+ * The slime-trio spawn body moves with it (it scans the table
+ * in-bank). */
+#define GAME_EVENT_BANK  11
 #ifdef TRAVEL_DEMO
-#define GAME_EVENT_BANK  12
+#define GAME_EVENT_COUNT 52
 #else
-#define GAME_EVENT_BANK  10
-#endif
-#ifdef TRAVEL_DEMO
-#define GAME_EVENT_COUNT 38
-#else
-#define GAME_EVENT_COUNT 30
+#define GAME_EVENT_COUNT 44
 #endif
 /* GAME_DIALOGUE_COUNT lives in the generated dialogue_ids_generated.h
  * (emitted by dialogue_compile.py from the screens/dialogue files). */

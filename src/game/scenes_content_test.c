@@ -27,7 +27,8 @@ const SceneExit g_all_exits[] = {
     { 12,  0, 12, 16, SCENE_TEST_FIELD,    '<' },
     { 12, 11, 12, 10, SCENE_TEST_MOUNTAIN_PASS, '>' },
     {  1,  7, 17,  7, SCENE_TEST_FIELD,    '<' },
-    { 10,  4, 10, 10, SCENE_TEST_CASTLE,   '^' }
+    { 10,  4, 10, 10, SCENE_TEST_CASTLE,   '^' },
+    {  9,  8, 17,  7, SCENE_TEST_FIELD,    '>' }
 };
 
 static const SceneTerrainBlock s_test_field_terrain[] = {
@@ -329,6 +330,19 @@ static const SceneTerrainBlock s_test_act2_field_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
+static const SceneTerrainBlock s_test_dungeon_door_terrain[] = {
+    { 0, 0, 1, 1, TILE_UNDERGROUND_00 },
+    { 1, 0, 18, 1, TILE_UNDERGROUND_01 },
+    { 19, 0, 1, 1, TILE_UNDERGROUND_05 },
+    { 0, 1, 1, 16, TILE_UNDERGROUND_16 },
+    { 19, 1, 1, 16, TILE_UNDERGROUND_12 },
+    { 0, 17, 1, 1, TILE_UNDERGROUND_06 },
+    { 1, 17, 18, 1, TILE_UNDERGROUND_07 },
+    { 19, 17, 1, 1, TILE_UNDERGROUND_11 },
+    { 9, 8, 1, 1, TILE_UNDERGROUND_20 },
+    { 0, 0, 0, 0, 0 }
+};
+
 const SceneDefinition g_scenes[] = {
     { MAP_TEST_FIELD,      MUSIC_FOREST,      32, 18, &g_all_exits[0],     3, WORLD_TILESET_FOREST,    s_test_field_terrain, 17, 7, DIRECTION_LEFT,  TILE_FOREST_62, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_TEST_TOWN,       MUSIC_TOWN,        20, 18, &g_all_exits[3],     1, WORLD_TILESET_VILLAGE,   s_test_town_terrain, 2, 7, DIRECTION_RIGHT, TILE_VILLAGE_06, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
@@ -338,7 +352,8 @@ const SceneDefinition g_scenes[] = {
     { MAP_TEST_SOUTH_FIELD, MUSIC_DESOLATE,    20, 18, &g_all_exits[8],     2, WORLD_TILESET_DESOLATE,  s_test_south_field_terrain, 12, 1, DIRECTION_DOWN,  TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_TEST_GAMBLE,     MUSIC_TOWN,        20, 18, &g_all_exits[10],    1, WORLD_TILESET_VILLAGE,   s_test_gamble_terrain, 2, 7, DIRECTION_RIGHT, TILE_VILLAGE_06, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_TEST_UNDERGROUND, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[11],    1, WORLD_TILESET_UNDERGROUND, s_test_underground_terrain, 10, 9, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_TEST_ACT2_FIELD, MUSIC_OVERWORLD,   20, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_test_act2_field_terrain, 10, 9, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
+    { MAP_TEST_ACT2_FIELD, MUSIC_OVERWORLD,   20, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_test_act2_field_terrain, 10, 9, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_TEST_DUNGEON_DOOR, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[12],    1, WORLD_TILESET_UNDERGROUND, s_test_dungeon_door_terrain, 3, 8, DIRECTION_RIGHT, TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
 };
 
 
@@ -359,5 +374,6 @@ uint8_t chest_is_open_banked(void)
 {
     if (g_game.world.map_id == MAP_TEST_FIELD && g_bk_byte_b == 21 && g_bk_byte_c == 8 && (g_game.state.flags.bytes[0] & 4)) return 1;
     if (g_game.world.map_id == MAP_TEST_FOREST && g_bk_byte_b == 16 && g_bk_byte_c == 10 && (g_game.state.flags.bytes[0] & 8)) return 1;
+    if (g_game.world.map_id == MAP_TEST_DUNGEON_DOOR && g_bk_byte_b == 5 && g_bk_byte_c == 8 && (g_game.state.flags.bytes[1] & 64)) return 1;
     return 0;
 }

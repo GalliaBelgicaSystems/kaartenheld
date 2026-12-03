@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_9",
-  "name": "Eagle Dungeon \u2014 Room 9 (Dungeon Map)",
+  "name": "Eagle Dungeon — Room 9 (Dungeon Map)",
   "map": {
     "width": 16,
     "height": 12,
@@ -347,6 +347,27 @@
         "reward_currency": "CURRENCY_ID_GOLD",
         "battle": "BATTLE_SLIME",
         "ai": "AI_PATROL_CROSS"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_9_door_3",
+      "type": "npc",
+      "position": {
+        "x": 7,
+        "y": 0
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_DUNGEON_DOOR_3",
+        "display_name": "DOOR",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "D",
+        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
+        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_3"
       }
     }
   ],

@@ -1,4 +1,4 @@
-#pragma bank 11
+#pragma bank 15
 
 #include "game.h"
 #include "game_ids.h"

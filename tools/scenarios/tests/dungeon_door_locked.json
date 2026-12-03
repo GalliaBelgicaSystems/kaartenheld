@@ -1,0 +1,73 @@
+{
+ "act": 1,
+ "name": "dungeon_door_locked",
+ "test": true,
+ "description": "Bumping the locked dungeon door with no small key plays the LOCKED dialogue and leaves the hero blocked on the door cell (no key spent, door flag stays clear)",
+ "actions": [
+  {
+   "type": "interact",
+   "actor": "DUNGEON_DOOR_1"
+  },
+  {
+   "type": "wait",
+   "frames": 5
+  },
+  {
+   "type": "press",
+   "button": "A"
+  },
+  {
+   "type": "wait",
+   "frames": 20
+  },
+  {
+   "type": "hold",
+   "button": "RIGHT",
+   "frames": 8
+  },
+  {
+   "type": "wait",
+   "frames": 5
+  }
+ ],
+ "assertions": [
+  {
+   "type": "game_state",
+   "expected": "OVERWORLD"
+  },
+  {
+   "type": "event_arg",
+   "event": "DIALOGUE_STARTED",
+   "index": 0,
+   "value": "DUNGEON_DOOR_LOCKED"
+  },
+  {
+   "type": "player_position",
+   "expected_x": 8,
+   "expected_y": 8
+  },
+  {
+   "type": "inventory",
+   "item": "SMALL_KEY",
+   "expected": 0
+  },
+  {
+   "type": "flag",
+   "flag": "DUNGEON_DOOR_1",
+   "expected": false
+  },
+  {
+   "type": "event_occurred",
+   "event": "SCRIPT_TRIGGERED"
+  }
+ ],
+ "initial_state": {
+  "scene": "TEST_DUNGEON_DOOR",
+  "player": {
+   "x": 8,
+   "y": 8,
+   "facing": "RIGHT"
+  },
+  "seed": 6102
+ }
+}

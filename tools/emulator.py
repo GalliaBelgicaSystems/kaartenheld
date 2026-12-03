@@ -49,7 +49,7 @@ MUSIC_TRACK_MAP = {0: "NONE", 1: "OVERWORLD", 2: "BATTLE", 3: "VICTORY",
 BATTLE_TURN_MAP = {0: "PLAYER", 1: "ENEMY_DELAY", 2: "ENEMY", 3: "RESULT"}
 BATTLE_RESULT_MAP = {0: "NONE", 1: "VICTORY", 2: "DEFEAT", 3: "FLED"}
 MAP_NAME_MAP = dict(SCENE_MAP)
-STORY_FLAG_ID_MAP = {1: "ARRIVED_TOWN", 2: "MET_MAYOR", 3: "FIELD_CHEST", 4: "SHOPKEYS_CHEST", 5: "HEAL_MAGE_USED", 6: "HUNT_NOTIFIED", 7: "RING_LESSON", 8: "TUTORIAL_SKIPPED", 9: "MET_DOG", 10: "BONE_TAKEN", 11: "DOG_KEY", 12: "TUTORIAL_SPAR_WON", 13: "SLIME_LORD_INTRO"}
+STORY_FLAG_ID_MAP = {1: "ARRIVED_TOWN", 2: "MET_MAYOR", 3: "FIELD_CHEST", 4: "SHOPKEYS_CHEST", 5: "HEAL_MAGE_USED", 6: "HUNT_NOTIFIED", 7: "RING_LESSON", 8: "TUTORIAL_SKIPPED", 9: "MET_DOG", 10: "BONE_TAKEN", 11: "DOG_KEY", 12: "TUTORIAL_SPAR_WON", 13: "SLIME_LORD_INTRO", 14: "WAKE_CHEST", 15: "DUNGEON_KEY_WEST", 16: "DUNGEON_KEY_EAST", 17: "DUNGEON_DOOR_1", 18: "DUNGEON_DOOR_2", 19: "DUNGEON_DOOR_3", 20: "DUNGEON_DOOR_4", 21: "DUNGEON_DOOR_5", 22: "DUNGEON_DOOR_6"}
 # Per-game content range base (mirrors *_FIRST_GAME in the engine headers).
 GAME_ID_BASE = 0x80
 
@@ -145,11 +145,20 @@ EVENT_ID_MAP = {GAME_ID_BASE + 0: "TOWN_ARRIVAL",
                 GAME_ID_BASE + 22: "QUEST_EARLY_DONE",
                 GAME_ID_BASE + 23: "VILLAGE_GUARDS",
                 GAME_ID_BASE + 24: "SKELETON_ASK",
-                GAME_ID_BASE + 25: "SKELETON_DESC",
-                GAME_ID_BASE + 26: "DOG_HINT",
-                GAME_ID_BASE + 27: "DOG_ASK",
-                GAME_ID_BASE + 28: "DOG_THANKS",
-GAME_ID_BASE + 29: "WAKE_CHEST",
+                GAME_ID_BASE + 25: "DUNGEON_KEY_WEST",
+                GAME_ID_BASE + 26: "DUNGEON_KEY_EAST",
+                GAME_ID_BASE + 27: "DUNGEON_DOOR_LOCKED",
+                GAME_ID_BASE + 28: "DUNGEON_DOOR_1_UNLOCK",
+                GAME_ID_BASE + 29: "DUNGEON_DOOR_2_UNLOCK",
+                GAME_ID_BASE + 30: "DUNGEON_DOOR_3_UNLOCK",
+                GAME_ID_BASE + 31: "DUNGEON_DOOR_4_UNLOCK",
+                GAME_ID_BASE + 32: "DUNGEON_DOOR_5_UNLOCK",
+                GAME_ID_BASE + 33: "DUNGEON_DOOR_6_UNLOCK",
+                GAME_ID_BASE + 34: "SKELETON_DESC",
+                GAME_ID_BASE + 35: "DOG_HINT",
+                GAME_ID_BASE + 36: "DOG_ASK",
+                GAME_ID_BASE + 37: "DOG_THANKS",
+                GAME_ID_BASE + 38: "WAKE_CHEST",
 }
 
 DIRECTION_MAP = {0: "UP", 1: "DOWN", 2: "LEFT", 3: "RIGHT"}
@@ -177,6 +186,13 @@ ACTOR_INFO_MAP = {
     "SLIME_KNIGHT": {"visual": "K", "hostile": True, "interaction": "COMBAT", "dialogue": "NONE", "battle": "SLIME_KNIGHT"},
     "SKELETON":    {"visual": "S", "hostile": False, "interaction": "DIALOGUE", "dialogue": "SKELETON_DESC", "battle": "NONE"},
     "VILLAGE_DOG": {"visual": "?", "hostile": False, "interaction": "DIALOGUE", "dialogue": "DOG_HINT", "battle": "NONE"},
+    "DUNGEON_CHEST": {"visual": "T", "hostile": False, "interaction": "NONE", "dialogue": "NONE", "battle": "NONE"},
+    "DUNGEON_DOOR_1": {"visual": "D", "hostile": False, "interaction": "DIALOGUE", "dialogue": "DUNGEON_DOOR_LOCKED", "battle": "NONE"},
+    "DUNGEON_DOOR_2": {"visual": "D", "hostile": False, "interaction": "DIALOGUE", "dialogue": "DUNGEON_DOOR_LOCKED", "battle": "NONE"},
+    "DUNGEON_DOOR_3": {"visual": "D", "hostile": False, "interaction": "DIALOGUE", "dialogue": "DUNGEON_DOOR_LOCKED", "battle": "NONE"},
+    "DUNGEON_DOOR_4": {"visual": "D", "hostile": False, "interaction": "DIALOGUE", "dialogue": "DUNGEON_DOOR_LOCKED", "battle": "NONE"},
+    "DUNGEON_DOOR_5": {"visual": "D", "hostile": False, "interaction": "DIALOGUE", "dialogue": "DUNGEON_DOOR_LOCKED", "battle": "NONE"},
+    "DUNGEON_DOOR_6": {"visual": "D", "hostile": False, "interaction": "DIALOGUE", "dialogue": "DUNGEON_DOOR_LOCKED", "battle": "NONE"},
 }
 
 # Fallback button masks.  At connect() these are overridden by the ROM's
@@ -243,7 +259,7 @@ STATE_LOAD_DESC_VERSION = 0x06
 SCENE_NAME_TO_ID = {v: k for k, v in SCENE_MAP.items()}
 SCREEN_NAME_TO_ID = {v: k for k, v in SCREEN_MAP.items()}
 DIRECTION_NAME_TO_ID = {v: k for k, v in DIRECTION_MAP.items()}
-STATE_FLAG_ID_MAP = {"ARRIVED_TOWN": 1, "MET_MAYOR": 2, "FIELD_CHEST": 3, "SHOPKEYS_CHEST": 4, "HEAL_MAGE_USED": 5, "HUNT_NOTIFIED": 6, "RING_LESSON": 7, "TUTORIAL_SKIPPED": 8, "MET_DOG": 9, "BONE_TAKEN": 10, "DOG_KEY": 11, "TUTORIAL_SPAR_WON": 12, "SLIME_LORD_INTRO": 13, "WAKE_CHEST": 14}
+STATE_FLAG_ID_MAP = {"ARRIVED_TOWN": 1, "MET_MAYOR": 2, "FIELD_CHEST": 3, "SHOPKEYS_CHEST": 4, "HEAL_MAGE_USED": 5, "HUNT_NOTIFIED": 6, "RING_LESSON": 7, "TUTORIAL_SKIPPED": 8, "MET_DOG": 9, "BONE_TAKEN": 10, "DOG_KEY": 11, "TUTORIAL_SPAR_WON": 12, "SLIME_LORD_INTRO": 13, "WAKE_CHEST": 14, "DUNGEON_KEY_WEST": 15, "DUNGEON_KEY_EAST": 16, "DUNGEON_DOOR_1": 17, "DUNGEON_DOOR_2": 18, "DUNGEON_DOOR_3": 19, "DUNGEON_DOOR_4": 20, "DUNGEON_DOOR_5": 21, "DUNGEON_DOOR_6": 22}
 VARIABLE_ID_MAP = {"CHAPTER": 1, "MONSTERS_DEFEATED": 2,
                     "QUEST_MONSTER_HUNT": 3, "ENDING_SHOWN": 4,
                     "MERCHANT_QUEST": 5, "ENERGY_POOL": 6,
@@ -255,7 +271,8 @@ ITEM_ID_MAP = {"NONE": 0,
                "IRON_RING": 0x42, "BRONZE_SWORD": 0x43,
                "POISON_DAGGER": 0x44, "SHOPKEYS": 0x45,
                "BOW_9": 0x46, "WOOD_SWORD": 0x47,
-               "STEEL_SHIELD": 0x48, "BONE": 0x49, "OLD_KEY": 0x4A}
+               "STEEL_SHIELD": 0x48, "BONE": 0x49, "OLD_KEY": 0x4A,
+               "SMALL_KEY": 0x4B}
 ACTOR_ID_MAP = {"SLIME_FIELD": 1, "SLIME_FOREST": 2, "BAT_FOREST": 3,
                 "SPIDER_FIELD": 12, "CARL_FIELD": 1,
                 "SLIME_MOUNTAIN_PASS": 4, "BAT_CASTLE": 5}

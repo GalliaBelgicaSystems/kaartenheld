@@ -204,7 +204,7 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     /* Seed the travel stream from the shared RNG (nonzero prevents fixed point). */
     g_travel_rng = rng_next();
     if (!g_travel_rng) g_travel_rng = 0xACE1;
-    g_bk_call_bank = 11;
+    g_bk_call_bank = 15;
     g_bk_call_target = (uint16_t)&travel_markers_gen_banked;
     banked_call_run();
     g_travel_marching = 1;
@@ -251,7 +251,7 @@ bool game_travel_active(void)
 static void travel_burn(Game *g, uint8_t n, uint8_t step_mode)
 {
     if (!g || (n == 0 && !step_mode)) return;
-    g_bk_call_bank = 11;
+    g_bk_call_bank = 15;
     g_bk_call_target = (uint16_t)&travel_burn_banked;
     g_bk_byte_a = n;
     g_bk_byte_b = step_mode;
@@ -586,7 +586,7 @@ static void travel_resolve_help(Game *g)
     uint8_t sfx;
     if (!g) return;
     roll = (uint8_t)rng_next();
-    g_bk_call_bank = 11;
+    g_bk_call_bank = 15;
     g_bk_call_target = (uint16_t)&travel_resolve_help_banked;
     g_bk_byte_a = roll;
     banked_call_run();
@@ -618,7 +618,7 @@ static void travel_resolve_help(Game *g)
 /* Clear transient journey counters (banked body: frees fixed-bank ROM). */
 static void travel_clear_state(void)
 {
-    g_bk_call_bank = 11;
+    g_bk_call_bank = 15;
     g_bk_call_target = (uint16_t)&travel_clear_state_banked;
     banked_call_run();
 }
@@ -635,7 +635,7 @@ static void travel_show_msg(Game *g, uint8_t msg, uint8_t sfx)
 static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down)
 {
     (void)g;
-    g_bk_call_bank = 11;
+    g_bk_call_bank = 15;
     g_bk_call_target = (uint16_t)&travel_cycle_choice_banked;
     g_bk_byte_a = max;
     g_bk_byte_b = down;
@@ -652,7 +652,7 @@ static void travel_do_camp(Game *g, uint8_t action)
     uint8_t roll;
     if (!g) return;
     travel_marker_done();
-    g_bk_call_bank = 11;
+    g_bk_call_bank = 15;
     g_bk_call_target = (uint16_t)&travel_camp_banked;
     g_bk_byte_a = action;
     banked_call_run();
@@ -779,7 +779,7 @@ static void travel_advance(Game *g)
     }
     /* White checkpoint reached: pause auto-march and let the player
      * decide (HUNT / REST / STUDY MAP or B to continue). */
-    g_bk_call_bank = 11;
+    g_bk_call_bank = 15;
     g_bk_call_target = (uint16_t)&travel_marker_step_banked;
     banked_call_run();
     if (g_bk_byte_b) {

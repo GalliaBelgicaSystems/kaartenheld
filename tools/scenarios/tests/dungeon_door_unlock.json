@@ -1,0 +1,71 @@
+{
+ "act": 1,
+ "name": "dungeon_door_unlock",
+ "test": true,
+ "description": "Interacting with the locked dungeon door while holding a small key consumes exactly one key, sets the door flag (despawning the blocking door-actor), and lets the hero walk through the exit beyond",
+ "actions": [
+  {
+   "type": "interact",
+   "actor": "DUNGEON_DOOR_1"
+  },
+  {
+   "type": "wait",
+   "frames": 5
+  },
+  {
+   "type": "press",
+   "button": "A"
+  },
+  {
+   "type": "wait",
+   "frames": 20
+  },
+  {
+   "type": "hold",
+   "button": "RIGHT",
+   "frames": 8
+  },
+  {
+   "type": "wait",
+   "frames": 10
+  }
+ ],
+ "assertions": [
+  {
+   "type": "event_arg",
+   "event": "DIALOGUE_STARTED",
+   "index": 0,
+   "value": "DUNGEON_DOOR_UNLOCKED"
+  },
+  {
+   "type": "inventory",
+   "item": "SMALL_KEY",
+   "expected": 0
+  },
+  {
+   "type": "flag",
+   "flag": "DUNGEON_DOOR_1",
+   "expected": true
+  },
+  {
+   "type": "event_occurred",
+   "event": "SCRIPT_TRIGGERED"
+  },
+  {
+   "type": "scene",
+   "expected": "TEST_FIELD"
+  }
+ ],
+ "initial_state": {
+  "scene": "TEST_DUNGEON_DOOR",
+  "player": {
+   "x": 8,
+   "y": 8,
+   "facing": "RIGHT"
+  },
+  "seed": 6103,
+  "inventory": {
+   "SMALL_KEY": 1
+  }
+ }
+}

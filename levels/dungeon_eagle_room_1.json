@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_1",
-  "name": "Eagle Dungeon \u2014 Room 1 (Entrance)",
+  "name": "Eagle Dungeon — Room 1 (Entrance)",
   "map": {
     "width": 16,
     "height": 12,
@@ -285,7 +285,29 @@
     "east": "",
     "west": ""
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "dungeon_eagle_room_1_door_1",
+      "type": "npc",
+      "position": {
+        "x": 7,
+        "y": 0
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_DUNGEON_DOOR_1",
+        "display_name": "DOOR",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "D",
+        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
+        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_1"
+      }
+    }
+  ],
   "regions": [
     {
       "id": "dungeon_eagle_room_1",

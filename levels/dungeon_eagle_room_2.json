@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_2",
-  "name": "Eagle Dungeon \u2014 Room 2 (Keese Key (West))",
+  "name": "Eagle Dungeon — Room 2 (Keese Key (West))",
   "map": {
     "width": 16,
     "height": 12,
@@ -338,6 +338,26 @@
         "reward_currency": "CURRENCY_ID_GOLD",
         "battle": "BATTLE_BAT",
         "ai": "AI_PATROL_CIRCLE"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_2_key_chest",
+      "type": "chest",
+      "position": {
+        "x": 2,
+        "y": 9
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_DUNGEON_CHEST",
+        "display_name": "CHEST",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "T",
+        "open_flag": "STORY_FLAG_ID_DUNGEON_KEY_WEST"
       }
     }
   ],

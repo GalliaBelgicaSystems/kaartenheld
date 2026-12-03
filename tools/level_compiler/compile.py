@@ -1163,6 +1163,12 @@ def emit_actor_row(obj, enemy_ids, entity_types):
     cur = props.get("reward_currency", "0")
     svar = props.get("quest_var", "0")
     sval = props.get("quest_val", 0)
+    sflag = props.get("spawn_flag", "0")
+    if sflag and sflag != "0":
+        sflags, _ = load_game_ids()
+        if sflag not in sflags:
+            raise ValueError(
+                f"actor '{obj.get('id')}': unknown spawn_flag '{sflag}'")
     spk = resolve_sprite_kind(obj, entity_types)
     ow_idx = resolve_enemy_ow(obj, enemy_ids)
     if ow_idx is not None:
@@ -1184,7 +1190,7 @@ def emit_actor_row(obj, enemy_ids, entity_types):
     line2 = f"        {flag_expr},"
     line3 = (f"        {visual}, {name}, {inter}, {shop}, {dlg}, {battle}, {ai}, "
              f"{hp}, {max_hp}, {gold}, {cur},")
-    line4 = f"        {svar}, {sval},"
+    line4 = f"        {svar}, {sval}, {sflag},"
     line5 = f"         {spk}, {ow}, {solo}"
     return "    {\n" + "\n".join([line1, line2, line3, line4, line5]) + "\n    },"
 

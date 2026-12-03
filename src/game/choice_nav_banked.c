@@ -15,7 +15,8 @@
  * §52.18).  Follows the quest-tab nav precedent (item_quest_banked.c):
  * pad edges read directly from WRAM (always mapped), compile-time
  * bitmasks, no helper calls.  Bank 12 (not 8 or 10): bank 8 is full and
- * bank 10 carries the dialogue/event tables with <200 B free in debug,
+ * bank 10 carried the dialogue/event tables with <200 B free in debug
+ * (the event table has since moved to bank 11 with the dungeon rows),
  * while bank 12 has kilobytes to spare in both builds (AGENTS.md 55.5:
  * banks 8-15 need no asm change to reach).
  *

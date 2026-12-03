@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_7",
-  "name": "Eagle Dungeon \u2014 Room 7 (Keese Trap (West))",
+  "name": "Eagle Dungeon — Room 7 (Keese Trap (West))",
   "map": {
     "width": 16,
     "height": 12,
@@ -347,6 +347,27 @@
         "reward_currency": "CURRENCY_ID_GOLD",
         "battle": "BATTLE_BAT",
         "ai": "AI_PATROL_CIRCLE"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_7_door_2",
+      "type": "npc",
+      "position": {
+        "x": 7,
+        "y": 0
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_DUNGEON_DOOR_2",
+        "display_name": "DOOR",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "D",
+        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
+        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_2"
       }
     }
   ],

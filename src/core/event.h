@@ -88,8 +88,15 @@ typedef enum {
     EVENT_ACTION_JOURNEY_START = 12,
     /* Open the route's supply merchant (travel-demo ROM): arg0 = route
      * index whose supply table prices provisions.  Game layer. */
-    EVENT_ACTION_TRAVEL_SUPPLY = 13
+    EVENT_ACTION_TRAVEL_SUPPLY = 13,
 #endif
+    /* Remove the engaged static actor from the live static table
+     * (in-session despawn; arg0 unused).  The loader's spawn_flag /
+     * defeat gates own cross-session absence; this owns the moment
+     * the player watches it vanish (unlocked doors).  No-op when the
+     * event was not triggered by a static (MAP_ENTER, ACTOR_DEFEATED).
+     * Explicit value: identical in every ROM build. */
+    EVENT_ACTION_DESPAWN_ACTOR = 14
 } EventActionType;
 
 typedef struct {
