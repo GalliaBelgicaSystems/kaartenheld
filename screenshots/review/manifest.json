@@ -52,88 +52,88 @@
     },
     {
       "file": "dungeon-eagle-room-1.png",
-      "description": "Eagle dungeon room 1 (Entrance: 12 statues, N/W/E doors, entry stairs S), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 1 (Entrance: 12 statues, N/W/E doors, entry stairs S), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-2.png",
-      "description": "Eagle dungeon room 2 (Keese key room (west), empty, exit E), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 2 (Keese key room (west), empty, exit E), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-3.png",
-      "description": "Eagle dungeon room 3 (Stalfos key room (east), 2x2 center blocks), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 3 (Stalfos key room (east), 2x2 center blocks), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-4.png",
-      "description": "Eagle dungeon room 4 (Stalfos transit, 2x3 block middle-right), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 4 (Stalfos transit, 2x3 block middle-right), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-5.png",
-      "description": "Eagle dungeon room 5 (North key room, N gap marks bomb shortcut), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 5 (North key room, N gap marks bomb shortcut), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-6.png",
-      "description": "Eagle dungeon room 6 (Compass room, corner plates), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 6 (Compass room, corner plates), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-7.png",
-      "description": "Eagle dungeon room 7 (Keese trap room, 2x3 center blocks), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 7 (Keese trap room, 2x3 center blocks), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-8.png",
-      "description": "Eagle dungeon room 8 (Gel block room, single center block (Old Man branch W)), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 8 (Gel block room, single center block (Old Man branch W)), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-9.png",
-      "description": "Eagle dungeon room 9 (Dungeon Map room, corner diamonds + center triangles), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 9 (Dungeon Map room, corner diamonds + center triangles), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-10.png",
-      "description": "Eagle dungeon room 10 (Water walkway, raised stone path S->N), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 10 (Water walkway, raised stone path S->N), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-11.png",
-      "description": "Eagle dungeon room 11 (Goriya key room, barbell blocks), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 11 (Goriya key room, barbell blocks), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-12.png",
-      "description": "Eagle dungeon room 12 (Bow spike-trap room, markers + push-block + stairwell), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 12 (Bow spike-trap room, markers + push-block + stairwell), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-13.png",
-      "description": "Eagle dungeon room 13 (Bow basement, stairwell N), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 13 (Bow basement, stairwell N), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-14.png",
-      "description": "Eagle dungeon room 14 (Boomerang room, plain), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 14 (Boomerang room, plain), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-15.png",
-      "description": "Eagle dungeon room 15 (Wallmaster room, plain), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 15 (Wallmaster room, plain), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-16.png",
-      "description": "Eagle dungeon room 16 (Aquamentus arena, plain), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 16 (Aquamentus arena, plain), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     },
     {
       "file": "dungeon-eagle-room-17.png",
-      "description": "Eagle dungeon room 17 (Triforce room, plain), layout only, cryos tiles",
-      "taken_from": "ca6c0d42"
+      "description": "Eagle dungeon room 17 (Triforce room, plain), cryos tiles, enemies marked: red=kobold, orange=bat, green=slime",
+      "taken_from": "5f65f6a9"
     }
   ]
 }
