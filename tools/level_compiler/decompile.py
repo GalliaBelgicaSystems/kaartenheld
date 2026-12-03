@@ -57,7 +57,7 @@ CANONICAL_FLOOR = {
     "desolate_landscape": "desolate_landscape_plain_floor_1",
     "castle": "castle_plain_floor",
     "underground": "underground_floor_with_debris_1",
-    "cryos_dungeon": "cryos_dungeon_dirt_floor",
+    "cryos_dungeon": "cryos_dungeon_checker_floor_tile",
 }
 CANONICAL_WALL = {
     "forest": "forest_top_wall_1",

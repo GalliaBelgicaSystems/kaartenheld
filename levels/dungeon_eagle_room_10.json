@@ -9,7 +9,7 @@
     "music": "MUSIC_UNDERGROUND",
     "map_id": "MAP_DUNGEON_EAGLE_ROOM_10"
   },
-  "default_walkable": "cryos_dungeon.cryos_dungeon_dirt_floor",
+  "default_walkable": "cryos_dungeon.cryos_dungeon_checker_floor_tile",
   "layers": {
     "terrain": [
       [
