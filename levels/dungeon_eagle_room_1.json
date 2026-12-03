@@ -268,6 +268,15 @@
       "target_y": 5,
       "direction": "EAST",
       "tile_char": ">"
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "target_scene": "act2_field",
+      "target_x": 1,
+      "target_y": 8,
+      "direction": "SOUTH",
+      "tile_char": "v"
     }
   ],
   "neighbors": {

@@ -41,7 +41,7 @@ SRCS = $(BANK5_EARLY_SRCS) $(filter-out $(BANK5_EARLY_SRCS),$(ALL_SRCS))
 TEST_CONTENT_SRCS = $(SRC_DIR)/game/scenes_content_test.c $(SRC_DIR)/game/actors_content_test.c
 CONTENT_SRCS = $(SRC_DIR)/game/scenes_content.c $(SRC_DIR)/game/actors_content.c \
 	$(SRC_DIR)/game/scenes_terrain_b6.c $(SRC_DIR)/game/scenes_terrain_b11.c $(SRC_DIR)/game/scenes_terrain_b9.c \
-	$(SRC_DIR)/game/scenes_terrain_b12.c
+	$(SRC_DIR)/game/scenes_terrain_b12.c $(SRC_DIR)/game/scenes_terrain_b8.c
 # Travel-demo-only sources (new ROM, kaartenheld-travel-demo.gb): the
 # journey slice (state, screen, generated tables).  Excluded from the
 # main ROMs so journey content can never affect the main game or its
@@ -429,7 +429,7 @@ levels-check:
 	@python3 tools/level_compiler/validate.py levels/*.json
 	@python3 tools/level_compiler/compile.py --all --actors-bank 4 -o src/game/scenes_content.c --check
 
-src/game/scenes_content.c src/game/actors_content.c src/game/scenes_terrain_b6.c src/game/scenes_terrain_b9.c src/game/scenes_terrain_b11.c src/game/scenes_terrain_b12.c src/world/scene_ids_generated.h &: $(wildcard levels/*.json)
+src/game/scenes_content.c src/game/actors_content.c src/game/scenes_terrain_b6.c src/game/scenes_terrain_b9.c src/game/scenes_terrain_b11.c src/game/scenes_terrain_b12.c src/game/scenes_terrain_b8.c src/world/scene_ids_generated.h &: $(wildcard levels/*.json)
 	@python3 tools/level_compiler/compile.py --all --actors-bank 4 -o src/game/scenes_content.c
 # ^ Also (re)generates src/world/scene_ids_generated.h (MAP_*/SCENE_* values
 # from levels/registry.json) as a side effect; the wildcard above includes

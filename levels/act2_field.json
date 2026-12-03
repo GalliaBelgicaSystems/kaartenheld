@@ -1,7 +1,7 @@
 {
   "act": 2,
   "id": "act2_field",
-  "name": "Act 2 — Emerald Plains",
+  "name": "Act 2 \u2014 Emerald Plains",
   "map": {
     "width": 24,
     "height": 18,
@@ -498,7 +498,7 @@
     "north": "",
     "south": "",
     "east": "",
-    "west": ""
+    "west": "dungeon_eagle_room_1"
   },
   "objects": [
     {

@@ -161,6 +161,48 @@ TILESET_KIND_MAP = {
     "cryos_dungeon": "WORLD_TILESET_UNDERGROUND",
 }
 
+# Placeholder art fallback: cryos_dungeon has no ROM VRAM block yet, so its
+# tiles must compile to UNDERGROUND consts (the kind map above is not
+# enough: per-tile gb_constants flow through verbatim and undefined
+# TILE_CRYOS_DUNGEON_* break the C build). Tile roles mirror the editor
+# layout: floors/doors/stairs read as floors/void/stairs, walls/blocks/
+# statues as walls/corners/debris. Remove when the dungeon VRAM/palette/UI
+# wiring lands (placeholder-dungeon branch).
+CRYOS_TILE_ART_FALLBACK = {
+    "TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE": "TILE_UNDERGROUND_20",
+    "TILE_CRYOS_DUNGEON_BLACK_EMPTYNESS": "TILE_UNDERGROUND_29",
+    "TILE_CRYOS_DUNGEON_DARK_PIT_FRAMED": "TILE_UNDERGROUND_21",
+    "TILE_CRYOS_DUNGEON_DARK_FLOOR_SQUARE": "TILE_UNDERGROUND_20",
+    "TILE_CRYOS_DUNGEON_STONE_FLOOR_TOP_LEFT": "TILE_UNDERGROUND_FLOOR",
+    "TILE_CRYOS_DUNGEON_ORANGE_FLOOR_CIRCLE": "TILE_UNDERGROUND_22",
+    "TILE_CRYOS_DUNGEON_RUNE_FLOOR_TILE": "TILE_UNDERGROUND_23",
+    "TILE_CRYOS_DUNGEON_ORANGE_BLOCK_FRAME": "TILE_UNDERGROUND_24",
+    "TILE_CRYOS_DUNGEON_PILLAR_BASE": "TILE_UNDERGROUND_1E",
+    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT": "TILE_UNDERGROUND_00",
+    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP": "TILE_UNDERGROUND_01",
+    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_RIGHT": "TILE_UNDERGROUND_05",
+    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_BOTTOM_LEFT": "TILE_UNDERGROUND_06",
+    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_BOTTOM": "TILE_UNDERGROUND_07",
+    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_BOTTOM_RIGHT": "TILE_UNDERGROUND_11",
+    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_LEFT": "TILE_UNDERGROUND_16",
+    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_RIGHT": "TILE_UNDERGROUND_12",
+    "TILE_CRYOS_DUNGEON_GLOWING_PLATE_TOP_LEFT": "TILE_UNDERGROUND_28",
+    "TILE_CRYOS_DUNGEON_GLOWING_PLATE_TOP_RIGHT": "TILE_UNDERGROUND_26",
+    "TILE_CRYOS_DUNGEON_GLOWING_PLATE_BOTTOM_LEFT": "TILE_UNDERGROUND_25",
+    "TILE_CRYOS_DUNGEON_GLOWING_PLATE_BOTTOM_RIGHT": "TILE_UNDERGROUND_27",
+}
+
+
+def rom_tile_const(gb_const, t_info):
+    """compile.py-local tile const: cryos placeholder art falls back to
+    UNDERGROUND consts, everything else via map_base_tile_const.
+    (collision.py/decompile.py keep using map_base_tile_const directly.)"""
+    if gb_const in CRYOS_TILE_ART_FALLBACK:
+        return CRYOS_TILE_ART_FALLBACK[gb_const]
+    if isinstance(gb_const, str) and gb_const.startswith("TILE_CRYOS_DUNGEON_"):
+        return "TILE_UNDERGROUND_20" if t_info.get("walkable", True) else "TILE_UNDERGROUND_01"
+    return map_base_tile_const(gb_const, t_info)
+
 # player.spawn facing spellings (schema allows compass aliases) to the
 # engine Direction enum.  The spawn is compiled into SceneDefinition so the
 # JSON is the single source of truth (see game_new_game).
@@ -227,7 +269,7 @@ def optimize_terrain(level_data, tileset):
         for b in terrain:
             t_id = b.get("tile", "").split(".")[-1]
             t_info = tile_dict.get(t_id, {})
-            gb_const = map_base_tile_const(t_info.get("gb_constant", "TILE_WALL"), t_info)
+            gb_const = rom_tile_const(t_info.get("gb_constant", "TILE_WALL"), t_info)
             if is_redundant(gb_const, b["x"], b["y"], b["width"], b["height"]):
                 continue
             blocks_out.append({
@@ -250,7 +292,7 @@ def optimize_terrain(level_data, tileset):
                     continue
                 t_id = terrain[y][x].split(".")[-1]
                 t_info = tile_dict.get(t_id, {})
-                gb_const = map_base_tile_const(t_info.get("gb_constant", "TILE_FLOOR"), t_info)
+                gb_const = rom_tile_const(t_info.get("gb_constant", "TILE_FLOOR"), t_info)
 
                 # Default ground needs no row (ROM pre-fill); the perimeter
                 # pre-fills to TILE_WALL, so border defaults stay explicit.
@@ -263,7 +305,7 @@ def optimize_terrain(level_data, tileset):
                 while x + bw < width and not visited[y][x + bw]:
                     next_tid = terrain[y][x + bw].split(".")[-1]
                     next_info = tile_dict.get(next_tid, {})
-                    next_const = map_base_tile_const(next_info.get("gb_constant", "TILE_FLOOR"), next_info)
+                    next_const = rom_tile_const(next_info.get("gb_constant", "TILE_FLOOR"), next_info)
                     if next_const != gb_const:
                         break
                     bw += 1
@@ -278,7 +320,7 @@ def optimize_terrain(level_data, tileset):
                             break
                         row_tid = terrain[y + bh][cx].split(".")[-1]
                         row_info = tile_dict.get(row_tid, {})
-                        row_const = map_base_tile_const(row_info.get("gb_constant", "TILE_FLOOR"), row_info)
+                        row_const = rom_tile_const(row_info.get("gb_constant", "TILE_FLOOR"), row_info)
                         if row_const != gb_const:
                             row_ok = False
                             break
@@ -308,7 +350,7 @@ def level_default_const(lvl, tileset):
     tile_dict = resolve_tiles(lvl, tileset)
     default_tile = level_default_tile(lvl, {lvl["map"]["tileset"]: tileset})
     default_info = tile_dict.get(default_tile.split(".")[-1], {})
-    return map_base_tile_const(
+    return rom_tile_const(
         default_info.get("gb_constant", "TILE_FLOOR"), default_info)
 
 
@@ -494,6 +536,35 @@ OVERFLOW_TERRAIN_BANK = {
     # travel-demo ROM's bank 12 is tight (travel event table), so it
     # rides bank 11, whose stamp body already exists.
     "end_wake_scene": 11,
+    # South field (24x20, ~1.1 KB of terrain): bank 5 overflowed after the
+    # Eagle dungeon scenes landed (~500 B over in release). Bank 11 has
+    # room and its stamp body already exists (no scene.c dispatch change).
+    "south_field": 11,
+    # Eagle dungeon rooms 1-17 (placeholder-dungeon branch): 16x12 rooms
+    # with varied border/interior art (~1.9 KB of terrain blocks), which
+    # bank 5 cannot hold (release overflows by ~500 B with them). Bank 8
+    # fits in all three ROMs (release/travel ~3.3 KB free; debug excludes
+    # world terrain); its stamp body is auto-emitted per overflow file,
+    # plus a scene.c dispatch branch (release-only, like b6/b9/b11/b12).
+    # Bank 12 was tried first but the travel-demo ROM's bank 12 is tight
+    # (travel event table) and overflowed.
+    "dungeon_eagle_room_1": 8,
+    "dungeon_eagle_room_2": 8,
+    "dungeon_eagle_room_3": 8,
+    "dungeon_eagle_room_4": 8,
+    "dungeon_eagle_room_5": 8,
+    "dungeon_eagle_room_6": 8,
+    "dungeon_eagle_room_7": 8,
+    "dungeon_eagle_room_8": 8,
+    "dungeon_eagle_room_9": 8,
+    "dungeon_eagle_room_10": 8,
+    "dungeon_eagle_room_11": 8,
+    "dungeon_eagle_room_12": 8,
+    "dungeon_eagle_room_13": 8,
+    "dungeon_eagle_room_14": 8,
+    "dungeon_eagle_room_15": 8,
+    "dungeon_eagle_room_16": 8,
+    "dungeon_eagle_room_17": 8,
 }
 
 
