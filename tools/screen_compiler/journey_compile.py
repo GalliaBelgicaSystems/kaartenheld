@@ -129,7 +129,8 @@ LAYOUT_FIELDS = [
     ("TravelRoute", "weather_hunt", 75),
     ("TravelRoute", "weather_max_shifts", 83),
     ("TravelRoute", "method_count", 84),
-    ("TravelRoute", "methods", 85),
+    ("TravelRoute", "gear_tier", 85),
+    ("TravelRoute", "methods", 86),
     ("TravelMethod", "name", 0),
     ("TravelMethod", "cost_gold", 12),
     ("TravelMethod", "steps", 14),
@@ -155,7 +156,7 @@ LAYOUT_FIELDS = [
     ("TravelEvent", "opt_ok", 62),
 ]
 LAYOUT_SIZES = [
-    ("TravelRoute", 85 + TRAVEL_METHODS_MAX * 210),
+    ("TravelRoute", 86 + TRAVEL_METHODS_MAX * 210),
     ("TravelMethod", 210),
     ("TravelEvent", 122),
     ("TravelOutcome", 30),
@@ -434,6 +435,11 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
             v = supply.get(key)
             if not isinstance(v, int) or not (0 <= v <= 255):
                 fail("%s: supply.%s must be 0..255" % (rid, key))
+        gt = supply.get("gear_tier")
+        if not isinstance(gt, int) or isinstance(gt, bool) \
+                or not (1 <= gt <= 3):
+            fail("%s: supply.gear_tier must be 1..3 (this road's "
+                 "merchant stocks exactly that tier per slot)" % rid)
         camp = doc.get("camp")
         if not isinstance(camp, dict):
             fail("%s: camp needs hunt/rest/starve/study" % rid)
@@ -799,6 +805,8 @@ def emit(routes, events, scenes, battle_ids):
         lines.append("        %d, /* weather_max_shifts (changes/trip) */"
                      % doc["weather_max_shifts"])
         lines.append("        %d, /* method_count */" % len(doc["methods"]))
+        lines.append("        %d, /* gear_tier (this road's merchant stock) */"
+                     % doc["supply"]["gear_tier"])
         lines.append("        {")
         for m in doc["methods"]:
             pool = m["pool"]

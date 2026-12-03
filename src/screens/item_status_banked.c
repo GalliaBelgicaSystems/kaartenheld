@@ -17,11 +17,13 @@
  * with room works; bank 13 (home of the GEMS cluster) has it.
  * The bank-2 header/dispatch it left behind keeps DECK only.
  *
- * ABI: the fixed HERO dispatch calls this body (rows 2-10 + 15-17)
- * and, in travel-demo ROMs, the bank-15 gear overlay
- * (travel_gear_status_banked.c, rows 11-14) sequentially.  Reads the
- * staged Game* (g_bk_ptr_a) and always-mapped WRAM; calls no
- * fixed-bank functions. */
+ * ABI: the fixed dispatch sends TAB_DECK to bank 2 and
+ * everything else to bank 13's item_gem_render_banked, which forwards
+ * TAB_HERO here in-bank (same pattern as the QUEST forward).  In
+ * travel-demo ROMs the bank-15 gear overlay
+ * (travel_gear_status_banked.c, rows 11-14) paints right after this
+ * body returns.  Reads the staged Game* (g_bk_ptr_a) and always-mapped
+ * WRAM; calls no fixed-bank functions. */
 
 /* Shared draw scratch owned by item_content_banked.c (same note as the
  * QUEST/GEMS bodies): the trampoline is non-reentrant and only one tab

@@ -147,7 +147,11 @@ static uint8_t tb_wear_rate(uint8_t slot, uint8_t tier)
 
 /* One durability wear step (called once per burned travel day, never
  * outside travel): every tiered slot with durability left loses its
- * material rate, floored at zero.  Legacy tier-0 bits never wear. */
+ * material rate, floored at zero.  Hitting zero breaks the item: the
+ * tier clears through the shared store below and the ownership bit
+ * clears here (the slot reads unowned), and the trip latches a
+ * g_travel_broken bit for the arrival popup, so the next merchant
+ * visit re-buys rather than FIXes.  Legacy tier-0 bits never wear. */
 static void tb_wear_step(void)
 {
     uint8_t slot;
@@ -164,6 +168,26 @@ static void tb_wear_step(void)
             dur = (uint8_t)(dur - rate);
         } else {
             dur = 0;
+        }
+        if (dur == 0) {
+            /* Broke: clear the tier (the shared store below zeroes the
+             * slot) and the ownership bit, and latch the trip bit for
+             * the arrival popup, so the next merchant visit re-buys
+             * rather than FIXes.  Immediate AND-masks on the shared
+             * TRAVEL_GEAR low byte (the int16 read-modify-write does
+             * not fit bank 11); lantern clears tier bits too (0xE3
+             * keeps bits 0,1,5,6,7). */
+            tier = 0;
+            if (slot == TRAVEL_SLOT_LANTERN) {
+                *(uint8_t *)&g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &= 0xE3u;
+                g_travel_broken = (uint8_t)(g_travel_broken | TRAVEL_BROKEN_LANTERN);
+            } else if (slot == TRAVEL_SLOT_BOOTS) {
+                *(uint8_t *)&g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &= 0xFEu;
+                g_travel_broken = (uint8_t)(g_travel_broken | TRAVEL_BROKEN_BOOTS);
+            } else {
+                *(uint8_t *)&g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &= 0xFDu;
+                g_travel_broken = (uint8_t)(g_travel_broken | TRAVEL_BROKEN_UMBRELLA);
+            }
         }
         tb_gear_store(slot, tier, dur);
     }
@@ -1015,6 +1039,7 @@ void travel_clear_state_banked(void)
     g_travel_marching = 0;
     g_travel_march_tick = 0;
     g_travel_slow = 0;
+    g_travel_broken = 0;
     for (i = 0; i < TRAVEL_MARKERS_MAX; i++) {
         g_travel_mpos[i] = 0;
         g_travel_mthr[i] = 0;

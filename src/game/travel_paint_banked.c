@@ -852,6 +852,29 @@ static void tp_message_view(const TravelEvent *e)
             tp_delta_unit((int16_t)g_travel_extra, " STEP");
             tp_line_done(12);
         }
+    } else if (g_travel_msg == TRAVEL_MSG_BROKE) {
+        /* Gear broke on the road (g_travel_broken bits, latched by the
+         * wear step as items were removed): one line per lost slot so
+         * the hero knows what to re-buy.  Slot labels, not materials:
+         * the names blob lives in bank 15, unreadable from here.  All
+         * three rows paint every frame (blank when unbroken) so the
+         * diff-skip never leaves stale map text behind. */
+        tp_text(0, 9, "DESTINATION!", 20);
+        if ((g_travel_broken & TRAVEL_BROKEN_BOOTS) != 0) {
+            tp_text(0, 10, "YOUR BOOTS BROKE!", 20);
+        } else {
+            tp_text(0, 10, "", 20);
+        }
+        if ((g_travel_broken & TRAVEL_BROKEN_UMBRELLA) != 0) {
+            tp_text(0, 11, "YOUR UMBRELLA BROKE!", 20);
+        } else {
+            tp_text(0, 11, "", 20);
+        }
+        if ((g_travel_broken & TRAVEL_BROKEN_LANTERN) != 0) {
+            tp_text(0, 12, "YOUR LANTERN BROKE!", 20);
+        } else {
+            tp_text(0, 12, "", 20);
+        }
     }
     tp_text(0, 13, "[A] CONTINUE", 20);
 }

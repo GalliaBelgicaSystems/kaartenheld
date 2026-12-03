@@ -8,11 +8,14 @@ lantern rain-blowout flag and study cushion). The ROM never
 hardcodes these numbers.
 
 `tools/screen_compiler/gear_compile.py` validates the files (tier
-ids, ranges, per-slot params) and emits two per-bank tables:
+ids, ranges, per-slot params) and emits per-bank tables:
 
+- `src/game/gear_tiers_generated.h` (counts only; every bank),
 - `src/game/gear_shop_generated.h` (prices; bank-8 supply shop),
 - `src/game/gear_logic_generated.h` (usage + effect params;
-  bank-11 travel logic).
+  bank-11 travel logic),
+- `src/game/gear_names_generated.h` (HERO-tab names; bank-15
+  gear overlay).
 
 Banks cannot share ROM data, so each include emits its own copy.
 Tier 0 (unowned/legacy flat bit) is not a table row; the code

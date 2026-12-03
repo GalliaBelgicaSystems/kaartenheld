@@ -69,6 +69,7 @@
 #define TRAVEL_MSG_HUNT_HURT 9
 #define TRAVEL_MSG_REST_SLOW 10
 #define TRAVEL_MSG_FAINTED 11
+#define TRAVEL_MSG_BROKE 12
 
 /* Faint (the road never kills: 0 provisions for starve_prov_every
  * consecutive turns, or HP hitting zero from any road cause, faints
@@ -124,7 +125,10 @@
  * legacy flat item (full effect, never wears): reachable only via
  * debug staging, never the shop -- the shop always writes tier >= 1
  * with durability 100.  Durability falls per burned travel day (never
- * outside travel); 0% disables the slot's effect.
+ * outside travel).  At 0% the item breaks: wear clears the tier and the
+ * ownership bit (the slot reads unowned) and latches a g_travel_broken
+ * bit, announced by the broke popup when the trip ends -- so the next
+ * merchant visit re-buys rather than FIXes.
  *
  * Tuning (tier names, prices, wear rates, per-tier effect params)
  * lives in the gear JSON files, compiled by tools/screen_compiler/
@@ -142,6 +146,14 @@
 #define TRAVEL_SLOT_BOOTS    0u
 #define TRAVEL_SLOT_UMBRELLA 1u
 #define TRAVEL_SLOT_LANTERN  2u
+
+/* Breakage bits (g_travel_broken): slots whose kit wore to 0% and was
+ * removed this trip, announced by the broke popup on arrival.  Positions
+ * match the ownership bits above, but this is separate WRAM staging
+ * (never saved): the popup consumes it on dismiss. */
+#define TRAVEL_BROKEN_BOOTS    0x01u
+#define TRAVEL_BROKEN_UMBRELLA 0x02u
+#define TRAVEL_BROKEN_LANTERN  0x04u
 
 /* Tier 0 = none/legacy (never a table row; tables index tier - 1). */
 #define TRAVEL_TIER_NONE 0u
@@ -247,6 +259,15 @@ typedef struct {
     uint8_t weather_max_shifts; /* weather changes allowed per trip
      * (1: at most rainy-then-sunny, never sunny-rainy-sunny again) */
     uint8_t method_count;
+    /* Merchant gear tier for this road (1..3, from the journeys
+     * supply block): the roadside merchant stocks exactly this tier
+     * per slot (lantern clamps to its 2-tier max).  Sits with the
+     * other supply fields ahead of the methods array so the fixed
+     * route loader covers it in its first banked copy (banks cannot
+     * share ROM data, and every extra copy costs fixed-bank bytes).
+     * Appending here shifts the methods array by one: LAYOUT_FIELDS
+     * and the compiler emitter move with it (pins fail loudly). */
+    uint8_t gear_tier;
     TravelMethod methods[TRAVEL_METHODS_MAX];
 } TravelRoute;
 
@@ -342,6 +363,10 @@ extern uint16_t g_travel_wxrng;  /* weather RNG stream (banked bodies):
                                   * rolls and the forecast peek (which
                                   * clones + restores it) */
 extern uint8_t g_travel_failed;  /* last choice failed its risk roll */
+extern uint8_t g_travel_broken;  /* gear slots broken to 0% this trip
+                                  * (TRAVEL_BROKEN_* bits): tb_wear_step
+                                  * latches them as items are removed;
+                                  * the broke popup consumes them. */
 /* Random white checkpoints (travel-tileset.csv "step marker"):
  * 4-6 per journey at distinct track cols 4-15.  The hero marches
  * automatically between checkpoints (rare random road events may

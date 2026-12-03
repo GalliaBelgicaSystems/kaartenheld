@@ -63,6 +63,9 @@ uint8_t g_travel_warn;       /* starving-blink repaint request (paint-armed) */
 uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
 uint8_t g_travel_march_tick; /* frame counter between auto-march steps */
 uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
+uint8_t g_travel_broken;     /* gear slots broken to 0% this trip
+                              * (TRAVEL_BROKEN_* bits, set by tb_wear_step,
+                              * consumed by the broke popup) */
 
 /* Staged table rows: copied from bank 14 on stage, read by logic
  * and render from WRAM (never map a ROM window around a render).
@@ -392,7 +395,11 @@ static void travel_update_supply(Game *g)
 }
 
 /* Arrive: load the route destination, stop travel, switch back to
- * OVERWORLD on the same frame. */
+ * OVERWORLD on the same frame.  Broken kit diverts first: if the wear
+ * step removed anything this trip, the destination waits behind the
+ * broke popup (same message-view machinery as every other road
+ * message) and dismissing it lands.  Faint always wins over breakage:
+ * every caller checks faint first. */
 static void travel_arrive(Game *g)
 {
     const SceneDefinition *def;
@@ -400,6 +407,14 @@ static void travel_arrive(Game *g)
     uint8_t x;
     uint8_t y;
     if (!g) return;
+    if (g_travel_broken != 0) {
+        /* The trip is over (shortcut arrivals land here with steps
+         * left): zero the counter so dismissing the popup resumes
+         * into an immediate arrival, then stage the message. */
+        g_travel_left = 0;
+        travel_show_msg(g, TRAVEL_MSG_BROKE, SFX_BACK);
+        return;
+    }
     scene = s_route.dest_scene;
     x = s_route.dest_x;
     y = s_route.dest_y;
@@ -1018,6 +1033,9 @@ void travel_update(Game *g)
             if (g_travel_msg == TRAVEL_MSG_FAINTED) {
                 travel_faint_apply(g);
                 return;
+            }
+            if (g_travel_msg == TRAVEL_MSG_BROKE) {
+                g_travel_broken = 0;
             }
             g_travel_event = TRAVEL_EVENT_NONE;
             g_travel_choice = 0;

@@ -35,8 +35,12 @@ behave differently per act, and different roads draw different events:
   the old field-road pricing for any merchant map without its
   own row) plus
   `provisions_per_day` (provisions burned per travel day —
-  a desert route just eats more).  The shop also sells buy-once
-  road gear out of GameState in material tiers, upgrade in place.
+  a desert route just eats more) plus
+  `gear_tier` (1..3: which material tier this road's merchant
+  stocks per slot -- field 1, town 2, desolate 3; lanterns clamp
+  to their 2-tier max).  The shop also sells buy-once
+  road gear out of GameState in those material tiers, replacing the
+  old kit at full durability on every purchase.
   All tuning (tier names, prices, wear per day, per-tier effects)
   lives in gear/*.json, compiled into per-bank ROM tables; the shop
   rows sell the next tier up, the HERO tab shows material + durability
@@ -141,20 +145,22 @@ it): a `SUPPLY` title, a `GOLD` row, one row per good, a `LEAVE`
 row, and a message line (`BOUGHT!` / `NEED GOLD!` / `OWNED!` /
 `FULL!`). The provisions row carries a `<qty>` lock-in selector
 (LEFT/RIGHT sizes it, A buys the whole quantity at once); the gear
-rows sell tiered road kit, upgrade in place (A buys the next tier;
-all numbers come from gear/*.json). The row
-shows the next purchase (`50G` first tier, `UP` an upgrade,
-`FIX` re-buy a worn max tier (half price at/above half
-durability, full price below), `MAX` topped and
-fresh); `OWNED!` only fires on a fresh max tier. The quantity never
+rows sell this merchant's fixed tier (A buys it at full durability,
+replacing whatever is worn; all numbers come from gear/*.json). A
+row shows the tier price (`80G`), `FIX` to re-buy a matching worn
+tier (half price at/above half durability, full price below), or
+`MAX` when topped here or holding a better tier from down the road;
+`OWNED!` only fires on a fresh max tier. The quantity never
 exceeds what the purse covers or what fits under
 the 99-stock cap, and a full stockroom refuses with `FULL!` instead
 of charging for rations you never receive.
 
 Gear wears only while travelling: every burned travel day costs
 durability by the tier's wear rate (see gear/*.json), floored at 0.
-A 0% slot goes dark until replaced or
-re-bought: no step shave, full rain/fog taxes, no hunt softening,
+At 0% the item breaks: tier and ownership clear and the arrival
+popup names every broken slot (`YOUR BOOTS BROKE!`), so the next
+merchant visit re-buys rather than FIXes.  A broken slot grants
+nothing: no step shave, full rain/fog taxes, no hunt softening,
 no navigation cancel, no rest protection. The HERO tab lists each
 slot as material + durability (`LEATHER 100` = leather at 100%; the
 names come from gear/*.json, shared with the shop and logic tables).

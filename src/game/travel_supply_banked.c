@@ -204,35 +204,39 @@ static uint8_t sp_gear_max(uint8_t slot);
 static uint8_t sp_gear_price(uint8_t slot, uint8_t tier);
 static uint8_t sp_gear_fix_price(uint8_t slot, uint8_t tier, uint8_t dur);
 
-/* One gear row: "> BOOTS 50G" (first tier), "> BOOTS UP 80G"
- * (upgrade to the next tier), "> BOOTS FIX 120G" (re-buy a worn max
- * tier: full price under half durability, half at half or better),
- * "> BOOTS MAX" (topped and fresh).  The price shown is always the
- * next purchase; the owned tier + durability live on the HERO tab.
- * Fits 20 cols by construction (longest: "> UMBRELLA FIX 100G"
- * at 19). */
+/* One gear row: "> BOOTS 50G" (buy this road's tier), "> BOOTS FIX
+ * 120G" (re-buy a worn matching tier: full price under half
+ * durability, half at half or better), "> BOOTS MAX" (topped and fresh
+ * here, or holding a better tier from further down the road: nothing
+ * to sell, re-press reports OWNED).  Each merchant stocks exactly one
+ * tier per slot (s_route.gear_tier, lantern clamps to its 2-tier max):
+ * buying a new tier replaces the old kit at full durability, and a
+ * 0%-worn slot is removed outright (wear path), never FIXed.  The
+ * price shown is always the next purchase; the owned tier +
+ * durability live on the HERO tab.  Fits 20 cols by construction
+ * (longest: "> UMBRELLA FIX 100G" at 19). */
 static void sp_gear(uint8_t idx, uint8_t y, const char *label,
                     uint8_t slot)
 {
     uint8_t tier;
     uint8_t dur;
     uint8_t max;
+    uint8_t stock;
     tier = sp_gear_tier(slot);
     dur = sp_gear_dur(slot);
     max = sp_gear_max(slot);
+    stock = s_route.gear_tier;
+    if (stock < 1) stock = 1;
+    if (stock > max) stock = max;
     sp_row_head(idx, label);
-    if (tier >= max && dur >= 100) {
+    if (tier > stock || (tier == stock && dur >= 100)) {
         sp_puts("MAX");
-    } else if (tier >= max) {
+    } else if (tier == stock) {
         sp_puts("FIX ");
-        sp_put_u16((uint16_t)sp_gear_fix_price(slot, max, dur));
-        sp_putc('G');
-    } else if (tier == TRAVEL_TIER_NONE) {
-        sp_put_u16((uint16_t)sp_gear_price(slot, 1));
+        sp_put_u16((uint16_t)sp_gear_fix_price(slot, stock, dur));
         sp_putc('G');
     } else {
-        sp_puts("UP ");
-        sp_put_u16((uint16_t)sp_gear_price(slot, (uint8_t)(tier + 1)));
+        sp_put_u16((uint16_t)sp_gear_price(slot, stock));
         sp_putc('G');
     }
     sp_line_done(y);
@@ -552,10 +556,12 @@ void travel_supply_buy_banked(void)
 }
 
 /* Tiered gear buy (bank 8).  In: g_bk_byte_a = supply row
- * (TRAVEL_SUPPLY_BOOTS/UMBRELLA/LANTERN).  Upgrade in place: A buys
- * the next tier at its price (replacing, back to 100), re-buying a
- * worn max tier restores it, and only a fresh max tier reports OWNED.
- * A short purse reports NEED GOLD, all on the row-17 message line
+ * (TRAVEL_SUPPLY_BOOTS/UMBRELLA/LANTERN).  This road's merchant stocks
+ * exactly s_route.gear_tier per slot (lantern clamps to its max): A
+ * buys that tier at its price, replacing whatever is worn, back to
+ * 100.  A matching worn tier re-buys (FIX pricing: half at/above half
+ * durability, full below); a topped-or-better slot reports OWNED.  A
+ * short purse reports NEED GOLD, all on the row-17 message line
  * (main-shop style) with a back blip. */
 void travel_supply_gear_banked(void)
 {
@@ -564,6 +570,7 @@ void travel_supply_gear_banked(void)
     uint8_t tier;
     uint8_t dur;
     uint8_t max;
+    uint8_t stock;
     uint8_t price;
     uint8_t bit;
     int16_t gold;
@@ -584,16 +591,19 @@ void travel_supply_gear_banked(void)
     tier = sp_gear_tier(slot);
     dur = sp_gear_dur(slot);
     max = sp_gear_max(slot);
-    if (tier >= max && dur >= 100) {
+    stock = s_route.gear_tier;
+    if (stock < 1) stock = 1;
+    if (stock > max) stock = max;
+    if (tier > stock || (tier == stock && dur >= 100)) {
         g_travel_shop_msg = TRAVEL_SHOP_MSG_OWNED;
         g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
         g_game.render_cache.valid = false;
         return;
     }
-    if (tier >= max) {
-        price = sp_gear_fix_price(slot, max, dur);
+    if (tier == stock) {
+        price = sp_gear_fix_price(slot, stock, dur);
     } else {
-        price = sp_gear_price(slot, (uint8_t)(tier + 1));
+        price = sp_gear_price(slot, stock);
     }
     gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
     if (gold < (int16_t)price) {
@@ -605,11 +615,7 @@ void travel_supply_gear_banked(void)
     sp_tb_add_gold((int16_t)(0 - (int16_t)price));
     sp_tb_set(VARIABLE_ID_TRAVEL_GEAR,
            (int16_t)(sp_tb_get(VARIABLE_ID_TRAVEL_GEAR) | (int16_t)bit));
-    if (tier >= max) {
-        sp_gear_store(slot, max, 100);
-    } else {
-        sp_gear_store(slot, (uint8_t)(tier + 1), 100);
-    }
+    sp_gear_store(slot, stock, 100);
     g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
     g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
     g_game.render_cache.valid = false;

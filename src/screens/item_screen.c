@@ -58,7 +58,6 @@ static void menu_cycle(Game *g, uint8_t mode, uint8_t dir)
  * 52.18). */
 void item_gem_nav_banked(void);
 void item_gem_render_banked(void);
-void item_status_render_banked(void);
 #ifdef TRAVEL_DEMO
 void travel_gear_status_banked(void);
 #endif
@@ -274,13 +273,12 @@ void item_screen_render(Game *g)
          * no catalog: keeps bank 2 under 0x8000); QUEST, GEM and HERO
          * render in bank 13 (AGENTS.md 52.11.1: code shares its tables'
          * bank; bank 2 sits hard against 16 KB).  GEM routes through
-         * item_gem_render_banked, which forwards QUEST in-bank.  HERO
-         * paints here directly (bank-13 base, rows 2-10 + 15-17) so the
-         * travel-demo gear overlay (bank 15, rows 11-14 -- the material
-         * names overflowed bank 13) can run sequentially after it.
-         * The bank/target select stays branch-only: one shared tail
-         * stages the pointer and runs (fixed-bank headroom:
-         * AGENTS.md 52.18).  Sequential dispatches, never nested. */
+         * item_gem_render_banked, which forwards QUEST and HERO in-bank.
+         * The travel-demo gear overlay (bank 15, HERO rows 11-14 -- the
+         * material names overflowed bank 13) paints right after, so a
+         * HERO render is two sequential dispatches; everything else
+         * stays a single tail (fixed-bank headroom: AGENTS.md 52.18).
+         * Sequential dispatches, never nested. */
         if (g->item_menu_tab == TAB_DECK) {
             if (g->item_menu_mode == MODE_PICKER) {
                 g_bk_call_bank = 15;
@@ -291,9 +289,6 @@ void item_screen_render(Game *g)
             }
             g_bk_ptr_a = (void *)g;
             banked_call_run();
-        } else if (g->item_menu_tab == TAB_HERO) {
-            g_bk_call_bank = 13;
-            g_bk_call_target = (uint16_t)&item_status_render_banked;
         } else {
             g_bk_call_bank = 13;
             g_bk_call_target = (uint16_t)&item_gem_render_banked;

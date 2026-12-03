@@ -9,7 +9,8 @@
   "dest_y": 7,
   "supply": {
     "provisions_price": 1,
-    "provisions_per_day": 2
+    "provisions_per_day": 2,
+    "gear_tier": 3
   },
   "camp": {
     "hunt": {
