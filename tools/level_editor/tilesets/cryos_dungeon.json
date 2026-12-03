@@ -11,7 +11,8 @@
       "color": "#71ba8e",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_floor_panel_top_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_floor_panel_top",
@@ -21,7 +22,8 @@
       "color": "#969e79",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_floor_panel_top.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_floor_panel_top_right",
@@ -31,7 +33,8 @@
       "color": "#71ba8e",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_floor_panel_top_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_glowing_plate_top_left",
@@ -41,7 +44,8 @@
       "color": "#ab8181",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_glowing_plate_top_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_glowing_plate_top_right",
@@ -51,7 +55,8 @@
       "color": "#ab8181",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_glowing_plate_top_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_pillar_top",
@@ -61,7 +66,8 @@
       "color": "#955844",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_pillar_top.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_small_chest_closed",
@@ -71,7 +77,8 @@
       "color": "#965942",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_small_chest_closed.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_small_chest_open",
@@ -81,7 +88,8 @@
       "color": "#a25f60",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_small_chest_open.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_floor_panel_left",
@@ -91,7 +99,8 @@
       "color": "#949f7c",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_floor_panel_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_floor_panel_orange_center",
@@ -101,7 +110,8 @@
       "color": "#c05d33",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_floor_panel_orange_center.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_floor_panel_right",
@@ -111,7 +121,8 @@
       "color": "#949f7c",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_floor_panel_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_glowing_plate_bottom_left",
@@ -121,7 +132,8 @@
       "color": "#ab8181",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_glowing_plate_bottom_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_glowing_plate_bottom_right",
@@ -131,7 +143,8 @@
       "color": "#ab8181",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_glowing_plate_bottom_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_pillar_middle",
@@ -141,7 +154,8 @@
       "color": "#7d8560",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_pillar_middle.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_chest_closed_left",
@@ -151,7 +165,8 @@
       "color": "#8a5b41",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_chest_closed_left.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_chest_closed_right",
@@ -161,7 +176,8 @@
       "color": "#8a5b41",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_chest_closed_right.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_floor_panel_bottom_left",
@@ -171,7 +187,8 @@
       "color": "#71ba8e",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_floor_panel_bottom_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_floor_panel_bottom",
@@ -181,7 +198,8 @@
       "color": "#969e79",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_floor_panel_bottom.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_floor_panel_bottom_right",
@@ -191,7 +209,8 @@
       "color": "#71ba8e",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_floor_panel_bottom_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_red_gem_band_top_left",
@@ -201,7 +220,8 @@
       "color": "#9a8d7b",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_red_gem_band_top_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_red_gem_band_top_right",
@@ -211,7 +231,8 @@
       "color": "#998f71",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_red_gem_band_top_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_pillar_base",
@@ -221,7 +242,8 @@
       "color": "#a26c4e",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_pillar_base.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_chest_open_left",
@@ -231,7 +253,8 @@
       "color": "#9a5d5d",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_chest_open_left.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_chest_open_right",
@@ -241,7 +264,8 @@
       "color": "#9a5d5d",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_chest_open_right.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_dark_niche_top",
@@ -251,7 +275,8 @@
       "color": "#a38175",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_dark_niche_top.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_alcove_top_left",
@@ -261,7 +286,8 @@
       "color": "#8a9e7f",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_alcove_top_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_alcove_top_right",
@@ -271,7 +297,8 @@
       "color": "#ae855a",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_alcove_top_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_red_gem_band_bottom_left",
@@ -281,7 +308,8 @@
       "color": "#939778",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_red_gem_band_bottom_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_red_gem_band_bottom_right",
@@ -291,7 +319,8 @@
       "color": "#949977",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_red_gem_band_bottom_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_dirt_floor",
@@ -301,7 +330,8 @@
       "color": "#ec5d33",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_dirt_floor.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_orange_floor_circle",
@@ -311,7 +341,8 @@
       "color": "#c06237",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_orange_floor_circle.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_dark_floor_square",
@@ -321,7 +352,8 @@
       "color": "#e75d39",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_dark_floor_square.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_dark_niche_bottom",
@@ -331,7 +363,8 @@
       "color": "#a2855a",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_dark_niche_bottom.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_alcove_bottom_left",
@@ -341,7 +374,8 @@
       "color": "#a77c6a",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_alcove_bottom_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_orange_block_frame",
@@ -351,7 +385,8 @@
       "color": "#7d9e73",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_orange_block_frame.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_rubble_floor_edge",
@@ -361,7 +396,8 @@
       "color": "#a68560",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_rubble_floor_edge.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_dark_pit_corner",
@@ -371,7 +407,8 @@
       "color": "#a774ac",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_dark_pit_corner.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_black_emptyness_1",
@@ -381,7 +418,8 @@
       "color": "#000000",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_black_emptyness_1.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_checker_floor_tile",
@@ -391,7 +429,8 @@
       "color": "#ea5d33",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_checker_floor_tile.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_rune_floor_tile",
@@ -401,7 +440,8 @@
       "color": "#da6a3f",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_rune_floor_tile.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_wall_light_glow",
@@ -411,7 +451,8 @@
       "color": "#45e4b8",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_wall_light_glow.png",
-      "category": "wall"
+      "category": "wall",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_wooden_plank_left",
@@ -421,7 +462,8 @@
       "color": "#b86743",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_wooden_plank_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_wooden_plank_middle_1",
@@ -431,7 +473,8 @@
       "color": "#bc623b",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_wooden_plank_middle_1.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_wooden_plank_middle_2",
@@ -441,7 +484,8 @@
       "color": "#c05d33",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_wooden_plank_middle_2.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_wooden_plank_right",
@@ -451,7 +495,8 @@
       "color": "#bc5f3b",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_wooden_plank_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_stone_floor_top_left",
@@ -461,7 +506,8 @@
       "color": "#ea5d33",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_stone_floor_top_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_stone_floor_top_right",
@@ -471,7 +517,8 @@
       "color": "#ea5d33",
       "ascii": ".",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_stone_floor_top_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_black_emptyness_2",
@@ -481,7 +528,8 @@
       "color": "#000000",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_black_emptyness_2.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_wood_frame_left",
@@ -491,7 +539,8 @@
       "color": "#a28258",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_wood_frame_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_wood_frame_corner",
@@ -501,7 +550,8 @@
       "color": "#908f71",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_wood_frame_corner.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_wall_ledge_left",
@@ -511,7 +561,8 @@
       "color": "#969c7a",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_wall_ledge_left.png",
-      "category": "wall"
+      "category": "wall",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_wall_ledge_middle",
@@ -521,7 +572,8 @@
       "color": "#939781",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_wall_ledge_middle.png",
-      "category": "wall"
+      "category": "wall",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_wall_ledge_right",
@@ -531,7 +583,8 @@
       "color": "#959c7d",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_wall_ledge_right.png",
-      "category": "wall"
+      "category": "wall",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_black_emptyness_3",
@@ -541,7 +594,8 @@
       "color": "#000000",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_black_emptyness_3.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_black_emptyness_4",
@@ -551,7 +605,8 @@
       "color": "#000000",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_black_emptyness_4.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_black_emptyness_5",
@@ -561,7 +616,8 @@
       "color": "#000000",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_black_emptyness_5.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_dark_void_left",
@@ -571,7 +627,8 @@
       "color": "#a46bc8",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_dark_void_left.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_dark_void_1",
@@ -581,7 +638,8 @@
       "color": "#9d6ce1",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_dark_void_1.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_dark_void_2",
@@ -591,7 +649,8 @@
       "color": "#a562e1",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_dark_void_2.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_dark_void_right",
@@ -601,7 +660,8 @@
       "color": "#a962e4",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_dark_void_right.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_dark_pit_framed",
@@ -611,7 +671,8 @@
       "color": "#a5679f",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_dark_pit_framed.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_metal_grate_door",
@@ -621,7 +682,8 @@
       "color": "#c36869",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_metal_grate_door.png",
-      "category": "terrain"
+      "category": "terrain",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_black_emptyness_6",
@@ -631,7 +693,8 @@
       "color": "#000000",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_black_emptyness_6.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     },
     {
       "id": "cryos_dungeon_black_emptyness_7",
@@ -641,7 +704,8 @@
       "color": "#000000",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_black_emptyness_7.png",
-      "category": "object"
+      "category": "object",
+      "palette": "dungeon1"
     }
   ]
 }

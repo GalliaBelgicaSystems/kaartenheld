@@ -56,6 +56,17 @@
    "7": "underground1",
    "_why": "0/2-7 stone-ground=underground1 (28 tiles: walls, corners, debris, void); 1 light=underground2 (2 tiles: stairs, lit floor); 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it (enforced by tools/verify_palette_manifest.py); it holds underground1 as an inert placeholder"
   },
+  "dungeon": {
+   "0": "dungeon1",
+   "1": "dungeon1",
+   "2": "dungeon1",
+   "3": "dungeon1",
+   "4": "dungeon1",
+   "5": "dungeon1",
+   "6": "dungeon1",
+   "7": "dungeon1",
+   "_why": "Eagle-dungeon placeholder set (cryos_dungeon tiles recolored to the 4-blue DUNGEON ramp): single ramp on all slots until the dungeon gets light/shade variants; 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it; it holds dungeon1 as an inert placeholder"
+  },
   "base": {
    "0": "fight1",
    "1": "fight4",
