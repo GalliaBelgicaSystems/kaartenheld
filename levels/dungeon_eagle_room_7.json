@@ -267,7 +267,89 @@
     "east": "",
     "west": ""
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "dungeon_eagle_room_7_eagle_bat_7_1",
+      "type": "enemy",
+      "position": {
+        "x": 3,
+        "y": 3
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_BAT",
+        "enemy_type": "bat",
+        "display_name": "BAT",
+        "actor_id": 97,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "B",
+        "hp": 8,
+        "max_hp": 8,
+        "gold_reward": 8,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_BAT",
+        "ai": "AI_PATROL_CIRCLE"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_7_eagle_bat_7_2",
+      "type": "enemy",
+      "position": {
+        "x": 12,
+        "y": 3
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_BAT",
+        "enemy_type": "bat",
+        "display_name": "BAT",
+        "actor_id": 98,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "B",
+        "hp": 8,
+        "max_hp": 8,
+        "gold_reward": 8,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_BAT",
+        "ai": "AI_PATROL_CIRCLE"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_7_eagle_bat_7_3",
+      "type": "enemy",
+      "position": {
+        "x": 7,
+        "y": 8
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_BAT",
+        "enemy_type": "bat",
+        "display_name": "BAT",
+        "actor_id": 99,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "B",
+        "hp": 8,
+        "max_hp": 8,
+        "gold_reward": 8,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_BAT",
+        "ai": "AI_PATROL_CIRCLE"
+      }
+    }
+  ],
   "regions": [
     {
       "id": "dungeon_eagle_room_7",

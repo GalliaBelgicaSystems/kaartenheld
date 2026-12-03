@@ -258,7 +258,89 @@
     "east": "",
     "west": ""
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "dungeon_eagle_room_3_eagle_kobold_3_1",
+      "type": "enemy",
+      "position": {
+        "x": 4,
+        "y": 3
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_KOBOLD",
+        "enemy_type": "kobold",
+        "display_name": "KOBOLD",
+        "actor_id": 85,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "K",
+        "hp": 15,
+        "max_hp": 15,
+        "gold_reward": 8,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_KOBOLD",
+        "ai": "AI_CHASE"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_3_eagle_kobold_3_2",
+      "type": "enemy",
+      "position": {
+        "x": 11,
+        "y": 3
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_KOBOLD",
+        "enemy_type": "kobold",
+        "display_name": "KOBOLD",
+        "actor_id": 86,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "K",
+        "hp": 15,
+        "max_hp": 15,
+        "gold_reward": 8,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_KOBOLD",
+        "ai": "AI_CHASE"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_3_eagle_kobold_3_3",
+      "type": "enemy",
+      "position": {
+        "x": 7,
+        "y": 8
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_KOBOLD",
+        "enemy_type": "kobold",
+        "display_name": "KOBOLD",
+        "actor_id": 87,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "K",
+        "hp": 15,
+        "max_hp": 15,
+        "gold_reward": 8,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_KOBOLD",
+        "ai": "AI_CHASE"
+      }
+    }
+  ],
   "regions": [
     {
       "id": "dungeon_eagle_room_3",

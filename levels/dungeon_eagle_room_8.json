@@ -267,7 +267,89 @@
     "east": "",
     "west": ""
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "dungeon_eagle_room_8_eagle_slime_8_1",
+      "type": "enemy",
+      "position": {
+        "x": 4,
+        "y": 3
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_SLIME",
+        "enemy_type": "slime",
+        "display_name": "SLIME",
+        "actor_id": 100,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "E",
+        "hp": 10,
+        "max_hp": 10,
+        "gold_reward": 5,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_SLIME",
+        "ai": "AI_PATROL_CROSS"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_8_eagle_slime_8_2",
+      "type": "enemy",
+      "position": {
+        "x": 11,
+        "y": 3
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_SLIME",
+        "enemy_type": "slime",
+        "display_name": "SLIME",
+        "actor_id": 101,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "E",
+        "hp": 10,
+        "max_hp": 10,
+        "gold_reward": 5,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_SLIME",
+        "ai": "AI_PATROL_CROSS"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_8_eagle_slime_8_3",
+      "type": "enemy",
+      "position": {
+        "x": 7,
+        "y": 8
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_SLIME",
+        "enemy_type": "slime",
+        "display_name": "SLIME",
+        "actor_id": 102,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "E",
+        "hp": 10,
+        "max_hp": 10,
+        "gold_reward": 5,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_SLIME",
+        "ai": "AI_PATROL_CROSS"
+      }
+    }
+  ],
   "regions": [
     {
       "id": "dungeon_eagle_room_8",
