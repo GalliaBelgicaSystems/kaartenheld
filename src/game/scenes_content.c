@@ -3,6 +3,18 @@
 
 #include "scene.h"
 
+/* Eagle dungeon entry gate (placeholder-dungeon): the
+ * act2_field west edge into dungeon_eagle_room_1 exists ONLY
+ * in the travel-demo ROM.  Rows/exits ship in every ROM so
+ * scene ids stay stable; only this link value differs.
+ * The JSON keeps the link (validate.py still checks the
+ * pairing); the main ROM just compiles it to a wall. */
+#ifdef TRAVEL_DEMO
+#define ACT2_FIELD_WEST_LINK MAP_DUNGEON_EAGLE_ROOM_1
+#else
+#define ACT2_FIELD_WEST_LINK MAP_NONE
+#endif
+
 const SceneExit g_all_exits[] = {
     { 15,  1,  7, 13, SCENE_UNDERGROUND_TUNNEL, '<' },
     {  8, 16, 16,  3, SCENE_UNDERGROUND_TUNNEL, '>' },
@@ -665,7 +677,7 @@ const SceneDefinition g_scenes[] = {
     { MAP_UNDERGROUND_TUNNEL_SOUTH, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[6],     2, WORLD_TILESET_UNDERGROUND, s_underground_tunnel_south_terrain, 7, 6, DIRECTION_RIGHT, TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 5, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { 0, MUSIC_NONE,  0,  0, 0, 0, WORLD_TILESET_FOREST, 0,  0,  0, DIRECTION_DOWN, TILE_FLOOR, MAP_NONE, MAP_NONE, MAP_NONE, MAP_NONE, 0, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_WAKE_START, MUSIC_UNDERGROUND, 24, 18, &g_all_exits[8],     1, WORLD_TILESET_UNDERGROUND, s_act2_wake_start_terrain, 12, 10, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_ACT2_FIELD,      MUSIC_OVERWORLD,   24, 18, 0,                   0, WORLD_TILESET_FOREST,    s_act2_field_terrain, 17, 7, DIRECTION_LEFT,  TILE_FOREST_62, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_1, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ACT2_FIELD,      MUSIC_OVERWORLD,   24, 18, 0,                   0, WORLD_TILESET_FOREST,    s_act2_field_terrain, 17, 7, DIRECTION_LEFT,  TILE_FOREST_62, MAP_NONE,            MAP_NONE,            MAP_NONE,            ACT2_FIELD_WEST_LINK, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_TOWN,       MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_VILLAGE,   s_act2_town_terrain, 2, 7, DIRECTION_RIGHT, TILE_VILLAGE_06, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_RUINS,      MUSIC_DUNGEON,     20, 14, 0,                   0, WORLD_TILESET_CASTLE,    s_act2_ruins_terrain, 2, 2, DIRECTION_DOWN,  TILE_CASTLE_37, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 5, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_WAKE_HALL,  MUSIC_UNDERGROUND, 20, 14, &g_all_exits[9],     3, WORLD_TILESET_UNDERGROUND, s_act2_wake_hall_terrain, 9, 7, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },

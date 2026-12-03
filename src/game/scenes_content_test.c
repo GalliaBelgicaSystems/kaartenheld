@@ -3,6 +3,18 @@
 
 #include "scene.h"
 
+/* Eagle dungeon entry gate (placeholder-dungeon): the
+ * act2_field west edge into dungeon_eagle_room_1 exists ONLY
+ * in the travel-demo ROM.  Rows/exits ship in every ROM so
+ * scene ids stay stable; only this link value differs.
+ * The JSON keeps the link (validate.py still checks the
+ * pairing); the main ROM just compiles it to a wall. */
+#ifdef TRAVEL_DEMO
+#define ACT2_FIELD_WEST_LINK MAP_DUNGEON_EAGLE_ROOM_1
+#else
+#define ACT2_FIELD_WEST_LINK MAP_NONE
+#endif
+
 const SceneExit g_all_exits[] = {
     { 31,  7,  2,  7, SCENE_TEST_TOWN,     '>' },
     { 12,  0, 12, 10, SCENE_TEST_FOREST,   '>' },
