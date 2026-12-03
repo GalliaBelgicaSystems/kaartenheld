@@ -190,12 +190,11 @@ static void gem_draw_gem(Game *g, uint8_t bit, uint8_t y, uint8_t selected)
  * fixed bank nothing (AGENTS.md 52.18). */
 #define GEM_MODE_DETAIL 2
 
-/* QUEST/HERO bodies (same bank: direct call, no trampoline).  The fixed
- * dispatch routes every non-DECK tab here; GEM handles its own tab and
- * forwards QUEST and HERO, so the fixed bank pays no extra branch. */
+/* QUEST body (same bank: direct call, no trampoline).  The fixed
+ * dispatch routes every non-DECK, non-HERO tab here; GEM handles its
+ * own tab and forwards QUEST, so the fixed bank pays no extra branch. */
 void item_quest_nav_banked(void);
 void item_quest_render_banked(void);
-void item_status_render_banked(void);
 
 /* ── Gem detail (SELECT on a gem row) ─────────────────────────────
  *   row 3: gem name
@@ -374,11 +373,9 @@ void item_gem_render_banked(void)
     int16_t owned;
     if (!g) return;
 
-    /* The other side tabs belong to their own renderers (same bank). */
-    if (g->item_menu_tab == GEM_TAB_HERO) {
-        item_status_render_banked();
-        return;
-    }
+    /* The QUEST tab belongs to its own renderer (same bank); HERO now
+     * paints via the fixed dispatch (base + travel-demo gear overlay),
+     * so it never reaches here. */
     if (g->item_menu_tab != GEM_TAB_GEM) {
         item_quest_render_banked();
         return;

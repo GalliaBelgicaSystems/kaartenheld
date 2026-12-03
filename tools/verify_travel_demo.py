@@ -6,7 +6,8 @@ inside `nix develop` for PyBoy)
   nogold:  refused carriage (gold/days untouched)
   supply:  field merchant provisions shop + leave
   gear:    tiered boots/umbrella/lantern tracks, UP/FIX/MAX rows,
-           NEED GOLD! paths, tier+durability vars, HERO tab numbers,
+           NEED GOLD! paths, tier+durability vars, HERO tab material
+           names + durability,
            tiered boot shave (cloth 8->7, rubber 8->6, leather 8->5)
   wear:    per-day durability loss, 0% disables the slot, FIX
            re-buy restores, candle blows out in rain, oil never does
@@ -1201,8 +1202,8 @@ def test_gear():
     """Tiered supply gear (prices/tiers from gear/*.json, the same
     source the ROM tables compile from): per-slot tracks with UP/FIX/
     MAX rows, NEED GOLD! on short purse, tier+durability vars, HERO
-    tab tier/percent numbers, tiered boot shave on the act-1 road
-    (cloth 8->7, rubber 8->6, leather 8->5)."""
+    tab material names + durability, tiered boot shave on the act-1
+    road (cloth 8->7, rubber 8->6, leather 8->5)."""
     d = D()
     try:
         boot_to_overworld(d)
@@ -1311,7 +1312,7 @@ def test_gear():
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
         assert (_gear_var(d) & 0x07) == 7, _gear_var(d)
-        # HERO tab lists tier + durability numbers: START opens the
+        # HERO tab lists material names + durability: START opens the
         # quick screen, RIGHT tabs DECK -> QUEST -> HERO.
         d.press("start", settle=20)
         assert d.wait_for(lambda: d.screen() == SCREEN_ITEM,
@@ -1324,9 +1325,10 @@ def test_gear():
         assert d.text_has("BOOTS"), d.rows()
         assert d.text_has("UMBRELLA"), d.rows()
         assert d.text_has("LANTERN"), d.rows()
-        assert d.wait_for(lambda: d.text_has("3     100%"), ticks=300), d.rows()
-        assert d.text_has("2     100%"), d.rows()
-        print("gear OK: HERO tab lists tier + durability numbers")
+        assert d.wait_for(lambda: d.text_has("LEATHER100%"), ticks=300), d.rows()
+        assert d.text_has("MITHRIL100%"), d.rows()
+        assert d.text_has("OIL"), d.rows()
+        print("gear OK: HERO tab lists material names + durability")
         d.press("b", settle=20)  # close quick screen
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()

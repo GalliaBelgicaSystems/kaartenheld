@@ -14,12 +14,12 @@
  * bank 2 (item_content_banked.c), which sits hard against 16 KB in the
  * debug build (AGENTS.md 52.18/55.5).  It reads no banked tables -- only
  * the staged Game*, always-mapped WRAM and UI tile ids -- so any bank
- * with room works; bank 13 (fresh for the QUEST/GEMS cluster) has it.
+ * with room works; bank 13 (home of the GEMS cluster) has it.
  * The bank-2 header/dispatch it left behind keeps DECK only.
  *
- * ABI: the fixed dispatch in item_screen.c sends TAB_DECK to bank 2 and
- * everything else to bank 13's item_gem_render_banked, which forwards
- * TAB_HERO here in-bank (same pattern as the QUEST forward).  Reads the
+ * ABI: the fixed HERO dispatch calls this body (rows 2-10 + 15-17)
+ * and, in travel-demo ROMs, the bank-15 gear overlay
+ * (travel_gear_status_banked.c, rows 11-14) sequentially.  Reads the
  * staged Game* (g_bk_ptr_a) and always-mapped WRAM; calls no
  * fixed-bank functions. */
 
@@ -119,11 +119,6 @@ static void st_format_uint(uint16_t uval, char *out)
     *out = '\0';
 }
 
-/* Forward declaration: defined with the number helpers below, used
- * by the gear rows (C89, one definition each). */
-static void st_draw_rjust(uint8_t y, uint8_t start_col, uint8_t end_col,
-                          uint16_t v);
-
 /* Right-aligned number in [start_col..end_col], padding leading cells
  * with spaces in one left-to-right pass (6-byte stack scratch: no WRAM
  * growth, AGENTS.md 52.24). */
@@ -170,15 +165,6 @@ static void st_actor_hide(uint8_t entry)
     re[0] = 0;
     re[2] = 0;
 }
-
-#ifdef TRAVEL_DEMO
-static uint8_t st_gear_dur(int16_t v)
-{
-    uint8_t d;
-    d = TRAVEL_GEAR_DUROF(v);
-    return (d & 0x80u) ? 0 : d;
-}
-#endif
 
 void item_status_render_banked(void)
 {
@@ -264,67 +250,11 @@ void item_status_render_banked(void)
         ST_DRAW_TEXT(0, hy, NULL, 20);
 
 #ifdef TRAVEL_DEMO
-    /* Travel-demo road gear (bought in the supply shop): tier digit +
-     * usage percent per slot (" 2      85%" = tier 2 at 85%; tiers
-     * 1/2/3 map to the materials in gear/), legacy flat bits
-     * ("OWNED", debug staging only) or "-----".  Rows 11-14 sit under
-     * the blank filler, above the row-15 border.  Main ROMs keep the
-     * single blank loop below bit-identical.  Display follows the
-     * shared active rule (tier > 0 shows numbers with or without the
-     * ownership bit, negative staged values read as 0%); reads are
-     * live every paint so wear and shop buys repaint at once. */
-    {
-        int16_t gear;
-        int16_t bootv;
-        int16_t umbv;
-        uint8_t btier;
-        uint8_t bdur;
-        uint8_t utier;
-        uint8_t udur;
-        uint8_t ltier;
-        uint8_t ldur;
-        gear =
-            g->state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
-        bootv =
-            g->state.variables.values[VARIABLE_ID_GEAR_BOOTS - 1];
-        umbv =
-            g->state.variables.values[VARIABLE_ID_GEAR_UMBRELLA - 1];
-        btier = TRAVEL_GEAR_TIEROF(bootv);
-        bdur = st_gear_dur(bootv);
-        utier = TRAVEL_GEAR_TIEROF(umbv);
-        udur = st_gear_dur(umbv);
-        ltier = TRAVEL_LANTERN_TIEROF(gear);
-        ldur = st_gear_dur(gear);
-        ST_DRAW_TEXT(0, 11, "GEAR %", 6);
-        ST_DRAW_TEXT(6, 11, NULL, 14);
-        ST_DRAW_TEXT(0, 12, "BOOTS", 5);
-        ST_DRAW_TEXT(5, 12, NULL, 4);
-        if (btier == TRAVEL_TIER_NONE) {
-            ST_DRAW_TEXT(9, 12, (((uint8_t)gear & TRAVEL_GEAR_BOOTS) != 0) ? "OWNED" : "-----", 11);
-        } else {
-            st_draw_rjust(12, 9, 10, (uint16_t)btier);
-            st_draw_rjust(12, 11, 18, (uint16_t)bdur);
-            ST_DRAW_TEXT(19, 12, "%", 1);
-        }
-        ST_DRAW_TEXT(0, 13, "UMBRELLA", 8);
-        ST_DRAW_TEXT(8, 13, NULL, 1);
-        if (utier == TRAVEL_TIER_NONE) {
-            ST_DRAW_TEXT(9, 13, (((uint8_t)gear & TRAVEL_GEAR_UMBRELLA) != 0) ? "OWNED" : "-----", 11);
-        } else {
-            st_draw_rjust(13, 9, 10, (uint16_t)utier);
-            st_draw_rjust(13, 11, 18, (uint16_t)udur);
-            ST_DRAW_TEXT(19, 13, "%", 1);
-        }
-        ST_DRAW_TEXT(0, 14, "LANTERN", 7);
-        ST_DRAW_TEXT(7, 14, NULL, 2);
-        if (ltier == TRAVEL_TIER_NONE) {
-            ST_DRAW_TEXT(9, 14, (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0) ? "OWNED" : "-----", 11);
-        } else {
-            st_draw_rjust(14, 9, 10, (uint16_t)ltier);
-            st_draw_rjust(14, 11, 18, (uint16_t)ldur);
-            ST_DRAW_TEXT(19, 14, "%", 1);
-        }
-    }
+    /* Rows 11-14 (road-gear material + durability) are painted by the
+     * bank-15 travel gear body (travel_gear_status_banked.c), run
+     * sequentially after this one by the fixed HERO dispatch: bank 13
+     * could not hold the material names.  Main ROMs keep the blank
+     * loop below. */
 #else
     for (hy = 11; hy <= 14; hy++)
         ST_DRAW_TEXT(0, hy, NULL, 20);

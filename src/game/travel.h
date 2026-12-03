@@ -425,6 +425,11 @@ void travel_update(struct Game *g);
 /* No-arg banked paint body (travel_paint_banked.c, ROM bank 13). */
 void travel_paint_banked(void);
 
+/* HERO-tab gear rows 11-14 (travel_gear_status_banked.c, ROM bank 15,
+ * travel-demo only): material + durability per slot.  No-arg banked
+ * body, same staging as the other paint bodies (g_bk_ptr_a = Game*). */
+void travel_gear_status_banked(void);
+
 /* ── Journey scenery strips (travel_art_content.c, ROM bank 14) ───
  * Per-route 16-wide grove+vista art for rows 2-3 (screen cols 2-17).
  * All strips paint (extra ramps share the free CRAM slots 4/6/7
