@@ -106,8 +106,11 @@ void game_new_game(GameState *state)
     state->variables.values[VARIABLE_ID_LORD_POWER - 1] = 0;
     /* Road provisions for the travel demo (supplied by the field merchant).
      * 10 steps + detours + a possible ruins day: 36 provisions
-     * covers the trip without starving a clean run. */
+     * covers the trip without starving a clean run.  The demo hero
+     * starts with 100G so the carriage (250G) takes saving while
+     * provisions stay affordable from the first step. */
     state->variables.values[VARIABLE_ID_PROVISIONS - 1] = 36;
+    state->currency.amount[CURRENCY_ID_GOLD - 1] = 100;
 #endif
     /* Neutral market at boot (game_state_zero leaves 0, which is outside
      * the valid 24-48 band; readers treat out-of-band as neutral, but a
@@ -187,16 +190,10 @@ ScreenId game_screen_after_victory(const Game *g)
     /* Road ambush won: pay the data-driven gold and resume the journey.
      * Ruins fights are ordinary world battles (the journey is only
      * suspended), so they return to the overworld like any other.
-     * A day's toll can still kill a 1-HP victor while starving --
-     * that is a cold game over, not a resume. */
+     * travel_on_victory faints a starved/dropped victor in place, so
+     * the journey screen always has a message waiting here. */
     if (game_travel_active() && !game_travel_in_ruins()) {
         travel_on_victory();
-        if (travel_hero_dead(g)) {
-            travel_abandon((Game *)g);
-            ((Game *)g)->game_over_choice = 0;
-            audio_play_music(MUSIC_NONE);
-            return SCREEN_GAME_OVER;
-        }
         return SCREEN_JOURNEY;
     }
 #endif

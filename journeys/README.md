@@ -3,7 +3,12 @@
 Data for the travel-demo ROM's journey system (`kaartenheld-travel-demo.gb`).
 Compiled by `tools/screen_compiler/journey_compile.py` into
 `src/game/travel_content.c` (ROM bank 14); `make journeys` rebuilds it,
-`make journeys-check` fails loudly if the committed C is stale.
+`make journeys-check` fails loudly if the committed C is stale, and
+`make journeys-selftest` runs the compiler's own negative tests
+(unknown weather keys, stale duration keys, bad or empty `only_in`
+lists, zero-weight pool entries, gated events on climateless roads,
+pools with no admissible event or battle, and dead-content warnings
+for events gated to weathers a road never rolls).
 Never hand-edit the generated C — edit the JSON here instead.
 
 ## Routes (`routes/*.json`)
@@ -23,37 +28,63 @@ belongs to).
 Each route carries its own economy and tuning, so the same road can
 behave differently per act, and different roads draw different events:
 
-- `supply`: `provisions_price` (merchant gold cost) plus
+- `supply`: `provisions_price` (merchant gold cost PER PROVISION —
+  the shop's `<qty>` selector locks a quantity, one press buys the
+  whole lot; each map's merchant stocks its
+  outgoing road's list price, with an ANY-map fallback row keeping
+  the old field-road pricing for any merchant map without its
+  own row) plus
   `provisions_per_day` (provisions burned per travel day —
-  a desert route just eats more).
+  a desert route just eats more).  The shop also sells buy-once
+  road gear out of GameState (boots 50G: −25% steps; umbrella 30G:
+  no rain ration tax, halved rain hunt penalty; lantern 30G: no fog
+  ration tax, softened fog hunt penalty, gentler getting-lost,
+  calm fog navigation) — prices live in `src/game/travel.h`, not here.
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
   range plus detour range, plus a rare `jackpot` haul that can
-  rescue a starving party; green roads roll it at 30%, desolate
-  roads at 20%), `rest` (heal plus schedule delay),
+  rescue a starving party; green roads roll it at 30%, the desert
+  road leans on richer oases at 30% too, with bigger game),
+  `rest` (heal plus schedule delay),
   `starve` (HP lost and every-N-days cadence without provisions),
   `study` (steps-saved / getting-lost ranges plus extra provisions).
 - `methods`: carriage (instant, paid) and/or walk (fixed `steps`,
   per-step event `frequency`, and a `pool` of `{event, weight}`
   entries; weights sum to at most 255 for the fixed-bank sampler).
 - `weather` (optional): the road's ambient climate — one entry per
-  weather (`clear`, `rain`, `storm`, `heat`, `cold`, `wind`, `snow`,
-  `fog`) with a roll `weight` (0 = never; all weights sum to at most
-  255), a `days_min`/`days_max` duration, extra `provisions`
-  burned per day while it holds, and a `hunt` delta added to the
+  weather (`clear` = sun, `rain`, `storm`, `heat` = very hot, `cold`,
+  `wind`, `snow`, `fog`) with a roll `weight` (0 = never on this
+  road — the desert road runs very hot with no rain nor fog; all
+  weights sum to at most 255), a `stay`/`decay` pair of fifths
+  (chance out of 5 the condition holds tomorrow, minus `decay`
+  per consecutive day held: sunny spells run `stay` 4 `decay` 0,
+  so 4/5 every day; rain runs `stay` 4 `decay` 1, so 4/5 then
+  3/5 then 2/5 then 1/5, then it must change), extra `provisions`
+  burned per day while it holds (rain, fog, and heat all eat
+  extra; clear skies are free), and a `hunt` delta added to the
   hunting jackpot chance (clear skies hunt well at +10, storms
   and snow barely at all). Each road tunes its own climate, so
   the same trip runs hotter, colder, or stormier depending on the act:
   act-1 roads stay gentle (light storms, no snow) while act-2 roads
   roll real heat, cold snaps, and snow. Snow also slows the march:
   every travelled step burns two days while it falls.
+- `weather_max_shifts` (optional, default 1): how many times the
+  weather may change in one trip. With 1 a trip holds at most two
+  conditions — rainy then sunny, say, but never sunny rainy sunny
+  again (0 locks the first roll for the whole trip).
 
 Weather is a journey condition, not just another encounter: each
 travel day rolls (or keeps) one condition on the travel stream, the
 route line shows it (`FIELD ROAD STORM`), and it changes what the
-road costs. Rain eases hunger (`provisions` −1/day); heat and drought
-eat more; cold snaps and wind spoil extra; storms and snow
-tax most. Five crossings keep a weather eye open (see `wx` below),
+road costs. Clear skies are free; rain, storm, heat, cold, wind,
+and fog all eat an extra provision a day, and snow taxes most (+2).
+Five crossings keep a weather eye open (see `wx` below),
 so rain on the river or fog on the shortcut genuinely hurts.
+Weather-gated events (see `only_in` below) only stage under their
+listed conditions, so every weather gets encounters that make sense
+for it: a fog bank in the fog, a muddy slog in the rain, a shimmering
+mirage in the heat. Once a trip's single change is used, the second
+condition holds for the rest of the march (even a decayed storm
+cannot change again) — at most two weathers per trip, never three.
 
 ## Events (`events/*.json`)
 
@@ -80,6 +111,14 @@ fails, so every choice can go either way.
 `acts` lists the acts an event may appear on (default: all); the
 compiler fails loudly if a route pools an event that does not admit
 the road's act, or stages a battle that does not admit it either.
+`only_in` lists the weathers an event may stage in (default: any);
+gated events are filtered out of the pool while another condition
+holds, and the compiler fails loudly if a road's pool ends up with
+no admissible event for one of its allowed weathers. Gate sparingly
+and keep universals in every pool: `storm_shelter` needs rain or
+storm, `strange_fog` needs fog, `landslide` needs rain or storm,
+`wild_berries` need clear skies or heat, `muddy_trail` needs rain
+or storm, `heat_haze` needs heat.
 An option may also carry `wx`: a per-weather delta table keyed by
 weather name (`rain`, `storm`, `fog`, ...) with `hurt`/`delay`/
 `save`/`days`/`provisions` overrides (−10..10) that apply while
@@ -87,7 +126,31 @@ that weather holds — rain and storm sharpen a ford or a climb
 (+hurt), fog eats a shortcut's saving (−save) or stretches a wrong
 turn (+delay). Battle options only sharpen `hurt`. The deltas bake
 into the staged event (both branches), so the outcome lines already
-show the weather-sharpened numbers.
+show the weather-sharpened numbers. A lantern in the pack cancels
+the fog navigation extras (delay/save only — a mixed fog delta still
+applies in full, so no penalty is ever silently dropped).
+
+## Supply shop & forecast strip
+
+Each map's supply merchant opens a menu-style shop (no map behind
+it): a `SUPPLY` title, a `GOLD` row, one row per good, a `LEAVE`
+row, and a message line (`BOUGHT!` / `NEED GOLD!` / `OWNED!` /
+`FULL!`). The provisions row carries a `<qty>` lock-in selector
+(LEFT/RIGHT sizes it, A buys the whole quantity at once); the gear
+rows sell buy-once road kit (boots 50G, umbrella 30G, lantern 30G).
+The quantity never exceeds what the purse covers or what fits under
+the 99-stock cap, and a full stockroom refuses with `FULL!` instead
+of charging for rations you never receive.
+
+The journey screen's last two rows are the forecast strip: row 16
+holds the pointer tile under today, row 17 the 5-day window (last
+observed days, then today, then the next four peeked weathers —
+`g_travel_wx_future`, rolled from a dedicated weather stream so
+camp rolls and event picks can never reshuffle it). The window
+slides from the first step, so the strip always shows today plus
+four forecast days; the history ring only scrolls into view on the
+last four steps. Only sun and rain icons exist on the sheet, so
+fog/snow/wind all render as rain for now.
 
 ## Event list
 
@@ -106,6 +169,8 @@ show the weather-sharpened numbers.
 ### Road & environment
 
 - `landslide`: Climb a fresh landslide and get hurt, or detour around it.
+- `muddy_trail`: Slog a rain-muddied trail for a delay, or wait it out (rain/storm only).
+- `heat_haze`: Push through shimmering heat and get hurt, or rest in the shade (heat only).
 - `abandoned_camp`: Search a deserted camp for leftover food and gold, or leave it alone.
 - `dangerous_shortcut`: Take a thorny shortcut for a big saving at a bloody cost, or stay safe.
 - `river_crossing`: Ford a fast river and get hurt, or pay a bridge toll instead.

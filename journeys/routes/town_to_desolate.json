@@ -8,18 +8,18 @@
   "dest_x": 5,
   "dest_y": 17,
   "supply": {
-    "provisions_price": 2,
+    "provisions_price": 1,
     "provisions_per_day": 2
   },
   "camp": {
     "hunt": {
       "delay_min": 0,
       "delay_max": 1,
-      "provisions_min": 2,
-      "provisions_max": 8,
+      "provisions_min": 3,
+      "provisions_max": 10,
       "jackpot_min": 20,
       "jackpot_max": 30,
-      "jackpot_chance": 20
+      "jackpot_chance": 30
     },
     "rest": {
       "heal": 5,
@@ -40,66 +40,66 @@
   "weather": {
     "clear": {
       "weight": 80,
-      "days_min": 1,
-      "days_max": 2,
       "provisions": 0,
-      "hunt": 10
+      "hunt": 10,
+      "stay": 4,
+      "decay": 0
     },
     "rain": {
-      "weight": 10,
-      "days_min": 1,
-      "days_max": 2,
-      "provisions": -1,
-      "hunt": -10
+      "weight": 0,
+      "provisions": 1,
+      "hunt": -10,
+      "stay": 4,
+      "decay": 1
     },
     "storm": {
       "weight": 20,
-      "days_min": 1,
-      "days_max": 2,
       "provisions": 1,
-      "hunt": -20
+      "hunt": -20,
+      "stay": 3,
+      "decay": 1
     },
     "heat": {
-      "weight": 55,
-      "days_min": 1,
-      "days_max": 3,
+      "weight": 90,
       "provisions": 1,
-      "hunt": -10
+      "hunt": -10,
+      "stay": 4,
+      "decay": 1
     },
     "cold": {
       "weight": 20,
-      "days_min": 1,
-      "days_max": 2,
       "provisions": 1,
-      "hunt": -10
+      "hunt": -10,
+      "stay": 3,
+      "decay": 1
     },
     "wind": {
       "weight": 45,
-      "days_min": 1,
-      "days_max": 1,
       "provisions": 1,
-      "hunt": -5
+      "hunt": -5,
+      "stay": 3,
+      "decay": 0
     },
     "snow": {
       "weight": 0,
-      "days_min": 1,
-      "days_max": 2,
       "provisions": 2,
-      "hunt": -15
+      "hunt": -15,
+      "stay": 4,
+      "decay": 1
     },
     "fog": {
-      "weight": 25,
-      "days_min": 1,
-      "days_max": 1,
-      "provisions": 0,
-      "hunt": -5
+      "weight": 0,
+      "provisions": 1,
+      "hunt": -5,
+      "stay": 3,
+      "decay": 1
     }
   },
   "methods": [
     {
       "id": "carriage",
       "name": "CARRIAGE",
-      "cost_gold": 50,
+      "cost_gold": 250,
       "steps": 0,
       "frequency": 0,
       "pool": [],
@@ -198,10 +198,6 @@
           "weight": 3
         },
         {
-          "event": "strange_fog",
-          "weight": 3
-        },
-        {
           "event": "strange_light",
           "weight": 3
         },
@@ -239,6 +235,14 @@
         },
         {
           "event": "wrong_sign",
+          "weight": 3
+        },
+        {
+          "event": "muddy_trail",
+          "weight": 3
+        },
+        {
+          "event": "heat_haze",
           "weight": 3
         }
       ],
@@ -291,5 +295,6 @@
       "surprise_frequency": 8
     }
   ],
-  "act": 2
+  "act": 2,
+  "weather_max_shifts": 1
 }

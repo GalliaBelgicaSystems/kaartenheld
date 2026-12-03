@@ -455,6 +455,7 @@ def main():
         "_travel_chrome_load_banked": "travel-demo chrome tile loader (bank 14)",
         "_travel_wx_apply_banked": "travel-demo weather mod applicator (bank 14)",
         "_travel_starve_battle_banked": "travel-demo starving ambush picker (bank 14)",
+        "_travel_pool_pick_banked": "travel-demo weather-aware pool picker (bank 14)",
         "_signpost_nav_banked": "travel-demo signpost picker (bank 11)",
     }
     for sym, desc in optional_banked_targets.items():

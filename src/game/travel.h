@@ -68,10 +68,37 @@
 #define TRAVEL_MSG_LOST 8
 #define TRAVEL_MSG_HUNT_HURT 9
 #define TRAVEL_MSG_REST_SLOW 10
+#define TRAVEL_MSG_FAINTED 11
+
+/* Faint (the road never kills: 0 provisions for starve_prov_every
+ * consecutive turns, or HP hitting zero from any road cause, faints
+ * instead of a game over). One shared-RNG byte picks the outcome:
+ * <13 safe and sound at the destination (5.1%), <128 robbed of cards
+ * at the destination in bad shape (44.9%), <218 back at the origin in
+ * bad shape (35.2%), else captured by kobolds at full health with all
+ * cards (14.8%). Battle defeat while travelling always captures
+ * (never game over). */
+#define TRAVEL_FAINT_SAFE_ROLL 13u
+#define TRAVEL_FAINT_ROBBED_ROLL 128u
+#define TRAVEL_FAINT_ORIGIN_ROLL 218u
+#define TRAVEL_FAINT_BAD_HP 5u
+#define TRAVEL_FAINT_ROB_COUNT 3u
+/* Walking the road with fewer provisions refuses to start (the
+ * signpost turns the hero away with a dialogue box). */
+#define TRAVEL_MIN_PROVISIONS 5u
+
+/* Pending faint outcome (g_travel_faint, NONE when no faint waits).
+ * BSS boots 0 (SAFE), never NONE: only read when
+ * g_travel_msg == FAINTED, and travel_clear_state resets to NONE. */
+#define TRAVEL_FAINT_NONE 0xFF
+#define TRAVEL_FAINT_SAFE 0
+#define TRAVEL_FAINT_ROBBED 1
+#define TRAVEL_FAINT_ORIGIN 2
+#define TRAVEL_FAINT_CAPTURE 3
 
 /* Outcome codes returned by travel_resolve_help_banked() in g_bk_byte_a. */
 #define TRAVEL_RES_MSG 0
-#define TRAVEL_RES_GAMEOVER 1
+#define TRAVEL_RES_FAINT 1
 #define TRAVEL_RES_ARRIVE 2
 #define TRAVEL_RES_BATTLE 3
 
@@ -85,6 +112,33 @@
 #define TRAVEL_CAMP_HUNT 0
 #define TRAVEL_CAMP_REST 1
 #define TRAVEL_CAMP_STUDY 2
+
+/* ── Supply-shop travel gear (travel-demo merchant) ──────────────
+ * Ownership is one GameState variable bitmask (VARIABLE_ID_TRAVEL_GEAR,
+ * the gems pattern: generic storage, so saves cover it with no
+ * transport churn).  Prices are data here, never hardcoded in logic:
+ * the bank-11 buy body and the bank-13 paint both read these. */
+#define TRAVEL_GEAR_BOOTS          0x01u
+#define TRAVEL_GEAR_UMBRELLA       0x02u
+#define TRAVEL_GEAR_LANTERN        0x04u
+#define TRAVEL_GEAR_BOOTS_PRICE    50u
+#define TRAVEL_GEAR_UMBRELLA_PRICE 30u
+#define TRAVEL_GEAR_LANTERN_PRICE  30u
+
+/* Supply-shop rows (g_travel_choice order). */
+#define TRAVEL_SUPPLY_PROV     0
+#define TRAVEL_SUPPLY_BOOTS    1
+#define TRAVEL_SUPPLY_UMBRELLA 2
+#define TRAVEL_SUPPLY_LANTERN  3
+#define TRAVEL_SUPPLY_LEAVE    4
+#define TRAVEL_SUPPLY_MAX      4
+
+/* Supply-shop message (g_travel_shop_msg, row 17 like the main shop). */
+#define TRAVEL_SHOP_MSG_NONE   0
+#define TRAVEL_SHOP_MSG_BOUGHT 1
+#define TRAVEL_SHOP_MSG_POOR   2
+#define TRAVEL_SHOP_MSG_OWNED  3
+#define TRAVEL_SHOP_MSG_FULL   4
 
 /* Auto-march cadence between checkpoints (frames per step/day) and
  * contextual open-road roll odds (out of 256 per open-road step). */
@@ -126,8 +180,14 @@ typedef struct {
     uint8_t hunt_jackpot_min; /* jackpot haul range (big forage payoff) */
     uint8_t hunt_jackpot_max;
     uint8_t hunt_jackpot_chance; /* % chance a hunt pays the jackpot */
-    uint8_t starve_prov_hp;    /* HP lost without provisions ... */
-    uint8_t starve_prov_every; /* ... every N starving days */
+    uint8_t starve_prov_hp;    /* Unused: starvation no longer deals HP
+                                * damage (the road never kills).  Kept so
+                                * the journey compiler schema and all four
+                                * route JSONs stay valid. */
+    uint8_t starve_prov_every; /* Consecutive zero-provision turns before
+                                * the hero faints (all routes use 2).  The
+                                * day the last ration is eaten already
+                                * counts: the stock is 0 from then on. */
     uint8_t hunt_delay_min; /* forage detour range (extra steps) */
     uint8_t hunt_delay_max;
     uint8_t rest_heal;   /* HP restored by resting */
@@ -138,11 +198,18 @@ typedef struct {
     uint8_t study_lost_max;
     uint8_t study_prov;  /* extra provisions a study day costs (on top) */
     uint8_t weather_weight[TRAVEL_WEATHER_COUNT]; /* roll weights (0 = off) */
-    uint8_t weather_days_min[TRAVEL_WEATHER_COUNT]; /* duration range */
-    uint8_t weather_days_max[TRAVEL_WEATHER_COUNT];
+    uint8_t weather_stay[TRAVEL_WEATHER_COUNT];   /* fifths chance the
+     * condition holds tomorrow (0..5: 4 = 4/5 like sunny spells) */
+    uint8_t weather_decay[TRAVEL_WEATHER_COUNT];  /* fifths lost per
+     * consecutive day held (0..5: rain runs 4/5 3/5 2/5 1/5 with
+     * stay 4 decay 1, then it must change -- unless the trip's single
+     * change is already used, in which case the latched condition
+     * holds (weather_max_shifts below always wins over decay) */
     int8_t weather_prov[TRAVEL_WEATHER_COUNT];  /* extra provisions/day */
     int8_t weather_hunt[TRAVEL_WEATHER_COUNT];  /* jackpot-chance delta
      * while this weather holds (-100..+100, added to the base) */
+    uint8_t weather_max_shifts; /* weather changes allowed per trip
+     * (1: at most rainy-then-sunny, never sunny-rainy-sunny again) */
     uint8_t method_count;
     TravelMethod methods[TRAVEL_METHODS_MAX];
 } TravelRoute;
@@ -170,6 +237,8 @@ typedef struct {
     int8_t victory_provisions;      /* battle: loot provisions on victory */
     uint8_t late_hp;                /* battle: enemy_hp once DAY hits zero */
     char text[TRAVEL_TEXT_LEN + 1]; /* prompt (all kinds) */
+    uint8_t weather_mask; /* bit w set = stages while weather w holds
+     * (0xFF = any weather; compiler-checked whitelist) */
     char opt_label[2][TRAVEL_OPT_LEN + 1]; /* choice option labels */
     uint8_t opt_risk[2];            /* % chance option FAILS (pre-scaled) */
     TravelOutcome opt_ok[2];        /* success branches (opt1, opt2) */
@@ -214,13 +283,28 @@ extern uint8_t g_travel_total;
 extern uint8_t g_travel_left;
 extern uint8_t g_travel_event;
 extern uint8_t g_travel_choice;
+extern uint8_t g_travel_qty;   /* supply-shop quantity selector (1..99) */
+extern uint8_t g_travel_shop_msg; /* supply-shop message (TRAVEL_SHOP_MSG_*) */
 extern uint8_t g_travel_msg;
+extern uint8_t g_travel_wrate; /* effective provisions/day, baked by the
+                                * forecast peek every frame (bank 11) for
+                                * the journey HUD row -- one source of
+                                * truth with the burn path. */
 extern uint8_t g_travel_seen;    /* an event rolled this journey (guarantee) */
 extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=unlooted, 2=already looted) */
 extern uint8_t g_travel_amount;  /* camp result size (provisions/heal/steps saved) */
 extern uint8_t g_travel_extra;   /* camp detour size (extra steps added) */
-extern uint8_t g_travel_noprov;  /* consecutive starving days (no provisions) */
+extern uint8_t g_travel_noprov;  /* consecutive zero-provision days (faint at 2) */
+extern uint8_t g_travel_faint;   /* pending faint outcome (TRAVEL_FAINT_* or NONE) */
+extern uint8_t g_travel_origin_scene; /* journey start (faints may send you back) */
+extern uint8_t g_travel_origin_x;
+extern uint8_t g_travel_origin_y;
 extern uint16_t g_travel_rng;    /* camp-action RNG stream (banked bodies) */
+extern uint16_t g_travel_wxrng;  /* weather RNG stream (banked bodies):
+                                  * seeded once per journey from the
+                                  * travel stream; rolled only by weather
+                                  * rolls and the forecast peek (which
+                                  * clones + restores it) */
 extern uint8_t g_travel_failed;  /* last choice failed its risk roll */
 /* Random white checkpoints (travel-tileset.csv "step marker"):
  * 4-6 per journey at distinct track cols 4-15.  The hero marches
@@ -240,12 +324,24 @@ extern uint8_t g_travel_warn;       /* starving-blink repaint request, paint-arm
 extern uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
 extern uint8_t g_travel_march_tick; /* frame counter between march steps */
 extern uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
-/* Active ambient weather (TRAVEL_WEATHER_* or NONE) + days left.
- * BSS zero boots CLEAR with no days left; the burn body rolls a fresh
- * condition whenever the counter hits zero, and travel_clear_state
- * resets to NONE at journey start, so the boot value never applies. */
+/* Active ambient weather (TRAVEL_WEATHER_* or NONE) + hold bookkeeping:
+ * g_travel_weather_held counts consecutive days under the current
+ * condition (drives the stay/decay fifths roll), g_travel_weather_shifts
+ * counts changes used against the route's weather_max_shifts latch.
+ * BSS zero boots CLEAR with no days held; travel_clear_state resets to
+ * NONE at journey start, so the boot value never applies. */
 extern uint8_t g_travel_weather;
-extern uint8_t g_travel_weather_left;
+extern uint8_t g_travel_weather_held;
+extern uint8_t g_travel_weather_shifts;
+/* Forecast-strip history + peek (rows 16-17): the last four observed
+ * step weathers (ring indexed step & 3, written by travel_advance) and
+ * the next four predicted weathers (written by the bank-11 peek body
+ * from a cloned RNG/state, so looks never consume the live stream).
+ * History is immutable (trip extensions append, shortcuts drop the
+ * tail); the strip re-derives from live state every paint, so no
+ * explicit recompute runs on length changes. */
+extern uint8_t g_travel_wx_hist[4];
+extern uint8_t g_travel_wx_future[4];
 
 /* Staged table rows (travel.c WRAM, copied from bank 14 on stage,
  * read by logic and render from WRAM -- never map a ROM window
@@ -256,10 +352,36 @@ extern TravelRoute s_route;
 extern TravelEvent s_event;
 extern TravelEventFail s_event_fail;
 
-/* No-arg banked weather-bake & starve-pick bodies (emitted into
+/* No-arg banked weather-bake, pool-pick & starve-pick bodies (emitted into
  * travel_content.c, ROM bank 14, next to the tables they read). */
 void travel_wx_apply_banked(void);
+void travel_pool_pick_banked(void);
 void travel_starve_battle_banked(void);
+/* Forecast peek (bank 11): clones the weather stream + latch, rolls
+ * four days ahead with the same stay/decay/latch walk and parks them
+ * in g_travel_wx_future, then restores the live state.  Also bakes the
+ * effective ration rate for the HUD row.  Called from fixed code before
+ * paint; the paint never rolls. */
+void travel_wx_peek_banked(void);
+/* Supply-shop bodies (bank 8, src/game/travel_supply_banked.c): the
+ * fixed screen dispatches here for the supply view.  One declaration
+ * each, here -- never duplicated per-TU. */
+void travel_supply_qty_banked(void);
+void travel_supply_buy_banked(void);
+void travel_supply_gear_banked(void);
+void travel_supply_paint_banked(void);
+
+/* Shared paint scratch (WRAM BSS, defined once in travel.c).  The
+ * journey paint (bank 13) and the supply-shop paint (bank 8) never run
+ * in the same frame (fixed-dispatch if/else), so they share one set
+ * instead of paying for two (follows the item screens' s_ic_* pattern).
+ * Helpers stay duplicated per bank (AGENTS.md 52.11.1 forbids
+ * cross-bank calls); only the data is shared. */
+extern char g_tp_line[21];
+extern uint8_t g_tp_row_used[18];
+extern uint8_t g_tp_n;
+extern volatile uint8_t *g_tp_dst;
+extern char *g_tp_buf;
 
 /* Per-frame input/logic for the journey screen. */
 void travel_update(struct Game *g);
@@ -267,12 +389,18 @@ void travel_update(struct Game *g);
 /* No-arg banked paint body (travel_paint_banked.c, ROM bank 13). */
 void travel_paint_banked(void);
 
-/* ── Journey scenery strips (travel_art_content.c, ROM bank 13) ───
+/* ── Journey scenery strips (travel_art_content.c, ROM bank 14) ───
  * Per-route 16-wide grove+vista art for rows 2-3 (screen cols 2-17).
  * All strips paint (extra ramps share the free CRAM slots 4/6/7
  * cyclically, so those render approximately -- text/box/floors/
  * markers/heart own 0-3/5). Mirror of the generator's TravelArtStrip
- * -- keep in sync when the emit changes. */
+ * -- keep in sync when the emit changes.
+ *
+ * Bank-13 paint reads the ACTIVE route's cells/pals/ramps from the
+ * WRAM staging copies below (bank 13 was full for the art tables);
+ * the shared tile pool is streamed by the bank-14 chrome loader
+ * (same bank as the tables).  Fixed code fills the staging copies
+ * at journey start (travel_load_route). */
 typedef struct {
     uint8_t origin_tileset;
     uint8_t dest_tileset;
@@ -288,7 +416,14 @@ extern const uint8_t travel_art_tile_count;
 extern const uint8_t travel_art_strip_count;
 extern const TravelArtStrip travel_art_strips[];
 
-/* ── Travel chrome tiles (assets/travel-tile.png, 20x2 sheet) ──────
+/* WRAM staging of the active route's strip (filled by travel_load_route
+ * from the bank-14 tables; read by the bank-13 paint every frame). */
+extern uint8_t g_travel_strip_cells[32];
+extern uint8_t g_travel_strip_pals[32];
+extern uint8_t g_travel_strip_ramps[24];
+extern uint8_t g_travel_strip_valid;
+
+/* ── Travel chrome tiles (assets/travel-tile.png, 20x3 sheet) ──────
  * Invariant journey UI: box, icons, label slices, progress markers,
  * forest floors. Names follow assets/travel-tileset.csv in sheet
  * row-major order. Loaded by travel_chrome_load_banked() into the
@@ -298,6 +433,16 @@ extern const TravelArtStrip travel_art_strips[];
  * using the world tileset window (128+). */
 #define UI_TILE_TRAVEL_CHROME_BASE 208u
 #define UI_TILE_TRAVEL_CHROME_COUNT 40u
+
+/* Label-slice window (second half of the travel chrome sheet, row 2
+ * cols 0-9): the SUPPLIES LEFT / DAYS LEFT word fragments + the /DAY
+ * cost tail.  Lives at VRAM 198-207 -- free on the journey screen
+ * (strip art ends at 157, the chrome window starts at 208) and clear
+ * of battle art (128-163), buttons (176-185) and menus (208+); the
+ * overworld tileset reload restores the block on exit (same
+ * time-share contract as the chrome window). */
+#define UI_TILE_TRAVEL_LABEL_BASE 198u
+#define UI_TILE_TRAVEL_LABEL_COUNT 10u
 
 /* Boot-loaded combat HP (heart) icon: streamed by the bank-3 card-tile
  * loader at boot and never clobbered on the journey screen (world and
@@ -343,10 +488,24 @@ extern const TravelArtStrip travel_art_strips[];
 #define TCHROME_BLACK_EMPTY_BROWN_TOP 33u
 #define TCHROME_STEP_MARKER_BROWN_TOP 34u
 #define TCHROME_ENDING_FLAG_MARKER_BROWN_TOP 35u
-#define TCHROME_START_MARKER_GREY_TOP 36u
-#define TCHROME_BLACK_EMPTY_GREY_TOP 37u
-#define TCHROME_STEP_MARKER_GREY_TOP 38u
-#define TCHROME_ENDING_FLAG_MARKER_GREY_TOP 39u
+#define TCHROME_SUPPLIES_ICON 36u
+#define TCHROME_WEATHER_POINTER 37u
+#define TCHROME_WEATHER_SUN 38u
+#define TCHROME_WEATHER_RAIN 39u
+#define TCHROME_S_ICON 40u
+#define TCHROME_UP_ICON 41u
+#define TCHROME_PL_ICON 42u
+#define TCHROME_IES_ICON 43u
+#define TCHROME_LE_ICON 44u
+#define TCHROME_FT_ICON 45u
+#define TCHROME_DA_ICON 46u
+#define TCHROME_YS_ICON 47u
+#define TCHROME_SLASH_D_ICON 48u
+#define TCHROME_AY_ICON 49u
+
+/* Journey scenery strip VRAM window (shared tile pool streamed by the
+ * bank-14 chrome loader; per-route CRAM ramps painted by bank 13). */
+#define TP_STRIP_VRAM_BASE 128u
 
 /* One-shot chrome streamer (travel_chrome_content.c, ROM bank 14). */
 void travel_chrome_load_banked(void);

@@ -16,7 +16,8 @@ const SceneExit g_all_exits[] = {
     {  4,  6, 17, 10, SCENE_ACT2_WAKE_START, '<' },
     {  9,  3, 16,  3, SCENE_DESOLATE_FIELD, '<' },
     { 15,  6,  3,  6, SCENE_ACT2_WAKE_CACHE, '>' },
-    {  3,  6, 15,  6, SCENE_ACT2_WAKE_HALL, '<' }
+    {  3,  6, 15,  6, SCENE_ACT2_WAKE_HALL, '<' },
+    { 10, 12,  5,  7, SCENE_ACT2_FIELD,    '>' }
 };
 
 static const SceneTerrainBlock s_town_terrain[] = {
@@ -748,6 +749,25 @@ static const SceneTerrainBlock s_act2_ruins_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
+static const SceneTerrainBlock s_act2_kobold_camp_terrain[] = {
+    { 0, 0, 1, 1, TILE_DESOLATE_LANDSCAPE_00 },
+    { 1, 0, 18, 1, TILE_DESOLATE_LANDSCAPE_01 },
+    { 19, 0, 1, 1, TILE_DESOLATE_LANDSCAPE_05 },
+    { 0, 1, 1, 12, TILE_DESOLATE_LANDSCAPE_09 },
+    { 19, 1, 1, 12, TILE_DESOLATE_LANDSCAPE_06 },
+    { 5, 3, 1, 1, TILE_DESOLATE_LANDSCAPE_14 },
+    { 6, 3, 1, 1, TILE_DESOLATE_LANDSCAPE_15 },
+    { 9, 4, 1, 1, TILE_DESOLATE_LANDSCAPE_37 },
+    { 10, 4, 1, 1, TILE_DESOLATE_LANDSCAPE_38 },
+    { 14, 9, 1, 1, TILE_DESOLATE_LANDSCAPE_14 },
+    { 15, 9, 1, 1, TILE_DESOLATE_LANDSCAPE_15 },
+    { 10, 12, 1, 1, TILE_DESOLATE_LANDSCAPE_40 },
+    { 0, 13, 1, 1, TILE_DESOLATE_LANDSCAPE_16 },
+    { 1, 13, 18, 1, TILE_DESOLATE_LANDSCAPE_17 },
+    { 19, 13, 1, 1, TILE_DESOLATE_LANDSCAPE_26 },
+    { 0, 0, 0, 0, 0 }
+};
+
 extern const SceneTerrainBlock s_desolate_field_terrain[];
 extern const SceneTerrainBlock s_field_terrain[];
 extern const SceneTerrainBlock s_forest_terrain[];
@@ -797,5 +817,6 @@ const SceneDefinition g_scenes[] = {
     { MAP_ACT2_WAKE_HALL,  MUSIC_UNDERGROUND, 20, 14, &g_all_exits[9],     3, WORLD_TILESET_UNDERGROUND, s_act2_wake_hall_terrain, 9, 7, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_WAKE_CACHE, MUSIC_UNDERGROUND, 14, 14, &g_all_exits[12],    1, WORLD_TILESET_UNDERGROUND, s_act2_wake_cache_terrain, 6, 8, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_DESOLATE_FIELD, MUSIC_DESOLATE,    26, 20, 0,                   0, WORLD_TILESET_DESOLATE,  s_act2_desolate_field_terrain, 5, 17, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 5, 18, DIRECTION_UP, 24, 7, DIRECTION_LEFT, 0, 0, 0xFF },
-    { MAP_END_WAKE_SCENE,  MUSIC_UNDERGROUND, 24, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_end_wake_scene_terrain, 12, 10, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
+    { MAP_END_WAKE_SCENE,  MUSIC_UNDERGROUND, 24, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_end_wake_scene_terrain, 12, 10, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ACT2_KOBOLD_CAMP, MUSIC_DESOLATE,    20, 14, &g_all_exits[13],    1, WORLD_TILESET_DESOLATE,  s_act2_kobold_camp_terrain, 10, 7, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 5, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
 };

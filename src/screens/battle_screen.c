@@ -90,14 +90,21 @@ void battle_screen_update(Game *g)
                     game_slime_despair_outro();
                     return;
                 }
+                world_on_battle_end(g, false);
 #ifdef TRAVEL_DEMO
-                /* Travel deaths (road ambush or ruins) are terminal:
-                 * abandon the journey and fall through to cold game over. */
-                if (game_travel_active()) {
-                    travel_abandon(g);
+                /* The road never kills: defeat means capture by kobolds
+                 * (full health, all cards, escape the camp).  Defeat
+                 * inside the camp itself re-captures: cleared guards
+                 * stay cleared, so escape stays possible and the camp
+                 * can never become a game-over trap.  world_on_battle_end
+                 * with false only clears the encounter index (no defeat
+                 * marking), so running it before travel_capture is safe. */
+                if (game_travel_active() ||
+                    vg->world.map_id == MAP_ACT2_KOBOLD_CAMP) {
+                    travel_capture(g);
+                    return;
                 }
 #endif
-                world_on_battle_end(g, false);
                 vg->game_over_choice = 0;
                 /* Stop everything: the per-frame tick is gated off on
                  * terminal screens, so without this the game-over theme

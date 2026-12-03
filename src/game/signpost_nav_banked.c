@@ -17,15 +17,15 @@
  * only, no fixed-bank calls, no di/ei, scroll-aware ring cell writes.
  */
 
-#define SIGNPOST_CARRIAGE_COST 50
+#define SIGNPOST_CARRIAGE_COST 250
 
 static uint8_t s_sp_id;
 static uint8_t s_sp_phase;
 static uint8_t s_sp_method;
 
-static const char s_sp_carriage[] = "CARRIAGE 50G >";
+static const char s_sp_carriage[] = "CARRIAGE 250G >";
 static const char s_sp_walk[] = "< WALK";
-static const char s_sp_poor[] = "NEED 50G!";
+static const char s_sp_poor[] = "NEED 250G!";
 
 static void sp_put_char_ring(uint8_t x, uint8_t y, char ch, uint8_t ox, uint8_t oy)
 {
@@ -94,6 +94,16 @@ static uint8_t sp_route_for_dialogue(uint8_t id)
     return TRAVEL_ROUTE_DESOLATE_TO_FIELD;
 }
 
+/* One shared session reset: phase 0 with WALK selected.  All three
+ * exits (B back-out, confirm, and the provisions-refusal reset below)
+ * go through it so they can't drift apart. */
+static void sp_reset(void)
+{
+    s_sp_id = 0;
+    s_sp_phase = 0;
+    s_sp_method = 1;
+}
+
 void signpost_nav_banked(void)
 {
     uint8_t edges;
@@ -121,7 +131,7 @@ void signpost_nav_banked(void)
         sp_paint_dest(row_y, g_game.dialogue.lines[line]);
     }
     if (edges & (uint8_t)(1u << INPUT_B)) {
-        s_sp_id = 0;
+        sp_reset();
         g_game.dialogue.choice_made = 1;
         g_bk_byte_a = 2;
         return;
@@ -154,10 +164,18 @@ void signpost_nav_banked(void)
         }
         g_bk_byte_b = sp_route_for_dialogue(g_game.dialogue.id);
         g_bk_byte_c = s_sp_method;
-        s_sp_id = 0;
+        sp_reset();
         g_game.dialogue.choice_made = 1;
         g_bk_byte_a = 13;
         return;
     }
     g_bk_byte_a = 0;
+}
+
+/* Clear a stale picker session (the provisions refusal replaces the
+ * signpost dialogue without going through either exit path, so a
+ * revisit would otherwise resume mid-picker instead of at phase 0). */
+void signpost_nav_reset_banked(void)
+{
+    sp_reset();
 }

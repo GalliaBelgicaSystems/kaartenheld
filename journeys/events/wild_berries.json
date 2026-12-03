@@ -19,5 +19,9 @@
     "fail": {
       "text": "YOU WALK ON."
     }
-  }
+  },
+  "only_in": [
+    "clear",
+    "heat"
+  ]
 }
