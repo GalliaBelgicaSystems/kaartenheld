@@ -156,6 +156,9 @@ TILESET_KIND_MAP = {
     "desolate": "WORLD_TILESET_DESOLATE",
     "castle": "WORLD_TILESET_CASTLE",
     "underground": "WORLD_TILESET_UNDERGROUND",
+    # Placeholder: cryos_dungeon renders with UNDERGROUND art in ROM until
+    # the dungeon VRAM/palette/UI wiring lands (placeholder-dungeon branch).
+    "cryos_dungeon": "WORLD_TILESET_UNDERGROUND",
 }
 
 # player.spawn facing spellings (schema allows compass aliases) to the
