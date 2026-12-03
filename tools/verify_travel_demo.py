@@ -9,6 +9,9 @@ inside `nix develop` for PyBoy)
            NEED GOLD! paths, tier+durability vars, HERO tab material
            names + durability,
            tiered boot shave (cloth 8->7, rubber 8->6, leather 8->5)
+  hero:    HERO gear rows for every tier name, unowned rows, sub-100
+           padding, spent slots, staged-garbage clamps (direct staging;
+           buy flows live in gear)
   wear:    per-day durability loss, 0% disables the slot, FIX
            re-buy restores, candle blows out in rain, oil never does
   repair:  FIX pricing (half at/above half durability, full below)
@@ -1325,9 +1328,10 @@ def test_gear():
         assert d.text_has("BOOTS"), d.rows()
         assert d.text_has("UMBRELLA"), d.rows()
         assert d.text_has("LANTERN"), d.rows()
-        assert d.wait_for(lambda: d.text_has("LEATHER100%"), ticks=300), d.rows()
-        assert d.text_has("MITHRIL100%"), d.rows()
-        assert d.text_has("OIL"), d.rows()
+        assert d.wait_for(lambda: d.text_has("LEATHER 100"), ticks=300), d.rows()
+        assert d.text_has("MITHRIL 100"), d.rows()
+        lantern_row = [r for r in d.rows() if r.startswith("LANTERN")]
+        assert len(lantern_row) == 1 and "OIL" in lantern_row[0], d.rows()
         print("gear OK: HERO tab lists material names + durability")
         d.press("b", settle=20)  # close quick screen
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
@@ -1725,6 +1729,92 @@ def test_gear_fog():
     print("fog OK: spent lantern eats the fog extra (+4 steps)")
     assert _fog_follow_delta(None) == 4, "unlit"
     print("fog OK: unlit camp eats the fog extra (+4 steps)")
+
+
+def _hero_open(d):
+    """Open the quick screen on the HERO tab (GEAR % visible)."""
+    d.press("start", settle=20)
+    assert d.wait_for(lambda: d.screen() == SCREEN_ITEM, ticks=300), d.screen()
+    for _ in range(6):
+        if d.text_has("GEAR %"):
+            return
+        d.press("right", settle=20)
+    assert d.text_has("GEAR %"), d.rows()
+
+
+def _hero_row(d, label):
+    """HERO value row for a gear label (BOOTS/UMBRELLA/LANTERN)."""
+    rows = [r for r in d.rows() if r.startswith(label)]
+    assert len(rows) == 1, d.rows()
+    return rows[0]
+
+
+def _hero_repaint(d):
+    """Force a HERO repaint after staging (tab away and back)."""
+    d.press("left", settle=20)
+    d.press("right", settle=20)
+    assert d.wait_for(lambda: d.text_has("GEAR %"), ticks=300), d.rows()
+
+
+def test_gear_hero():
+    """HERO gear rows: material name + right-aligned durability per
+    slot, staged directly (renderer test; buy flows live in
+    test_gear).  Covers every tier name, the unowned row, sub-100
+    padding, a spent slot, and staged-garbage clamps."""
+    d = D()
+    try:
+        boot_to_overworld(d)
+        # Fresh pack: every slot unowned.
+        _hero_open(d)
+        for label in ("BOOTS", "UMBRELLA", "LANTERN"):
+            assert "-----" in _hero_row(d, label), d.rows()
+        print("hero OK: fresh pack shows ----- rows")
+        # Tier 1 boots at full: name left, 100 flush right.
+        _poke_slot(d, 15, 1, 100)
+        _hero_repaint(d)
+        row = _hero_row(d, "BOOTS")
+        assert row[9:14] == "CLOTH" and row[17:20] == "100", d.rows()
+        print("hero OK: CLOTH 100")
+        # Tier 2 at 85: two-digit durability right-aligns.
+        _poke_slot(d, 15, 2, 85)
+        _hero_repaint(d)
+        row = _hero_row(d, "BOOTS")
+        assert row[9:15] == "RUBBER" and row[17:20] == " 85", d.rows()
+        print("hero OK: RUBBER  85")
+        # Tier 1 umbrella, single-digit durability.
+        _poke_slot(d, 16, 1, 7)
+        _hero_repaint(d)
+        row = _hero_row(d, "UMBRELLA")
+        assert row[9:15] == "WOODEN" and row[17:20] == "  7", d.rows()
+        print("hero OK: WOODEN   7")
+        # Boundary candle, then a spent oil lamp (name, never -----).
+        _poke_lantern(d, 1, 4)
+        _hero_repaint(d)
+        row = _hero_row(d, "LANTERN")
+        assert row[9:15] == "CANDLE" and row[17:20] == "  4", d.rows()
+        print("hero OK: CANDLE   4")
+        _poke_lantern(d, 2, 0)
+        _hero_repaint(d)
+        row = _hero_row(d, "LANTERN")
+        assert row[9:12] == "OIL" and row[17:20] == "  0", d.rows()
+        assert "-----" not in row, d.rows()
+        print("hero OK: OIL   0 stays named when spent")
+        # Staged lantern tier 3 clamps to OIL (bank-11 rule).
+        _poke_lantern(d, 3, 100)
+        _hero_repaint(d)
+        row = _hero_row(d, "LANTERN")
+        assert row[9:12] == "OIL" and row[17:20] == "100", d.rows()
+        print("hero OK: staged lantern tier 3 reads as OIL")
+        # Negative staged boots: tier bits survive (LEATHER), durability
+        # reads 0 -- a spent item, not an unowned slot.
+        _poke_variable(d, 15, -1)
+        _hero_repaint(d)
+        row = _hero_row(d, "BOOTS")
+        assert row[9:16] == "LEATHER" and row[17:20] == "  0", d.rows()
+        assert "-----" not in row, d.rows()
+        print("hero OK: negative staged boots read as spent LEATHER")
+    finally:
+        d.close()
 
 
 def test_gear_fix():
@@ -3680,6 +3770,8 @@ if __name__ == "__main__":
         test_supply()
     elif mode == "gear":
         test_gear()
+    elif mode == "hero":
+        test_gear_hero()
     elif mode == "wear":
         test_gear_wear()
     elif mode == "repair":

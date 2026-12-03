@@ -39,9 +39,9 @@ behave differently per act, and different roads draw different events:
   road gear out of GameState in material tiers, upgrade in place.
   All tuning (tier names, prices, wear per day, per-tier effects)
   lives in gear/*.json, compiled into per-bank ROM tables; the shop
-  rows sell the next tier up, the HERO tab shows tier + durability
-  percent.  Gear wears per burned travel day and goes dark at 0%;
-  see "Supply shop & forecast strip" below.
+  rows sell the next tier up, the HERO tab shows material + durability
+  (`LEATHER 100` = leather at 100%).  Gear wears per burned travel day
+  and goes dark at 0%; see "Supply shop & forecast strip" below.
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
   range plus detour range, plus a rare `jackpot` haul that can
   rescue a starving party; green roads roll it at 30%, the desert
@@ -156,8 +156,8 @@ durability by the tier's wear rate (see gear/*.json), floored at 0.
 A 0% slot goes dark until replaced or
 re-bought: no step shave, full rain/fog taxes, no hunt softening,
 no navigation cancel, no rest protection. The HERO tab lists each
-slot as tier + percent (`BOOTS 2 85%` = tier-2 boots at 85%; tiers
-1/2/3 map to the materials above in buy order).
+slot as material + durability (`LEATHER 100` = leather at 100%; the
+names come from gear/*.json, shared with the shop and logic tables).
 
 The journey screen's last two rows are the forecast strip: row 16
 holds the pointer tile under today, row 17 the 5-day window (last

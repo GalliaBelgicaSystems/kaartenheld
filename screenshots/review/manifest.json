@@ -56,14 +56,14 @@
       "taken_from": "53535877"
     },
     {
-      "file": "travel-chrome-hero-gear.png",
-      "description": "HERO tab GEAR block: owned BOOTS vs unowned UMBRELLA/LANTERN dashes, bottom rows above the border",
-      "taken_from": "53535877"
-    },
-    {
       "file": "travel-strips-placeholder.png",
       "description": "Journey strip layouts per route (4x tree pairs, travel floor grounds, transition seam) rendered from the biome JSONs",
       "taken_from": "6ed6346b5d37a62231e919b8d7e333372f4f45e3"
+    },
+    {
+      "file": "hero-gear-names.png",
+      "description": "Travel-demo HERO tab GEAR block: material names + durability (LEATHER/MITHRIL/OIL at 100)",
+      "taken_from": "df5bc313"
     }
   ]
 }

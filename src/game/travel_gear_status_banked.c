@@ -1,4 +1,8 @@
 #pragma bank 15
+/* Warning 110 (optimizer rewrote a conditional) fires on the tier-clamp
+ * compares below in this TU no matter the shape (ternary, if/else, or
+ * helper -- tried all three); the clamps are required, so the file-wide
+ * disable matches the ten other banked bodies carrying it. */
 #pragma disable_warning 110
 
 #include <gb/gb.h>
@@ -8,16 +12,18 @@
 #include "ui.h"
 #include "banked.h"
 #include "game_ids.h"
+#include "gear_names_generated.h"
 
 /* ── Travel-demo HERO gear rows (travel-demo ROM only, bank 15) ─────
  * Rows 11-14 of the HERO tab: road-gear material + usage percent per
- * slot ("LEATHER100%": tiers 1/2/3 map to the materials in gear/).
- * Split out of item_status_banked.c (bank 13), which the material
- * names overflowed: the base renderer keeps rows 2-10 + 15-17 and
- * leaves 11-14 to this body.  The fixed dispatch in item_screen.c
- * runs both sequentially behind one HERO render (same pattern as the
- * DECK view-build + render pair); only one banked body runs at a time,
- * so sharing the s_ic_* WRAM scratch stays safe.
+ * slot ("LEATHER 100": tiers map to the materials in the gear JSON
+ * via gear_names_generated.h).  Split out of item_status_banked.c
+ * (bank 13), which the material names overflowed: the base renderer
+ * keeps rows 2-10 + 15-17 and leaves 11-14 to this body.  The fixed
+ * dispatch in item_screen.c runs both sequentially behind one HERO
+ * render (same pattern as the DECK view-build + render pair); only one
+ * banked body runs at a time, so sharing the s_ic_* WRAM scratch
+ * stays safe.
  *
  * Travel-demo only (TRAVEL_SRCS): main ROMs never link this file and
  * their HERO tab keeps the blank filler.  Bank discipline
@@ -30,11 +36,10 @@
  * by item_content_banked.c) IS shared, since the trampoline is
  * non-reentrant and only one tab renders at a time. */
 
-/* Shared draw scratch owned by item_content_banked.c (same note as the
- * QUEST/GEM/HERO bodies): the trampoline is non-reentrant and only one
- * tab renders at a time. */
-extern char g_ui_screen_buf[18][21];
-extern uint8_t ui_font_tile_base;
+/* Shared WRAM draw scratch owned by item_content_banked.c (same note
+ * as the QUEST/GEM/HERO bodies): the trampoline is non-reentrant and
+ * only one tab renders at a time.  (g_ui_screen_buf and
+ * ui_font_tile_base already come from ui.h.) */
 extern volatile uint8_t *s_ic_dst;
 extern char *s_ic_buf;
 extern uint8_t s_ic_txt_i;
@@ -133,30 +138,33 @@ static void tg_draw_rjust(uint8_t y, uint8_t start_col, uint8_t end_col, uint16_
     TG_DRAW_TEXT(num_col, y, b, len);
 }
 
-/* Tier material names: 8-byte NUL-padded records in one blob (same
- * bank, always mapped).  HERO shows the material where the tier digit
- * used to be ("LEATHER100%"): a spaced name plus 100% would exceed the
- * 11-column value field ("MITHRIL 100%" is 12), so the name draws at
- * cols 9-15 (NULs become spaces), durability right-aligns at 16-18,
- * "%" caps col 19.  The caller passes its slot's base offset, so there
- * is no slot switch and no offset table; tg_draw_text_fast turns the
- * NUL padding into spaces, so no copy/scan loop is needed. */
-static const char GEAR_NAMES_BLOB[] =
-    "CLOTH\0\0\0" "RUBBER\0\0" "LEATHER\0"
-    "WOODEN\0\0" "CLOTH\0\0\0" "MITHRIL\0"
-    "CANDLE\0\0" "OIL\0\0\0\0\0";
-#define GEAR_NAMES_BOOTS 0u
-#define GEAR_NAMES_UMBRELLA 24u
-#define GEAR_NAMES_LANTERN 48u
+/* HERO value cells read the generated names blob
+ * (gear_names_generated.h, compiled from the gear JSON -- the same
+ * single source as the shop and logic tables).  Records are 8 bytes (7 name cells + NUL pad); the
+ * value field draws the record at cols 9-16 (NULs render as blanks,
+ * so no copy loop is needed) with durability right-aligned at 17-19.
+ * Slot bases are cumulative record offsets emitted by the compiler, so
+ * a tier reorder, addition or rename flows through with no hand copy. */
 
-/* One gear value cell: material name + durability + "%".  Three inline
- * draws reusing the local helpers (no line buffer).  Tier is 1-3 here
- * (the NONE branch handles 0), so (tier - 1) cannot underflow. */
+/* One gear value cell: material name + durability (no "%": row 11
+ * already carries the GEAR % header).  Three inline draws reusing the
+ * local helpers (no line buffer).  Tier is 1..max here (the NONE branch
+ * handles 0 and the clamp below handles staged garbage), so
+ * (tier - 1) cannot underflow. */
 #define TG_GEAR_CELL(base, tier, dur, y) do { \
-    TG_DRAW_TEXT(9, (y), &GEAR_NAMES_BLOB[(uint8_t)((base) + (uint8_t)((uint8_t)((tier) - 1) << 3))], 7); \
-    tg_draw_rjust((y), 16, 18, (uint16_t)(dur)); \
-    TG_DRAW_TEXT(19, (y), "%", 1); \
+    TG_DRAW_TEXT(9, (y), &GEAR_NAMES_BLOB[(uint8_t)((base) + (uint8_t)((uint8_t)((tier) - 1) << 3))], 8); \
+    tg_draw_rjust((y), 17, 19, (uint16_t)(dur)); \
 } while (0)
+
+/* Durability byte of a packed gear variable; a negative staged value
+ * reads 0 (spent, never a 255% pair) -- same bit-test shape as the old
+ * bank-13 st_gear_dur, which stays warning-110-clean. */
+static uint8_t tg_gear_dur(int16_t v)
+{
+    uint8_t d;
+    d = TRAVEL_GEAR_DUROF(v);
+    return (d & 0x80u) ? 0 : d;
+}
 
 void travel_gear_status_banked(void)
 {
@@ -177,18 +185,22 @@ void travel_gear_status_banked(void)
         g->state.variables.values[VARIABLE_ID_GEAR_BOOTS - 1];
     umbv =
         g->state.variables.values[VARIABLE_ID_GEAR_UMBRELLA - 1];
-    /* Staged negative values read as zero (unowned): the logic
-     * clamps the same way, so the display never shows a 255%
-     * spent pair.  Real gameplay only ever stages 0..100. */
-    if (gear < 0) gear = 0;
-    if (bootv < 0) bootv = 0;
-    if (umbv < 0) umbv = 0;
+    /* Tier + durability per slot, mirroring the bank-11 rules
+     * (tb_gear_tier/tb_gear_dur): tier bits clamp to the generated
+     * slot count so staged garbage can never index past the names
+     * table (lantern tier 3 reads as OIL); a negative staged value
+     * reads durability 0, i.e. a spent tiered item, never unowned --
+     * the legacy tier-0 bit still shows OWNED.  Real gameplay only
+     * ever stages 0..100. */
     btier = TRAVEL_GEAR_TIEROF(bootv);
-    bdur = TRAVEL_GEAR_DUROF(bootv);
+    if (btier > GEAR_BOOTS_TIERS) btier = GEAR_BOOTS_TIERS;
+    bdur = tg_gear_dur(bootv);
     utier = TRAVEL_GEAR_TIEROF(umbv);
-    udur = TRAVEL_GEAR_DUROF(umbv);
+    if (utier > GEAR_UMBRELLA_TIERS) utier = GEAR_UMBRELLA_TIERS;
+    udur = tg_gear_dur(umbv);
     ltier = TRAVEL_LANTERN_TIEROF(gear);
-    ldur = TRAVEL_GEAR_DUROF(gear);
+    if (ltier > GEAR_LANTERN_TIERS) ltier = GEAR_LANTERN_TIERS;
+    ldur = tg_gear_dur(gear);
     TG_DRAW_TEXT(0, 11, "GEAR %", 6);
     TG_DRAW_TEXT(6, 11, NULL, 14);
     TG_DRAW_TEXT(0, 12, "BOOTS", 5);

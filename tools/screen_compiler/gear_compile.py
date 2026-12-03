@@ -4,14 +4,18 @@ gear_compile.py - Travel gear JSON to C tables for the Game Boy RPG.
 
 gear/<slot>.json (tiers with price/usage/effect params) is the single
 source of truth for travel-gear tuning.  This compiler validates the
-tuning and emits two generated headers (one per reading bank -- banks
+tuning and emits generated headers (one per reading bank -- banks
 cannot share ROM data, so each inclusion emits its own copy):
 
+  src/game/gear_tiers_generated.h  tier counts only (no data: every
+                                   bank includes this at zero ROM cost)
   src/game/gear_shop_generated.h   tier counts + per-tier PRICES
                                    (bank-8 supply shop buy + rows)
   src/game/gear_logic_generated.h  tier counts + per-tier WEAR and
                                    effect params (bank-11 camp/burn/
                                    shave logic)
+  src/game/gear_names_generated.h  HERO-tab material names (bank-15
+                                   gear overlay)
 
 Table rows are indexed [tier - 1] (tiers are dense 1..N per slot;
 tier 0 is the legacy flat bit, never a table row).  Types stay in
@@ -102,6 +106,79 @@ def _shift_or_ff(v):
     return "0xFF" if v is None else str(v)
 
 
+def build_tiers(docs):
+    """gear_tiers_generated.h: tier counts only (no data).
+
+    Single definition point for GEAR_*_TIERS: the shop/logic/names
+    headers include this instead of defining the counts themselves,
+    so a new tier cannot desync one reader.  No static data, so every
+    bank can include it at zero ROM cost."""
+    lines = [
+        "/* GENERATED from the gear JSON files by tools/screen_compiler/gear_compile.py -- do not hand-edit.",
+        " * Tier counts per slot (tiers are dense 1..N; tier 0 is the",
+        " * legacy flat bit, never a table row).  Included by the",
+        " * per-bank gear headers; define nothing else here. */",
+        "#ifndef GEAR_TIERS_GENERATED_H",
+        "#define GEAR_TIERS_GENERATED_H",
+        "",
+    ]
+    for slot in SLOT_ORDER:
+        n = len(docs[slot]["tiers"])
+        lines.append("/* %s: %s */" % (slot, ", ".join(
+            t["id"] for t in docs[slot]["tiers"])))
+        lines.append("#define GEAR_%s_TIERS %d" % (slot.upper(), n))
+        lines.append("")
+    lines.append("#endif /* GEAR_TIERS_GENERATED_H */")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def build_names(docs):
+    """gear_names_generated.h: HERO-tab material names (bank 15).
+
+    One 8-byte NUL-padded record per tier (7 name cells + pad), slots
+    back to back in SLOT_ORDER; the HERO value field draws the record
+    at cols 9-15 (NULs render as blanks) with durability at 17-19.
+    Bases are cumulative (8 * preceding tier counts), so a tier
+    reorder, addition or rename flows through from gear/*.json with no
+    hand-maintained copy.  Ids are validated to <= 7 chars (above), so
+    every record's name cells are non-blank by construction."""
+    bases = {}
+    off = 0
+    for slot in SLOT_ORDER:
+        bases[slot] = off
+        off += 8 * len(docs[slot]["tiers"])
+    lines = [
+        "/* GENERATED from the gear JSON files by tools/screen_compiler/gear_compile.py -- do not hand-edit.",
+        " * HERO-tab material names for the bank-15 gear overlay.",
+        " * Included once (its own ROM copy); shop/logic tables live in",
+        " * their own banks (banks cannot share ROM data). */",
+        "#ifndef GEAR_NAMES_GENERATED_H",
+        "#define GEAR_NAMES_GENERATED_H",
+        "",
+        '#include "gear_tiers_generated.h"',
+        "",
+        "#include <stdint.h>",
+        "",
+    ]
+    for slot in SLOT_ORDER:
+        tiers = docs[slot]["tiers"]
+        lines.append("/* %s: %s */" % (slot, ", ".join(
+            t["id"] for t in tiers)))
+    lines.append("static const char GEAR_NAMES_BLOB[] =")
+    recs = [(t["id"] + "\0" * 8)[:8]
+            for slot in SLOT_ORDER for t in docs[slot]["tiers"]]
+    lines.append("    %s;" % " ".join('"%s"' % "".join(
+        "\\0" if c == "\0" else c for c in rec)
+        for rec in recs))
+    for slot in SLOT_ORDER:
+        lines.append("#define GEAR_NAMES_%s %uu" % (slot.upper(), bases[slot]))
+    lines.append("")
+    lines.append("#endif /* GEAR_NAMES_GENERATED_H */")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def build_shop(docs):
     """gear_shop_generated.h: tier counts + per-tier prices (bank 8)."""
     lines = [
@@ -111,6 +188,8 @@ def build_shop(docs):
         "#ifndef GEAR_SHOP_GENERATED_H",
         "#define GEAR_SHOP_GENERATED_H",
         "",
+        '#include "gear_tiers_generated.h"',
+        "",
         "#include <stdint.h>",
         "",
     ]
@@ -119,7 +198,6 @@ def build_shop(docs):
         up = slot.upper()
         lines.append("/* %s: %s */" % (slot, ", ".join(
             "%s %dG" % (t["id"], t["price"]) for t in tiers)))
-        lines.append("#define GEAR_%s_TIERS %d" % (up, len(tiers)))
         lines.append("static const uint8_t GEAR_%s_PRICE[%d] = %s;" % (
             up, len(tiers), _c_list(t["price"] for t in tiers)))
         lines.append("")
@@ -137,6 +215,8 @@ def build_logic(docs):
         "#ifndef GEAR_LOGIC_GENERATED_H",
         "#define GEAR_LOGIC_GENERATED_H",
         "",
+        '#include "gear_tiers_generated.h"',
+        "",
         "#include <stdint.h>",
         "",
     ]
@@ -146,7 +226,6 @@ def build_logic(docs):
         n = len(tiers)
         lines.append("/* %s: %s */" % (slot, ", ".join(
             "%s usage %d" % (t["id"], t["usage_per_day"]) for t in tiers)))
-        lines.append("#define GEAR_%s_TIERS %d" % (up, n))
         lines.append("static const uint8_t GEAR_%s_WEAR[%d] = %s;" % (
             up, n, _c_list(t["usage_per_day"] for t in tiers)))
         if slot == "boots":
@@ -219,13 +298,32 @@ def self_test():
     ]}
     _validate_doc("boots", bad_shave100, errs)
     assert any("100%" in e for e in errs), errs
+    errs = []
+    bad_long = {"slot": "lantern", "tiers": [
+        {"id": "TOOLONGNAME", "name": "x", "price": 10, "usage_per_day": 1,
+         "blowout": 0, "cushion": 1},
+    ]}
+    _validate_doc("lantern", bad_long, errs)
+    assert any("longer than 7" in e for e in errs), errs
     # Shipped tuning spot-checks (pins the compiler mapping, not values).
     docs = load_all(errors)
     assert docs is not None, errors
     shop = build_shop(docs)
     logic = build_logic(docs)
+    tiers = build_tiers(docs)
+    names = build_names(docs)
     assert "GEAR_BOOTS_PRICE[3] = {50, 80, 120}" in shop, shop
     assert "GEAR_LANTERN_BLOWOUT[2] = {1, 0}" in logic, logic
+    assert '#include "gear_tiers_generated.h"' in shop, shop
+    assert '#include "gear_tiers_generated.h"' in logic, logic
+    assert "#define GEAR_BOOTS_TIERS 3" in tiers, tiers
+    assert "#define GEAR_LANTERN_TIERS 2" in tiers, tiers
+    assert "#define GEAR_NAMES_BOOTS 0u" in names, names
+    assert "#define GEAR_NAMES_UMBRELLA 24u" in names, names
+    assert "#define GEAR_NAMES_LANTERN 48u" in names, names
+    assert "CLOTH\\0\\0\\0" in names, names
+    assert "MITHRIL\\0" in names, names
+    assert "OIL\\0\\0\\0\\0\\0" in names, names
     print("gear self-test OK")
     return 0
 
@@ -248,6 +346,9 @@ def _validate_doc(slot, doc, errors):
             errors.append("%s: id must match [A-Z][A-Z0-9_]*" % where)
         elif tid in seen:
             errors.append("%s: duplicate id %r" % (where, tid))
+        elif len(tid) > 7:
+            # HERO tab value field fits 7 name cells (cols 9-15).
+            errors.append("%s: id %r longer than 7 chars (HERO field)" % (where, tid))
         else:
             seen.add(tid)
         if not isinstance(t, dict):
@@ -312,16 +413,24 @@ def main(argv=None):
 
     out = Path(args.output)
     if not str(out).endswith(".h"):
+        tiers_p = out / "gear_tiers_generated.h"
         shop_p = out / "gear_shop_generated.h"
         logic_p = out / "gear_logic_generated.h"
+        names_p = out / "gear_names_generated.h"
     else:
+        tiers_p = out.parent / "gear_tiers_generated.h"
         shop_p = out.parent / "gear_shop_generated.h"
         logic_p = out.parent / "gear_logic_generated.h"
+        names_p = out.parent / "gear_names_generated.h"
+    tiers_text = build_tiers(docs)
     shop_text = build_shop(docs)
     logic_text = build_logic(docs)
+    names_text = build_names(docs)
     if args.check:
-        for p, text, label in ((shop_p, shop_text, "shop"),
-                               (logic_p, logic_text, "logic")):
+        for p, text, label in ((tiers_p, tiers_text, "tiers"),
+                               (shop_p, shop_text, "shop"),
+                               (logic_p, logic_text, "logic"),
+                               (names_p, names_text, "names")):
             try:
                 committed = p.read_text(encoding="utf-8")
             except FileNotFoundError:
@@ -332,10 +441,13 @@ def main(argv=None):
                 return 1
         print("gear --check OK: generated headers match fresh output")
         return 0
+    tiers_p.parent.mkdir(parents=True, exist_ok=True)
+    tiers_p.write_text(tiers_text, encoding="utf-8")
     shop_p.parent.mkdir(parents=True, exist_ok=True)
     shop_p.write_text(shop_text, encoding="utf-8")
     logic_p.write_text(logic_text, encoding="utf-8")
-    print("Wrote %s and %s" % (shop_p, logic_p))
+    names_p.write_text(names_text, encoding="utf-8")
+    print("Wrote %s, %s, %s and %s" % (tiers_p, shop_p, logic_p, names_p))
     return 0
 
 

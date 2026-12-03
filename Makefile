@@ -771,6 +771,7 @@ $(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/tr
 $(BUILD_DIR)/travel/game/events_content.o: src/game/travel_routes_generated.h
 $(BUILD_DIR)/travel/game/travel_supply_banked.o: src/game/gear_shop_generated.h
 $(BUILD_DIR)/travel/game/travel_logic_banked.o: src/game/gear_logic_generated.h
+$(BUILD_DIR)/travel/game/travel_gear_status_banked.o: src/game/gear_names_generated.h src/game/gear_tiers_generated.h
 $(BUILD_DIR)/travel/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) -c -DTRAVEL_DEMO $(INCLUDES) -o $@ $<

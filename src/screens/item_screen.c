@@ -274,12 +274,13 @@ void item_screen_render(Game *g)
          * no catalog: keeps bank 2 under 0x8000); QUEST, GEM and HERO
          * render in bank 13 (AGENTS.md 52.11.1: code shares its tables'
          * bank; bank 2 sits hard against 16 KB).  GEM routes through
-         * item_gem_render_banked, which forwards QUEST in-bank, so
-         * only HERO needs a branch of its own: HERO paints here
-         * directly (bank-13 base, rows 2-10 + 15-17) so the
-         * travel-demo gear overlay (bank 15, rows 11-14 -- the
-         * material names overflowed bank 13) can run sequentially
-         * after it.  Sequential dispatches, never nested. */
+         * item_gem_render_banked, which forwards QUEST in-bank.  HERO
+         * paints here directly (bank-13 base, rows 2-10 + 15-17) so the
+         * travel-demo gear overlay (bank 15, rows 11-14 -- the material
+         * names overflowed bank 13) can run sequentially after it.
+         * The bank/target select stays branch-only: one shared tail
+         * stages the pointer and runs (fixed-bank headroom:
+         * AGENTS.md 52.18).  Sequential dispatches, never nested. */
         if (g->item_menu_tab == TAB_DECK) {
             if (g->item_menu_mode == MODE_PICKER) {
                 g_bk_call_bank = 15;
@@ -293,20 +294,21 @@ void item_screen_render(Game *g)
         } else if (g->item_menu_tab == TAB_HERO) {
             g_bk_call_bank = 13;
             g_bk_call_target = (uint16_t)&item_status_render_banked;
-            g_bk_ptr_a = (void *)g;
-            banked_call_run();
+        } else {
+            g_bk_call_bank = 13;
+            g_bk_call_target = (uint16_t)&item_gem_render_banked;
+        }
+        g_bk_ptr_a = (void *)g;
+        banked_call_run();
 #ifdef TRAVEL_DEMO
+        /* Road-gear overlay (bank 15, HERO rows 11-14 only). */
+        if (g->item_menu_tab == TAB_HERO) {
             g_bk_call_bank = 15;
             g_bk_call_target = (uint16_t)&travel_gear_status_banked;
             g_bk_ptr_a = (void *)g;
             banked_call_run();
-#endif
-        } else {
-            g_bk_call_bank = 13;
-            g_bk_call_target = (uint16_t)&item_gem_render_banked;
-            g_bk_ptr_a = (void *)g;
-            banked_call_run();
         }
+#endif
 
         telemetry_emit(EVENT_RENDER_SCREEN, (uint8_t)SCREEN_ITEM, 0, 0, 0);
         rc->valid = true;
