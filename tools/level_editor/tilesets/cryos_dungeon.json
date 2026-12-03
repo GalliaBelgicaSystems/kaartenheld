@@ -414,7 +414,7 @@
       "id": "cryos_dungeon_black_emptyness_1",
       "label": "empty",
       "gb_constant": "TILE_CRYOS_DUNGEON_BLACK_EMPTYNESS",
-      "walkable": false,
+      "walkable": true,
       "color": "#000000",
       "ascii": "#",
       "image_url": "/tiles/cryos_dungeon/cryos_dungeon_black_emptyness_1.png",
