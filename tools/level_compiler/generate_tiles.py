@@ -357,10 +357,10 @@ def emit_palette():
 
     kind_id_map = {"forest": "FOREST", "desolate_landscape": "DESOLATE",
                    "castle": "CASTLE", "village": "VILLAGE",
-                   "underground": "UNDERGROUND"}
+                   "underground": "UNDERGROUND", "cryos_dungeon": "DUNGEON"}
 
     for ts_id in ("forest", "desolate_landscape", "castle", "village",
-                    "underground"):
+                    "underground", "cryos_dungeon"):
         kind = kind_id_map.get(ts_id, ts_id.upper())
 
         manifest = load_palette_manifest(ts_id)
@@ -375,6 +375,8 @@ def emit_palette():
         arr_name = f"g_tile_pal_{ts_id}"
         if ts_id == "desolate_landscape":
             arr_name = "g_tile_pal_desolate"
+        elif ts_id == "cryos_dungeon":
+            arr_name = "g_tile_pal_dungeon"
         out.append(f"/* {kind} tileset: {len(pal_values)} tiles (palette_compiler manifest) */")
         out.append(f"const uint8_t {arr_name}[{len(pal_values)}] = {{")
         # Format as rows of 16

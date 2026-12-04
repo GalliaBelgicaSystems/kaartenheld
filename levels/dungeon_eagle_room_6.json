@@ -250,6 +250,15 @@
       "target_y": 5,
       "direction": "WEST",
       "tile_char": "<"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "target_scene": "dungeon_eagle_room_14",
+      "target_x": 7,
+      "target_y": 11,
+      "direction": "NORTH",
+      "tile_char": "^"
     }
   ],
   "neighbors": {

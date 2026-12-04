@@ -21,7 +21,7 @@
   {
    "type": "inventory",
    "item": "SMALL_KEY",
-   "expected": 3
+   "expected": 1
   },
   {
    "type": "flag",

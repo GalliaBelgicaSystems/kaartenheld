@@ -16,6 +16,7 @@
 | castle | castle4 | castle3 | castle1 | castle4 | castle1 | castle2 | castle3 | castle4 |
 | village | town4 | town3 | town5 | town6 | town4 | town1 | town2 | town7 |
 | underground | underground1 | underground2 | underground1 | underground1 | underground1 | underground1 | underground1 | underground1 |
+| dungeon | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
 | base | fight1 | fight4 | fight6 | fight3 | fight5 | fight2 | fightspider | fightboss |
 | obj | sprites | sprites5 | sprites12 | sprites11 | sprites2 | sprites7 | sprites9 | sprites8 |
 | title | title | title_logo | – | – | – | – | – | – |
@@ -69,6 +70,12 @@
 |---|---|
 | underground1 (0) | underground_black_emptyness_1, underground_bottom_left_corner_wall, underground_bottom_left_interior_corner, underground_bottom_right_corner_wall, underground_bottom_right_interior_corner, underground_bottom_wall_1, underground_bottom_wall_2, underground_bottom_wall_3, underground_bottom_wall_4, underground_floor, underground_floor_with_debris_1, underground_floor_with_debris_2, underground_floor_with_debris_3, underground_left_wall_1, underground_left_wall_2, underground_left_wall_3, underground_left_wall_4, underground_right_wall_1, underground_right_wall_2, underground_right_wall_3, underground_right_wall_4, underground_skeleton_no_bone, underground_skeleton_with_bone, underground_top_left_corner_wall, underground_top_left_interior_corner, underground_top_right_corner_wall, underground_top_right_interior_corner, underground_top_wall_1, underground_top_wall_2, underground_top_wall_3, underground_top_wall_4 |
 | underground2 (1) | underground_floor_with_light, underground_stairs |
+
+### cryos_dungeon (set `dungeon`)
+
+| ramp (slot) | tiles |
+|---|---|
+| dungeon1 (0) | cryos_dungeon_alcove_bottom_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_alcove_top_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_alcove_top_right (≈ #5e3332, #ac5d33, #d19d63), cryos_dungeon_black_emptyness_1 (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_black_emptyness_2 (≈ #150f17, #5e3332, #ac5d33), cryos_dungeon_black_emptyness_3 (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_black_emptyness_4 (≈ #150f17, #5e3332), cryos_dungeon_black_emptyness_5 (≈ #150f17), cryos_dungeon_black_emptyness_6 (≈ #150f17, #ac5d33, #d19d63), cryos_dungeon_black_emptyness_7 (≈ #150f17), cryos_dungeon_checker_floor_tile (≈ #5e3332, #ac5d33), cryos_dungeon_chest_closed_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_chest_closed_right (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_chest_open_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_chest_open_right (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_dark_floor_square (≈ #150f17, #5e3332, #ac5d33), cryos_dungeon_dark_niche_bottom (≈ #5e3332, #ac5d33, #d19d63), cryos_dungeon_dark_niche_top (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_dark_pit_corner (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_dark_pit_framed (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_dark_void_1 (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_dark_void_2 (≈ #150f17, #5e3332, #ac5d33), cryos_dungeon_dark_void_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_dark_void_right (≈ #150f17, #5e3332), cryos_dungeon_dirt_floor (≈ #5e3332, #ac5d33), cryos_dungeon_floor_panel_bottom (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_floor_panel_bottom_left (≈ #5e3332, #ac5d33, #d19d63), cryos_dungeon_floor_panel_bottom_right (≈ #5e3332, #ac5d33, #d19d63), cryos_dungeon_floor_panel_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_floor_panel_orange_center (≈ #5e3332, #ac5d33), cryos_dungeon_floor_panel_right (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_floor_panel_top (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_floor_panel_top_left (≈ #5e3332, #ac5d33, #d19d63), cryos_dungeon_floor_panel_top_right (≈ #5e3332, #ac5d33, #d19d63), cryos_dungeon_glowing_plate_bottom_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_glowing_plate_bottom_right (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_glowing_plate_top_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_glowing_plate_top_right (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_metal_grate_door (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_orange_block_frame (≈ #5e3332, #ac5d33, #d19d63), cryos_dungeon_orange_floor_circle (≈ #5e3332, #ac5d33, #d19d63), cryos_dungeon_pillar_base (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_pillar_middle (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_pillar_top (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_red_gem_band_bottom_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_red_gem_band_bottom_right (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_red_gem_band_top_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_red_gem_band_top_right (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_rubble_floor_edge (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_rune_floor_tile (≈ #5e3332, #ac5d33, #d19d63), cryos_dungeon_small_chest_closed (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_small_chest_open (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_stone_floor_top_left (≈ #5e3332, #ac5d33), cryos_dungeon_stone_floor_top_right (≈ #5e3332, #ac5d33), cryos_dungeon_wall_ledge_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_wall_ledge_middle (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_wall_ledge_right (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_wall_light_glow (≈ #ac5d33, #d19d63), cryos_dungeon_wood_frame_corner (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_wood_frame_left (≈ #5e3332, #ac5d33, #d19d63), cryos_dungeon_wooden_plank_left (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_wooden_plank_middle_1 (≈ #150f17, #5e3332, #ac5d33, #d19d63), cryos_dungeon_wooden_plank_middle_2 (≈ #5e3332, #ac5d33), cryos_dungeon_wooden_plank_right (≈ #150f17, #5e3332, #ac5d33, #d19d63) |
 
 ## Battle sprites (display ramp + draw path)
 
@@ -154,6 +161,70 @@ Frame borders use slot 0 (fight1); the select arrow slot 3 (fight3).  Weapon + u
 
 | sheet | cell | used ramp | off-ramp colors |
 |---|---|---|---|
+| cryos_dungeon | [0, 0] | dungeon1 | #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [0, 1] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [0, 2] | dungeon1 | #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [0, 3] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [0, 4] | dungeon1 | #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [0, 5] | dungeon1 | #ac5d33, #d19d63 |
+| cryos_dungeon | [0, 6] | dungeon1 | #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [0, 7] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [1, 0] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [1, 1] | dungeon1 | #5e3332, #ac5d33 |
+| cryos_dungeon | [1, 2] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [1, 3] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [1, 4] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [1, 5] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [1, 6] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [1, 7] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [2, 0] | dungeon1 | #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [2, 1] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [2, 2] | dungeon1 | #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [2, 3] | dungeon1 | #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [2, 4] | dungeon1 | #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [2, 5] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [2, 6] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [2, 7] | dungeon1 | #150f17, #5e3332, #ac5d33 |
+| cryos_dungeon | [3, 0] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [3, 1] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [3, 2] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [3, 3] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [3, 4] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [3, 5] | dungeon1 | #5e3332, #ac5d33 |
+| cryos_dungeon | [3, 6] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [3, 7] | dungeon1 | #150f17, #5e3332 |
+| cryos_dungeon | [4, 0] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [4, 1] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [4, 2] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [4, 3] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [4, 4] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [4, 5] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [4, 6] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [4, 7] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [5, 0] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [5, 1] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [5, 2] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [5, 3] | dungeon1 | #5e3332, #ac5d33 |
+| cryos_dungeon | [5, 4] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [5, 5] | dungeon1 | #5e3332, #ac5d33 |
+| cryos_dungeon | [5, 6] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [5, 7] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [6, 0] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [6, 1] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [6, 2] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [6, 3] | dungeon1 | #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [6, 4] | dungeon1 | #5e3332, #ac5d33 |
+| cryos_dungeon | [6, 5] | dungeon1 | #5e3332, #ac5d33 |
+| cryos_dungeon | [6, 6] | dungeon1 | #150f17, #5e3332 |
+| cryos_dungeon | [6, 7] | dungeon1 | #150f17, #ac5d33, #d19d63 |
+| cryos_dungeon | [7, 0] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [7, 1] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [7, 2] | dungeon1 | #150f17, #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [7, 3] | dungeon1 | #150f17, #5e3332, #ac5d33 |
+| cryos_dungeon | [7, 4] | dungeon1 | #5e3332, #ac5d33, #d19d63 |
+| cryos_dungeon | [7, 5] | dungeon1 | #150f17, #5e3332, #ac5d33 |
+| cryos_dungeon | [7, 6] | dungeon1 | #150f17 |
+| cryos_dungeon | [7, 7] | dungeon1 | #150f17 |
 | enemy_ow | [0, 10] | sprites7 | #000000 |
 | enemy_ow | [1, 10] | sprites7 | #000000 |
 | enemy_ow | [3, 5] | sprites7 | #b6b6b6 |

@@ -459,10 +459,17 @@ void ui_draw_dialogue_line(uint8_t x, uint8_t y, const char *text,
 
 void ui_load_tileset(uint8_t tileset)
 {
+    uint8_t need_dungeon = (uint8_t)(tileset == WORLD_TILESET_DUNGEON &&
+                                     g_loaded_tileset != (int8_t)tileset);
     g_bk_call_bank = 5;
     g_bk_call_target = (uint16_t)&ui_load_tileset_banked;
     g_bk_byte_a = tileset;
     banked_call_run();
+    if (need_dungeon) {
+        g_bk_call_bank = 14;
+        g_bk_call_target = (uint16_t)&ui_load_dungeon_tileset_banked;
+        banked_call_run();
+    }
     /* Game-owned post-load art (skeleton no-bone swap): engine-to-game
      * hook, same inversion as game_new_game (AGENTS.md §55.1).  Covers
      * gate crossings, battle VRAM restores, and fresh save loads. */
@@ -555,6 +562,23 @@ static const uint8_t s_castle_ext_slot[16] = {
  * WRAM trampoline may switch banks, and a per-cell trampoline call is
  * too slow.  The table lives here instead; the fixed bank has room
  * again after the refill move (see below). */
+static const uint8_t s_dungeon_slot[219] = {
+    0, 1, 2, 3, 4, 5, 8, 10, 11, 12, 13, 16, 37, 37, 37, 37,
+    17, 18, 19, 20, 21, 37, 37, 37, 37, 24, 25, 26, 37, 37, 37, 37,
+    6, 27, 28, 32, 33, 7, 14, 34, 37, 36, 40, 41, 42, 44, 48, 49,
+    50, 51, 52, 56, 57, 59, 60, 61, 37, 37, 37, 37, 37, 37, 9, 37,
+    37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 29, 37,
+    37, 37, 37, 37, 37, 37, 30, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+    37, 37, 37, 37, 31, 35, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+    37, 37, 37, 37, 38, 15, 22, 39, 37, 37, 37, 45, 37, 37, 37, 37,
+    37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+    37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+    37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+    37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+    37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37, 37,
+    37, 37, 37, 23, 37, 37, 37, 37, 37, 37, 46
+};
+
 static const uint8_t s_ug_slot[47] = {
     20, 22, 23, 24,                 /* 208..211 floors */
     25, 26, 27, 28,                 /* 212..215 interior corners */
@@ -690,6 +714,9 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
              * slots 0..3 hold UG wall art while this tileset is loaded
              * -- the same quality as the castle border fallback. */
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + s_ug_slot[(uint8_t)(t - TILE_UNDERGROUND_20)]);
+        } else if (world->tileset_kind == WORLD_TILESET_DUNGEON &&
+                   (uint8_t)(t - 8) <= 218) {
+            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + s_dungeon_slot[(uint8_t)(t - 8)]);
         } else {
             uint8_t lookup_id = rpg_lookup_tile_id(world->tileset_kind, glyph);
             tile_idx = lookup_id ? lookup_id : (uint8_t)(ui_font_tile_base + (uint8_t)(glyph - ' '));

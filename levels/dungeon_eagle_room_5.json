@@ -103,7 +103,7 @@
         "cryos_dungeon.cryos_dungeon_floor_panel_right"
       ],
       [
-        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
@@ -121,7 +121,7 @@
         "cryos_dungeon.cryos_dungeon_black_emptyness_1"
       ],
       [
-        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
@@ -252,6 +252,15 @@
       "tile_char": "v"
     },
     {
+      "x": 0,
+      "y": 5,
+      "target_scene": "dungeon_eagle_room_7",
+      "target_x": 15,
+      "target_y": 5,
+      "direction": "WEST",
+      "tile_char": "<"
+    },
+    {
       "x": 15,
       "y": 5,
       "target_scene": "dungeon_eagle_room_6",
@@ -259,6 +268,15 @@
       "target_y": 5,
       "direction": "EAST",
       "tile_char": ">"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "target_scene": "dungeon_eagle_room_9",
+      "target_x": 7,
+      "target_y": 11,
+      "direction": "NORTH",
+      "tile_char": "^"
     }
   ],
   "neighbors": {
@@ -348,6 +366,27 @@
         "battle": "BATTLE_KOBOLD",
         "ai": "AI_CHASE"
       }
+    },
+    {
+      "id": "dungeon_eagle_room_5_key_chest",
+      "type": "chest",
+      "overworld_sprite": "actors.actors_chest_closed",
+      "position": {
+        "x": 13,
+        "y": 9
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_DUNGEON_CHEST",
+        "display_name": "CHEST",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "T",
+        "open_flag": "STORY_FLAG_ID_DUNGEON_KEY_R5"
+      }
     }
   ],
   "regions": [
@@ -359,7 +398,7 @@
         "width": 16,
         "height": 12
       },
-      "description": "North key room: empty layout, N wall gap marks the bomb shortcut (dead end). Exits S/E."
+      "description": "North key room: empty layout, N wall gap marks the bomb shortcut (dead end). Exits S/W/E."
     }
   ]
 }

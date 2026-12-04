@@ -103,7 +103,7 @@
         "cryos_dungeon.cryos_dungeon_floor_panel_right"
       ],
       [
-        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
@@ -121,7 +121,7 @@
         "cryos_dungeon.cryos_dungeon_floor_panel_right"
       ],
       [
-        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
@@ -259,15 +259,6 @@
       "target_y": 11,
       "direction": "NORTH",
       "tile_char": "^"
-    },
-    {
-      "x": 0,
-      "y": 5,
-      "target_scene": "dungeon_eagle_room_7",
-      "target_x": 15,
-      "target_y": 5,
-      "direction": "WEST",
-      "tile_char": "<"
     }
   ],
   "neighbors": {
@@ -368,7 +359,7 @@
         "width": 16,
         "height": 12
       },
-      "description": "Transit room: 2x3 block middle-right, doors N/S/W. Layout only."
+      "description": "Transit room: 2x3 block middle-right, doors N/S. Layout only."
     }
   ]
 }

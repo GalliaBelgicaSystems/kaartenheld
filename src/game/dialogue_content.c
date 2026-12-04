@@ -116,7 +116,7 @@ const DialogueDefinition g_dialogues[] = {
         DIALOGUE_ID_DUNGEON_KEY_FOUND,
         "",
         3,
-        {"FOUND 3 SMALL KEYS", "They open locked", "doors ahead"},
+        {"FOUND A SMALL KEY", "It opens a locked", "door ahead."},
         0,
         0
     },

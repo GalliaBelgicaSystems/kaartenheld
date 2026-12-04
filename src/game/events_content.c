@@ -647,6 +647,68 @@ const EventDefinition g_events[] = {
      * Chests use the dedicated DUNGEON_CHEST entity (same chest OAM
      * art), so these rows never shadow -- or get shadowed by -- the
      * field-cache MAP_ANY chest rows. */
+    /* Map-specific key chests precede the EVENT_MAP_ANY fallback (room 2 +
+     * TEST_DUNGEON_DOOR).  Each of the 6 key rooms grants 1 SMALL KEY. */
+    {
+        EVENT_ID_DUNGEON_KEY_EAST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_3,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_EAST, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_EAST, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_KEY_R5, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_5,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R5, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R5, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_KEY_R10, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_10,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R10, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R10, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_KEY_R11, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_11,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R11, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R11, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_KEY_R15, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_15,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R15, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R15, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
     {
         EVENT_ID_DUNGEON_KEY_WEST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, EVENT_MAP_ANY,
         1,
@@ -654,20 +716,8 @@ const EventDefinition g_events[] = {
         4,
         {
             { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
-            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 3, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
             { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_WEST, 0, 0 },
-            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
-        }
-    },
-    {
-        EVENT_ID_DUNGEON_KEY_EAST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, EVENT_MAP_ANY,
-        1,
-        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_EAST, 0, false, false }},
-        4,
-        {
-            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
-            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 3, 0 },
-            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_EAST, 0, 0 },
             { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
         }
     },

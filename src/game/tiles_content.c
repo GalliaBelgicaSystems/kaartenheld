@@ -50,7 +50,8 @@ typedef char g_cram_keep_kind_ok[((int)WORLD_TILESET_FOREST < 0x80 &&
                                   (int)WORLD_TILESET_DESOLATE < 0x80 &&
                                   (int)WORLD_TILESET_CASTLE < 0x80 &&
                                   (int)WORLD_TILESET_TRAVEL < 0x80 &&
-                                  (int)WORLD_TILESET_UNDERGROUND < 0x80) ? 1 : -1];
+                                  (int)WORLD_TILESET_UNDERGROUND < 0x80 &&
+                                  (int)WORLD_TILESET_DUNGEON < 0x80) ? 1 : -1];
 
 void ui_load_cram_banked(void)
 {
@@ -75,6 +76,9 @@ void ui_load_cram_banked(void)
             break;
         case WORLD_TILESET_UNDERGROUND:
             pal_data = (const uint8_t *)cgb_bg_palettes_underground;
+            break;
+        case WORLD_TILESET_DUNGEON:
+            pal_data = (const uint8_t *)cgb_bg_palettes_dungeon;
             break;
         case WORLD_TILESET_VILLAGE:
             pal_data = (const uint8_t *)cgb_bg_palettes_village;
@@ -200,6 +204,11 @@ void ui_load_tileset_banked(void)
                 pal_src = g_tile_pal_underground;
                 tile_count = 36;
                 break;
+            case WORLD_TILESET_DUNGEON:
+                src = 0; /* streamed from bank 14 by ui_load_dungeon_tileset_banked */
+                pal_src = g_tile_pal_dungeon;
+                tile_count = 64;
+                break;
             default:
                 src = g_tileset_forest;
                 pal_src = g_tile_pal_forest;
@@ -207,16 +216,18 @@ void ui_load_tileset_banked(void)
                 break;
         }
 
-        VBK_REG = 0;
-        dst = (volatile uint8_t *)(0x8000u + ((uint16_t)RPG_TILE_BASE_WORLD << 4));
-        n = (uint16_t)tile_count << 4;
-        while (n--) {
-            /* Same LCD-on hazard as the CRAM loop above: one-shot tile
-             * bitmap load, so a Mode-3-eclipsed byte corrupts the tile for
-             * the entire map stay. */
-            val = *src++;
-            BANKED_VRAM_WRITE(dst, val);
-            dst++;
+        if (src) {
+            VBK_REG = 0;
+            dst = (volatile uint8_t *)(0x8000u + ((uint16_t)RPG_TILE_BASE_WORLD << 4));
+            n = (uint16_t)tile_count << 4;
+            while (n--) {
+                /* Same LCD-on hazard as the CRAM loop above: one-shot tile
+                 * bitmap load, so a Mode-3-eclipsed byte corrupts the tile for
+                 * the entire map stay. */
+                val = *src++;
+                BANKED_VRAM_WRITE(dst, val);
+                dst++;
+            }
         }
         for (i = 0; i < 80; i++) {
             /* Nibble-pack into g_active_tile_palette (two 0-7 indices per

@@ -267,7 +267,41 @@
     "east": "",
     "west": ""
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "eagle_mimic",
+      "type": "enemy",
+      "overworld_sprite": "actors.actors_chest_closed",
+      "animation_frames": [
+        "actors.actors_chest_closed",
+        "actors.actors_chest_mimic"
+      ],
+      "position": {
+        "x": 14,
+        "y": 5
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_MIMIC",
+        "enemy_type": "mimic",
+        "display_name": "MIMIC",
+        "actor_id": 118,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "T",
+        "hp": 50,
+        "max_hp": 50,
+        "gold_reward": 20,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_MIMIC",
+        "ai": "AI_NONE",
+        "solo": true
+      }
+    }
+  ],
   "regions": [
     {
       "id": "dungeon_eagle_room_16",

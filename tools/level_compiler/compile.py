@@ -156,51 +156,10 @@ TILESET_KIND_MAP = {
     "desolate": "WORLD_TILESET_DESOLATE",
     "castle": "WORLD_TILESET_CASTLE",
     "underground": "WORLD_TILESET_UNDERGROUND",
-    # Placeholder: cryos_dungeon renders with UNDERGROUND art in ROM until
-    # the dungeon VRAM/palette/UI wiring lands (placeholder-dungeon branch).
-    "cryos_dungeon": "WORLD_TILESET_UNDERGROUND",
+    "cryos_dungeon": "WORLD_TILESET_DUNGEON",
 }
-
-# Placeholder art fallback: cryos_dungeon has no ROM VRAM block yet, so its
-# tiles must compile to UNDERGROUND consts (the kind map above is not
-# enough: per-tile gb_constants flow through verbatim and undefined
-# TILE_CRYOS_DUNGEON_* break the C build). Tile roles mirror the editor
-# layout: floors/doors/stairs read as floors/void/stairs, walls/blocks/
-# statues as walls/corners/debris. Remove when the dungeon VRAM/palette/UI
-# wiring lands (placeholder-dungeon branch).
-CRYOS_TILE_ART_FALLBACK = {
-    "TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE": "TILE_UNDERGROUND_20",
-    "TILE_CRYOS_DUNGEON_BLACK_EMPTYNESS": "TILE_UNDERGROUND_29",
-    "TILE_CRYOS_DUNGEON_DARK_PIT_FRAMED": "TILE_UNDERGROUND_21",
-    "TILE_CRYOS_DUNGEON_DARK_FLOOR_SQUARE": "TILE_UNDERGROUND_20",
-    "TILE_CRYOS_DUNGEON_STONE_FLOOR_TOP_LEFT": "TILE_UNDERGROUND_FLOOR",
-    "TILE_CRYOS_DUNGEON_ORANGE_FLOOR_CIRCLE": "TILE_UNDERGROUND_22",
-    "TILE_CRYOS_DUNGEON_RUNE_FLOOR_TILE": "TILE_UNDERGROUND_23",
-    "TILE_CRYOS_DUNGEON_ORANGE_BLOCK_FRAME": "TILE_UNDERGROUND_24",
-    "TILE_CRYOS_DUNGEON_PILLAR_BASE": "TILE_UNDERGROUND_1E",
-    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT": "TILE_UNDERGROUND_00",
-    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP": "TILE_UNDERGROUND_01",
-    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_RIGHT": "TILE_UNDERGROUND_05",
-    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_BOTTOM_LEFT": "TILE_UNDERGROUND_06",
-    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_BOTTOM": "TILE_UNDERGROUND_07",
-    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_BOTTOM_RIGHT": "TILE_UNDERGROUND_11",
-    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_LEFT": "TILE_UNDERGROUND_16",
-    "TILE_CRYOS_DUNGEON_FLOOR_PANEL_RIGHT": "TILE_UNDERGROUND_12",
-    "TILE_CRYOS_DUNGEON_GLOWING_PLATE_TOP_LEFT": "TILE_UNDERGROUND_28",
-    "TILE_CRYOS_DUNGEON_GLOWING_PLATE_TOP_RIGHT": "TILE_UNDERGROUND_26",
-    "TILE_CRYOS_DUNGEON_GLOWING_PLATE_BOTTOM_LEFT": "TILE_UNDERGROUND_25",
-    "TILE_CRYOS_DUNGEON_GLOWING_PLATE_BOTTOM_RIGHT": "TILE_UNDERGROUND_27",
-}
-
 
 def rom_tile_const(gb_const, t_info):
-    """compile.py-local tile const: cryos placeholder art falls back to
-    UNDERGROUND consts, everything else via map_base_tile_const.
-    (collision.py/decompile.py keep using map_base_tile_const directly.)"""
-    if gb_const in CRYOS_TILE_ART_FALLBACK:
-        return CRYOS_TILE_ART_FALLBACK[gb_const]
-    if isinstance(gb_const, str) and gb_const.startswith("TILE_CRYOS_DUNGEON_"):
-        return "TILE_UNDERGROUND_20" if t_info.get("walkable", True) else "TILE_UNDERGROUND_01"
     return map_base_tile_const(gb_const, t_info)
 
 # player.spawn facing spellings (schema allows compass aliases) to the

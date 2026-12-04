@@ -2,8 +2,8 @@
   "id": "dungeon_key_found",
   "speaker": "",
   "lines": [
-    "FOUND 3 SMALL KEYS",
-    "They open locked",
-    "doors ahead"
+    "FOUND A SMALL KEY",
+    "It opens a locked",
+    "door ahead."
   ]
 }

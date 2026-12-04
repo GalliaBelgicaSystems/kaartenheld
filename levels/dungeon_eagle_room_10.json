@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_10",
-  "name": "Eagle Dungeon — Room 10 (Water Walkway)",
+  "name": "Eagle Dungeon \u2014 Room 10 (Water Walkway)",
   "map": {
     "width": 16,
     "height": 12,
@@ -368,6 +368,27 @@
         "visual": "D",
         "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
         "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_4"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_10_key_chest",
+      "type": "chest",
+      "overworld_sprite": "actors.actors_chest_closed",
+      "position": {
+        "x": 2,
+        "y": 9
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_DUNGEON_CHEST",
+        "display_name": "CHEST",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "T",
+        "open_flag": "STORY_FLAG_ID_DUNGEON_KEY_R10"
       }
     }
   ],

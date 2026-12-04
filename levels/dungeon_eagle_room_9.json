@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_9",
-  "name": "Eagle Dungeon — Room 9 (Dungeon Map)",
+  "name": "Eagle Dungeon \u2014 Room 9 (Dungeon Map)",
   "map": {
     "width": 16,
     "height": 12,
@@ -218,8 +218,8 @@
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
-        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
-        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
@@ -259,6 +259,24 @@
       "target_y": 11,
       "direction": "NORTH",
       "tile_char": "^"
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "target_scene": "dungeon_eagle_room_14",
+      "target_x": 0,
+      "target_y": 5,
+      "direction": "EAST",
+      "tile_char": ">"
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "target_scene": "dungeon_eagle_room_5",
+      "target_x": 7,
+      "target_y": 0,
+      "direction": "SOUTH",
+      "tile_char": "v"
     }
   ],
   "neighbors": {
@@ -353,8 +371,8 @@
       "id": "dungeon_eagle_room_9_door_3",
       "type": "npc",
       "position": {
-        "x": 7,
-        "y": 0
+        "x": 15,
+        "y": 5
       },
       "properties": {
         "entity_id": "ENTITY_ID_DUNGEON_DOOR_3",
@@ -380,7 +398,7 @@
         "width": 16,
         "height": 12
       },
-      "description": "Map room: corner diamonds + 2 center triangles. Exits W/N (E gap is the locked door, rendered open)."
+      "description": "Map room: corner diamonds + 2 center triangles. Exits W/N/E (E is the locked door to the boomerang room)."
     }
   ]
 }

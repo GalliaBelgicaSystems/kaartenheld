@@ -245,7 +245,7 @@
     {
       "x": 15,
       "y": 5,
-      "target_scene": "dungeon_eagle_room_4",
+      "target_scene": "dungeon_eagle_room_5",
       "target_x": 0,
       "target_y": 5,
       "direction": "EAST",

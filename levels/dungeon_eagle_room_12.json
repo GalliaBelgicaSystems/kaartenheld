@@ -218,8 +218,8 @@
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
-        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
-        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
@@ -253,15 +253,6 @@
     },
     {
       "x": 7,
-      "y": 11,
-      "target_scene": "dungeon_eagle_room_14",
-      "target_x": 7,
-      "target_y": 0,
-      "direction": "SOUTH",
-      "tile_char": "v"
-    },
-    {
-      "x": 7,
       "y": 9,
       "target_scene": "dungeon_eagle_room_13",
       "target_x": 7,
@@ -286,7 +277,7 @@
         "width": 16,
         "height": 12
       },
-      "description": "Bow trap room: 4 trap markers (rune tiles), push-block W, stairwell S-center down to basement. Exits E/S + stairs DOWN."
+      "description": "Bow trap room: 4 trap markers (rune tiles), push-block W, stairwell S-center down to basement. Exits E + stairs DOWN."
     }
   ]
 }

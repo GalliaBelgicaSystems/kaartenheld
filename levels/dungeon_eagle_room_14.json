@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_14",
-  "name": "Eagle Dungeon — Room 14 (Boomerang)",
+  "name": "Eagle Dungeon \u2014 Room 14 (Boomerang)",
   "map": {
     "width": 16,
     "height": 12,
@@ -20,8 +20,8 @@
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
-        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
-        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
@@ -103,7 +103,7 @@
         "cryos_dungeon.cryos_dungeon_floor_panel_right"
       ],
       [
-        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
@@ -121,7 +121,7 @@
         "cryos_dungeon.cryos_dungeon_black_emptyness_1"
       ],
       [
-        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
         "cryos_dungeon.cryos_dungeon_checker_floor_tile",
@@ -218,8 +218,8 @@
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
-        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
-        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
@@ -243,13 +243,13 @@
   },
   "exits": [
     {
-      "x": 7,
-      "y": 0,
-      "target_scene": "dungeon_eagle_room_12",
-      "target_x": 7,
-      "target_y": 11,
-      "direction": "NORTH",
-      "tile_char": "^"
+      "x": 0,
+      "y": 5,
+      "target_scene": "dungeon_eagle_room_9",
+      "target_x": 15,
+      "target_y": 5,
+      "direction": "WEST",
+      "tile_char": "<"
     },
     {
       "x": 15,
@@ -259,6 +259,15 @@
       "target_y": 5,
       "direction": "EAST",
       "tile_char": ">"
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "target_scene": "dungeon_eagle_room_6",
+      "target_x": 7,
+      "target_y": 0,
+      "direction": "SOUTH",
+      "tile_char": "v"
     }
   ],
   "neighbors": {
@@ -348,27 +357,6 @@
         "battle": "BATTLE_KOBOLD",
         "ai": "AI_CHASE"
       }
-    },
-    {
-      "id": "dungeon_eagle_room_14_door_6",
-      "type": "npc",
-      "position": {
-        "x": 15,
-        "y": 5
-      },
-      "properties": {
-        "entity_id": "ENTITY_ID_DUNGEON_DOOR_6",
-        "display_name": "DOOR",
-        "actor_id": 0,
-        "facing": "DOWN",
-        "flags": [
-          "BLOCKING",
-          "INTERACTABLE"
-        ],
-        "visual": "D",
-        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
-        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_6"
-      }
     }
   ],
   "regions": [
@@ -380,7 +368,7 @@
         "width": 16,
         "height": 12
       },
-      "description": "Boomerang room: plain layout. Exits N/E. No enemies/items."
+      "description": "Boomerang room: plain layout. Exits W/E (W is the locked door from the map room). No enemies/items."
     }
   ]
 }

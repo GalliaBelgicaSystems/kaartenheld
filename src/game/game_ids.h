@@ -77,10 +77,10 @@
 #define EVENT_ID_DUNGEON_DOOR_LOCKED (EVENT_ID_FIRST_GAME + 27) /* any locked dungeon door, keyless bump */
 #define EVENT_ID_DUNGEON_DOOR_1_UNLOCK (EVENT_ID_FIRST_GAME + 28) /* entrance-north door (room 1 <-> 4) */
 #define EVENT_ID_DUNGEON_DOOR_2_UNLOCK (EVENT_ID_FIRST_GAME + 29) /* Keese-trap north door (room 7 <-> 8) */
-#define EVENT_ID_DUNGEON_DOOR_3_UNLOCK (EVENT_ID_FIRST_GAME + 30) /* map-room north door (room 9 <-> 10) */
+#define EVENT_ID_DUNGEON_DOOR_3_UNLOCK (EVENT_ID_FIRST_GAME + 30) /* map-room east door (room 9 <-> 14) */
 #define EVENT_ID_DUNGEON_DOOR_4_UNLOCK (EVENT_ID_FIRST_GAME + 31) /* water-walkway north door (10 <-> 11) */
 #define EVENT_ID_DUNGEON_DOOR_5_UNLOCK (EVENT_ID_FIRST_GAME + 32) /* Goriya-room west door (11 <-> 12) */
-#define EVENT_ID_DUNGEON_DOOR_6_UNLOCK (EVENT_ID_FIRST_GAME + 33) /* boomerang-room east door (14 <-> 15) */
+#define EVENT_ID_DUNGEON_DOOR_6_UNLOCK (EVENT_ID_FIRST_GAME + 33) /* wallmaster-room north door (15 <-> 16) */
 #define EVENT_ID_SKELETON_DESC  (EVENT_ID_FIRST_GAME + 34)
 #define EVENT_ID_DOG_HINT       (EVENT_ID_FIRST_GAME + 35)
 #define EVENT_ID_DOG_ASK        (EVENT_ID_FIRST_GAME + 36)
@@ -95,8 +95,16 @@
 #define EVENT_ID_TRAVEL_RETURN  (EVENT_ID_FIRST_GAME + 44)
 #define EVENT_ID_TRAVEL_DESOLATE_RETURN (EVENT_ID_FIRST_GAME + 46)
 #define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 45)
+#define EVENT_ID_DUNGEON_KEY_R5  (EVENT_ID_FIRST_GAME + 47)
+#define EVENT_ID_DUNGEON_KEY_R10 (EVENT_ID_FIRST_GAME + 48)
+#define EVENT_ID_DUNGEON_KEY_R11 (EVENT_ID_FIRST_GAME + 49)
+#define EVENT_ID_DUNGEON_KEY_R15 (EVENT_ID_FIRST_GAME + 50)
 #else
 #define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 38)
+#define EVENT_ID_DUNGEON_KEY_R5  (EVENT_ID_FIRST_GAME + 39)
+#define EVENT_ID_DUNGEON_KEY_R10 (EVENT_ID_FIRST_GAME + 40)
+#define EVENT_ID_DUNGEON_KEY_R11 (EVENT_ID_FIRST_GAME + 41)
+#define EVENT_ID_DUNGEON_KEY_R15 (EVENT_ID_FIRST_GAME + 42)
 #endif
 
 /* ── Dialogues (engine range: NONE=0; game range >= 0x80) ──
@@ -157,15 +165,19 @@ typedef enum {
                                           * (grants 3 small keys, one-shot) */
     STORY_FLAG_ID_DUNGEON_DOOR_1 = 17, /* entrance-north door open (1 <-> 4) */
     STORY_FLAG_ID_DUNGEON_DOOR_2 = 18, /* Keese-trap north door open (7 <-> 8) */
-    STORY_FLAG_ID_DUNGEON_DOOR_3 = 19, /* map-room north door open (9 <-> 10) */
+    STORY_FLAG_ID_DUNGEON_DOOR_3 = 19, /* map-room east door open (9 <-> 14) */
     STORY_FLAG_ID_DUNGEON_DOOR_4 = 20, /* water-walkway north door open (10/11) */
     STORY_FLAG_ID_DUNGEON_DOOR_5 = 21, /* Goriya-room west door open (11/12) */
-    STORY_FLAG_ID_DUNGEON_DOOR_6 = 22, /* boomerang-room east door open (14/15) */
+    STORY_FLAG_ID_DUNGEON_DOOR_6 = 22, /* wallmaster-room north door open (15/16) */
+    STORY_FLAG_ID_DUNGEON_KEY_R5  = 23, /* Eagle room-5 key chest opened */
+    STORY_FLAG_ID_DUNGEON_KEY_R10 = 24, /* Eagle room-10 key chest opened */
+    STORY_FLAG_ID_DUNGEON_KEY_R11 = 25, /* Eagle room-11 key chest opened */
+    STORY_FLAG_ID_DUNGEON_KEY_R15 = 26, /* Eagle room-15 key chest opened */
 #ifdef TRAVEL_DEMO
-    STORY_FLAG_ID_RUINS_CHEST = 23, /* sunken-ruins AP chest (demo only) */
-    STORY_FLAG_ID_COUNT        = 24
+    STORY_FLAG_ID_RUINS_CHEST = 27, /* sunken-ruins AP chest (demo only) */
+    STORY_FLAG_ID_COUNT        = 28
 #else
-    STORY_FLAG_ID_COUNT        = 23
+    STORY_FLAG_ID_COUNT        = 27
 #endif
 } StoryFlagId;
 

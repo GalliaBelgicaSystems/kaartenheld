@@ -37,7 +37,7 @@ MISMATCHES = REPO_ROOT / "generated" / "tiles" / "ramp_mismatches.json"
 TILESETS_DIR = REPO_ROOT / "tools" / "level_editor" / "tilesets"
 
 WORLD_SETS = ["forest", "castle", "desolate_landscape", "village",
-              "underground"]
+              "underground", "cryos_dungeon"]
 
 
 def load_json(path):

@@ -267,7 +267,50 @@
     "east": "",
     "west": ""
   },
-  "objects": [],
+  "objects": [
+    {
+      "id": "dungeon_eagle_room_15_door_6",
+      "type": "npc",
+      "position": {
+        "x": 7,
+        "y": 0
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_DUNGEON_DOOR_6",
+        "display_name": "DOOR",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "D",
+        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
+        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_6"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_15_key_chest",
+      "type": "chest",
+      "overworld_sprite": "actors.actors_chest_closed",
+      "position": {
+        "x": 13,
+        "y": 9
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_DUNGEON_CHEST",
+        "display_name": "CHEST",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "T",
+        "open_flag": "STORY_FLAG_ID_DUNGEON_KEY_R15"
+      }
+    }
+  ],
   "regions": [
     {
       "id": "dungeon_eagle_room_15",
@@ -277,7 +320,7 @@
         "width": 16,
         "height": 12
       },
-      "description": "Wallmaster room: plain layout. Exits W/N. No enemies/items."
+      "description": "Wallmaster room: plain layout. Exits W/N (N is the locked boss door). No enemies/items."
     }
   ]
 }
