@@ -112,6 +112,13 @@ typedef struct {
     CurrencyId reward_currency;  /* currency granted on defeat (0 = none) */
     VariableId spawn_variable;   /* spawn only when this variable == spawn_value (0 = always) */
     int16_t spawn_value;
+    uint8_t spawn_flag;          /* spawn only while this story flag is CLEAR
+                                    (0 = always).  Zone-independent one-shot
+                                    presence: dungeon doors use it so an
+                                    unlocked door stays open across zone
+                                    changes (zone defeat bits would re-lock
+                                    it).  Checked for every def, hostile or
+                                    static, before the split below. */
     ActorSpriteKind sprite_kind; /* how the overworld renders this actor */
     uint8_t ow_type;             /* enemy-type OAM index for SPRITE_KIND_ENEMY
                                     (into g_enemy_types; 0xFF = ASCII fallback) */

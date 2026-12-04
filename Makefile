@@ -41,7 +41,7 @@ SRCS = $(BANK5_EARLY_SRCS) $(filter-out $(BANK5_EARLY_SRCS),$(ALL_SRCS))
 TEST_CONTENT_SRCS = $(SRC_DIR)/game/scenes_content_test.c $(SRC_DIR)/game/actors_content_test.c
 CONTENT_SRCS = $(SRC_DIR)/game/scenes_content.c $(SRC_DIR)/game/actors_content.c \
 	$(SRC_DIR)/game/scenes_terrain_b6.c $(SRC_DIR)/game/scenes_terrain_b11.c $(SRC_DIR)/game/scenes_terrain_b9.c \
-	$(SRC_DIR)/game/scenes_terrain_b12.c
+	$(SRC_DIR)/game/scenes_terrain_b12.c $(SRC_DIR)/game/scenes_terrain_b8.c
 # Travel-demo-only sources (new ROM, kaartenheld-travel-demo.gb): the
 # journey slice (state, screen, generated tables).  Excluded from the
 # main ROMs so journey content can never affect the main game or its
@@ -300,6 +300,10 @@ gfx: manifest
 	@python3 tools/png2gb.py assets/underground.png --name rpg_underground_tiles \
 		--shade-map generated/tiles/shades/underground.json \
 		--raw -o $(GFX_OUT_DIR)/rpg_underground_tiles.inc
+	# ── Cryo mini-dungeon tileset (assets/cryos-dungeon.png, 8 cols × 8 rows) ──
+	@python3 tools/png2gb.py assets/cryos-dungeon.png --name rpg_cryos_dungeon_tiles \
+		--shade-map generated/tiles/shades/cryos_dungeon.json \
+		--raw -o $(GFX_OUT_DIR)/rpg_cryos_dungeon_tiles.inc
 	# ── Battle hand-card frame (assets/card_frames.png, 3 cols × 10 rows) ──
 	# 9 border/background tiles for the boxed battle-hand cards (TL TM TR /
 	# L C R / BL BM BR); loaded to VRAM at UI_TILE_CARD_FRAME_BASE (118).
@@ -436,7 +440,7 @@ levels-check:
 	@python3 tools/level_compiler/validate.py levels/*.json
 	@python3 tools/level_compiler/compile.py --all --actors-bank 4 -o src/game/scenes_content.c --check
 
-src/game/scenes_content.c src/game/actors_content.c src/game/scenes_terrain_b6.c src/game/scenes_terrain_b9.c src/game/scenes_terrain_b11.c src/game/scenes_terrain_b12.c src/world/scene_ids_generated.h &: $(wildcard levels/*.json)
+src/game/scenes_content.c src/game/actors_content.c src/game/scenes_terrain_b6.c src/game/scenes_terrain_b9.c src/game/scenes_terrain_b11.c src/game/scenes_terrain_b12.c src/game/scenes_terrain_b8.c src/world/scene_ids_generated.h &: $(wildcard levels/*.json)
 	@python3 tools/level_compiler/compile.py --all --actors-bank 4 -o src/game/scenes_content.c
 # ^ Also (re)generates src/world/scene_ids_generated.h (MAP_*/SCENE_* values
 # from levels/registry.json) as a side effect; the wildcard above includes
@@ -657,7 +661,7 @@ tiles-check:
 # Ramps always win (every tile gets an existing artist ramp); wrongness is
 # reported in generated/tiles/ramp_mismatches.json, never a build failure.
 # See tools/palette_compiler.py.
-manifest: tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/palette_parse.py tools/palette_compiler.py tools/palette_slots.json assets/palette.txt screens/combat_art/*.json screens/enemy_types/*.json screens/hero.json screens/cards_skin.json screens/battle_hud.json levels/*.json tools/scenarios/fixtures/levels/*.json | $(GENERATED_TILES_DIR)
+manifest: tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_editor/tilesets/cryos_dungeon.json tools/palette_parse.py tools/palette_compiler.py tools/palette_slots.json assets/palette.txt screens/combat_art/*.json screens/enemy_types/*.json screens/hero.json screens/cards_skin.json screens/battle_hud.json levels/*.json tools/scenarios/fixtures/levels/*.json | $(GENERATED_TILES_DIR)
 	@python3 tools/compose_battle_sprites.py
 	@python3 tools/compose_enemy_sprites.py
 	@python3 tools/compose_hero_sprites.py
@@ -1173,7 +1177,7 @@ $(TARGET_DEBUG): gfx tiles levels levels-test screens dialogues shops entities m
 	@$(RGBFIX) -v -C -m 0x1b -r 2 -t "KAARTENHELD" -W no-overwrite $@
 
 $(TARGET_TRAVEL): gfx tiles levels screens dialogues shops src/game/travel_content.c entities music $(OBJS_TRAVEL) build/crt0.o $(GB_LITE) $(SM83_LITE) | $(BUILD_DIR)
-	@$(CC) -no-crt -Wm-yc -Wl-yt0x19 -Wl-yo16 $(LDFLAGS) -Wl-m -Wl-j -o $@ build/crt0.o $(OBJS_TRAVEL) $(GB_LITE) $(SM83_LITE) > $(BUILD_DIR)/link-travel.log 2>&1; rc=$$?; cat $(BUILD_DIR)/link-travel.log; test $$rc -eq 0
+	@$(CC) -no-crt -Wm-yc -Wl-yt0x19 -Wl-yo32 $(LDFLAGS) -Wl-m -Wl-j -o $@ build/crt0.o $(OBJS_TRAVEL) $(GB_LITE) $(SM83_LITE) > $(BUILD_DIR)/link-travel.log 2>&1; rc=$$?; cat $(BUILD_DIR)/link-travel.log; test $$rc -eq 0
 	@if grep -Eq "Possible overflow|spans into the next" $(BUILD_DIR)/link-travel.log; then echo "link: BANK OVERFLOW detected (see $(BUILD_DIR)/link-travel.log)" >&2; exit 1; fi
 	@python3 tools/make_sym.py $(BUILD_DIR)/kaartenheld-travel-demo.noi $(BUILD_DIR)/kaartenheld-travel-demo.sym
 	@$(RGBFIX) -v -C -m 0x1b -r 2 -t "TRAVEL-DEMO" -W no-overwrite $@

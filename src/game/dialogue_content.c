@@ -97,6 +97,30 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
+        DIALOGUE_ID_DUNGEON_DOOR_LOCKED,
+        "",
+        3,
+        {"LOCKED.", "A small key would", "open it."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_DUNGEON_DOOR_UNLOCKED,
+        "",
+        3,
+        {"UNLOCKED!", "The key breaks", "in the lock."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_DUNGEON_KEY_FOUND,
+        "",
+        3,
+        {"FOUND A SMALL KEY", "It opens a locked", "door ahead."},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_FIELD_CHEST_AP,
         "CHEST:",
         4,

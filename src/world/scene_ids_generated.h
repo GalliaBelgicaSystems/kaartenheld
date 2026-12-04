@@ -30,6 +30,23 @@
 #define MAP_ACT2_DESOLATE_FIELD 29
 #define MAP_END_WAKE_SCENE 30
 #define MAP_ACT2_KOBOLD_CAMP 31
+#define MAP_DUNGEON_EAGLE_ROOM_1 32
+#define MAP_DUNGEON_EAGLE_ROOM_2 33
+#define MAP_DUNGEON_EAGLE_ROOM_3 34
+#define MAP_DUNGEON_EAGLE_ROOM_4 35
+#define MAP_DUNGEON_EAGLE_ROOM_5 36
+#define MAP_DUNGEON_EAGLE_ROOM_6 37
+#define MAP_DUNGEON_EAGLE_ROOM_7 38
+#define MAP_DUNGEON_EAGLE_ROOM_8 39
+#define MAP_DUNGEON_EAGLE_ROOM_9 40
+#define MAP_DUNGEON_EAGLE_ROOM_10 41
+#define MAP_DUNGEON_EAGLE_ROOM_11 42
+#define MAP_DUNGEON_EAGLE_ROOM_12 43
+#define MAP_DUNGEON_EAGLE_ROOM_13 44
+#define MAP_DUNGEON_EAGLE_ROOM_14 45
+#define MAP_DUNGEON_EAGLE_ROOM_15 46
+#define MAP_DUNGEON_EAGLE_ROOM_16 47
+#define MAP_DUNGEON_EAGLE_ROOM_17 48
 
 /* No neighbor on an edge (SceneDefinition neighbor_n/s/e/w). */
 #define MAP_NONE 0xFF
@@ -39,7 +56,7 @@
  * count: after a delete, ids are sparse and the old len(scenes)
  * would reject the highest live id at runtime (NULL scene def).
  * Engine guards MUST use this, never a named max id. */
-#define MAP_REAL_COUNT 32
+#define MAP_REAL_COUNT 49
 
 #define SCENE_FIELD 0
 #define SCENE_TOWN 1
@@ -66,6 +83,23 @@
 #define SCENE_ACT2_DESOLATE_FIELD 29
 #define SCENE_END_WAKE_SCENE 30
 #define SCENE_ACT2_KOBOLD_CAMP 31
+#define SCENE_DUNGEON_EAGLE_ROOM_1 32
+#define SCENE_DUNGEON_EAGLE_ROOM_2 33
+#define SCENE_DUNGEON_EAGLE_ROOM_3 34
+#define SCENE_DUNGEON_EAGLE_ROOM_4 35
+#define SCENE_DUNGEON_EAGLE_ROOM_5 36
+#define SCENE_DUNGEON_EAGLE_ROOM_6 37
+#define SCENE_DUNGEON_EAGLE_ROOM_7 38
+#define SCENE_DUNGEON_EAGLE_ROOM_8 39
+#define SCENE_DUNGEON_EAGLE_ROOM_9 40
+#define SCENE_DUNGEON_EAGLE_ROOM_10 41
+#define SCENE_DUNGEON_EAGLE_ROOM_11 42
+#define SCENE_DUNGEON_EAGLE_ROOM_12 43
+#define SCENE_DUNGEON_EAGLE_ROOM_13 44
+#define SCENE_DUNGEON_EAGLE_ROOM_14 45
+#define SCENE_DUNGEON_EAGLE_ROOM_15 46
+#define SCENE_DUNGEON_EAGLE_ROOM_16 47
+#define SCENE_DUNGEON_EAGLE_ROOM_17 48
 
 /* Frozen harness-test fixtures (debug build only). Fixed block,
  * never moves: real ids grow upward from 0 and can never reach it. */
@@ -78,8 +112,9 @@
 #define MAP_TEST_GAMBLE 246
 #define MAP_TEST_UNDERGROUND 247
 #define MAP_TEST_ACT2_FIELD 248
+#define MAP_TEST_DUNGEON_DOOR 249
 
-#define MAP_TEST_COUNT 9
+#define MAP_TEST_COUNT 10
 
 #define SCENE_TEST_FIELD 240
 #define SCENE_TEST_TOWN 241
@@ -90,5 +125,6 @@
 #define SCENE_TEST_GAMBLE 246
 #define SCENE_TEST_UNDERGROUND 247
 #define SCENE_TEST_ACT2_FIELD 248
+#define SCENE_TEST_DUNGEON_DOOR 249
 
 #endif /* SCENE_IDS_GENERATED_H */

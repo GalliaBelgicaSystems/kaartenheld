@@ -1,4 +1,4 @@
-#pragma bank 11
+#pragma bank 17
 
 #include "game.h"
 #include "game_ids.h"
@@ -956,6 +956,70 @@ void travel_markers_gen_banked(void)
         g_travel_mthr[0] = 5;
     }
     g_travel_mcount = n;
+
+    /* Schedule Eagle-dungeon ruins offer once per trip unless boss defeated:
+     * guaranteed in TRAVEL_DEMO, 30% per trip in main game. */
+    g_travel_ruins_step = 0;
+#ifdef TRAVEL_DEMO
+    {
+        uint8_t fb = (uint8_t)(STORY_FLAG_ID_EAGLE_BOSS_DEFEATED - 1);
+        uint8_t mask = (uint8_t)(1u << (fb & 7));
+        if ((g_game.state.flags.bytes[(uint8_t)(fb >> 3)] & mask) == 0) {
+            uint8_t hi = (g_travel_total > 1) ? (uint8_t)(g_travel_total - 1) : 1;
+            g_travel_ruins_step = tb_roll(1, hi);
+        }
+    }
+#else
+    if (tb_roll(0, 99) < 30) {
+        uint8_t hi = (g_travel_total > 1) ? (uint8_t)(g_travel_total - 1) : 1;
+        g_travel_ruins_step = tb_roll(1, hi);
+    }
+#endif
+}
+
+/* Restore Eagle dungeon enemies, chests, and locked doors on exit without boss kill. */
+void travel_restore_dungeon_banked(void)
+{
+    static const uint8_t kMasks[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
+    static const uint8_t kResetFlags[12] = {
+        STORY_FLAG_ID_DUNGEON_KEY_WEST,
+        STORY_FLAG_ID_DUNGEON_KEY_EAST,
+        STORY_FLAG_ID_DUNGEON_KEY_R5,
+        STORY_FLAG_ID_DUNGEON_KEY_R10,
+        STORY_FLAG_ID_DUNGEON_KEY_R11,
+        STORY_FLAG_ID_DUNGEON_KEY_R15,
+        STORY_FLAG_ID_DUNGEON_DOOR_1,
+        STORY_FLAG_ID_DUNGEON_DOOR_2,
+        STORY_FLAG_ID_DUNGEON_DOOR_3,
+        STORY_FLAG_ID_DUNGEON_DOOR_4,
+        STORY_FLAG_ID_DUNGEON_DOOR_5,
+        STORY_FLAG_ID_DUNGEON_DOOR_6
+    };
+    uint8_t i;
+    for (i = 0; i < ZONE_DEFEAT_BYTES; i++) {
+        g_game.state.world.bits[i] = 0;
+    }
+    for (i = 0; i < 12; i++) {
+        uint8_t f = (uint8_t)(kResetFlags[i] - 1);
+        g_game.state.flags.bytes[(uint8_t)(f >> 3)] &= (uint8_t)~kMasks[f & 7];
+    }
+    /* Remove any leftover dungeon small keys from the collection. */
+    {
+        uint8_t n = g_game.state.cards.collection.count;
+        uint8_t j = 0;
+        for (i = 0; i < n; i++) {
+            if (g_game.state.cards.collection.entries[i].id != CARD_SMALL_KEY) {
+                if (j != i) {
+                    g_game.state.cards.collection.entries[j].id =
+                        g_game.state.cards.collection.entries[i].id;
+                    g_game.state.cards.collection.entries[j].count =
+                        g_game.state.cards.collection.entries[i].count;
+                }
+                j++;
+            }
+        }
+        g_game.state.cards.collection.count = j;
+    }
 }
 
 /* Per-step checkpoint reach check: distance done vs next white dot's
@@ -1024,6 +1088,7 @@ void travel_clear_state_banked(void)
     g_travel_faint = TRAVEL_FAINT_NONE;
     g_travel_seen = 0;
     g_travel_in_ruins = 0;
+    g_travel_ruins_step = 0;
     g_travel_amount = 0;
     g_travel_extra = 0;
     g_travel_noprov = 0;
@@ -1101,5 +1166,35 @@ void travel_cycle_choice_banked(void)
     }
     g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
     g_game.render_cache.valid = false;
+}
+
+/* Stage faint outcome + hero HP (in: g_bk_byte_a = RNG byte).  Fixed-bank
+ * travel_do_faint still runs card robbery on TRAVEL_FAINT_ROBBED and shows
+ * the message. */
+void travel_faint_stage_banked(void)
+{
+    uint8_t r;
+    uint8_t hp;
+    uint8_t max_hp;
+    r = g_bk_byte_a;
+    max_hp = g_game.state.party.members[0].max_hp;
+    g_travel_noprov = 0;
+    g_travel_broken = 0;
+    if (r < TRAVEL_FAINT_SAFE_ROLL) {
+        g_travel_faint = TRAVEL_FAINT_SAFE;
+        hp = max_hp;
+    } else if (r < TRAVEL_FAINT_ROBBED_ROLL) {
+        g_travel_faint = TRAVEL_FAINT_ROBBED;
+        hp = TRAVEL_FAINT_BAD_HP;
+    } else if (r < TRAVEL_FAINT_ORIGIN_ROLL) {
+        g_travel_faint = TRAVEL_FAINT_ORIGIN;
+        hp = TRAVEL_FAINT_BAD_HP;
+    } else {
+        g_travel_faint = TRAVEL_FAINT_CAPTURE;
+        hp = max_hp;
+    }
+    if (hp > max_hp) hp = max_hp;
+    g_game.state.party.members[0].hp = hp;
+    g_game.world.player.hp = hp;
 }
 

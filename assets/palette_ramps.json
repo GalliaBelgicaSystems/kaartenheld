@@ -145,6 +145,30 @@
     "desolate_landscape:2"
    ]
   },
+  "dungeon1": {
+   "colors": [
+    "#30c1db",
+    "#0993c2",
+    "#13628c",
+    "#011e2b"
+   ],
+   "refs": [
+    "DUNGEON/dungeon_light",
+    "DUNGEON/dungeon_cyan",
+    "DUNGEON/dungeon_deep",
+    "DUNGEON/dungeon_navy"
+   ],
+   "slots": [
+    "dungeon:0",
+    "dungeon:1",
+    "dungeon:2",
+    "dungeon:3",
+    "dungeon:4",
+    "dungeon:5",
+    "dungeon:6",
+    "dungeon:7"
+   ]
+  },
   "field1": {
    "colors": [
     "#7bb660",
@@ -1079,6 +1103,16 @@
    "5": "desolate2",
    "6": "desolate1",
    "7": "desolate1"
+  },
+  "dungeon": {
+   "0": "dungeon1",
+   "1": "dungeon1",
+   "2": "dungeon1",
+   "3": "dungeon1",
+   "4": "dungeon1",
+   "5": "dungeon1",
+   "6": "dungeon1",
+   "7": "dungeon1"
   },
   "forest": {
    "0": "field1",

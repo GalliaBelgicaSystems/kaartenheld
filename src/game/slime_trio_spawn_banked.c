@@ -1,13 +1,10 @@
-#ifdef TRAVEL_DEMO
-#pragma bank 12
-#else
-#pragma bank 10
-#endif
+#pragma bank 11
 
 #include <stdint.h>
 #include "banked.h"
 #include "game.h"
 #include "game_ids.h"
+#include "actor.h"
 
 extern uint8_t g_oam_tilecache_valid;
 
@@ -106,4 +103,50 @@ void game_slime_trio_spawn_banked(void)
             return;
         }
     }
+}
+
+/* In-session static removal (dispatched from the event executor's
+ * EVENT_ACTION_DESPAWN_ACTOR branch via the WRAM trampoline; the
+ * engaged static's pointer arrives in g_bk_ptr_a).  Spawn/despawn
+ * siblings: the trio morph creates a runtime actor, this removes a
+ * static one -- unlocked doors vanish the moment the key turns,
+ * while the loader's spawn_flag gates own cross-session absence.
+ *
+ * Pointer match, not id/position (ids repeat per zone, §53.8); the
+ * executor passes the exact engaged pointer, so a repeated bump
+ * can never remove the wrong door.  Order-insensitive
+ * swap-with-last (actor_find_at scans linearly): silent no-op for
+ * a NULL or already-gone static (MAP_ENTER/ACTOR_DEFEATED events
+ * never engage one).
+ *
+ * Self-contained: WRAM only (the static table, the staging
+ * pointer, the OAM cache flag).  No fixed-bank calls, no
+ * interrupt ops (trampoline contract, AGENTS.md §52.11.3). */
+void game_static_despawn_banked(void)
+{
+    const StaticActorDefinition *actor;
+    int16_t at;
+    int16_t k;
+    uint8_t *dst;
+    const uint8_t *src;
+    uint8_t n;
+
+    actor = (const StaticActorDefinition *)g_bk_ptr_a;
+    if (actor == NULL) return;
+    at = -1;
+    for (k = 0; k < (int16_t)g_static_actor_count; k++) {
+        if (&g_static_actors[k] == actor) { at = k; break; }
+    }
+    if (at < 0) return;
+    /* Byte copy, never a struct assignment: SDCC compiles a whole-row
+     * assignment to `call ___memcpy`, and a fixed-bank library call from
+     * inside a banked body jumps into the CONTENT bank's window at the
+     * fixed address -- the guest hangs (dead lock, breakpoint never
+     * returns) instead of removing the door.  The loop is inlined. */
+    dst = (uint8_t *)&g_static_actors[(uint8_t)at];
+    src = (const uint8_t *)&g_static_actors[g_static_actor_count - 1u];
+    n = (uint8_t)sizeof(StaticActorDefinition);
+    while (n--) { *dst++ = *src++; }
+    g_static_actor_count--;
+    g_oam_tilecache_valid = 0;
 }

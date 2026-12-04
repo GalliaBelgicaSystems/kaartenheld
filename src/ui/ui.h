@@ -438,6 +438,8 @@ void ui_clear_screen(void);
 void ui_set_cram_palette(uint8_t overworld);
 void ui_load_cram_banked(void);
 void ui_load_tileset_banked(void);
+void ui_load_dungeon_tileset_banked(void);
+extern uint8_t g_tile_slot_wram[124];
 /* Title-logo loader (build-dependent bank: 5 debug / 2 release): streams the
  * 48 logo tiles (assets/title-red.png,
  * make gfx) into the world BG block (ids 128-175).  Runs in the title

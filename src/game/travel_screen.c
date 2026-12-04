@@ -24,7 +24,12 @@ void travel_screen_render(Game *g)
     uint8_t same_screen;
     if (!g) return;
     rc = &g->render_cache;
-    if (rc->valid && rc->prev_screen == SCREEN_JOURNEY) return;
+    if (rc->valid && rc->prev_screen == SCREEN_JOURNEY) {
+        g_bk_call_bank = 13;
+        g_bk_call_target = (uint16_t)&travel_hero_step_banked;
+        banked_call_run();
+        return;
+    }
     same_screen = (uint8_t)(rc->prev_screen == SCREEN_JOURNEY);
     if (!same_screen) {
         ui_set_cram_palette(WORLD_TILESET_TRAVEL);
@@ -35,18 +40,18 @@ void travel_screen_render(Game *g)
         /* Restore hero OAM frames (96-99) clobbered by battle AP/rider tiles. */
         ui_restore_ow_oam();
     }
-    /* Supply shop rows live in bank 8 (bank 13 is at the brim): the
-     * shop shows no map, forecast, or burn rate, so it also skips the
-     * bank-11 weather peek.  Sequential dispatches, never nested. */
+    /* Supply shop rows live in bank 16: the shop shows no map, forecast,
+     * or burn rate, so it also skips the weather peek.  Sequential
+     * dispatches, never nested. */
     if (g_travel_supply) {
-        g_bk_call_bank = 8;
+        g_bk_call_bank = 16;
         g_bk_call_target = (uint16_t)&travel_supply_paint_banked;
         g_bk_byte_a = same_screen;
         banked_call_run();
     } else {
-        /* Peek the 4-day weather forecast (bank 11) before the bank-13
+        /* Peek the 4-day weather forecast (bank 17) before the bank-13
          * paint reads it (sequential dispatches, never nested). */
-        g_bk_call_bank = 11;
+        g_bk_call_bank = 17;
         g_bk_call_target = (uint16_t)&travel_wx_peek_banked;
         banked_call_run();
         g_bk_call_bank = 13;

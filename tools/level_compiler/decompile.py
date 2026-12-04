@@ -57,12 +57,14 @@ CANONICAL_FLOOR = {
     "desolate_landscape": "desolate_landscape_plain_floor_1",
     "castle": "castle_plain_floor",
     "underground": "underground_floor_with_debris_1",
+    "cryos_dungeon": "cryos_dungeon_checker_floor_tile",
 }
 CANONICAL_WALL = {
     "forest": "forest_top_wall_1",
     "desolate_landscape": "desolate_landscape_top_wall_1",
     "castle": "castle_top_wall",
     "underground": "underground_top_wall_1",
+    "cryos_dungeon": "cryos_dungeon_pillar_top",
 }
 
 # Canonical sprite refs per tileset, keyed by SPRITE_KIND suffix. Every id

@@ -1,0 +1,407 @@
+{
+  "act": 1,
+  "id": "dungeon_eagle_room_10",
+  "name": "Eagle Dungeon \u2014 Room 10 (Water Walkway)",
+  "map": {
+    "width": 16,
+    "height": 12,
+    "tileset": "cryos_dungeon",
+    "music": "MUSIC_UNDERGROUND",
+    "map_id": "MAP_DUNGEON_EAGLE_ROOM_10"
+  },
+  "default_walkable": "cryos_dungeon.cryos_dungeon_checker_floor_tile",
+  "layers": {
+    "terrain": [
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_top_left",
+        "cryos_dungeon.cryos_dungeon_glowing_plate_top_left",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
+        "cryos_dungeon.cryos_dungeon_glowing_plate_top_right",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_floor_panel_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_floor_panel_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_floor_panel_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_floor_panel_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_floor_panel_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_floor_panel_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_floor_panel_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_floor_panel_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_floor_panel_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_stone_floor_top_left",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_dark_floor_square",
+        "cryos_dungeon.cryos_dungeon_floor_panel_right"
+      ],
+      [
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom_left",
+        "cryos_dungeon.cryos_dungeon_glowing_plate_bottom_left",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
+        "cryos_dungeon.cryos_dungeon_black_emptyness_1",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
+        "cryos_dungeon.cryos_dungeon_glowing_plate_bottom_right",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom_right"
+      ]
+    ]
+  },
+  "player": {
+    "spawn": {
+      "x": 7,
+      "y": 9,
+      "facing": "UP",
+      "animation_frames": [
+        "actors.actors_hero_frame_1",
+        "actors.actors_hero_frame_2"
+      ]
+    }
+  },
+  "exits": [
+    {
+      "x": 7,
+      "y": 11,
+      "target_scene": "dungeon_eagle_room_9",
+      "target_x": 7,
+      "target_y": 0,
+      "direction": "SOUTH",
+      "tile_char": "v"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "target_scene": "dungeon_eagle_room_11",
+      "target_x": 7,
+      "target_y": 11,
+      "direction": "NORTH",
+      "tile_char": "^"
+    }
+  ],
+  "neighbors": {
+    "north": "",
+    "south": "",
+    "east": "",
+    "west": ""
+  },
+  "objects": [
+    {
+      "id": "dungeon_eagle_room_10_eagle_kobold_10_1",
+      "type": "enemy",
+      "position": {
+        "x": 8,
+        "y": 2
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_KOBOLD",
+        "enemy_type": "kobold",
+        "display_name": "KOBOLD",
+        "actor_id": 106,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "K",
+        "hp": 15,
+        "max_hp": 15,
+        "gold_reward": 8,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_KOBOLD",
+        "ai": "AI_CHASE"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_10_eagle_kobold_10_2",
+      "type": "enemy",
+      "position": {
+        "x": 10,
+        "y": 5
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_KOBOLD",
+        "enemy_type": "kobold",
+        "display_name": "KOBOLD",
+        "actor_id": 107,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "K",
+        "hp": 15,
+        "max_hp": 15,
+        "gold_reward": 8,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_KOBOLD",
+        "ai": "AI_CHASE"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_10_eagle_kobold_10_3",
+      "type": "enemy",
+      "position": {
+        "x": 8,
+        "y": 6
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_KOBOLD",
+        "enemy_type": "kobold",
+        "display_name": "KOBOLD",
+        "actor_id": 108,
+        "facing": "DOWN",
+        "flags": [
+          "HOSTILE",
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "K",
+        "hp": 15,
+        "max_hp": 15,
+        "gold_reward": 8,
+        "reward_currency": "CURRENCY_ID_GOLD",
+        "battle": "BATTLE_KOBOLD",
+        "ai": "AI_CHASE"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_10_door_4",
+      "type": "npc",
+      "position": {
+        "x": 7,
+        "y": 0
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_DUNGEON_DOOR_4",
+        "display_name": "DOOR",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "D",
+        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
+        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_4"
+      }
+    },
+    {
+      "id": "dungeon_eagle_room_10_key_chest",
+      "type": "chest",
+      "overworld_sprite": "actors.actors_chest_closed",
+      "position": {
+        "x": 2,
+        "y": 9
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_DUNGEON_CHEST",
+        "display_name": "CHEST",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "T",
+        "open_flag": "STORY_FLAG_ID_DUNGEON_KEY_R10"
+      }
+    }
+  ],
+  "regions": [
+    {
+      "id": "dungeon_eagle_room_10",
+      "bounds": {
+        "x": 0,
+        "y": 0,
+        "width": 16,
+        "height": 12
+      },
+      "description": "Water walkway: raised stone path snaking S->N over dark water (water tiles read walkable: layout-only caveat). Exits S/N."
+    }
+  ]
+}

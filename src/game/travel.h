@@ -349,7 +349,8 @@ extern uint8_t g_travel_wrate; /* effective provisions/day, baked by the
                                 * the journey HUD row -- one source of
                                 * truth with the burn path. */
 extern uint8_t g_travel_seen;    /* an event rolled this journey (guarantee) */
-extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=unlooted, 2=already looted) */
+extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=boss alive, 2=boss dead) */
+extern uint8_t g_travel_ruins_step; /* step (g_travel_left) to offer ruins, or 0 */
 extern uint8_t g_travel_amount;  /* camp result size (provisions/heal/steps saved) */
 extern uint8_t g_travel_extra;   /* camp detour size (extra steps added) */
 extern uint8_t g_travel_noprov;  /* consecutive zero-provision days (faint at 2) */
@@ -450,6 +451,7 @@ void travel_update(struct Game *g);
 
 /* No-arg banked paint body (travel_paint_banked.c, ROM bank 13). */
 void travel_paint_banked(void);
+void travel_hero_step_banked(void);
 
 /* HERO-tab gear rows 11-14 (travel_gear_status_banked.c, ROM bank 15,
  * travel-demo only): material + durability per slot.  No-arg banked
@@ -576,5 +578,6 @@ extern uint8_t g_travel_strip_valid;
 
 /* One-shot chrome streamer (travel_chrome_content.c, ROM bank 14). */
 void travel_chrome_load_banked(void);
+void travel_stage_strip_banked(void);
 
 #endif /* TRAVEL_H */

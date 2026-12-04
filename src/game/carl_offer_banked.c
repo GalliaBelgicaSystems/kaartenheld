@@ -24,7 +24,8 @@
  *
  * Lives here (not bank 8 with the rest of the per-frame tick, which
  * sits hard against 16 KB, and not bank 10 with the event/dialogue
- * tables, which overflowed it: AGENTS.md 52.18/55.5): the tick
+ * tables, which overflowed it (event table since moved to bank 11:
+ * AGENTS.md 52.18/55.5): the tick
  * dispatches it through the WRAM trampoline like every other banked
  * body.  Self-contained (AGENTS.md 52.11.1): WRAM game state + same-bank
  * code only, no fixed-bank calls (the flag reads are inlined below

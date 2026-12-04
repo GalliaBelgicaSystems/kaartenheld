@@ -903,12 +903,13 @@ def validate_level(level_data, tilesets=None, all_level_ids=None):
                           f"are OAM sprites, open state comes from "
                           f"open_flag/open_variable only")
             objects_ok = False
-        for key, prefix in (("open_flag", "STORY_FLAG_ID_"),
-                            ("open_variable", "VARIABLE_ID_")):
-            if key in props and (not isinstance(props[key], str) or
+            for key, prefix in (("open_flag", "STORY_FLAG_ID_"),
+                            ("open_variable", "VARIABLE_ID_"),
+                            ("spawn_flag", "STORY_FLAG_ID_")):
+                if key in props and (not isinstance(props[key], str) or
                                  not props[key].startswith(prefix)):
-                errors.append(f"Object '{oid}' {key} must name a {prefix}* id")
-                objects_ok = False
+                    errors.append(f"Object '{oid}' {key} must name a {prefix}* id")
+                    objects_ok = False
         # A non-hostile chest sprite with neither open prop silently
         # never opens (compile.py emits no resolver clause and the sprite
         # stays closed forever).  Require one, like open_tile used to

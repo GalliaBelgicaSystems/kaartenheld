@@ -8,7 +8,7 @@
 
 #include "gear_shop_generated.h"
 
-#pragma bank 8
+#pragma bank 16
 
 /* ── Travel-demo supply-shop paint (travel-demo ROM only, bank 8) ───
  * The MenuFrame-style shop (title, gold, goods, leave, message) lives

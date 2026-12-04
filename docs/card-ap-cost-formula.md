@@ -259,6 +259,7 @@ comparison.
 | Shop Keys | `SHOP KEYS` | SPECIAL, not playable | **0** | 0 |
 | Bone | `BONE` | SPECIAL, not playable | **0** | 0 |
 | Old Key | `OLD KEY` | SPECIAL, not playable | **0** | 0 |
+| Small Key | `SMALL KEY` | SPECIAL, not playable | **0** | 0 |
 
 Every curated row happens to be band-built, which is why the formula
 reproduces all of them without a single exception to the band rule.

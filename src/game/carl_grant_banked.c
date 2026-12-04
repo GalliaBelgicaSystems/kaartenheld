@@ -20,7 +20,8 @@
  * Lives here (not inline in the overworld screen) because the fixed
  * bank sits hard against 0x8000 (AGENTS.md §52.18): the encounter path
  * pays only staging + one dispatch.  Bank 5 (not 10 with the other
- * Carl bodies): bank 10 hosts the event table and the tight world/shop
+ * Carl bodies): bank 10 hosted the event table (since moved to bank 11)
+ * and the tight world/shop
  * banks leave no room there either.  Self-contained (AGENTS.md
  * §52.11.1): WRAM game state + same-bank code only, never calls
  * fixed-bank functions -- the flag bit math and the variable add are

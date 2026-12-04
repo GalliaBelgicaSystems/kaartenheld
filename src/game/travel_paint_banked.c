@@ -360,44 +360,100 @@ static void tp_strip_cells(void)
     }
 }
 
-/* Journey progress hero on OAM slot 38 over ground row 4: walk cycle in
- * IDLE, idle frame whenever an event/message/menu pauses the march. */
-static void tp_progress_hero(uint8_t view)
+static uint8_t s_hero_px;
+static uint8_t s_step_from_px;
+static uint8_t s_last_left;
+static uint8_t s_last_mdone;
+
+/* Journey progress hero on OAM slot 38 over ground row 4: continuous
+ * pixel-by-pixel walk toward each checkpoint (or flag) while marching,
+ * idle pose whenever paused at a checkpoint, ruins prompt, or event. */
+static void tp_progress_hero(uint8_t view, uint8_t fresh)
 {
     uint8_t total;
     uint8_t left;
     uint8_t done;
-    uint16_t acc;
-    uint8_t q;
-    uint8_t col;
+    uint8_t end_px;
     total = g_travel_total;
     left = g_travel_left;
-    done = 0;
-    if (left >= total || total == 0) {
-        col = 2;
-    } else {
-        done = (uint8_t)(total - left);
-        acc = (uint16_t)(((uint16_t)done << 4) - (uint16_t)done);
-        q = 0;
-        while (q < 15 && acc >= total) {
-            acc = (uint16_t)(acc - (uint16_t)total);
-            q++;
-        }
-        col = (uint8_t)(2 + q);
+    done = (left >= total || total == 0) ? 0 : (uint8_t)(total - left);
+    if (fresh && done == 0) {
+        s_hero_px = 0;
+        s_step_from_px = 0;
+        s_last_left = left;
+        s_last_mdone = g_travel_mdone;
     }
-    if (view == TRAVEL_VIEW_MARCHING) {
-        shadow_OAM[PLAYER_SPRITE_NUM].tile =
-            (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + (uint8_t)(done & 1u));
+    if (g_travel_mdone < g_travel_mcount) {
+        end_px = (uint8_t)((uint8_t)(g_travel_mpos[g_travel_mdone] - 2u) << 3);
     } else {
+        end_px = 120u;
+    }
+    if (view == TRAVEL_VIEW_CHECKPOINT) {
+        s_hero_px = end_px;
+        s_step_from_px = end_px;
+        s_last_left = left;
+        s_last_mdone = g_travel_mdone;
+        shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
+    } else if (view == TRAVEL_VIEW_MARCHING) {
+        uint8_t steps_rem;
+        uint8_t step_target;
+        uint8_t dx;
+        uint8_t tick = g_travel_march_tick;
+        uint8_t shift = g_travel_slow ? 5u : 4u;
+        uint16_t acc = 0;
+        uint8_t i;
+        if (fresh || left != s_last_left || g_travel_mdone != s_last_mdone ||
+            tick == 0) {
+            s_step_from_px = s_hero_px;
+            s_last_left = left;
+            s_last_mdone = g_travel_mdone;
+        }
+        if (g_travel_mdone < g_travel_mcount) {
+            uint8_t thr = g_travel_mthr[g_travel_mdone];
+            steps_rem = (thr > done) ? (uint8_t)(thr - done) : 1u;
+        } else {
+            steps_rem = (left > 0) ? left : 1u;
+        }
+        if (end_px <= s_step_from_px) {
+            step_target = end_px;
+        } else {
+            uint8_t rem_px = (uint8_t)(end_px - s_step_from_px);
+            uint8_t step_px = 0;
+            while (rem_px >= steps_rem) {
+                rem_px = (uint8_t)(rem_px - steps_rem);
+                step_px++;
+            }
+            if (step_px == 0) step_px = 1u;
+            step_target = (uint8_t)(s_step_from_px + step_px);
+            if (step_target > end_px) step_target = end_px;
+        }
+        dx = (step_target > s_step_from_px)
+                 ? (uint8_t)(step_target - s_step_from_px)
+                 : 0u;
+        for (i = 0; i < dx; i++) {
+            acc = (uint16_t)(acc + tick);
+        }
+        s_hero_px = (uint8_t)(s_step_from_px + (uint8_t)(acc >> shift));
+        shadow_OAM[PLAYER_SPRITE_NUM].tile =
+            (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((tick >> 2) & 1u));
+    } else {
+        s_step_from_px = s_hero_px;
+        s_last_left = left;
+        s_last_mdone = g_travel_mdone;
         shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
     }
-    /* Clamp display at the next unconsumed white checkpoint (never boost). */
-    if (g_travel_mdone < g_travel_mcount && col > g_travel_mpos[g_travel_mdone]) {
-        col = g_travel_mpos[g_travel_mdone];
-    }
     shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
-    shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)((uint8_t)(col << 3) + 8u);
+    shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)(24u + s_hero_px);
     shadow_OAM[PLAYER_SPRITE_NUM].y = (uint8_t)(4u * 8u + 16u);
+}
+
+void travel_hero_step_banked(void)
+{
+    if (!g_travel_marching || g_travel_event != TRAVEL_EVENT_NONE ||
+        g_travel_msg != TRAVEL_MSG_NONE || g_travel_supply) {
+        return;
+    }
+    tp_progress_hero(TRAVEL_VIEW_MARCHING, 0);
 }
 
 /* Diff-skipping text row with space padding.  Only clears VBK=1 attr to 0
@@ -921,7 +977,7 @@ void travel_paint_banked(void)
     tp_markers();
     tp_status_icons();
     tp_lastrow();
-    tp_progress_hero(view);
+    tp_progress_hero(view, (uint8_t)!same_screen);
     if (view == TRAVEL_VIEW_CHECKPOINT) {
         tp_idle_buttons();
         tp_cost_rate();
@@ -939,8 +995,10 @@ void travel_paint_banked(void)
         tp_options(e);
         tp_cost_rate();
     } else if (view == TRAVEL_VIEW_RUINS) {
-        tp_text(0, 9, e->text, 20);
-        tp_text(0, 11, (g_travel_choice == 0) ? ">EXPLORE IGNORE" : " EXPLORE>IGNORE", 20);
+        tp_text(0, 9,  "You spot ruins in", 20);
+        tp_text(0, 10, "the distance...", 20);
+        tp_text(0, 11, "explore them?", 20);
+        tp_text(0, 12, (g_travel_choice == 0) ? ">EXPLORE IGNORE" : " EXPLORE>IGNORE", 20);
         tp_cost_rate();
     } else {
         tp_message_view(e);
