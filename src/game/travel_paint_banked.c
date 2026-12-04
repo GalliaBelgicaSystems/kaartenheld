@@ -365,37 +365,67 @@ static void tp_strip_cells(void)
     }
 }
 
-/* Pixel offset (0..120) along the 15-tile ground track for `done` steps. */
-static uint8_t tp_track_px(uint8_t done, uint8_t total)
+/* Pixel offset along [start_px..end_px] for `seg_done` of `seg_steps`. */
+static uint8_t tp_seg_px(uint8_t start_px, uint8_t end_px,
+                         uint8_t seg_done, uint8_t seg_steps)
 {
+    uint8_t span;
     uint16_t acc;
     uint8_t px;
-    if (done >= total || total == 0) return 120u;
-    acc = (uint16_t)(((uint16_t)done << 7) - ((uint16_t)done << 3));
+    uint8_t i;
+    if (seg_steps == 0 || seg_done >= seg_steps) return end_px;
+    if (end_px <= start_px) return end_px;
+    span = (uint8_t)(end_px - start_px);
+    acc = 0;
+    for (i = 0; i < seg_done; i++) {
+        acc = (uint16_t)(acc + (uint16_t)span);
+    }
     px = 0;
-    while (px < 120u && acc >= total) {
-        acc = (uint16_t)(acc - (uint16_t)total);
+    while (px < span && acc >= seg_steps) {
+        acc = (uint16_t)(acc - (uint16_t)seg_steps);
         px++;
     }
-    return px;
+    return (uint8_t)(start_px + px);
 }
 
 /* Journey progress hero on OAM slot 38 over ground row 4: smooth pixel walk
- * between steps while marching, idle frame whenever an event/menu pauses. */
+ * from each checkpoint (or start) to the next while marching, idle when paused. */
 static void tp_progress_hero(uint8_t view)
 {
     uint8_t total;
     uint8_t left;
     uint8_t done;
+    uint8_t start_px;
+    uint8_t end_px;
+    uint8_t start_thr;
+    uint8_t end_thr;
+    uint8_t seg_steps;
+    uint8_t seg_done;
     uint8_t px;
-    uint8_t max_px;
     total = g_travel_total;
     left = g_travel_left;
     done = (left >= total || total == 0) ? 0 : (uint8_t)(total - left);
-    px = tp_track_px(done, total);
-    if (view == TRAVEL_VIEW_MARCHING && total > 0 && done < total) {
-        uint8_t next_px = tp_track_px((uint8_t)(done + 1u), total);
-        uint8_t dx = (uint8_t)(next_px - px);
+    if (g_travel_mdone == 0) {
+        start_px = 0;
+        start_thr = 0;
+    } else {
+        start_px = (uint8_t)((uint8_t)(g_travel_mpos[g_travel_mdone - 1u] - 2u) << 3);
+        start_thr = g_travel_mthr[g_travel_mdone - 1u];
+    }
+    if (g_travel_mdone < g_travel_mcount) {
+        end_px = (uint8_t)((uint8_t)(g_travel_mpos[g_travel_mdone] - 2u) << 3);
+        end_thr = g_travel_mthr[g_travel_mdone];
+    } else {
+        end_px = 120u;
+        end_thr = total;
+    }
+    seg_steps = (end_thr > start_thr) ? (uint8_t)(end_thr - start_thr) : 1u;
+    seg_done = (done > start_thr) ? (uint8_t)(done - start_thr) : 0u;
+    px = tp_seg_px(start_px, end_px, seg_done, seg_steps);
+    if (view == TRAVEL_VIEW_MARCHING && seg_done < seg_steps) {
+        uint8_t next_px = tp_seg_px(start_px, end_px,
+                                    (uint8_t)(seg_done + 1u), seg_steps);
+        uint8_t dx = (next_px > px) ? (uint8_t)(next_px - px) : 0u;
         uint8_t tick = g_travel_march_tick;
         uint8_t shift = g_travel_slow ? 5u : 4u;
         uint16_t acc = 0;
@@ -408,11 +438,6 @@ static void tp_progress_hero(uint8_t view)
             (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((tick >> 2) & 1u));
     } else {
         shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
-    }
-    /* Clamp display at the next unconsumed white checkpoint (never boost). */
-    if (g_travel_mdone < g_travel_mcount) {
-        max_px = (uint8_t)((uint8_t)(g_travel_mpos[g_travel_mdone] - 2u) << 3);
-        if (px > max_px) px = max_px;
     }
     shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
     shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)(24u + px);

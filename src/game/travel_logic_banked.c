@@ -567,20 +567,21 @@ void travel_markers_gen_banked(void)
     /* Schedule Eagle-dungeon ruins offer once per trip unless boss defeated:
      * guaranteed in TRAVEL_DEMO, 30% per trip in main game. */
     g_travel_ruins_step = 0;
+#ifdef TRAVEL_DEMO
     {
         uint8_t fb = (uint8_t)(STORY_FLAG_ID_EAGLE_BOSS_DEFEATED - 1);
         uint8_t mask = (uint8_t)(1u << (fb & 7));
         if ((g_game.state.flags.bytes[(uint8_t)(fb >> 3)] & mask) == 0) {
             uint8_t hi = (g_travel_total > 1) ? (uint8_t)(g_travel_total - 1) : 1;
-#ifdef TRAVEL_DEMO
             g_travel_ruins_step = tb_roll(1, hi);
-#else
-            if (tb_roll(0, 99) < 30) {
-                g_travel_ruins_step = tb_roll(1, hi);
-            }
-#endif
         }
     }
+#else
+    if (tb_roll(0, 99) < 30) {
+        uint8_t hi = (g_travel_total > 1) ? (uint8_t)(g_travel_total - 1) : 1;
+        g_travel_ruins_step = tb_roll(1, hi);
+    }
+#endif
 }
 
 /* Restore Eagle dungeon enemies, chests, and locked doors on exit without boss kill. */
@@ -616,7 +617,10 @@ void travel_restore_dungeon_banked(void)
         for (i = 0; i < n; i++) {
             if (g_game.state.cards.collection.entries[i].id != CARD_SMALL_KEY) {
                 if (j != i) {
-                    g_game.state.cards.collection.entries[j] = g_game.state.cards.collection.entries[i];
+                    g_game.state.cards.collection.entries[j].id =
+                        g_game.state.cards.collection.entries[i].id;
+                    g_game.state.cards.collection.entries[j].count =
+                        g_game.state.cards.collection.entries[i].count;
                 }
                 j++;
             }

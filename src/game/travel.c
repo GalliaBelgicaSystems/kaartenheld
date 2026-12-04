@@ -85,6 +85,9 @@ void travel_restore_dungeon_banked(void);
 void travel_cycle_choice_banked(void);
 void travel_wx_peek_banked(void);
 
+/* Bank-12 supply purchase body (src/game/travel_supply_banked.c). */
+void travel_buy_supply_banked(void);
+
 /* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
 void signpost_nav_reset_banked(void);
 
@@ -104,9 +107,17 @@ static const TravelMethod *travel_method_ptr(uint8_t idx)
 
 static void travel_load_route(uint8_t route)
 {
+    /* TravelRoute is 505 B (> 255 B uint8_t limit of banked_copy), so stage
+     * the header and each method slot separately (all checked <= 255 above). */
     banked_copy(14, (uint8_t *)&s_route,
                 (const uint8_t *)&g_travel_routes[route],
-                (uint8_t)sizeof(TravelRoute));
+                (uint8_t)offsetof(TravelRoute, methods));
+    banked_copy(14, (uint8_t *)&s_route.methods[0],
+                (const uint8_t *)&g_travel_routes[route].methods[0],
+                (uint8_t)sizeof(TravelMethod));
+    banked_copy(14, (uint8_t *)&s_route.methods[1],
+                (const uint8_t *)&g_travel_routes[route].methods[1],
+                (uint8_t)sizeof(TravelMethod));
     {
         const uint8_t *src;
         uint8_t i;
@@ -266,24 +277,13 @@ static void travel_exit_to_overworld(Game *g)
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Buy one unit of provisions if affordable. */
+/* Buy one unit of provisions if affordable (bank-12 body). */
 static void travel_buy_supply(Game *g)
 {
-    int16_t price;
-    int16_t gold;
     if (!g) return;
-    price = (int16_t)s_route.provisions_price;
-    gold = currency_get(&g->state, CURRENCY_ID_GOLD);
-    if (gold < price) {
-        audio_play_sfx(SFX_BACK);
-        return;
-    }
-    if (price > 0) {
-        currency_add(&g->state, CURRENCY_ID_GOLD, (int16_t)(0 - price));
-    }
-    game_variable_add(&g->state, VARIABLE_ID_PROVISIONS, 1);
-    audio_play_sfx(SFX_CASH);
-    g->render_cache.valid = false;
+    g_bk_call_bank = 12;
+    g_bk_call_target = (uint16_t)&travel_buy_supply_banked;
+    banked_call_run();
 }
 
 static void travel_update_supply(Game *g)
@@ -311,7 +311,10 @@ static void travel_update_supply(Game *g)
 }
 
 /* Arrive: load the route destination, stop travel, switch back to
- * OVERWORLD on the same frame. */
+ * OVERWORLD on the same frame.  Switch screen BEFORE scene_load so an
+ * instant arrival from the signpost dialogue seeds rc->prev_map_id with
+ * the origin map; scene_load then flips map_id and forces a full world
+ * transition repaint + tileset reload instead of a 4-row dialogue exit. */
 static void travel_arrive(Game *g)
 {
     const SceneDefinition *def;
@@ -323,8 +326,8 @@ static void travel_arrive(Game *g)
     x = s_route.dest_x;
     y = s_route.dest_y;
     travel_abandon(g);
-    scene_load(g, scene, x, y);
     screen_change(g, SCREEN_OVERWORLD);
+    scene_load(g, scene, x, y);
     def = scene_definition_for_map(g->world.map_id);
     audio_play_music(def ? def->music : MUSIC_OVERWORLD);
 }
@@ -970,7 +973,7 @@ void travel_update(Game *g)
         g_travel_marching = 1;
         g_travel_march_tick = 0;
         audio_play_sfx(SFX_CONFIRM);
-        travel_advance(g);
+        g->render_cache.valid = false;
         return;
     }
     if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
