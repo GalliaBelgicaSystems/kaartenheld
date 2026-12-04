@@ -38,6 +38,7 @@ TILESETS_DIR = REPO_ROOT / "tools" / "level_editor" / "tilesets"
 
 WORLD_SETS = ["forest", "castle", "desolate_landscape", "village",
               "underground", "cryos_dungeon"]
+WORLD_SLOT_SET = {"cryos_dungeon": "dungeon"}
 
 
 def load_json(path):
@@ -65,6 +66,7 @@ def check_world_tags(exp):
         tags = {t.get("id"): t.get("palette") for t in data.get("tiles", [])}
         vram_ids = [v["tile"] for v in (data.get("vram_block") or {}).get("tiles", [])
                     if "tile" in v]
+        slot_set = WORLD_SLOT_SET.get(setname, setname)
         for tid in sorted(set(vram_ids)):
             tag = tags.get(tid)
             if not isinstance(tag, str):
@@ -76,10 +78,10 @@ def check_world_tags(exp):
                 findings.append(
                     f"{setname}: tile '{tid}' tags unknown ramp '{tag}' "
                     f"(nearest slotted ramp wins; fix the tag)")
-            elif not any(s.startswith(f"{setname}:") for s in entry.get("slots", [])):
+            elif not any(s.startswith(f"{slot_set}:") for s in entry.get("slots", [])):
                 findings.append(
                     f"{setname}: tile '{tid}' tags ramp '{tag}' which holds no "
-                    f"slot in set '{setname}' (slots: "
+                    f"slot in set '{slot_set}' (slots: "
                     f"{','.join(entry.get('slots', [])) or 'NONE'}; "
                     f"nearest slotted ramp wins instead)")
     return findings, untagged, n_tags
