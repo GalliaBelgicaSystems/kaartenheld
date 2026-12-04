@@ -29,7 +29,8 @@ REGISTRY_VERSION = 1
 # defeats, §53.8): same ActorIds as act 1 by design.
 TEST_SCENE_ORDER = ["test_field", "test_town", "test_forest",
                     "test_mountain_pass", "test_castle", "test_south_field",
-                    "test_gamble", "test_underground", "test_act2_field"]
+                    "test_gamble", "test_underground", "test_act2_field",
+                    "test_dungeon_door"]
 
 
 def registry_path():

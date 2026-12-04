@@ -15,7 +15,8 @@
  * §52.18).  Follows the quest-tab nav precedent (item_quest_banked.c):
  * pad edges read directly from WRAM (always mapped), compile-time
  * bitmasks, no helper calls.  Bank 12 (not 8 or 10): bank 8 is full and
- * bank 10 carries the dialogue/event tables with <200 B free in debug,
+ * bank 10 carried the dialogue/event tables with <200 B free in debug
+ * (the event table has since moved to bank 11 with the dungeon rows),
  * while bank 12 has kilobytes to spare in both builds (AGENTS.md 55.5:
  * banks 8-15 need no asm change to reach).
  *
@@ -249,6 +250,19 @@ void dialogue_choice_nav_banked(void)
             g_bk_byte_d = (uint8_t)DIALOGUE_ID_SKELETON_TAKEN;
             return;
         }
+        /* Sunken-ruins exit (travel demo): YES resumes the journey
+         * through fixed-wrapper code 12 (burns the looted day, if
+         * any, and returns to SCREEN_JOURNEY); NO closes plainly. */
+#ifdef TRAVEL_DEMO
+        if (g_game.dialogue.id == DIALOGUE_ID_RUINS_LEAVE) {
+            if (g_game.dialogue.choice_index == DIALOGUE_CHOICE_NO) {
+                g_bk_byte_a = 2;
+                return;
+            }
+            g_bk_byte_a = 12;
+            return;
+        }
+#endif
         /* Village dog's key trade: YES swaps the bone for the Old Key
          * through the real collection API (fixed wrapper, code 10:
          * staged remove + staged add + staged quest-COMPLETE +

@@ -270,16 +270,24 @@ void ic_menu_riders_load(void);
 #define ENEMY_OW_LIMIT           128u
 
 /* Save-spin indicator: OAM entry 39 (actor slots use 0-37, markers
- * 30-37, so 39 is always free) with tile 241.  Tile 241 is free in
- * both fetch blocks (BG ids 241-244 sit between the AP-pip stream
- * 236-240 and the dice stream 246-255; OBJ 241 aliases the same bytes
- * no BG writer touches).  The per-phase glyph is re-streamed from the
- * font each phase change, so no boot-time load and no clobber state.
+ * 30-37, so 39 is always free) with tile 245.  Tile 245 is free in
+ * both fetch blocks (BG ids 245 sits between the AP-pip stream
+ * 236-240 and the dice stream 246-255; the journey chrome window
+ * 208-247 stamps 241-243 for live markers, so 241 (the old spin
+ * tile) clobbered the empty-box markers with red spinner glyphs --
+ * the save spinner re-streams from the font every phase, painting
+ * red bg + black - / / over the black empty boxes; 245 was the
+ * grey-empty chrome cell the journey paint never stamped, and no
+ * other BG writer touches it.  245 is now the weather-pointer tile
+ * (stamped on journey row 16), but no journey path ever runs the
+ * save spinner, so the time-share is safe).  The per-phase glyph is
+ * re-streamed from the font each phase change, so no boot-time load
+ * and no clobber state.
  * CGB uses prop 5 (OBJ palette slot 5, sprites7: white box at color 1,
  * dark brown ink at color 3); DMG uses prop 0x10 (OBP1 = 0xE0: shade 0
  * white box at color 1, shade 3 black ink at color 3). */
 #define SPIN_OAM_ENTRY           39u
-#define SPIN_TILE                241u
+#define SPIN_TILE                245u
 #define SPIN_TTL                 120u
 #define SPIN_PX                  152u
 #define SPIN_PY                  136u
@@ -430,6 +438,8 @@ void ui_clear_screen(void);
 void ui_set_cram_palette(uint8_t overworld);
 void ui_load_cram_banked(void);
 void ui_load_tileset_banked(void);
+void ui_load_dungeon_tileset_banked(void);
+extern uint8_t g_tile_slot_wram[124];
 /* Title-logo loader (build-dependent bank: 5 debug / 2 release): streams the
  * 48 logo tiles (assets/title-red.png,
  * make gfx) into the world BG block (ids 128-175).  Runs in the title

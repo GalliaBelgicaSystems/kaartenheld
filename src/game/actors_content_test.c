@@ -19,21 +19,21 @@ static const WorldActorDefinition g_test_field_actors[] = {
         1, ENTITY_ID_CARL, 14, 8, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'C', "CARL", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_CARL, AI_TUTOR, 30, 30, 0, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 1
     },
     {
         0, ENTITY_ID_CARL, 14, 8, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'C', "CARL", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_TUTORIAL_CARL_INTRO, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 0
     },
     {
         0, ENTITY_ID_CHEST, 21, 8, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'T', "CHEST", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_CHEST, 13, 0
     },
 };
@@ -43,56 +43,56 @@ static const WorldActorDefinition g_test_town_actors[] = {
         0, ENTITY_ID_MAYOR, 10, 5, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'M', "MAYOR", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_MAYOR_GREETING, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 6, 0
     },
     {
         0, ENTITY_ID_GUARD, 10, 8, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'G', "GUARD", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_GUARD_GREETING, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 4, 0
     },
     {
         0, ENTITY_ID_MERCHANT, 11, 3, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'C', "MERCHANT", INTERACTION_SHOP, 2, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 7, 0
     },
     {
         0, ENTITY_ID_WIZARD, 6, 10, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'W', "WIZARD", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_WIZARD_AUTOSAVE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 8, 0
     },
     {
         0, ENTITY_ID_HEAL_MAGE, 12, 10, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'W', "HEAL MAGE", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 5, 0
     },
     {
         0, ENTITY_ID_VILLAGE_DOG, 4, 8, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         '?', "VILLAGE DOG", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_DOG_HINT, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 1, 0
     },
     {
         0, ENTITY_ID_DOG, 15, 14, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'W', "WILD DOG", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_DOG_GREETING, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ASCII, 0xFF, 0
     },
     {
         0, ENTITY_ID_SIGNPOST, 3, 3, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         '#', "HOUSE", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_HOUSE_DOOR, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_TILE, 0xFF, 0
     },
 };
@@ -102,28 +102,28 @@ static const WorldActorDefinition g_test_forest_actors[] = {
         2, ENTITY_ID_SLIME, 10, 8, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 0
     },
     {
         3, ENTITY_ID_BAT, 7, 4, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'V', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
         9, ENTITY_ID_KOBOLD, 4, 10, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
         0, ENTITY_ID_SHOPKEYS, 16, 10, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'A', "SHOP KEYS", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_SHOPKEYS_NOTHING, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_CHEST, 13, 0
     },
 };
@@ -133,14 +133,14 @@ static const WorldActorDefinition g_test_mountain_pass_actors[] = {
         4, ENTITY_ID_SLIME, 14, 7, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME_TRIO, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 0
     },
     {
         0, ENTITY_ID_SLIME, 3, 1, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_NONE, 8, 8, 0, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 0
     },
 };
@@ -150,28 +150,28 @@ static const WorldActorDefinition g_test_castle_actors[] = {
         5, ENTITY_ID_BAT, 12, 7, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'V', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
         10, ENTITY_ID_MIMIC, 12, 10, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'T', "MIMIC", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_MIMIC, AI_NONE, 50, 50, 20, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 3, 1
     },
     {
         11, ENTITY_ID_SPIDER, 17, 7, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'S', "SPIDER", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SPIDER, AI_PATROL_VERT, 10, 10, 8, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 12, 0
     },
     {
         6, ENTITY_ID_SLIME_LORD, 10, 5, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'L', "LORD OF SLIMES", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 70, 70, 50, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 11, 1
     },
 };
@@ -181,21 +181,21 @@ static const WorldActorDefinition g_test_south_field_actors[] = {
         7, ENTITY_ID_SLIME, 8, 8, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 0
     },
     {
         8, ENTITY_ID_BAT, 14, 10, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'V', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
         66, ENTITY_ID_SLIME_KNIGHT, 17, 15, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "SLIME KNIGHT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME_KNIGHT, AI_NONE, 15, 15, 12, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 10, 1
     },
 };
@@ -205,56 +205,56 @@ static const WorldActorDefinition g_test_gamble_actors[] = {
         0, ENTITY_ID_MAYOR, 10, 5, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'M', "MAYOR", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_MAYOR_GREETING, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 6, 0
     },
     {
         0, ENTITY_ID_GUARD, 10, 8, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'G', "GUARD", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_GUARD_GREETING, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 4, 0
     },
     {
         0, ENTITY_ID_MERCHANT, 11, 3, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'C', "MERCHANT", INTERACTION_SHOP, 2, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 7, 0
     },
     {
         0, ENTITY_ID_WIZARD, 6, 10, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'W', "WIZARD", INTERACTION_SAVE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 8, 0
     },
     {
         0, ENTITY_ID_HEAL_MAGE, 12, 10, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'W', "HEAL MAGE", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 5, 0
     },
     {
         0, ENTITY_ID_DOG, 15, 14, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'W', "WILD DOG", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_DOG_GREETING, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ASCII, 0xFF, 0
     },
     {
         0, ENTITY_ID_KOBOLD, 5, 7, DIRECTION_LEFT,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "Nis", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_KOBOLD_INVITE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
         0, ENTITY_ID_SIGNPOST, 3, 3, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         '#', "HOUSE", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_HOUSE_DOOR, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_TILE, 0xFF, 0
     },
 };
@@ -264,7 +264,7 @@ static const WorldActorDefinition g_test_underground_actors[] = {
         0, ENTITY_ID_SKELETON, 12, 10, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'S', "SKELETON", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_SKELETON_DESC, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_TILE, 0xFF, 0
     },
 };
@@ -274,8 +274,25 @@ static const WorldActorDefinition g_test_act2_field_actors[] = {
         2, ENTITY_ID_SLIME, 12, 10, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_NONE, 10, 10, 5, CURRENCY_ID_GOLD,
-        0, 0,
+        0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 0
+    },
+};
+
+static const WorldActorDefinition g_test_dungeon_door_actors[] = {
+    {
+        0, ENTITY_ID_DUNGEON_CHEST, 5, 8, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'T', "CHEST", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_CHEST, 13, 0
+    },
+    {
+        0, ENTITY_ID_DUNGEON_DOOR_1, 9, 8, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'D', "DOOR", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_DUNGEON_DOOR_LOCKED, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, STORY_FLAG_ID_DUNGEON_DOOR_1,
+         SPRITE_KIND_ASCII, 0xFF, 0
     },
 };
 
@@ -298,6 +315,8 @@ const WorldActorTable g_actor_tables[] = {
         (uint8_t)(sizeof(g_test_underground_actors) / sizeof(g_test_underground_actors[0])), 1 },
     { MAP_TEST_ACT2_FIELD, g_test_act2_field_actors,
         (uint8_t)(sizeof(g_test_act2_field_actors) / sizeof(g_test_act2_field_actors[0])), 2 },
+    { MAP_TEST_DUNGEON_DOOR, g_test_dungeon_door_actors,
+        (uint8_t)(sizeof(g_test_dungeon_door_actors) / sizeof(g_test_dungeon_door_actors[0])), 1 },
 };
 
-const uint8_t g_actor_table_count = 9;
+const uint8_t g_actor_table_count = 10;

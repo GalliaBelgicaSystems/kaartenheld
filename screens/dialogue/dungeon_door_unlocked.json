@@ -1,0 +1,9 @@
+{
+  "id": "dungeon_door_unlocked",
+  "speaker": "",
+  "lines": [
+    "UNLOCKED!",
+    "The key breaks",
+    "in the lock."
+  ]
+}

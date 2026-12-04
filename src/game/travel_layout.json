@@ -1,0 +1,96 @@
+{
+  "fields": {
+    "TravelRoute": {
+      "name": 0,
+      "dest_scene": 21,
+      "act": 22,
+      "dest_x": 23,
+      "dest_y": 24,
+      "provisions_price": 25,
+      "provisions_per_day": 26,
+      "hunt_prov_min": 27,
+      "hunt_prov_max": 28,
+      "hunt_jackpot_min": 29,
+      "hunt_jackpot_max": 30,
+      "hunt_jackpot_chance": 31,
+      "starve_prov_hp": 32,
+      "starve_prov_every": 33,
+      "hunt_delay_min": 34,
+      "hunt_delay_max": 35,
+      "rest_heal": 36,
+      "rest_delay": 37,
+      "study_save_min": 38,
+      "study_save_max": 39,
+      "study_lost_min": 40,
+      "study_lost_max": 41,
+      "study_prov": 42,
+      "weather_weight": 43,
+      "weather_stay": 51,
+      "weather_decay": 59,
+      "weather_prov": 67,
+      "weather_hunt": 75,
+      "weather_max_shifts": 83,
+      "method_count": 84,
+      "gear_tier": 85,
+      "methods": 86
+    },
+    "TravelMethod": {
+      "name": 0,
+      "cost_gold": 12,
+      "steps": 14,
+      "frequency": 15,
+      "pool_count": 16,
+      "pool_event": 17,
+      "pool_weight": 81,
+      "surprise_count": 145,
+      "surprise_event": 146,
+      "surprise_weight": 178
+    },
+    "TravelEvent": {
+      "kind": 0,
+      "battle": 1,
+      "enemy_name": 2,
+      "enemy_hp": 14,
+      "victory_gold": 15,
+      "victory_days": 17,
+      "victory_provisions": 18,
+      "late_hp": 19,
+      "text": 20,
+      "weather_mask": 41,
+      "opt_label": 42,
+      "opt_risk": 60,
+      "opt_ok": 62
+    }
+  },
+  "sizes": {
+    "TravelRoute": 506,
+    "TravelMethod": 210,
+    "TravelEvent": 122,
+    "TravelOutcome": 30,
+    "TravelWxMod": 8
+  },
+  "methods": {
+    "desolate_to_field": {
+      "carriage": 0,
+      "foot": 1
+    },
+    "field_to_village": {
+      "carriage": 0,
+      "foot": 1
+    },
+    "field_to_village_act1": {
+      "carriage": 0,
+      "foot": 1
+    },
+    "town_to_desolate": {
+      "carriage": 0,
+      "foot": 1
+    }
+  },
+  "route_order": [
+    "desolate_to_field",
+    "field_to_village",
+    "field_to_village_act1",
+    "town_to_desolate"
+  ]
+}

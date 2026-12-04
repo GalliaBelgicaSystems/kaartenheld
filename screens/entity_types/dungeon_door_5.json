@@ -1,0 +1,9 @@
+{
+  "$schema": "../schema/entity_type.schema.json",
+  "id": "dungeon_door_5",
+  "label": "Dungeon Door 5",
+  "kind": "npc",
+  "name": "DOOR",
+  "visual": "D",
+  "sprite_kind": "ascii"
+}

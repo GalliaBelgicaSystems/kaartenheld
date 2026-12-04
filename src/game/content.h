@@ -29,7 +29,7 @@ ScreenId game_screen_after_victory(const Game *g);
 
 /* Post-tileset-load art fixup (fixed-bank dispatch in
  * src/game/skeleton_art.c, VRAM body in src/game/skeleton_swap_banked.c
- * ROM bank 11).  Called by the engine's ui_load_tileset() wrapper after
+ * ROM bank 9).  Called by the engine's ui_load_tileset() wrapper after
  * every VRAM tileset load, and by the bone-grant path mid-scene: with
  * BONE_TAKEN set on an underground tileset, VRAM slot 30 is repainted
  * with the slot-31 no-bone art (both tiles share TileType 254 -- the
@@ -38,7 +38,7 @@ ScreenId game_screen_after_victory(const Game *g);
  * ids itself. */
 void game_after_tileset_load(void);
 
-/* Bank-11 VRAM body behind game_after_tileset_load(): slot-31 to
+/* Bank-9 VRAM body behind game_after_tileset_load(): slot-31 to
  * slot-30 copy when BONE_TAKEN is set on an underground tileset.
  * Dispatched through the WRAM trampoline; never called directly. */
 void skeleton_swap_banked(void);
@@ -103,6 +103,37 @@ void battle_hud_load_banked(void);
 const char *game_battle_enemy_type_id(uint8_t battle_id);
 
 /* Content registration helpers, implemented in the content modules. */
+#ifdef TRAVEL_DEMO
+/* Travel-demo journey hooks (src/game/travel.c, travel-demo ROM only).
+ * The engine reaches travel state only through these: the event
+ * executor (travel_start / travel_open_supply), the journey screen
+ * (travel_update), and the battle/save exit paths (active/ruins probes,
+ * victory/flee hooks, abandon on defeat/load/new-game).
+ * All state is transient WRAM -- GameState is untouched. */
+void travel_start(uint8_t route);
+/* Start a route with the signpost picker's method already chosen (no
+ * full-screen method view): validates the route/method, deducts a
+ * paid fare, and either arrives at once (instant) or stages the foot
+ * slog.  Unaffordable paid methods never start (the picker blocks
+ * them; this re-check is safety). */
+void travel_start_method(uint8_t route, uint8_t method);
+void travel_open_supply(uint8_t route);
+bool game_travel_active(void);
+void travel_on_victory(void);
+void travel_resume_from_ruins(struct Game *g);
+bool game_travel_in_ruins(void);
+/* Faint (the road never kills): 2 turns at zero provisions, or HP
+ * hitting zero from any road cause, rolls the 5/45/35/15 outcome
+ * (safe/robbed at the destination, back at the origin in bad shape,
+ * or captured by kobolds).  travel_capture also serves road-battle
+ * defeat (always captured, never a game over). */
+void travel_do_faint(struct Game *g);
+void travel_capture(struct Game *g);
+/* Drop the whole journey state (cancel / load / new game / faint). */
+void travel_abandon(struct Game *g);
+/* True when the hero's HP hit zero (road hurt or the day's toll). */
+bool travel_hero_dead(const struct Game *g);
+#endif
 void game_events_register(void);
 void game_dialogue_register(void);
 void game_actors_register(void);

@@ -36,7 +36,12 @@
                                                    * Lord's flat-6 swing (blocks alone) */
 #define CARD_BONE         (CARD_FIRST_GAME + 9)   /* quest bone (skeleton -> dog trade) */
 #define CARD_OLD_KEY      (CARD_FIRST_GAME + 10)  /* quest key (the dog's field-cache key) */
-#define GAME_CARD_COUNT    11
+#define CARD_SMALL_KEY    (CARD_FIRST_GAME + 11)  /* Eagle-dungeon small key: unlocks one
+                                                   * locked door (consumed).  Power 3 keeps
+                                                   * it distinct from the other SPECIALs
+                                                   * (the collection merge folds identical
+                                                   * rows into one). */
+#define GAME_CARD_COUNT    12
 
 /* ── Events (engine range: NONE=0; game range >= 0x80) ── */
 #define EVENT_ID_TOWN_ARRIVAL    (EVENT_ID_FIRST_GAME + 0)
@@ -67,10 +72,41 @@
 #define EVENT_ID_QUEST_EARLY_DONE (EVENT_ID_FIRST_GAME + 22)
 #define EVENT_ID_VILLAGE_GUARDS (EVENT_ID_FIRST_GAME + 23)
 #define EVENT_ID_SKELETON_ASK   (EVENT_ID_FIRST_GAME + 24)
-#define EVENT_ID_SKELETON_DESC  (EVENT_ID_FIRST_GAME + 25)
-#define EVENT_ID_DOG_HINT       (EVENT_ID_FIRST_GAME + 26)
-#define EVENT_ID_DOG_ASK        (EVENT_ID_FIRST_GAME + 27)
-#define EVENT_ID_DOG_THANKS     (EVENT_ID_FIRST_GAME + 28)
+#define EVENT_ID_DUNGEON_KEY_WEST (EVENT_ID_FIRST_GAME + 25) /* Eagle room-2 chest: grants 3 small keys */
+#define EVENT_ID_DUNGEON_KEY_EAST (EVENT_ID_FIRST_GAME + 26) /* Eagle room-3 chest: grants 3 small keys */
+#define EVENT_ID_DUNGEON_DOOR_LOCKED (EVENT_ID_FIRST_GAME + 27) /* any locked dungeon door, keyless bump */
+#define EVENT_ID_DUNGEON_DOOR_1_UNLOCK (EVENT_ID_FIRST_GAME + 28) /* entrance-north door (room 1 <-> 4) */
+#define EVENT_ID_DUNGEON_DOOR_2_UNLOCK (EVENT_ID_FIRST_GAME + 29) /* Keese-trap north door (room 7 <-> 8) */
+#define EVENT_ID_DUNGEON_DOOR_3_UNLOCK (EVENT_ID_FIRST_GAME + 30) /* map-room east door (room 9 <-> 14) */
+#define EVENT_ID_DUNGEON_DOOR_4_UNLOCK (EVENT_ID_FIRST_GAME + 31) /* water-walkway north door (10 <-> 11) */
+#define EVENT_ID_DUNGEON_DOOR_5_UNLOCK (EVENT_ID_FIRST_GAME + 32) /* Goriya-room west door (11 <-> 12) */
+#define EVENT_ID_DUNGEON_DOOR_6_UNLOCK (EVENT_ID_FIRST_GAME + 33) /* wallmaster-room north door (15 <-> 16) */
+#define EVENT_ID_SKELETON_DESC  (EVENT_ID_FIRST_GAME + 34)
+#define EVENT_ID_DOG_HINT       (EVENT_ID_FIRST_GAME + 35)
+#define EVENT_ID_DOG_ASK        (EVENT_ID_FIRST_GAME + 36)
+#define EVENT_ID_DOG_THANKS     (EVENT_ID_FIRST_GAME + 37)
+#ifdef TRAVEL_DEMO
+#define EVENT_ID_TRAVEL_DEMO    (EVENT_ID_FIRST_GAME + 38)
+#define EVENT_ID_TRAVEL_SUPPLY  (EVENT_ID_FIRST_GAME + 39)
+#define EVENT_ID_RUINS_CHEST    (EVENT_ID_FIRST_GAME + 40)
+#define EVENT_ID_RUINS_EXIT     (EVENT_ID_FIRST_GAME + 41)
+#define EVENT_ID_RUINS_CHEST_EMPTY (EVENT_ID_FIRST_GAME + 42)
+#define EVENT_ID_TRAVEL_DEMO_ACT1 (EVENT_ID_FIRST_GAME + 43)
+#define EVENT_ID_TRAVEL_RETURN  (EVENT_ID_FIRST_GAME + 44)
+#define EVENT_ID_TRAVEL_DESOLATE_RETURN (EVENT_ID_FIRST_GAME + 46)
+#define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 45)
+#define EVENT_ID_DUNGEON_KEY_R5  (EVENT_ID_FIRST_GAME + 47)
+#define EVENT_ID_DUNGEON_KEY_R10 (EVENT_ID_FIRST_GAME + 48)
+#define EVENT_ID_DUNGEON_KEY_R11 (EVENT_ID_FIRST_GAME + 49)
+#define EVENT_ID_DUNGEON_KEY_R15 (EVENT_ID_FIRST_GAME + 50)
+#define EVENT_ID_EAGLE_BOSS_DEFEATED (EVENT_ID_FIRST_GAME + 51)
+#else
+#define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 38)
+#define EVENT_ID_DUNGEON_KEY_R5  (EVENT_ID_FIRST_GAME + 39)
+#define EVENT_ID_DUNGEON_KEY_R10 (EVENT_ID_FIRST_GAME + 40)
+#define EVENT_ID_DUNGEON_KEY_R11 (EVENT_ID_FIRST_GAME + 41)
+#define EVENT_ID_DUNGEON_KEY_R15 (EVENT_ID_FIRST_GAME + 42)
+#endif
 
 /* ── Dialogues (engine range: NONE=0; game range >= 0x80) ──
  * Values come from the generated dialogue_ids_generated.h (single source
@@ -122,7 +158,29 @@ typedef enum {
                                        * first-victory bronze shield */
     STORY_FLAG_ID_SLIME_LORD_INTRO = 13, /* Lord of Slimes throne-room intro
                                           * dialogue played (advancing 5 rows) */
-    STORY_FLAG_ID_COUNT        = 14
+    STORY_FLAG_ID_WAKE_CHEST = 14, /* act-2 wake-cache AP chest opened
+                                    * (one-shot loot state, like FIELD_CHEST) */
+    STORY_FLAG_ID_DUNGEON_KEY_WEST = 15, /* Eagle room-2 key chest opened
+                                          * (grants 3 small keys, one-shot) */
+    STORY_FLAG_ID_DUNGEON_KEY_EAST = 16, /* Eagle room-3 key chest opened
+                                          * (grants 3 small keys, one-shot) */
+    STORY_FLAG_ID_DUNGEON_DOOR_1 = 17, /* entrance-north door open (1 <-> 4) */
+    STORY_FLAG_ID_DUNGEON_DOOR_2 = 18, /* Keese-trap north door open (7 <-> 8) */
+    STORY_FLAG_ID_DUNGEON_DOOR_3 = 19, /* map-room east door open (9 <-> 14) */
+    STORY_FLAG_ID_DUNGEON_DOOR_4 = 20, /* water-walkway north door open (10/11) */
+    STORY_FLAG_ID_DUNGEON_DOOR_5 = 21, /* Goriya-room west door open (11/12) */
+    STORY_FLAG_ID_DUNGEON_DOOR_6 = 22, /* wallmaster-room north door open (15/16) */
+    STORY_FLAG_ID_DUNGEON_KEY_R5  = 23, /* Eagle room-5 key chest opened */
+    STORY_FLAG_ID_DUNGEON_KEY_R10 = 24, /* Eagle room-10 key chest opened */
+    STORY_FLAG_ID_DUNGEON_KEY_R11 = 25, /* Eagle room-11 key chest opened */
+    STORY_FLAG_ID_DUNGEON_KEY_R15 = 26, /* Eagle room-15 key chest opened */
+#ifdef TRAVEL_DEMO
+    STORY_FLAG_ID_RUINS_CHEST = 27, /* sunken-ruins AP chest (demo only) */
+    STORY_FLAG_ID_EAGLE_BOSS_DEFEATED = 28, /* Eagle dungeon boss defeated */
+    STORY_FLAG_ID_COUNT        = 29
+#else
+    STORY_FLAG_ID_COUNT        = 27
+#endif
 } StoryFlagId;
 
 /* Named variables.  VARIABLE_ID_x - 1 indexes VariableState.values[]. */
@@ -135,7 +193,28 @@ typedef enum {
     VARIABLE_ID_ENERGY_POOL        = 6,   /* battle energy pool: story events raise it, no cap */
     VARIABLE_ID_GEM_OWNED          = 7,   /* owned-gem bitmask (bit i = gem i won) */
     VARIABLE_ID_GEM_EQUIPPED       = 8,   /* equipped-gem bitmask (subset of owned, max MAX_EQUIPPED_GEMS bits) */
-    VARIABLE_ID_DOG_QUEST          = 9    /* 0 = not started, 1 = ACTIVE (heard the hint), 2 = complete (key traded) */
+    VARIABLE_ID_DOG_QUEST          = 9,   /* 0 = not started, 1 = ACTIVE (heard the hint), 2 = complete (key traded) */
+    VARIABLE_ID_DAY                = 10,  /* Convergence countdown (days left, starts at CONVERGENCE_DAYS) */
+    VARIABLE_ID_LORD_POWER         = 11,  /* Lord of Slimes strength (0 = normal, 1 = converged/supreme) */
+    VARIABLE_ID_PROVISIONS        = 12,  /* journey provisions (3 burned per travel day) */
+    VARIABLE_ID_TRAVEL_GEAR       = 14,  /* travel-demo merchant gear bitmask (gems pattern:
+                                        * bit 0 = walking boots, 1 = umbrella, 2 = lantern.
+                                        * Tier/durability: bits 3-4 = lantern tier (0 =
+                                        * legacy flat bit: full effect, never wears --
+                                        * debug staging only, never the shop; 1 = candle,
+                                        * 2 = oil lamp), bits 8-15 = lantern durability
+                                        * 0-100 (0% = disabled). Bits 5-7 spare.
+                                        * Boots/umbrella tier+durability live in
+                                        * VARIABLES 15/16 (lo byte tier, hi byte
+                                        * durability). Generic storage, so saves/snapshots
+                                        * cover it with no transport churn) */
+    VARIABLE_ID_WATER_RETIRED      = 13,  /* retired: water folded into provisions (never reuse
+                                        * without a save-format audit; gameplay must not read it) */
+    VARIABLE_ID_GEAR_BOOTS        = 15,  /* boots tier (lo byte, 0-3) + durability (hi byte,
+                                        * 0-100): cloth/rubber/leather. 0% disables the
+                                        * step shave. Tier ids in travel.h. */
+    VARIABLE_ID_GEAR_UMBRELLA     = 16   /* umbrella tier (lo, 0-3) + durability (hi, 0-100):
+                                        * wooden/cloth/mithril. 0% disables rain relief. */
 } VariableIdNamed;
 
 /* Named currencies.  CURRENCY_ID_x - 1 indexes CurrencyState.amount[].
@@ -147,6 +226,11 @@ typedef enum {
     CURRENCY_ID_GOLD = 1,
     CURRENCY_ID_ARROWS = 2
 } CurrencyIdNamed;
+
+/* Convergence countdown (docs/travel-system.md §35): days left until the
+ * Lord of Slimes peaks.  Travel steps and road events burn days; at zero
+ * the Lord goes supreme (VARIABLE_ID_LORD_POWER) and late fights differ. */
+#define CONVERGENCE_DAYS 180
 
 /* Shared arrow pool tuning (limited-arrows). */
 #define ARROWS_MAX         30
@@ -180,10 +264,19 @@ typedef enum {
 
 /* Bank holding the event table (src/game/events_content.c).  The engine
  * reads rows through banked_copy(), so the table is free to live in any
- * bank: bank 10 hosts it because bank 2 (cards catalog + the DECK view
- * build) is full.  Keep in sync with events_content.c's `#pragma bank`. */
-#define GAME_EVENT_BANK  10
-#define GAME_EVENT_COUNT 29
+ * bank: bank 11 hosts it (moved from bank 10 when the Eagle-dungeon
+ * rows overflowed debug bank 10; bank 11 has room in every build).
+ * Keep in sync with events_content.c's `#pragma bank`. */
+/* The travel-demo event table (loop legs) once lived in the bank-12
+ * spill bank; all builds now share bank 11 (room to spare everywhere).
+ * The slime-trio spawn body moves with it (it scans the table
+ * in-bank). */
+#define GAME_EVENT_BANK  11
+#ifdef TRAVEL_DEMO
+#define GAME_EVENT_COUNT 52
+#else
+#define GAME_EVENT_COUNT 44
+#endif
 /* GAME_DIALOGUE_COUNT lives in the generated dialogue_ids_generated.h
  * (emitted by dialogue_compile.py from the screens/dialogue files). */
 

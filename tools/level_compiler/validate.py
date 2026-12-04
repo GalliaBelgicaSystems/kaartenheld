@@ -875,6 +875,9 @@ def validate_level(level_data, tilesets=None, all_level_ids=None):
         if not isinstance(visual, str) or len(visual) != 1:
             errors.append(f"Object '{oid}' visual must be a single character")
             objects_ok = False
+        if "sprite_kind" in props and props["sprite_kind"] not in ("ascii", "tile"):
+            errors.append(f"Object '{oid}' sprite_kind must be 'ascii' or 'tile'")
+            objects_ok = False
         if otype == "enemy":
             for key in ("hp", "max_hp", "ai"):
                 if key not in props:
@@ -900,12 +903,13 @@ def validate_level(level_data, tilesets=None, all_level_ids=None):
                           f"are OAM sprites, open state comes from "
                           f"open_flag/open_variable only")
             objects_ok = False
-        for key, prefix in (("open_flag", "STORY_FLAG_ID_"),
-                            ("open_variable", "VARIABLE_ID_")):
-            if key in props and (not isinstance(props[key], str) or
+            for key, prefix in (("open_flag", "STORY_FLAG_ID_"),
+                            ("open_variable", "VARIABLE_ID_"),
+                            ("spawn_flag", "STORY_FLAG_ID_")):
+                if key in props and (not isinstance(props[key], str) or
                                  not props[key].startswith(prefix)):
-                errors.append(f"Object '{oid}' {key} must name a {prefix}* id")
-                objects_ok = False
+                    errors.append(f"Object '{oid}' {key} must name a {prefix}* id")
+                    objects_ok = False
         # A non-hostile chest sprite with neither open prop silently
         # never opens (compile.py emits no resolver clause and the sprite
         # stays closed forever).  Require one, like open_tile used to
@@ -1124,11 +1128,11 @@ def validate_spawn_refs():
                    / "slime_trio_spawn_banked.c").read_text(encoding="utf-8")
     except OSError as exc:
         return errors + [f"Cannot read bank-agreement sources: {exc}"]
-    m_bank = re.search(r"#define\s+GAME_EVENT_BANK\s+(\d+)", game_ids_h)
-    if not m_bank:
+    want_banks = [int(m.group(1)) for m in re.finditer(
+        r"#define\s+GAME_EVENT_BANK\s+(\d+)", game_ids_h)]
+    if not want_banks:
         errors.append("game_ids.h: GAME_EVENT_BANK not found")
         return errors
-    want_bank = int(m_bank.group(1))
     for label, src, pat in (
             ("events_content.c",
              text, r"^#pragma\s+bank\s+(\d+)"),
@@ -1137,25 +1141,32 @@ def validate_spawn_refs():
         # Anchored to start-of-line (re.M): events_content.c mentions
         # "#pragma bank 10" inside its own block comment (line 6), which
         # an unanchored search would match instead of the directive.
-        m_pragma = re.search(pat, src, re.M)
-        if not m_pragma:
+        got_banks = [int(m.group(1)) for m in re.finditer(pat, src, re.M)]
+        if not got_banks:
             errors.append(f"{label}: no #pragma bank found")
-        elif int(m_pragma.group(1)) != want_bank:
+        elif got_banks != want_banks:
             errors.append(
-                f"{label}: #pragma bank {m_pragma.group(1)} "
-                f"but GAME_EVENT_BANK is {want_bank}")
-    m_dispatch = re.search(
-        r"g_bk_call_bank\s*=\s*(\d+)\s*;"
-        r"\s*\n\s*g_bk_call_target\s*=\s*\(uint16_t\)"
+                f"{label}: #pragma bank {got_banks} "
+                f"but GAME_EVENT_BANK is {want_banks}")
+    m_block = re.search(
+        r"((?:(?:#(?:ifdef|ifndef|if|else|endif)[^\n]*|"
+        r"g_bk_call_bank\s*=\s*\d+\s*;)\s*\n\s*)+)"
+        r"g_bk_call_target\s*=\s*\(uint16_t\)"
         r"&game_slime_trio_spawn_banked",
         event_c)
-    if not m_dispatch:
+    if not m_block:
         errors.append(
             "event.c: slime-trio g_bk_call_bank dispatch not found")
-    elif int(m_dispatch.group(1)) != want_bank:
-        errors.append(
-            f"event.c: g_bk_call_bank {m_dispatch.group(1)} "
-            f"but GAME_EVENT_BANK is {want_bank}")
+    else:
+        dispatch_banks = [int(m.group(1)) for m in re.finditer(
+            r"g_bk_call_bank\s*=\s*(\d+)\s*;", m_block.group(1))]
+        if not dispatch_banks:
+            errors.append(
+                "event.c: slime-trio g_bk_call_bank dispatch not found")
+        elif dispatch_banks != want_banks:
+            errors.append(
+                f"event.c: g_bk_call_bank {dispatch_banks} "
+                f"but GAME_EVENT_BANK is {want_banks}")
     return errors
 
 
