@@ -247,6 +247,17 @@ const EventDefinition g_events[] = {
             { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
         }
     },
+#ifdef TRAVEL_DEMO
+    {
+        EVENT_ID_EAGLE_BOSS_DEFEATED, EVENT_TRIGGER_ACTOR_DEFEATED, ENTITY_ID_MIMIC, MAP_DUNGEON_EAGLE_ROOM_16,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_EAGLE_BOSS_DEFEATED, 0, 0 }
+        }
+    },
+#endif
     {
         EVENT_ID_MONSTER_DEFEATED, EVENT_TRIGGER_ACTOR_DEFEATED, ENTITY_ID_NONE, EVENT_MAP_ANY,
         0,

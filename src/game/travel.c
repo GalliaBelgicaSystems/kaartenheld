@@ -28,6 +28,7 @@ uint8_t g_travel_choice;
 uint8_t g_travel_msg;
 uint8_t g_travel_seen;
 uint8_t g_travel_in_ruins;
+uint8_t g_travel_ruins_step;
 uint8_t g_travel_amount;
 uint8_t g_travel_extra;
 uint8_t g_travel_noprov;
@@ -81,6 +82,7 @@ void travel_resolve_help_banked(void);
 void travel_markers_gen_banked(void);
 void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
+void travel_restore_dungeon_banked(void);
 void travel_cycle_choice_banked(void);
 void travel_wx_peek_banked(void);
 
@@ -103,32 +105,15 @@ static const TravelMethod *travel_method_ptr(uint8_t idx)
 
 static void travel_load_route(uint8_t route)
 {
-    /* Constant method indices avoid variable-stride multiplies in fixed bank. */
     banked_copy(14, (uint8_t *)&s_route,
                 (const uint8_t *)&g_travel_routes[route],
-                (uint8_t)offsetof(TravelRoute, methods));
-    banked_copy(14, (uint8_t *)&s_route.methods[0],
-                (const uint8_t *)&g_travel_routes[route].methods[0],
-                (uint8_t)sizeof(TravelMethod));
-    banked_copy(14, (uint8_t *)&s_route.methods[1],
-                (const uint8_t *)&g_travel_routes[route].methods[1],
-                (uint8_t)sizeof(TravelMethod));
-    /* Stage the active route's strip cells/pals/ramps for the bank-13
-     * paint (bank 13 was full for the art tables).  Addition-walked
-     * 96-byte stride, no multiplies in fixed bank. */
+                (uint8_t)sizeof(TravelRoute));
     {
         const uint8_t *src;
         uint8_t i;
         uint8_t art_count;
         banked_copy(14, &art_count, &travel_art_strip_count, 1);
         if (route >= art_count) {
-            for (i = 0; i < 32; i++) {
-                g_travel_strip_cells[i] = 0;
-                g_travel_strip_pals[i] = 0;
-            }
-            for (i = 0; i < 24; i++) {
-                g_travel_strip_ramps[i] = 0;
-            }
             g_travel_strip_valid = 0;
         } else {
             src = (const uint8_t *)&travel_art_strips[0];
@@ -756,6 +741,12 @@ static void travel_advance(Game *g)
         travel_arrive(g);
         return;
     }
+    if (g_travel_ruins_step != 0 && g_travel_left == g_travel_ruins_step &&
+        TRAVEL_EVENT_RUINS_SIGHT != TRAVEL_EVENT_NONE) {
+        g_travel_ruins_step = 0;
+        travel_stage_pick(g, TRAVEL_EVENT_RUINS_SIGHT);
+        return;
+    }
     m = travel_method_ptr(g_travel_method);
     g_travel_left--;
     travel_burn(g, 1, 1);
@@ -775,6 +766,12 @@ static void travel_advance(Game *g)
     }
     if (g_travel_left == 0) {
         travel_arrive(g);
+        return;
+    }
+    if (g_travel_ruins_step != 0 && g_travel_left == g_travel_ruins_step &&
+        TRAVEL_EVENT_RUINS_SIGHT != TRAVEL_EVENT_NONE) {
+        g_travel_ruins_step = 0;
+        travel_stage_pick(g, TRAVEL_EVENT_RUINS_SIGHT);
         return;
     }
     /* White checkpoint reached: pause auto-march and let the player
@@ -840,21 +837,22 @@ static void travel_resolve_ruins(Game *g, uint8_t explore)
     travel_show_msg(g, TRAVEL_MSG_IGNORED, SFX_CONFIRM);
 }
 
-/* Suspend the journey inside the ruins (1=unlooted, 2=already looted). */
+/* Suspend the journey inside the Eagle dungeon (1=active). */
 static void travel_enter_ruins(Game *g)
 {
     if (!g) return;
-    g_travel_in_ruins = game_flag_is_set(&g->state,
-        (FlagId)STORY_FLAG_ID_RUINS_CHEST) ? 2 : 1;
+    g_travel_in_ruins = 1;
     audio_play_sfx(SFX_CONFIRM);
-    scene_load(g, SCENE_ACT2_RUINS, 2, 2);
-    audio_play_music(MUSIC_DUNGEON);
+    scene_load(g, SCENE_DUNGEON_EAGLE_ROOM_1, 7, 9);
+    audio_play_music(MUSIC_UNDERGROUND);
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Leave the ruins back to the journey (looting the chest burns 1 day). */
+/* Leave the Eagle dungeon back to the journey (defeating the boss burns 1 day;
+ * leaving without killing the boss restores the dungeon). */
 void travel_resume_from_ruins(Game *g)
 {
+    uint8_t fainted = 0;
     if (!g) return;
     if (!g_travel_active) {
         scene_load(g, SCENE_ACT2_FIELD, 5, 7);
@@ -862,32 +860,25 @@ void travel_resume_from_ruins(Game *g)
         audio_play_music(MUSIC_OVERWORLD);
         return;
     }
-    if (g_travel_in_ruins == 1 &&
-        game_flag_is_set(&g->state, (FlagId)STORY_FLAG_ID_RUINS_CHEST)) {
+    if (game_flag_is_set(&g->state, (FlagId)STORY_FLAG_ID_EAGLE_BOSS_DEFEATED)) {
         travel_burn(g, 1, 0);
-        if (travel_check_faint(g)) {
-            /* The faint message plays on the journey screen, so leave
-             * the ruins first (else the hero sits in the ruins with a
-             * journey message that can never show). */
-            g_travel_in_ruins = 0;
-            g_travel_event = TRAVEL_EVENT_NONE;
-            g_travel_choice = 0;
-            g_travel_failed = 0;
-            g_travel_marching = 1;
-            g_travel_march_tick = 0;
-            screen_change(g, SCREEN_JOURNEY);
-            return;
-        }
+        fainted = travel_check_faint(g);
+    } else {
+        g_bk_call_bank = 15;
+        g_bk_call_target = (uint16_t)&travel_restore_dungeon_banked;
+        banked_call_run();
     }
     g_travel_in_ruins = 0;
     g_travel_event = TRAVEL_EVENT_NONE;
-    g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_choice = 0;
     g_travel_failed = 0;
     g_travel_marching = 1;
     g_travel_march_tick = 0;
-    audio_play_sfx(SFX_CONFIRM);
-    audio_play_music(MUSIC_OVERWORLD);
+    if (!fainted) {
+        g_travel_msg = TRAVEL_MSG_NONE;
+        audio_play_sfx(SFX_CONFIRM);
+        audio_play_music(MUSIC_OVERWORLD);
+    }
     screen_change(g, SCREEN_JOURNEY);
 }
 

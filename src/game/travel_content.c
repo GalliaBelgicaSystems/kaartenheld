@@ -3468,6 +3468,7 @@ static uint8_t travel_pool_sum(uint8_t method, uint8_t wbit, uint8_t strict)
     for (i = 0; i < m->pool_count; i++) {
         ev = m->pool_event[i];
         if (ev >= g_travel_event_count) continue;
+        if (g_travel_events[ev].kind == TRAVEL_EVENT_RUINS) continue;
         wmask = g_travel_events[ev].weather_mask;
         if (strict) {
             if (wmask != 0xFF) continue;
@@ -3493,6 +3494,7 @@ static void travel_pool_select(uint8_t method, uint8_t r,
     for (i = 0; i < m->pool_count; i++) {
         ev = m->pool_event[i];
         if (ev >= g_travel_event_count) continue;
+        if (g_travel_events[ev].kind == TRAVEL_EVENT_RUINS) continue;
         wmask = g_travel_events[ev].weather_mask;
         if (strict) {
             if (wmask != 0xFF) continue;

@@ -99,6 +99,7 @@
 #define EVENT_ID_DUNGEON_KEY_R10 (EVENT_ID_FIRST_GAME + 48)
 #define EVENT_ID_DUNGEON_KEY_R11 (EVENT_ID_FIRST_GAME + 49)
 #define EVENT_ID_DUNGEON_KEY_R15 (EVENT_ID_FIRST_GAME + 50)
+#define EVENT_ID_EAGLE_BOSS_DEFEATED (EVENT_ID_FIRST_GAME + 51)
 #else
 #define EVENT_ID_WAKE_CHEST     (EVENT_ID_FIRST_GAME + 38)
 #define EVENT_ID_DUNGEON_KEY_R5  (EVENT_ID_FIRST_GAME + 39)
@@ -175,7 +176,8 @@ typedef enum {
     STORY_FLAG_ID_DUNGEON_KEY_R15 = 26, /* Eagle room-15 key chest opened */
 #ifdef TRAVEL_DEMO
     STORY_FLAG_ID_RUINS_CHEST = 27, /* sunken-ruins AP chest (demo only) */
-    STORY_FLAG_ID_COUNT        = 28
+    STORY_FLAG_ID_EAGLE_BOSS_DEFEATED = 28, /* Eagle dungeon boss defeated */
+    STORY_FLAG_ID_COUNT        = 29
 #else
     STORY_FLAG_ID_COUNT        = 27
 #endif

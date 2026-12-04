@@ -256,7 +256,8 @@ extern uint8_t g_travel_event;
 extern uint8_t g_travel_choice;
 extern uint8_t g_travel_msg;
 extern uint8_t g_travel_seen;    /* an event rolled this journey (guarantee) */
-extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=unlooted, 2=already looted) */
+extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=boss alive, 2=boss dead) */
+extern uint8_t g_travel_ruins_step; /* step (g_travel_left) to offer ruins, or 0 */
 extern uint8_t g_travel_amount;  /* camp result size (provisions/heal/steps saved) */
 extern uint8_t g_travel_extra;   /* camp detour size (extra steps added) */
 extern uint8_t g_travel_noprov;  /* consecutive zero-provision days (faint at 2) */

@@ -563,6 +563,66 @@ void travel_markers_gen_banked(void)
         g_travel_mthr[i] = tb_marker_threshold(g_travel_mpos[i], g_travel_total);
     }
     g_travel_mcount = n;
+
+    /* Schedule Eagle-dungeon ruins offer once per trip unless boss defeated:
+     * guaranteed in TRAVEL_DEMO, 30% per trip in main game. */
+    g_travel_ruins_step = 0;
+    {
+        uint8_t fb = (uint8_t)(STORY_FLAG_ID_EAGLE_BOSS_DEFEATED - 1);
+        uint8_t mask = (uint8_t)(1u << (fb & 7));
+        if ((g_game.state.flags.bytes[(uint8_t)(fb >> 3)] & mask) == 0) {
+            uint8_t hi = (g_travel_total > 1) ? (uint8_t)(g_travel_total - 1) : 1;
+#ifdef TRAVEL_DEMO
+            g_travel_ruins_step = tb_roll(1, hi);
+#else
+            if (tb_roll(0, 99) < 30) {
+                g_travel_ruins_step = tb_roll(1, hi);
+            }
+#endif
+        }
+    }
+}
+
+/* Restore Eagle dungeon enemies, chests, and locked doors on exit without boss kill. */
+void travel_restore_dungeon_banked(void)
+{
+    static const uint8_t kMasks[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
+    static const uint8_t kResetFlags[12] = {
+        STORY_FLAG_ID_DUNGEON_KEY_WEST,
+        STORY_FLAG_ID_DUNGEON_KEY_EAST,
+        STORY_FLAG_ID_DUNGEON_KEY_R5,
+        STORY_FLAG_ID_DUNGEON_KEY_R10,
+        STORY_FLAG_ID_DUNGEON_KEY_R11,
+        STORY_FLAG_ID_DUNGEON_KEY_R15,
+        STORY_FLAG_ID_DUNGEON_DOOR_1,
+        STORY_FLAG_ID_DUNGEON_DOOR_2,
+        STORY_FLAG_ID_DUNGEON_DOOR_3,
+        STORY_FLAG_ID_DUNGEON_DOOR_4,
+        STORY_FLAG_ID_DUNGEON_DOOR_5,
+        STORY_FLAG_ID_DUNGEON_DOOR_6
+    };
+    uint8_t i;
+    for (i = 0; i < ZONE_DEFEAT_BYTES; i++) {
+        g_game.state.world.bits[i] = 0;
+    }
+    for (i = 0; i < 12; i++) {
+        uint8_t f = (uint8_t)(kResetFlags[i] - 1);
+        g_game.state.flags.bytes[(uint8_t)(f >> 3)] &= (uint8_t)~kMasks[f & 7];
+    }
+    /* Remove any leftover dungeon small keys from the collection. */
+    {
+        uint8_t n = g_game.state.cards.collection.count;
+        uint8_t j = 0;
+        for (i = 0; i < n; i++) {
+            if (g_game.state.cards.collection.entries[i].id != CARD_SMALL_KEY) {
+                if (j != i) {
+                    g_game.state.cards.collection.entries[j] = g_game.state.cards.collection.entries[i];
+                }
+                j++;
+            }
+        }
+        g_game.state.cards.collection.count = j;
+    }
 }
 
 /* Per-step checkpoint reach check: distance done vs next white dot's
@@ -621,6 +681,7 @@ void travel_clear_state_banked(void)
     g_travel_faint = TRAVEL_FAINT_NONE;
     g_travel_seen = 0;
     g_travel_in_ruins = 0;
+    g_travel_ruins_step = 0;
     g_travel_amount = 0;
     g_travel_extra = 0;
     g_travel_noprov = 0;

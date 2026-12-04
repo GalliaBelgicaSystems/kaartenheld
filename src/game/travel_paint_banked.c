@@ -935,8 +935,10 @@ void travel_paint_banked(void)
         tp_options(e);
         tp_cost_rate();
     } else if (view == TRAVEL_VIEW_RUINS) {
-        tp_text(0, 9, e->text, 20);
-        tp_text(0, 11, (g_travel_choice == 0) ? ">EXPLORE IGNORE" : " EXPLORE>IGNORE", 20);
+        tp_text(0, 9,  "You spot ruins in", 20);
+        tp_text(0, 10, "the distance...", 20);
+        tp_text(0, 11, "explore them?", 20);
+        tp_text(0, 12, (g_travel_choice == 0) ? ">EXPLORE IGNORE" : " EXPLORE>IGNORE", 20);
         tp_cost_rate();
     } else {
         tp_message_view(e);

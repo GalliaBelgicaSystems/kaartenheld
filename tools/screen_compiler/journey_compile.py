@@ -1034,6 +1034,7 @@ static uint8_t travel_pool_sum(uint8_t method, uint8_t wbit, uint8_t strict)
     for (i = 0; i < m->pool_count; i++) {
         ev = m->pool_event[i];
         if (ev >= g_travel_event_count) continue;
+        if (g_travel_events[ev].kind == TRAVEL_EVENT_RUINS) continue;
         wmask = g_travel_events[ev].weather_mask;
         if (strict) {
             if (wmask != 0xFF) continue;
@@ -1059,6 +1060,7 @@ static void travel_pool_select(uint8_t method, uint8_t r,
     for (i = 0; i < m->pool_count; i++) {
         ev = m->pool_event[i];
         if (ev >= g_travel_event_count) continue;
+        if (g_travel_events[ev].kind == TRAVEL_EVENT_RUINS) continue;
         wmask = g_travel_events[ev].weather_mask;
         if (strict) {
             if (wmask != 0xFF) continue;
@@ -1235,11 +1237,14 @@ def emit_route_ids(routes, events):
         sym = "TRAVEL_ROUTE_" + re.sub(r"[^A-Z0-9]+", "_", doc["id"].upper()).strip("_")
         lines.append("#define %-32s %d" % (sym, idx))
     merch_idx = 255
+    ruins_idx = 255
     for idx, e in enumerate(events):
         if e["id"] == "supply_merchant":
             merch_idx = idx
-            break
+        elif e["id"] == "ruins_sight":
+            ruins_idx = idx
     lines.append("#define %-32s %d" % ("TRAVEL_EVENT_SUPPLY_MERCHANT", merch_idx))
+    lines.append("#define %-32s %d" % ("TRAVEL_EVENT_RUINS_SIGHT", ruins_idx))
     lines.append("")
     lines.append("#endif /* TRAVEL_ROUTES_GENERATED_H */")
     lines.append("")
