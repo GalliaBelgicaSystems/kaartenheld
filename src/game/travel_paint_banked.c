@@ -27,9 +27,8 @@
 
 /* Shared paint scratch lives in travel.c (g_tp_*, one set for both
  * paint banks).  File-static below: only this TU's tables. */
-/* Forecast-strip window (rows 16-17): window offset + done count. */
+/* Forecast-strip window (rows 16-17): window offset (= done count). */
 static uint8_t s_wx_off;
-static uint8_t s_wx_dn;
 
 /* Journey CRAM slots the scenery strips program (slots 4/6/7). */
 static const uint8_t s_strip_slots[3] = { 4, 6, 7 };
@@ -524,22 +523,16 @@ static void tp_frame_init(const char *title)
     tp_text((uint8_t)((20 - len) >> 1), 0, title, 20);
 }
 
-/* Shared strip geometry: 5-day window over [0, len).  The window
- * slides from the first step (off = min(done, len - 5)), so the strip
- * always shows the current day plus the next four forecast days; the
- * pointer sits on slot 0 until the last 4 steps, when the history ring
- * scrolls into view on its left.  Slots past the goal stay blank.
- * Trip extensions append future, shortcuts drop the tail; the history
- * ring keeps the last four observed step weathers (it rewrites every
- * four steps by design).  Note the today slot always mirrors the last
- * observed day (there is no roll for a day not yet stepped), so in the
- * tail it can repeat the newest history icon -- that is the pointer's
- * "you are here", not a second day. */
+/* Shared strip geometry: 5-day window over [0, len).  The pointer is
+ * fixed on slot 0 (col 15): the strip always shows today plus the next
+ * four forecast days, so icons scroll left each step and fall off the
+ * left edge while fresh forecast enters from the right.  Slots past
+ * the goal stay blank.  Trip extensions append future, shortcuts drop
+ * the tail; the history ring is record-only and never displayed. */
 static void tp_wx_window(void)
 {
     uint8_t len;
     uint8_t d;
-    uint8_t lim;
     len = g_travel_total;
     if (g_travel_left >= len) {
         d = 0;
@@ -547,13 +540,7 @@ static void tp_wx_window(void)
         d = (uint8_t)(len - g_travel_left);
         if (len > 0 && d >= len) d = (uint8_t)(len - 1);
     }
-    s_wx_dn = d;
-    if (len > 5) {
-        lim = (uint8_t)(len - 5);
-        s_wx_off = (d > lim) ? lim : d;
-    } else {
-        s_wx_off = 0;
-    }
+    s_wx_off = d;
 }
 
 /* Two-icon weather map (the sheet holds sun + rain only): CLEAR/HEAT
@@ -568,8 +555,8 @@ static uint8_t tp_wx_icon(uint8_t w)
     return TCHROME_WEATHER_RAIN;
 }
 
-/* 5-day forecast strip (last-row cols 15-19): history ring + today +
- * peeked future. */
+/* 5-day forecast strip (last-row cols 15-19): today + peeked future.
+ * Fixed pointer on slot 0, icons scroll left and drop off. */
 static void tp_wx_strip(void)
 {
     uint8_t k;
@@ -585,12 +572,10 @@ static void tp_wx_strip(void)
         s = (uint8_t)(s_wx_off + k);
         if (s >= g_travel_total) {
             w = TRAVEL_WEATHER_NONE;
-        } else if (s < s_wx_dn) {
-            w = g_travel_wx_hist[(uint8_t)(s & 3)];
-        } else if (s == s_wx_dn) {
+        } else if (k == 0) {
             w = g_travel_weather;
         } else {
-            w = g_travel_wx_future[(uint8_t)((uint8_t)(s - s_wx_dn) - 1)];
+            w = g_travel_wx_future[(uint8_t)(k - 1)];
         }
         icon = tp_wx_icon(w);
         if (icon == 0xFF) {
@@ -694,22 +679,19 @@ static void tp_cost_rate(void)
     tp_blank_span(12, 20, 8);
 }
 
-/* Forecast pointer (row 16): pointer tile tracks done under the
- * 5-day strip; blank row before the trip starts (total == 0). */
+/* Forecast pointer (row 16): fixed on slot 0 (col 15) under today;
+ * blank row before the trip starts (total == 0). */
 static void tp_wx_pointer(void)
 {
     uint8_t k;
-    uint8_t pos;
     g_tp_row_used[16] = 1;
     if (g_travel_total == 0) {
         tp_text(0, 16, "", 20);
         return;
     }
-    tp_wx_window();
-    pos = (uint8_t)(s_wx_dn - s_wx_off);
     tp_blank_span(0, 15, 16);
     for (k = 0; k < 5; k++) {
-        if (k == pos) {
+        if (k == 0) {
             tp_cell((uint8_t)(15 + k), 16, TCHROME_WEATHER_POINTER);
         } else {
             tp_blank_span((uint8_t)(15 + k), (uint8_t)(16 + k), 16);

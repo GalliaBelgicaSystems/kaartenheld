@@ -166,14 +166,13 @@ slot as material + durability (`LEATHER 100` = leather at 100%; the
 names come from gear/*.json, shared with the shop and logic tables).
 
 The journey screen's last two rows are the forecast strip: row 16
-holds the pointer tile under today, row 17 the 5-day window (last
-observed days, then today, then the next four peeked weathers —
+holds the pointer tile fixed under today (col 15), row 17 the 5-day
+window (today, then the next four peeked weathers —
 `g_travel_wx_future`, rolled from a dedicated weather stream so
-camp rolls and event picks can never reshuffle it). The window
-slides from the first step, so the strip always shows today plus
-four forecast days; the history ring only scrolls into view on the
-last four steps. Only sun and rain icons exist on the sheet, so
-fog/snow/wind all render as rain for now.
+camp rolls and event picks can never reshuffle it). The icons scroll
+left each step and fall off the left edge while fresh forecast enters
+from the right; slots past the goal stay blank. Only sun and rain
+icons exist on the sheet, so fog/snow/wind all render as rain for now.
 
 ## Event list
 
