@@ -147,7 +147,7 @@ static void tg_draw_rjust(uint8_t y, uint8_t start_col, uint8_t end_col, uint16_
  * a tier reorder, addition or rename flows through with no hand copy. */
 
 /* One gear value cell: material name + durability (no "%": row 11
- * already carries the GEAR % header).  Three inline draws reusing the
+ * already carries the GEAR % header).  Two inline draws reusing the
  * local helpers (no line buffer).  Tier is 1..max here (the NONE branch
  * handles 0 and the clamp below handles staged garbage), so
  * (tier - 1) cannot underflow. */

@@ -287,8 +287,6 @@ void item_screen_render(Game *g)
                 g_bk_call_bank = 2;
                 g_bk_call_target = (uint16_t)&item_screen_render_banked;
             }
-            g_bk_ptr_a = (void *)g;
-            banked_call_run();
         } else {
             g_bk_call_bank = 13;
             g_bk_call_target = (uint16_t)&item_gem_render_banked;

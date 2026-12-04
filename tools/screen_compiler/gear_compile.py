@@ -158,8 +158,6 @@ def build_names(docs):
         "",
         '#include "gear_tiers_generated.h"',
         "",
-        "#include <stdint.h>",
-        "",
     ]
     for slot in SLOT_ORDER:
         tiers = docs[slot]["tiers"]
@@ -190,8 +188,6 @@ def build_shop(docs):
         "",
         '#include "gear_tiers_generated.h"',
         "",
-        "#include <stdint.h>",
-        "",
     ]
     for slot in SLOT_ORDER:
         tiers = docs[slot]["tiers"]
@@ -216,8 +212,6 @@ def build_logic(docs):
         "#define GEAR_LOGIC_GENERATED_H",
         "",
         '#include "gear_tiers_generated.h"',
-        "",
-        "#include <stdint.h>",
         "",
     ]
     for slot in SLOT_ORDER:
@@ -341,7 +335,10 @@ def _validate_doc(slot, doc, errors):
     seen = set()
     for n, t in enumerate(tiers, start=1):
         where = "tier %d" % n
-        tid = t.get("id") if isinstance(t, dict) else None
+        if not isinstance(t, dict):
+            errors.append("%s: must be an object" % where)
+            continue
+        tid = t.get("id")
         if not isinstance(tid, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]*", tid):
             errors.append("%s: id must match [A-Z][A-Z0-9_]*" % where)
         elif tid in seen:
@@ -351,9 +348,6 @@ def _validate_doc(slot, doc, errors):
             errors.append("%s: id %r longer than 7 chars (HERO field)" % (where, tid))
         else:
             seen.add(tid)
-        if not isinstance(t, dict):
-            errors.append("%s: must be an object" % where)
-            continue
         if not isinstance(t.get("name"), str) or not t.get("name"):
             errors.append("%s: name must be a non-empty string" % where)
         price = t.get("price")

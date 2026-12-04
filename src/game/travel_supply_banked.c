@@ -359,16 +359,21 @@ static void sp_tb_add_gold(int16_t delta)
 static uint8_t sp_gear_tier(uint8_t slot)
 {
     int16_t v;
+    uint8_t max;
+    uint8_t tier;
+    max = sp_gear_max(slot);
     if (slot == TRAVEL_SLOT_BOOTS) {
         v = sp_tb_get(VARIABLE_ID_GEAR_BOOTS);
-        return TRAVEL_GEAR_TIEROF(v);
-    }
-    if (slot == TRAVEL_SLOT_UMBRELLA) {
+        tier = TRAVEL_GEAR_TIEROF(v);
+    } else if (slot == TRAVEL_SLOT_UMBRELLA) {
         v = sp_tb_get(VARIABLE_ID_GEAR_UMBRELLA);
-        return TRAVEL_GEAR_TIEROF(v);
+        tier = TRAVEL_GEAR_TIEROF(v);
+    } else {
+        v = sp_tb_get(VARIABLE_ID_TRAVEL_GEAR);
+        tier = TRAVEL_LANTERN_TIEROF(v);
     }
-    v = sp_tb_get(VARIABLE_ID_TRAVEL_GEAR);
-    return TRAVEL_LANTERN_TIEROF(v);
+    if (tier > max) tier = max;
+    return tier;
 }
 
 static uint8_t sp_gear_dur(uint8_t slot)
@@ -410,9 +415,9 @@ static uint8_t sp_gear_max(uint8_t slot)
     return GEAR_BOOTS_TIERS;
 }
 
-/* Restore price for a worn max tier: half the tier price while at
+/* Restore price for a matching worn tier: half the tier price while at
  * least half the durability remains (shifts only), full price below
- * that.  A 99% re-buy costs half, a 0% one costs full. */
+ * that (1..49%; 0% breaks on the road and re-buys at full price). */
 static uint8_t sp_gear_fix_price(uint8_t slot, uint8_t tier, uint8_t dur)
 {
     uint8_t full;
@@ -425,10 +430,9 @@ static uint8_t sp_gear_fix_price(uint8_t slot, uint8_t tier, uint8_t dur)
     return full;
 }
 
-/* Price OF a tier (1..max): the shop sells a linear track, paying
- * the target tier's price each step.  Indexed from the generated
- * tuning (see gear/); clamped so staged garbage can never index
- * past a table.  No * (AGENTS.md 52.18). */
+/* Price OF a tier (1..max): indexed from the generated tuning
+ * (see gear/); clamped so staged garbage can never index past a
+ * table.  No * (AGENTS.md 52.18). */
 static uint8_t sp_gear_price(uint8_t slot, uint8_t tier)
 {
     uint8_t max;
@@ -498,6 +502,17 @@ void travel_supply_qty_banked(void)
     g_game.render_cache.valid = false;
 }
 
+/* Re-clamp the selector to the new purse so it never offers more than
+ * the next press can actually buy. */
+static void sp_reclamp_qty(void)
+{
+    uint8_t max;
+    max = sp_tb_supply_max();
+    if (g_travel_qty > max) {
+        g_travel_qty = max;
+    }
+}
+
 /* Bulk provisions buy (bank 8): buys the whole locked-in quantity in
  * one go.  You pay for what fits: the quantity is capped by remaining
  * stock room (99-stock cap), and a short purse or a full stockroom
@@ -539,17 +554,7 @@ void travel_supply_buy_banked(void)
         sp_tb_add_gold((int16_t)(0 - (int16_t)total));
     }
     sp_tb_add_prov((int8_t)eff);
-    /* Re-clamp the selector to the new purse: it never offers more
-     * than the next press can actually buy. */
-    q = g_travel_qty;
-    {
-        uint8_t max;
-        max = sp_tb_supply_max();
-        if (q > max) {
-            q = max;
-            g_travel_qty = q;
-        }
-    }
+    sp_reclamp_qty();
     g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
     g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
     g_game.render_cache.valid = false;
@@ -616,6 +621,7 @@ void travel_supply_gear_banked(void)
     sp_tb_set(VARIABLE_ID_TRAVEL_GEAR,
            (int16_t)(sp_tb_get(VARIABLE_ID_TRAVEL_GEAR) | (int16_t)bit));
     sp_gear_store(slot, stock, 100);
+    sp_reclamp_qty();
     g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
     g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
     g_game.render_cache.valid = false;

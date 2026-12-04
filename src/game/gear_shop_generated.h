@@ -6,8 +6,6 @@
 
 #include "gear_tiers_generated.h"
 
-#include <stdint.h>
-
 /* boots: CLOTH 50G, RUBBER 80G, LEATHER 120G */
 static const uint8_t GEAR_BOOTS_PRICE[3] = {50, 80, 120};
 

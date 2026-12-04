@@ -42,10 +42,10 @@ behave differently per act, and different roads draw different events:
   road gear out of GameState in those material tiers, replacing the
   old kit at full durability on every purchase.
   All tuning (tier names, prices, wear per day, per-tier effects)
-  lives in gear/*.json, compiled into per-bank ROM tables; the shop
-  rows sell the next tier up, the HERO tab shows material + durability
+  lives in gear/*.json, compiled into per-bank ROM tables; each shop
+  row sells this road's tier, the HERO tab shows material + durability
   (`LEATHER 100` = leather at 100%).  Gear wears per burned travel day
-  and goes dark at 0%; see "Supply shop & forecast strip" below.
+  and breaks at 0%; see "Supply shop & forecast strip" below.
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
   range plus detour range, plus a rare `jackpot` haul that can
   rescue a starving party; green roads roll it at 30%, the desert
@@ -150,7 +150,7 @@ replacing whatever is worn; all numbers come from gear/*.json). A
 row shows the tier price (`80G`), `FIX` to re-buy a matching worn
 tier (half price at/above half durability, full price below), or
 `MAX` when topped here or holding a better tier from down the road;
-`OWNED!` only fires on a fresh max tier. The quantity never
+`OWNED!` fires on a `MAX` row. The quantity never
 exceeds what the purse covers or what fits under
 the 99-stock cap, and a full stockroom refuses with `FULL!` instead
 of charging for rations you never receive.

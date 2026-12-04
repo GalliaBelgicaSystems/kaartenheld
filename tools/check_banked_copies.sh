@@ -115,7 +115,10 @@ for pair in "tg_draw_text_fast:st_draw_text_fast" "tg_format_uint:st_format_uint
     new_fn=${pair%%:*}; old_fn=${pair##*:}
     new_body=$(sed -n "/^static.* $new_fn(/,/^}/p" src/game/travel_gear_status_banked.c | sed "s/$new_fn/FN/;s/[Tt][Gg]_/P_/g;s/s_ic_/S_/g")
     old_body=$(sed -n "/^static.* $old_fn(/,/^}/p" src/screens/item_status_banked.c | sed "s/$old_fn/FN/;s/[Ss][Tt]_/P_/g;s/s_ic_/S_/g")
-    if [ "$new_body" != "$old_body" ]; then
+    if [ -z "$new_body" ] || [ -z "$old_body" ]; then
+        echo "banked-abi: FAIL empty body extracting $new_fn / $old_fn" >&2
+        fail=1
+    elif [ "$new_body" != "$old_body" ]; then
         echo "banked-abi: FAIL $new_fn drifted from $old_fn (mirror the fix in both)" >&2
         fail=1
     fi

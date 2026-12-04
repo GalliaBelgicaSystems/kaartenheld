@@ -596,6 +596,7 @@ void travel_do_faint(Game *g)
     if (!g) return;
     r = (uint8_t)rng_next();
     g_travel_noprov = 0;
+    g_travel_broken = 0;
     if (r < TRAVEL_FAINT_SAFE_ROLL) {
         g_travel_faint = TRAVEL_FAINT_SAFE;
         travel_set_hp(g, g->state.party.members[0].max_hp);
@@ -1036,6 +1037,8 @@ void travel_update(Game *g)
             }
             if (g_travel_msg == TRAVEL_MSG_BROKE) {
                 g_travel_broken = 0;
+                travel_arrive(g);
+                return;
             }
             g_travel_event = TRAVEL_EVENT_NONE;
             g_travel_choice = 0;

@@ -7,8 +7,6 @@
 
 #include "gear_tiers_generated.h"
 
-#include <stdint.h>
-
 /* boots: CLOTH, RUBBER, LEATHER */
 /* umbrella: WOODEN, CLOTH, MITHRIL */
 /* lantern: CANDLE, OIL */

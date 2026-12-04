@@ -489,6 +489,7 @@ static void tp_wx_window(void)
         d = 0;
     } else {
         d = (uint8_t)(len - g_travel_left);
+        if (len > 0 && d >= len) d = (uint8_t)(len - 1);
     }
     s_wx_dn = d;
     if (len > 5) {
@@ -856,24 +857,23 @@ static void tp_message_view(const TravelEvent *e)
         /* Gear broke on the road (g_travel_broken bits, latched by the
          * wear step as items were removed): one line per lost slot so
          * the hero knows what to re-buy.  Slot labels, not materials:
-         * the names blob lives in bank 15, unreadable from here.  All
-         * three rows paint every frame (blank when unbroken) so the
-         * diff-skip never leaves stale map text behind. */
+         * the names blob lives in bank 15, unreadable from here.
+         * Compacted onto consecutive rows from row 10; remaining rows
+         * through 12 paint blank so diff-skip never leaves stale map
+         * text behind. */
+        uint8_t row = 10;
         tp_text(0, 9, "DESTINATION!", 20);
         if ((g_travel_broken & TRAVEL_BROKEN_BOOTS) != 0) {
-            tp_text(0, 10, "YOUR BOOTS BROKE!", 20);
-        } else {
-            tp_text(0, 10, "", 20);
+            tp_text(0, row++, "YOUR BOOTS BROKE!", 20);
         }
         if ((g_travel_broken & TRAVEL_BROKEN_UMBRELLA) != 0) {
-            tp_text(0, 11, "YOUR UMBRELLA BROKE!", 20);
-        } else {
-            tp_text(0, 11, "", 20);
+            tp_text(0, row++, "YOUR UMBRELLA BROKE!", 20);
         }
         if ((g_travel_broken & TRAVEL_BROKEN_LANTERN) != 0) {
-            tp_text(0, 12, "YOUR LANTERN BROKE!", 20);
-        } else {
-            tp_text(0, 12, "", 20);
+            tp_text(0, row++, "YOUR LANTERN BROKE!", 20);
+        }
+        while (row <= 12) {
+            tp_text(0, row++, "", 20);
         }
     }
     tp_text(0, 13, "[A] CONTINUE", 20);

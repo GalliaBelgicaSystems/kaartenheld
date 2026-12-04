@@ -6,8 +6,6 @@
 
 #include "gear_tiers_generated.h"
 
-#include <stdint.h>
-
 /* boots: CLOTH usage 4, RUBBER usage 2, LEATHER usage 1 */
 static const uint8_t GEAR_BOOTS_WEAR[3] = {4, 2, 1};
 static const uint8_t GEAR_BOOTS_SHAVE_A[3] = {3, 2, 2};

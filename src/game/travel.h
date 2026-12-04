@@ -132,10 +132,11 @@
  *
  * Tuning (tier names, prices, wear rates, per-tier effect params)
  * lives in the gear JSON files, compiled by tools/screen_compiler/
- * gear_compile.py into gear_shop_generated.h (bank-8 shop) and
- * gear_logic_generated.h (bank-11 logic).  Nothing here names a
- * tier, price, or wear rate: this header carries only structure
- * (slots, bits, packing). */
+ * gear_compile.py into gear_tiers_generated.h (counts),
+ * gear_shop_generated.h (bank-8 shop), gear_logic_generated.h
+ * (bank-11 logic), and gear_names_generated.h (bank-15 HERO names).
+ * Nothing here names a tier, price, or wear rate: this header carries
+ * only structure (slots, bits, packing). */
 #define TRAVEL_GEAR_BOOTS          0x01u
 #define TRAVEL_GEAR_UMBRELLA       0x02u
 #define TRAVEL_GEAR_LANTERN        0x04u

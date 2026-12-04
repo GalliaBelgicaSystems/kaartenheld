@@ -1417,9 +1417,10 @@ def test_gear():
         assert d.text_has("UMBRELLA MAX"), d.rows()
         print("gear OK: mithril umbrella replaces cloth (tier 3 @100%)")
         _poke_lantern(d, 2, 80)
-        d.press("down", settle=12)  # LANTERN row: oil wore down on the
-        assert d.wait_for(lambda: d.text_has("LANTERN FIX 30G"), ticks=200), d.rows()
-        d.poke_gold(30)
+        d.press("down", settle=12)  # LANTERN row: oil wore down on the road
+        oil_fix = _gear_price("lantern", 2) // 2
+        assert d.wait_for(lambda: d.text_has("LANTERN FIX %dG" % oil_fix), ticks=200), d.rows()
+        d.poke_gold(oil_fix)
         d.press("a", settle=20)
         assert d.gold() == 0, d.gold()
         assert (d.r.variable(14) & 0x18) == 0x10, d.r.variable(14)
@@ -1899,19 +1900,21 @@ def test_gear_broke():
     try:
         boot_to_journey(d)
         select_foot(d)
-        # Stage a near-dead pair + umbrella: the march out burns both
-        # to zero on an early step (cloth rate 4, wooden rate 3).
+        # Stage a near-dead kit across all three slots: the march out
+        # burns all three to zero on an early step (cloth 4, wooden 3,
+        # candle 4).
         _poke_slot(d, 15, 1, 4)
         _poke_slot(d, 16, 1, 3)
-        _poke_variable(d, 14, _gear_var(d) | 0x03)
+        _poke_variable(d, 14, 0x03 | 0x04 | (1 << 3) | (4 << 8))
         _poke_provisions(d, 99)
         d.poke_php(d.r.hero()["max_hp"])
-        # March on: burn days until both slots break, then keep
+        # March on: burn days until all slots break, then keep
         # marching to the destination, watching for the popup.
         broke_seen = False
         for _ in range(600):
             if d.text_has("YOUR BOOTS BROKE!"):
                 assert d.text_has("YOUR UMBRELLA BROKE!"), d.rows()
+                assert d.text_has("YOUR LANTERN BROKE!"), d.rows()
                 assert d.text_has("DESTINATION!"), d.rows()
                 assert d.screen() == SCREEN_JOURNEY, d.screen()
                 broke_seen = True
@@ -1950,24 +1953,25 @@ def test_gear_broke():
             else:
                 d.tick(30)
         assert broke_seen, "broke popup never staged"
-        print("broke OK: arrival popup names broken boots + umbrella")
+        print("broke OK: arrival popup names broken boots + umbrella + lantern")
         # Removal is already visible mid-trip: tiers and ownership
         # bits are gone, HERO-equivalent state reads unowned.
         assert d.r.variable(15) == 0, d.r.variable(15)
         assert d.r.variable(16) == 0, d.r.variable(16)
-        assert (_gear_var(d) & 0x03) == 0, _gear_var(d)
-        assert tbyte(d, "g_travel_broken") == 0x03, tbyte(d, "g_travel_broken")
+        assert _gear_var(d) == 0, _gear_var(d)
+        assert tbyte(d, "g_travel_broken") == 0x07, tbyte(d, "g_travel_broken")
         print("broke OK: 0% slots removed outright (tier + bit cleared)")
-        d.press("a", settle=30)  # dismiss the popup: arrival lands
-        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
-                          ticks=600), d.screen()
+        # Dismiss lands immediately in town (no 16-32 frame ghost march).
+        d.press("a", settle=4)
+        assert d.screen() == SCREEN_OVERWORLD, (d.screen(), d.rows())
         st = d.scene()
         assert st["scene_id"] == SCENE_ACT2_TOWN, st
         assert (st["player_x"], st["player_y"]) == (2, 7), st
-        print("broke OK: dismissed popup arrives in town")
+        print("broke OK: dismissed popup arrives in town immediately")
         _hero_open(d)
         assert "-----" in _hero_row(d, "BOOTS"), d.rows()
         assert "-----" in _hero_row(d, "UMBRELLA"), d.rows()
+        assert "-----" in _hero_row(d, "LANTERN"), d.rows()
         d.press("b", settle=20)  # close quick screen
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
@@ -1990,6 +1994,67 @@ def test_gear_broke():
         print("broke OK: town merchant re-sells broken boots (tier 2)")
     finally:
         d.close()
+    # Lantern-only breakage: preserves boots bit (0x01), compacts onto
+    # row 10 under DESTINATION!, and faint (SAFE/ROBBED) beats breakage.
+    d = D()
+    try:
+        boot_to_journey(d)
+        select_foot(d)
+        _stage_checkpoint(d)
+        _force_weather(d, 0)
+        _poke_slot(d, 15, 1, 100)
+        _poke_variable(d, 14, 0x01 | 0x04 | (1 << 3) | (4 << 8))
+        _poke_provisions(d, 99)
+        d.poke_php(d.r.hero()["max_hp"])
+        _poke_u16(d, "g_travel_rng", 1)
+        d.press("down", settle=12)  # HUNT -> REST
+        assert travel_choice(d) == 1
+        d.press("a", settle=30)
+        assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300), d.rows()
+        assert _gear_var(d) == 0x01, _gear_var(d)
+        assert tbyte(d, "g_travel_broken") == 0x04, tbyte(d, "g_travel_broken")
+        d.press("a", settle=12)
+        # Step to arrival with only lantern broken: row 10 holds the line.
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 1
+        d.pb.memory[d.r.sym.wram("g_travel_mcount")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_marching")] = 1
+        d.press("b", settle=20)
+        assert d.wait_for(lambda: d.text_has("YOUR LANTERN BROKE!"),
+                          ticks=300), d.rows()
+        rows = d.rows()
+        assert rows[9].startswith("DESTINATION!"), rows
+        assert rows[10].startswith("YOUR LANTERN BROKE!"), rows
+        assert rows[11].strip() == "" and rows[12].strip() == "", rows
+        d.press("a", settle=4)
+        assert d.screen() == SCREEN_OVERWORLD, d.screen()
+        print("broke OK: lantern-only breakage preserves boots bit & compacts row 10")
+    finally:
+        d.close()
+    for rng_seed, label in ((0x0002, "SAFE"), (0x0010, "ROBBED")):
+        d = D()
+        try:
+            boot_to_journey(d)
+            select_foot(d)
+            _stage_checkpoint(d)
+            _force_weather(d, 0)
+            _poke_provisions(d, 0)
+            d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 1
+            d.pb.memory[d.r.sym.wram("g_travel_broken")] = 0x01
+            _poke_u16(d, "g_rng_state", rng_seed)
+            for _ in range(2):
+                d.press("down", settle=12)  # HUNT -> REST -> STUDY MAP
+            assert travel_choice(d) == 2
+            d.press("a", settle=30)
+            assert d.wait_for(lambda: d.text_has("YOU FAINT..."),
+                              ticks=300), d.rows()
+            assert tbyte(d, "g_travel_broken") == 0, tbyte(d, "g_travel_broken")
+            d.press("a", settle=30)
+            assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                              ticks=600), d.screen()
+            assert not d.text_has("BROKE!"), d.rows()
+            print("broke OK: %s faint beats breakage" % label)
+        finally:
+            d.close()
 
 
 def test_gear_fix():
