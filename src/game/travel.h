@@ -69,6 +69,7 @@
 #define TRAVEL_MSG_HUNT_HURT 9
 #define TRAVEL_MSG_REST_SLOW 10
 #define TRAVEL_MSG_FAINTED 11
+#define TRAVEL_MSG_BROKE 12
 
 /* Faint (the road never kills: 0 provisions for starve_prov_every
  * consecutive turns, or HP hitting zero from any road cause, faints
@@ -87,7 +88,9 @@
  * signpost turns the hero away with a dialogue box). */
 #define TRAVEL_MIN_PROVISIONS 5u
 
-/* Pending faint outcome (g_travel_faint, NONE when no faint waits). */
+/* Pending faint outcome (g_travel_faint, NONE when no faint waits).
+ * BSS boots 0 (SAFE), never NONE: only read when
+ * g_travel_msg == FAINTED, and travel_clear_state resets to NONE. */
 #define TRAVEL_FAINT_NONE 0xFF
 #define TRAVEL_FAINT_SAFE 0
 #define TRAVEL_FAINT_ROBBED 1
@@ -110,6 +113,80 @@
 #define TRAVEL_CAMP_HUNT 0
 #define TRAVEL_CAMP_REST 1
 #define TRAVEL_CAMP_STUDY 2
+
+/* ── Supply-shop travel gear (travel-demo merchant) ──────────────
+ * Ownership is one GameState variable bitmask (VARIABLE_ID_TRAVEL_GEAR,
+ * the gems pattern: generic storage, so saves cover it with no
+ * transport churn).  Each slot ALSO carries a tier + durability:
+ * boots in VARIABLE_ID_GEAR_BOOTS, umbrella in
+ * VARIABLE_ID_GEAR_UMBRELLA (lo byte tier, hi byte durability
+ * 0-100), lantern tier in TRAVEL_GEAR bits 3-4 with durability in the
+ * same variable's hi byte (bits 8-15).  Tier 0 + ownership bit is the
+ * legacy flat item (full effect, never wears): reachable only via
+ * debug staging, never the shop -- the shop always writes tier >= 1
+ * with durability 100.  Durability falls per burned travel day (never
+ * outside travel).  At 0% the item breaks: wear clears the tier and the
+ * ownership bit (the slot reads unowned) and latches a g_travel_broken
+ * bit, announced by the broke popup when the trip ends -- so the next
+ * merchant visit re-buys rather than FIXes.
+ *
+ * Tuning (tier names, prices, wear rates, per-tier effect params)
+ * lives in the gear JSON files, compiled by tools/screen_compiler/
+ * gear_compile.py into gear_tiers_generated.h (counts),
+ * gear_shop_generated.h (bank-8 shop), gear_logic_generated.h
+ * (bank-11 logic), and gear_names_generated.h (bank-15 HERO names).
+ * Nothing here names a tier, price, or wear rate: this header carries
+ * only structure (slots, bits, packing). */
+#define TRAVEL_GEAR_BOOTS          0x01u
+#define TRAVEL_GEAR_UMBRELLA       0x02u
+#define TRAVEL_GEAR_LANTERN        0x04u
+#define TRAVEL_GEAR_LANTERN_TIER_SHIFT 3u
+#define TRAVEL_GEAR_LANTERN_TIER_MASK  0x03u
+
+/* Gear slots (tier/durability accessors take these, never bit ids). */
+#define TRAVEL_SLOT_BOOTS    0u
+#define TRAVEL_SLOT_UMBRELLA 1u
+#define TRAVEL_SLOT_LANTERN  2u
+
+/* Breakage bits (g_travel_broken): slots whose kit wore to 0% and was
+ * removed this trip, announced by the broke popup on arrival.  Positions
+ * match the ownership bits above, but this is separate WRAM staging
+ * (never saved): the popup consumes it on dismiss. */
+#define TRAVEL_BROKEN_BOOTS    0x01u
+#define TRAVEL_BROKEN_UMBRELLA 0x02u
+#define TRAVEL_BROKEN_LANTERN  0x04u
+
+/* Tier 0 = none/legacy (never a table row; tables index tier - 1). */
+#define TRAVEL_TIER_NONE 0u
+
+/* Bit layout, single source of truth: boots in VARIABLE_ID_GEAR_BOOTS,
+ * umbrella in VARIABLE_ID_GEAR_UMBRELLA (lo byte tier, hi byte
+ * durability 0-100); lantern tier in TRAVEL_GEAR bits 3-4 with
+ * durability in the same variable's hi byte.  Banks wrap these in
+ * tiny helpers (a banked body cannot call across banks, AGENTS.md
+ * 52.11.1) but never re-derive a shift or mask.  Macro arguments
+ * must be side-effect-free (they may evaluate more than once). */
+#define TRAVEL_GEAR_TIEROF(v) ((uint8_t)(((uint8_t)(v)) & 3u))
+#define TRAVEL_GEAR_DUROF(v) ((uint8_t)(((uint16_t)(v)) >> 8))
+#define TRAVEL_GEAR_PACK(t, d) ((int16_t)(((int16_t)((uint8_t)(t) & 3u)) | ((int16_t)(((uint16_t)(d)) << 8))))
+#define TRAVEL_LANTERN_TIEROF(v) ((uint8_t)((((uint8_t)(v)) >> TRAVEL_GEAR_LANTERN_TIER_SHIFT) & TRAVEL_GEAR_LANTERN_TIER_MASK))
+#define TRAVEL_LANTERN_KEEPMASK 0xE7u
+#define TRAVEL_LANTERN_PACK(keep, t, d) ((int16_t)(((int16_t)((uint8_t)(keep) & TRAVEL_LANTERN_KEEPMASK)) | ((int16_t)((uint8_t)(((uint8_t)(t) & TRAVEL_GEAR_LANTERN_TIER_MASK) << TRAVEL_GEAR_LANTERN_TIER_SHIFT))) | ((int16_t)(((uint16_t)(d)) << 8))))
+
+/* Supply-shop rows (g_travel_choice order). */
+#define TRAVEL_SUPPLY_PROV     0
+#define TRAVEL_SUPPLY_BOOTS    1
+#define TRAVEL_SUPPLY_UMBRELLA 2
+#define TRAVEL_SUPPLY_LANTERN  3
+#define TRAVEL_SUPPLY_LEAVE    4
+#define TRAVEL_SUPPLY_MAX      4
+
+/* Supply-shop message (g_travel_shop_msg, row 17 like the main shop). */
+#define TRAVEL_SHOP_MSG_NONE   0
+#define TRAVEL_SHOP_MSG_BOUGHT 1
+#define TRAVEL_SHOP_MSG_POOR   2
+#define TRAVEL_SHOP_MSG_OWNED  3
+#define TRAVEL_SHOP_MSG_FULL   4
 
 /* Auto-march cadence between checkpoints (frames per step/day) and
  * contextual open-road roll odds (out of 256 per open-road step). */
@@ -156,9 +233,10 @@ typedef struct {
                                 * the journey compiler schema and all four
                                 * route JSONs stay valid. */
     uint8_t starve_prov_every; /* Consecutive zero-provision turns before
-                                * the hero faints (all routes use 2).  The
-                                * day the last ration is eaten already
-                                * counts: the stock is 0 from then on. */
+                                * the hero faints (all routes use 2).  Only
+                                * days that begin at zero provisions count:
+                                * eating the last ration exactly is not
+                                * going hungry. */
     uint8_t hunt_delay_min; /* forage detour range (extra steps) */
     uint8_t hunt_delay_max;
     uint8_t rest_heal;   /* HP restored by resting */
@@ -182,6 +260,15 @@ typedef struct {
     uint8_t weather_max_shifts; /* weather changes allowed per trip
      * (1: at most rainy-then-sunny, never sunny-rainy-sunny again) */
     uint8_t method_count;
+    /* Merchant gear tier for this road (1..3, from the journeys
+     * supply block): the roadside merchant stocks exactly this tier
+     * per slot (lantern clamps to its 2-tier max).  Sits with the
+     * other supply fields ahead of the methods array so the fixed
+     * route loader covers it in its first banked copy (banks cannot
+     * share ROM data, and every extra copy costs fixed-bank bytes).
+     * Appending here shifts the methods array by one: LAYOUT_FIELDS
+     * and the compiler emitter move with it (pins fail loudly). */
+    uint8_t gear_tier;
     TravelMethod methods[TRAVEL_METHODS_MAX];
 } TravelRoute;
 
@@ -254,7 +341,13 @@ extern uint8_t g_travel_total;
 extern uint8_t g_travel_left;
 extern uint8_t g_travel_event;
 extern uint8_t g_travel_choice;
+extern uint8_t g_travel_qty;   /* supply-shop quantity selector (1..99) */
+extern uint8_t g_travel_shop_msg; /* supply-shop message (TRAVEL_SHOP_MSG_*) */
 extern uint8_t g_travel_msg;
+extern uint8_t g_travel_wrate; /* effective provisions/day, baked by the
+                                * forecast peek every frame (bank 11) for
+                                * the journey HUD row -- one source of
+                                * truth with the burn path. */
 extern uint8_t g_travel_seen;    /* an event rolled this journey (guarantee) */
 extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=boss alive, 2=boss dead) */
 extern uint8_t g_travel_ruins_step; /* step (g_travel_left) to offer ruins, or 0 */
@@ -266,7 +359,16 @@ extern uint8_t g_travel_origin_scene; /* journey start (faints may send you back
 extern uint8_t g_travel_origin_x;
 extern uint8_t g_travel_origin_y;
 extern uint16_t g_travel_rng;    /* camp-action RNG stream (banked bodies) */
+extern uint16_t g_travel_wxrng;  /* weather RNG stream (banked bodies):
+                                  * seeded once per journey from the
+                                  * travel stream; rolled only by weather
+                                  * rolls and the forecast peek (which
+                                  * clones + restores it) */
 extern uint8_t g_travel_failed;  /* last choice failed its risk roll */
+extern uint8_t g_travel_broken;  /* gear slots broken to 0% this trip
+                                  * (TRAVEL_BROKEN_* bits): tb_wear_step
+                                  * latches them as items are removed;
+                                  * the broke popup consumes them. */
 /* Random white checkpoints (travel-tileset.csv "step marker"):
  * 4-6 per journey at distinct track cols 4-15.  The hero marches
  * automatically between checkpoints (rare random road events may
@@ -318,17 +420,43 @@ extern TravelEventFail s_event_fail;
 void travel_wx_apply_banked(void);
 void travel_pool_pick_banked(void);
 void travel_starve_battle_banked(void);
-/* Forecast peek (bank 11): clones the travel RNG + weather state,
- * rolls four days ahead with the same stay/decay/latch walk and parks
- * them in g_travel_wx_future, then restores the live state.  Called
- * from fixed code before the bank-13 paint; the paint never rolls. */
+/* Forecast peek (bank 11): clones the weather stream + latch, rolls
+ * four days ahead with the same stay/decay/latch walk and parks them
+ * in g_travel_wx_future, then restores the live state.  Also bakes the
+ * effective ration rate for the HUD row.  Called from fixed code before
+ * paint; the paint never rolls. */
 void travel_wx_peek_banked(void);
+/* Supply-shop bodies (bank 8, src/game/travel_supply_banked.c): the
+ * fixed screen dispatches here for the supply view.  One declaration
+ * each, here -- never duplicated per-TU. */
+void travel_supply_qty_banked(void);
+void travel_supply_buy_banked(void);
+void travel_supply_gear_banked(void);
+void travel_supply_paint_banked(void);
+
+/* Shared paint scratch (WRAM BSS, defined once in travel.c).  The
+ * journey paint (bank 13) and the supply-shop paint (bank 8) never run
+ * in the same frame (fixed-dispatch if/else), so they share one set
+ * instead of paying for two (follows the item screens' s_ic_* pattern).
+ * Helpers stay duplicated per bank (AGENTS.md 52.11.1 forbids
+ * cross-bank calls); only the data is shared. */
+extern char g_tp_line[21];
+extern uint8_t g_tp_row_used[18];
+extern uint8_t g_tp_n;
+extern volatile uint8_t *g_tp_dst;
+extern char *g_tp_buf;
 
 /* Per-frame input/logic for the journey screen. */
 void travel_update(struct Game *g);
 
 /* No-arg banked paint body (travel_paint_banked.c, ROM bank 13). */
 void travel_paint_banked(void);
+void travel_hero_step_banked(void);
+
+/* HERO-tab gear rows 11-14 (travel_gear_status_banked.c, ROM bank 15,
+ * travel-demo only): material + durability per slot.  No-arg banked
+ * body, same staging as the other paint bodies (g_bk_ptr_a = Game*). */
+void travel_gear_status_banked(void);
 
 /* ── Journey scenery strips (travel_art_content.c, ROM bank 14) ───
  * Per-route 16-wide grove+vista art for rows 2-3 (screen cols 2-17).
@@ -364,7 +492,7 @@ extern uint8_t g_travel_strip_pals[32];
 extern uint8_t g_travel_strip_ramps[24];
 extern uint8_t g_travel_strip_valid;
 
-/* ── Travel chrome tiles (assets/travel-tile.png, 20x2 sheet) ──────
+/* ── Travel chrome tiles (assets/travel-tile.png, 20x3 sheet) ──────
  * Invariant journey UI: box, icons, label slices, progress markers,
  * forest floors. Names follow assets/travel-tileset.csv in sheet
  * row-major order. Loaded by travel_chrome_load_banked() into the
@@ -450,5 +578,6 @@ extern uint8_t g_travel_strip_valid;
 
 /* One-shot chrome streamer (travel_chrome_content.c, ROM bank 14). */
 void travel_chrome_load_banked(void);
+void travel_stage_strip_banked(void);
 
 #endif /* TRAVEL_H */

@@ -1,0 +1,50 @@
+{
+ "act": "always",
+ "name": "gear_bits_save_load",
+ "test": true,
+ "description": "Travel-gear bits survive a save/load roundtrip: staging TRAVEL_GEAR=7 (boots+umbrella+lantern), saving, mutating gold, then loading restores the gear bits and the saved gold. The bitmask lives in a generic GameState variable slot, so the normal save path covers it.",
+ "initial_state": {
+  "scene": "TEST_FOREST",
+  "player": {
+   "x": 8,
+   "y": 6,
+   "facing": "DOWN"
+  },
+  "seed": 4247,
+  "currency": {
+   "GOLD": 50
+  },
+  "variables": {
+   "TRAVEL_GEAR": 7
+  }
+ },
+ "actions": [
+  {
+   "type": "save"
+  },
+  {
+   "type": "add_currency",
+   "currency": "GOLD",
+   "amount": 100
+  },
+  {
+   "type": "load"
+  }
+ ],
+ "assertions": [
+  {
+   "type": "screen",
+   "expected": "OVERWORLD"
+  },
+  {
+   "type": "currency",
+   "currency": "GOLD",
+   "expected": 50
+  },
+  {
+   "type": "variable",
+   "variable": "TRAVEL_GEAR",
+   "expected": 7
+  }
+ ]
+}

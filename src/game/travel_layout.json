@@ -31,7 +31,8 @@
       "weather_hunt": 75,
       "weather_max_shifts": 83,
       "method_count": 84,
-      "methods": 85
+      "gear_tier": 85,
+      "methods": 86
     },
     "TravelMethod": {
       "name": 0,
@@ -62,7 +63,7 @@
     }
   },
   "sizes": {
-    "TravelRoute": 505,
+    "TravelRoute": 506,
     "TravelMethod": 210,
     "TravelEvent": 122,
     "TravelOutcome": 30,

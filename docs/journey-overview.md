@@ -33,9 +33,10 @@ Reaching a white checkpoint stops the hero indefinitely and opens the
 camp buttons (HUNT / REST / STUDY MAP) plus [B] CONTINUE. Picking an
 action triggers a positive or negative outcome (hunting can bring back
 deer meat, slip with a knife for -2 HP, or trigger a wildlife ambush;
-resting can heal HP or leave you bitten by mosquitoes and slowed until
-the next checkpoint; studying the map can find a shortcut or get you
-lost) and consumes the dot, then the hero marches on to the next dot.
+resting can heal HP, leave you bitten by mosquitoes and slowed until
+the next checkpoint, or -- on an unlit 1/5 roll -- trigger a night
+ambush (a lantern in the pack keeps the camp hidden); studying
+the map can find a shortcut or get you lost) and consumes the dot, then the hero marches on to the next dot.
 Pressing B skips camp at that checkpoint and marches straight to the
 next dot. Between checkpoints, only rare random road events interrupt
 the march (river crossing, torn pack, ambush, ruins, buried cache, etc.).

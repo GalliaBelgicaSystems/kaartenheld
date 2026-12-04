@@ -106,8 +106,11 @@ void game_new_game(GameState *state)
     state->variables.values[VARIABLE_ID_LORD_POWER - 1] = 0;
     /* Road provisions for the travel demo (supplied by the field merchant).
      * 10 steps + detours + a possible ruins day: 36 provisions
-     * covers the trip without starving a clean run. */
+     * covers the trip without starving a clean run.  The demo hero
+     * starts with 100G so the carriage (250G) takes saving while
+     * provisions stay affordable from the first step. */
     state->variables.values[VARIABLE_ID_PROVISIONS - 1] = 36;
+    state->currency.amount[CURRENCY_ID_GOLD - 1] = 100;
 #endif
     /* Neutral market at boot (game_state_zero leaves 0, which is outside
      * the valid 24-48 band; readers treat out-of-band as neutral, but a

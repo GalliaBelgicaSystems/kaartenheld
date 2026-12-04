@@ -283,7 +283,6 @@ void ic_menu_riders_load(void);
  * save spinner, so the time-share is safe).  The per-phase glyph is
  * re-streamed from the font each phase change, so no boot-time load
  * and no clobber state.
- * font each phase change, so no boot-time load and no clobber state.
  * CGB uses prop 5 (OBJ palette slot 5, sprites7: white box at color 1,
  * dark brown ink at color 3); DMG uses prop 0x10 (OBP1 = 0xE0: shade 0
  * white box at color 1, shade 3 black ink at color 3). */

@@ -268,7 +268,8 @@ VARIABLE_ID_MAP = {"CHAPTER": 1, "MONSTERS_DEFEATED": 2,
                     "QUEST_MONSTER_HUNT": 3, "ENDING_SHOWN": 4,
                     "MERCHANT_QUEST": 5, "ENERGY_POOL": 6,
                     "GEM_OWNED": 7, "GEM_EQUIPPED": 8,
-                    "DOG_QUEST": 9}
+                    "DOG_QUEST": 9, "DAY": 10, "LORD_POWER": 11,
+                    "PROVISIONS": 12, "TRAVEL_GEAR": 14}
 CHARACTER_ID_MAP = {"HERO": 1}
 ITEM_ID_MAP = {"NONE": 0,
                "IRON_SWORD": 0x40, "WOODEN_SHIELD": 0x41,

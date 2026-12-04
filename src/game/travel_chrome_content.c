@@ -14,7 +14,7 @@
 
 #pragma bank 14
 
-const uint8_t travel_chrome_tiles[960] = {
+const uint8_t travel_chrome_tiles[800] = {
 #include "gfx/travel_chrome_tiles.inc"
 };
 
@@ -58,4 +58,28 @@ void travel_chrome_load_banked(void)
             src++;
         }
     }
+}
+
+/* Stage the active route's scenery strip cells/pals/ramps from bank 14
+ * into WRAM (in: g_bk_byte_a = route index).  Keeps strip-staging loops
+ * out of the fixed bank (AGENTS.md 52.18). */
+void travel_stage_strip_banked(void)
+{
+    uint8_t route;
+    uint8_t i;
+    const uint8_t *src;
+    route = g_bk_byte_a;
+    if (route >= travel_art_strip_count) {
+        g_travel_strip_valid = 0;
+        return;
+    }
+    src = (const uint8_t *)&travel_art_strips[0];
+    for (i = 0; i < route; i++) {
+        src = &src[sizeof(TravelArtStrip)];
+    }
+    src = &src[2];
+    for (i = 0; i < 32; i++) g_travel_strip_cells[i] = *src++;
+    for (i = 0; i < 32; i++) g_travel_strip_pals[i] = *src++;
+    for (i = 0; i < 24; i++) g_travel_strip_ramps[i] = *src++;
+    g_travel_strip_valid = 1;
 }

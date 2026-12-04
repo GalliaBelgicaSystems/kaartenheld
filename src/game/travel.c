@@ -25,7 +25,18 @@ uint8_t g_travel_total;
 uint8_t g_travel_left;
 uint8_t g_travel_event;
 uint8_t g_travel_choice;
+uint8_t g_travel_qty;        /* supply-shop quantity selector (1..99, BSS zero) */
+uint8_t g_travel_shop_msg;   /* supply-shop message (TRAVEL_SHOP_MSG_*, BSS zero) */
 uint8_t g_travel_msg;
+uint8_t g_travel_wrate;      /* effective provisions/day for the HUD row (BSS zero) */
+
+/* Shared paint scratch (one set for the bank-13 journey paint and the
+ * bank-8 supply paint: the fixed dispatch runs exactly one per frame). */
+char g_tp_line[21];
+uint8_t g_tp_row_used[18];
+uint8_t g_tp_n;
+volatile uint8_t *g_tp_dst;
+char *g_tp_buf;
 uint8_t g_travel_seen;
 uint8_t g_travel_in_ruins;
 uint8_t g_travel_ruins_step;
@@ -37,6 +48,7 @@ uint8_t g_travel_origin_scene;
 uint8_t g_travel_origin_x;
 uint8_t g_travel_origin_y;
 uint16_t g_travel_rng;
+uint16_t g_travel_wxrng;     /* weather RNG stream (banked bodies) */
 uint8_t g_travel_failed;
 uint8_t g_travel_weather;
 uint8_t g_travel_weather_held;
@@ -52,6 +64,9 @@ uint8_t g_travel_warn;       /* starving-blink repaint request (paint-armed) */
 uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
 uint8_t g_travel_march_tick; /* frame counter between auto-march steps */
 uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
+uint8_t g_travel_broken;     /* gear slots broken to 0% this trip
+                              * (TRAVEL_BROKEN_* bits, set by tb_wear_step,
+                              * consumed by the broke popup) */
 
 /* Staged table rows: copied from bank 14 on stage, read by logic
  * and render from WRAM (never map a ROM window around a render).
@@ -74,7 +89,7 @@ static void travel_show_msg(Game *g, uint8_t msg, uint8_t sfx);
 static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down);
 static void travel_stage_pick(Game *g, uint8_t force);
 
-/* Bank-11 logic bodies (src/game/travel_logic_banked.c). */
+/* Bank-17 logic bodies (src/game/travel_logic_banked.c). */
 void travel_burn_banked(void);
 void travel_camp_banked(void);
 void travel_resolve_help_banked(void);
@@ -83,10 +98,11 @@ void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
 void travel_restore_dungeon_banked(void);
 void travel_cycle_choice_banked(void);
-void travel_wx_peek_banked(void);
-
-/* Bank-12 supply purchase body (src/game/travel_supply_banked.c). */
-void travel_buy_supply_banked(void);
+void travel_boots_shave_banked(void);
+void travel_faint_stage_banked(void);
+/* Supply bodies (bank 8, src/game/travel_supply_banked.c) and the
+ * forecast peek (bank 15) are declared in travel.h; no local
+ * duplicates (one declaration per body). */
 
 /* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
 void signpost_nav_reset_banked(void);
@@ -107,8 +123,13 @@ static const TravelMethod *travel_method_ptr(uint8_t idx)
 
 static void travel_load_route(uint8_t route)
 {
-    /* TravelRoute is 505 B (> 255 B uint8_t limit of banked_copy), so stage
-     * the header and each method slot separately (all checked <= 255 above). */
+    /* Constant method indices avoid variable-stride multiplies in fixed bank.
+     * TravelRoute is 505 B (> 255 B uint8_t limit of banked_copy), so stage
+     * header + each method slot separately (all checked <= 255 above).
+     * Strip staging also lives here (not in the bank-14 chrome loader):
+     * bank 14 is table-full, and the fixed bank has room.  Stride and
+     * offsets come from the struct (sizeof/offsetof), never magic
+     * numbers; the walk is pure addition, never * (AGENTS.md 52.18). */
     banked_copy(14, (uint8_t *)&s_route,
                 (const uint8_t *)&g_travel_routes[route],
                 (uint8_t)offsetof(TravelRoute, methods));
@@ -118,24 +139,11 @@ static void travel_load_route(uint8_t route)
     banked_copy(14, (uint8_t *)&s_route.methods[1],
                 (const uint8_t *)&g_travel_routes[route].methods[1],
                 (uint8_t)sizeof(TravelMethod));
-    {
-        const uint8_t *src;
-        uint8_t i;
-        uint8_t art_count;
-        banked_copy(14, &art_count, &travel_art_strip_count, 1);
-        if (route >= art_count) {
-            g_travel_strip_valid = 0;
-        } else {
-            src = (const uint8_t *)&travel_art_strips[0] + 2;
-            for (i = 0; i < route; i++) {
-                src += 96;
-            }
-            banked_copy(14, g_travel_strip_cells, src, 32);
-            banked_copy(14, g_travel_strip_pals, src + 32, 32);
-            banked_copy(14, g_travel_strip_ramps, src + 64, 24);
-            g_travel_strip_valid = 1;
-        }
-    }
+    /* Stage the active route's strip cells/pals/ramps in bank 14. */
+    g_bk_call_bank = 14;
+    g_bk_call_target = (uint16_t)&travel_stage_strip_banked;
+    g_bk_byte_a = route;
+    banked_call_run();
 }
 
 static void travel_load_event(uint8_t event)
@@ -196,10 +204,22 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     }
     g_travel_total = m->steps;
     g_travel_left = m->steps;
+    /* Walking boots shave steps by material (bank-15 body: the fixed
+     * bank is full, AGENTS.md 52.18): cloth eighths, rubber quarters
+     * (the old flat boots), leather quarters+eighths.  Shaved before
+     * marker generation so checkpoint thresholds match the shorter
+     * trip.  Carriages (steps == 0) return above, so boots only ever
+     * shorten walks. */
+    g_bk_call_bank = 17;
+    g_bk_call_target = (uint16_t)&travel_boots_shave_banked;
+    g_bk_byte_a = m->steps;
+    banked_call_run();
+    g_travel_total = (uint8_t)(g_travel_total - g_bk_byte_b);
+    g_travel_left = (uint8_t)(g_travel_left - g_bk_byte_b);
     /* Seed the travel stream from the shared RNG (nonzero prevents fixed point). */
     g_travel_rng = rng_next();
     if (!g_travel_rng) g_travel_rng = 0xACE1;
-    g_bk_call_bank = 15;
+    g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_markers_gen_banked;
     banked_call_run();
     g_travel_marching = 1;
@@ -246,7 +266,7 @@ bool game_travel_active(void)
 static void travel_burn(Game *g, uint8_t n, uint8_t step_mode)
 {
     if (!g || (n == 0 && !step_mode)) return;
-    g_bk_call_bank = 15;
+    g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_burn_banked;
     g_bk_byte_a = n;
     g_bk_byte_b = step_mode;
@@ -277,24 +297,63 @@ static void travel_exit_to_overworld(Game *g)
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Buy one unit of provisions if affordable (bank-12 body). */
-static void travel_buy_supply(Game *g)
+/* Single staging helper for the three bank-8 supply bodies (fixed-bank
+ * diet: one wrapper instead of three near-identical ones).  Unused
+ * g_bk_byte_a values are harmless: bodies that don't take an argument
+ * never read it. */
+static void travel_call_supply(Game *g, uint16_t target, uint8_t arg)
 {
     if (!g) return;
-    g_bk_call_bank = 12;
-    g_bk_call_target = (uint16_t)&travel_buy_supply_banked;
+    g_bk_call_bank = 16;
+    g_bk_call_target = target;
+    g_bk_byte_a = arg;
     banked_call_run();
+}
+
+/* Buy g_travel_qty provisions at once (bank-8 body, capped at 99).
+ * All-or-nothing: a poorer purse bloups and buys nothing. */
+static void travel_buy_supply(Game *g)
+{
+    travel_call_supply(g, (uint16_t)&travel_supply_buy_banked, 0);
+}
+
+/* Nudge the supply quantity (bank-8 body, clamps 1..affordable/99). */
+static void travel_adjust_qty(Game *g, uint8_t inc)
+{
+    travel_call_supply(g, (uint16_t)&travel_supply_qty_banked, inc);
+}
+
+/* Buy-once travel gear (bank-8 body, choice in g_bk_byte_a). */
+static void travel_buy_gear(Game *g, uint8_t choice)
+{
+    travel_call_supply(g, (uint16_t)&travel_supply_gear_banked, choice);
 }
 
 static void travel_update_supply(Game *g)
 {
     if (!g) return;
-    if (input_pressed(INPUT_UP) || input_pressed(INPUT_LEFT)) {
-        travel_cycle_choice(g, 1, 0);
+    if (input_pressed(INPUT_UP)) {
+        travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 0);
         return;
     }
-    if (input_pressed(INPUT_DOWN) || input_pressed(INPUT_RIGHT)) {
-        travel_cycle_choice(g, 1, 1);
+    if (input_pressed(INPUT_DOWN)) {
+        travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 1);
+        return;
+    }
+    if (input_pressed(INPUT_LEFT)) {
+        if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
+            travel_adjust_qty(g, 0);
+        } else {
+            travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 0);
+        }
+        return;
+    }
+    if (input_pressed(INPUT_RIGHT)) {
+        if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
+            travel_adjust_qty(g, 1);
+        } else {
+            travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 1);
+        }
         return;
     }
     if (input_pressed(INPUT_B)) {
@@ -302,34 +361,50 @@ static void travel_update_supply(Game *g)
         return;
     }
     if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
-        if (g_travel_choice >= 1) {
+        if (g_travel_choice == TRAVEL_SUPPLY_LEAVE) {
             travel_exit_to_overworld(g);
-        } else {
+        } else if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
             travel_buy_supply(g);
+        } else {
+            travel_buy_gear(g, g_travel_choice);
         }
     }
 }
 
-/* Arrive: load the route destination, stop travel, switch back to
- * OVERWORLD on the same frame.  Switch screen BEFORE scene_load so an
- * instant arrival from the signpost dialogue seeds rc->prev_map_id with
- * the origin map; scene_load then flips map_id and forces a full world
- * transition repaint + tileset reload instead of a 4-row dialogue exit. */
-static void travel_arrive(Game *g)
+/* Shared journey landing: drop travel state, switch to OVERWORLD BEFORE
+ * scene_load (so instant arrival from signpost dialogue preserves
+ * rc->prev_map_id and forces a full transition + tileset reload), load
+ * destination scene, and start its music. */
+static void travel_land(Game *g, uint8_t scene, uint8_t x, uint8_t y,
+                        uint8_t fallback_music)
 {
     const SceneDefinition *def;
-    uint8_t scene;
-    uint8_t x;
-    uint8_t y;
-    if (!g) return;
-    scene = s_route.dest_scene;
-    x = s_route.dest_x;
-    y = s_route.dest_y;
     travel_abandon(g);
     screen_change(g, SCREEN_OVERWORLD);
     scene_load(g, scene, x, y);
     def = scene_definition_for_map(g->world.map_id);
-    audio_play_music(def ? def->music : MUSIC_OVERWORLD);
+    audio_play_music(def ? def->music : (MusicTrack)fallback_music);
+}
+
+/* Arrive: load the route destination, stop travel, switch back to
+ * OVERWORLD on the same frame.  Broken kit diverts first: if the wear
+ * step removed anything this trip, the destination waits behind the
+ * broke popup (same message-view machinery as every other road
+ * message) and dismissing it lands.  Faint always wins over breakage:
+ * every caller checks faint first. */
+static void travel_arrive(Game *g)
+{
+    if (!g) return;
+    if (g_travel_broken != 0) {
+        /* The trip is over (shortcut arrivals land here with steps
+         * left): zero the counter so dismissing the popup resumes
+         * into an immediate arrival, then stage the message. */
+        g_travel_left = 0;
+        travel_show_msg(g, TRAVEL_MSG_BROKE, SFX_BACK);
+        return;
+    }
+    travel_land(g, s_route.dest_scene, s_route.dest_x, s_route.dest_y,
+                (uint8_t)MUSIC_OVERWORLD);
 }
 
 /* Drop the whole journey (arrival / cancel / load / faint outcome). */
@@ -342,34 +417,13 @@ void travel_abandon(Game *g)
     travel_clear_state();
 }
 
-/* Set hero HP in both canonical and engine copies (capped at max). */
-static void travel_set_hp(Game *g, uint8_t hp)
-{
-    uint8_t max_hp;
-    if (!g) return;
-    max_hp = g->state.party.members[0].max_hp;
-    if (hp > max_hp) hp = max_hp;
-    g->state.party.members[0].hp = hp;
-    g->world.player.hp = hp;
-}
-
 /* Faint outcome: back at the starting point in bad shape (HP and
  * cards were staged by travel_do_faint; the journey ends here). */
 static void travel_return_origin(Game *g)
 {
-    const SceneDefinition *def;
-    uint8_t scene;
-    uint8_t x;
-    uint8_t y;
     if (!g) return;
-    scene = g_travel_origin_scene;
-    x = g_travel_origin_x;
-    y = g_travel_origin_y;
-    travel_abandon(g);
-    scene_load(g, scene, x, y);
-    screen_change(g, SCREEN_OVERWORLD);
-    def = scene_definition_for_map(g->world.map_id);
-    audio_play_music(def ? def->music : MUSIC_OVERWORLD);
+    travel_land(g, g_travel_origin_scene, g_travel_origin_x, g_travel_origin_y,
+                (uint8_t)MUSIC_OVERWORLD);
 }
 
 /* Captured by kobolds: full health, all cards kept, wake in the camp
@@ -377,18 +431,20 @@ static void travel_return_origin(Game *g)
  * here too -- never a game over on the road. */
 void travel_capture(Game *g)
 {
-    const SceneDefinition *def;
+    uint8_t spawn_x;
+    uint8_t spawn_y;
     if (!g) return;
-    travel_set_hp(g, g->state.party.members[0].max_hp);
-    travel_abandon(g);
+    g->state.party.members[0].hp = g->state.party.members[0].max_hp;
+    g->world.player.hp = g->state.party.members[0].max_hp;
     /* scene_spawn stages the camp's compiled spawn into g_bk_byte_b/c
-     * (x/y), which scene_load consumes on the next line -- no
-     * hardcoded coordinates (the level owns its spawn). */
+     * (x/y), which travel_land passes to scene_load -- no hardcoded
+     * coordinates (the level owns its spawn).  Copy out first
+     * (AGENTS.md 52.31): travel_land runs travel_abandon/scene_load. */
     scene_spawn(MAP_ACT2_KOBOLD_CAMP);
-    scene_load(g, SCENE_ACT2_KOBOLD_CAMP, g_bk_byte_b, g_bk_byte_c);
-    screen_change(g, SCREEN_OVERWORLD);
-    def = scene_definition_for_map(g->world.map_id);
-    audio_play_music(def ? def->music : MUSIC_DESOLATE);
+    spawn_x = g_bk_byte_b;
+    spawn_y = g_bk_byte_c;
+    travel_land(g, SCENE_ACT2_KOBOLD_CAMP, spawn_x, spawn_y,
+                (uint8_t)MUSIC_DESOLATE);
 }
 
 bool travel_hero_dead(const Game *g)
@@ -419,7 +475,7 @@ static uint8_t travel_card_value(CardId id)
     return (uint8_t)(10 - power);
 }
 
-/* True when id was already robbed this faint (no double losses). */
+/* True when id was already robbed this faint (one copy per id). */
 static bool travel_card_taken(const CardId *taken, uint8_t n, CardId id)
 {
     uint8_t i;
@@ -429,9 +485,11 @@ static bool travel_card_taken(const CardId *taken, uint8_t n, CardId id)
     return false;
 }
 
-/* Rob a few cards: up to TRAVEL_FAINT_ROB_COUNT distinct deck copies,
- * value-weighted (weak cards go first), each leaving the deck and the
- * collection (never below DECK_MIN_CARDS). */
+/* Rob a few cards: up to TRAVEL_FAINT_ROB_COUNT distinct identities
+ * (one copy each), value-weighted (weak cards go first), each leaving
+ * the deck and the collection (never below DECK_MIN_CARDS).  Distinct
+ * ids, not distinct copies: a second copy of an already-robbed id is
+ * never taken twice in one faint. */
 static void travel_rob_cards(Game *g)
 {
     CardId taken[TRAVEL_FAINT_ROB_COUNT];
@@ -494,20 +552,12 @@ void travel_do_faint(Game *g)
     uint8_t r;
     if (!g) return;
     r = (uint8_t)rng_next();
-    g_travel_noprov = 0;
-    if (r < TRAVEL_FAINT_SAFE_ROLL) {
-        g_travel_faint = TRAVEL_FAINT_SAFE;
-        travel_set_hp(g, g->state.party.members[0].max_hp);
-    } else if (r < TRAVEL_FAINT_ROBBED_ROLL) {
-        g_travel_faint = TRAVEL_FAINT_ROBBED;
+    g_bk_call_bank = 17;
+    g_bk_call_target = (uint16_t)&travel_faint_stage_banked;
+    g_bk_byte_a = r;
+    banked_call_run();
+    if (g_travel_faint == TRAVEL_FAINT_ROBBED) {
         travel_rob_cards(g);
-        travel_set_hp(g, TRAVEL_FAINT_BAD_HP);
-    } else if (r < TRAVEL_FAINT_ORIGIN_ROLL) {
-        g_travel_faint = TRAVEL_FAINT_ORIGIN;
-        travel_set_hp(g, TRAVEL_FAINT_BAD_HP);
-    } else {
-        g_travel_faint = TRAVEL_FAINT_CAPTURE;
-        travel_set_hp(g, g->state.party.members[0].max_hp);
     }
     travel_show_msg(g, TRAVEL_MSG_FAINTED, SFX_BACK);
 }
@@ -573,7 +623,7 @@ static void travel_resolve_help(Game *g)
     uint8_t sfx;
     if (!g) return;
     roll = (uint8_t)rng_next();
-    g_bk_call_bank = 15;
+    g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_resolve_help_banked;
     g_bk_byte_a = roll;
     banked_call_run();
@@ -594,8 +644,8 @@ static void travel_resolve_help(Game *g)
         return;
     }
     travel_marker_done();
-    /* A choice that burns the last rations faints right away instead
-     * of waiting for the next step's burn. */
+    /* A choice whose burn leaves the party starving faints right away
+     * instead of waiting for the next step's burn. */
     if (travel_check_faint(g)) {
         return;
     }
@@ -605,7 +655,7 @@ static void travel_resolve_help(Game *g)
 /* Clear transient journey counters (banked body: frees fixed-bank ROM). */
 static void travel_clear_state(void)
 {
-    g_bk_call_bank = 15;
+    g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_clear_state_banked;
     banked_call_run();
 }
@@ -622,7 +672,7 @@ static void travel_show_msg(Game *g, uint8_t msg, uint8_t sfx)
 static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down)
 {
     (void)g;
-    g_bk_call_bank = 15;
+    g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_cycle_choice_banked;
     g_bk_byte_a = max;
     g_bk_byte_b = down;
@@ -639,7 +689,7 @@ static void travel_do_camp(Game *g, uint8_t action)
     uint8_t roll;
     if (!g) return;
     travel_marker_done();
-    g_bk_call_bank = 15;
+    g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_camp_banked;
     g_bk_byte_a = action;
     banked_call_run();
@@ -772,7 +822,7 @@ static void travel_advance(Game *g)
     }
     /* White checkpoint reached: pause auto-march and let the player
      * decide (HUNT / REST / STUDY MAP or B to continue). */
-    g_bk_call_bank = 15;
+    g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_marker_step_banked;
     banked_call_run();
     if (g_bk_byte_b) {
@@ -852,16 +902,14 @@ void travel_resume_from_ruins(Game *g)
     uint8_t fainted = 0;
     if (!g) return;
     if (!g_travel_active) {
-        scene_load(g, SCENE_ACT2_FIELD, 5, 7);
-        screen_change(g, SCREEN_OVERWORLD);
-        audio_play_music(MUSIC_OVERWORLD);
+        travel_land(g, SCENE_ACT2_FIELD, 5, 7, (uint8_t)MUSIC_OVERWORLD);
         return;
     }
     if (game_flag_is_set(&g->state, (FlagId)STORY_FLAG_ID_EAGLE_BOSS_DEFEATED)) {
         travel_burn(g, 1, 0);
         fainted = travel_check_faint(g);
     } else {
-        g_bk_call_bank = 15;
+        g_bk_call_bank = 17;
         g_bk_call_target = (uint16_t)&travel_restore_dungeon_banked;
         banked_call_run();
     }
@@ -893,8 +941,11 @@ static void travel_update_event(Game *g)
         }
         return;
     }
-    if (input_pressed(INPUT_UP) || input_pressed(INPUT_DOWN) ||
-        input_pressed(INPUT_LEFT) || input_pressed(INPUT_RIGHT)) {
+    if (input_pressed(INPUT_UP) || input_pressed(INPUT_LEFT)) {
+        travel_cycle_choice(g, 1, 0);
+        return;
+    }
+    if (input_pressed(INPUT_DOWN) || input_pressed(INPUT_RIGHT)) {
         travel_cycle_choice(g, 1, 1);
         return;
     }
@@ -929,6 +980,11 @@ void travel_update(Game *g)
         if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
             if (g_travel_msg == TRAVEL_MSG_FAINTED) {
                 travel_faint_apply(g);
+                return;
+            }
+            if (g_travel_msg == TRAVEL_MSG_BROKE) {
+                g_travel_broken = 0;
+                travel_arrive(g);
                 return;
             }
             g_travel_event = TRAVEL_EVENT_NONE;
@@ -998,10 +1054,10 @@ void travel_on_victory(void)
     }
     travel_marker_done();
     travel_burn(&g_game, s_event.victory_days, 0);
-    audio_play_music(MUSIC_OVERWORLD);
     if (travel_check_faint(&g_game)) {
         return;
     }
+    audio_play_music(MUSIC_OVERWORLD);
     g_travel_failed = 0;
     g_travel_msg = TRAVEL_MSG_WON;
 }

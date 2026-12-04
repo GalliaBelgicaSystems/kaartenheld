@@ -129,7 +129,8 @@ LAYOUT_FIELDS = [
     ("TravelRoute", "weather_hunt", 75),
     ("TravelRoute", "weather_max_shifts", 83),
     ("TravelRoute", "method_count", 84),
-    ("TravelRoute", "methods", 85),
+    ("TravelRoute", "gear_tier", 85),
+    ("TravelRoute", "methods", 86),
     ("TravelMethod", "name", 0),
     ("TravelMethod", "cost_gold", 12),
     ("TravelMethod", "steps", 14),
@@ -155,7 +156,7 @@ LAYOUT_FIELDS = [
     ("TravelEvent", "opt_ok", 62),
 ]
 LAYOUT_SIZES = [
-    ("TravelRoute", 85 + TRAVEL_METHODS_MAX * 210),
+    ("TravelRoute", 86 + TRAVEL_METHODS_MAX * 210),
     ("TravelMethod", 210),
     ("TravelEvent", 122),
     ("TravelOutcome", 30),
@@ -434,6 +435,11 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
             v = supply.get(key)
             if not isinstance(v, int) or not (0 <= v <= 255):
                 fail("%s: supply.%s must be 0..255" % (rid, key))
+        gt = supply.get("gear_tier")
+        if not isinstance(gt, int) or isinstance(gt, bool) \
+                or not (1 <= gt <= 3):
+            fail("%s: supply.gear_tier must be 1..3 (this road's "
+                 "merchant stocks exactly that tier per slot)" % rid)
         camp = doc.get("camp")
         if not isinstance(camp, dict):
             fail("%s: camp needs hunt/rest/starve/study" % rid)
@@ -739,6 +745,8 @@ def emit(routes, events, scenes, battle_ids):
     lines.append("")
     lines.append('#include "travel.h"')
     lines.append('#include "banked.h"')
+    lines.append('#include "game.h"')
+    lines.append('#include "game_ids.h"')
     lines.append('#include <stddef.h>')
     lines.append("")
     lines.append("#pragma bank %d" % TRAVEL_BANK)
@@ -797,6 +805,8 @@ def emit(routes, events, scenes, battle_ids):
         lines.append("        %d, /* weather_max_shifts (changes/trip) */"
                      % doc["weather_max_shifts"])
         lines.append("        %d, /* method_count */" % len(doc["methods"]))
+        lines.append("        %d, /* gear_tier (this road's merchant stock) */"
+                     % doc["supply"]["gear_tier"])
         lines.append("        {")
         for m in doc["methods"]:
             pool = m["pool"]
@@ -946,12 +956,37 @@ void travel_wx_apply_banked(void)
 {
     uint8_t i;
     const TravelWxMod *m;
+    int16_t gear;
+    uint8_t ltier;
+    uint8_t ldur;
+    uint8_t llit;
     if (g_travel_weather == TRAVEL_WEATHER_NONE) return;
     if (s_event.kind != TRAVEL_EVENT_CHOICE) return;
+    /* Lit-lantern latch for the fog check below (legacy tier-0 bits
+     * guide on ownership alone; tiered lanterns need durability).
+     * Packing lives once in travel.h (macros); this template only
+     * binds it to the staged row. */
+    gear = g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
+    ltier = TRAVEL_LANTERN_TIEROF(gear);
+    ldur = 0;
+    if (gear >= 0) {
+        ldur = TRAVEL_GEAR_DUROF(gear);
+    }
+    /* Shared bank-11 active rule: legacy tier-0 bits guide on
+     * ownership alone, tiered lanterns need durability. */
+    llit = (uint8_t)((ltier == 0) ? (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0)
+                                  : (ldur > 0));
     for (i = 0; i < g_travel_wxmod_count; i++) {
         m = &g_travel_wxmods[i];
         if (m->event != g_travel_event) continue;
         if (m->weather != g_travel_weather) continue;
+        /* Lantern: fog stops twisting navigation (its delay/save
+         * extras fall away; mixed mods still apply in full, so a future
+         * fog mod carrying hurt/prov/days is never silently dropped). */
+        if (m->weather == TRAVEL_WEATHER_FOG &&
+            llit &&
+            (m->delay != 0 || m->save != 0) &&
+            m->hurt == 0 && m->days == 0 && m->prov == 0) continue;
         if (m->option == 0) {
             wx_apply_outcome(&s_event.opt_ok[0], m);
             wx_apply_outcome(&s_event_fail.opt[0], m);
@@ -1269,6 +1304,32 @@ def emit_layout(routes):
                       indent=2) + "\n"
 
 
+def check_signpost_fare():
+    # The signpost picker hardcodes the carriage fare (bank 11 has no
+    # room to read the route table for a label): every instant paid
+    # method in every route must agree with SIGNPOST_CARRIAGE_COST, or
+    # the picker advertises a fare the gate doesn't charge.
+    nav = REPO_ROOT / "src" / "game" / "signpost_nav_banked.c"
+    m = re.search(r"#define SIGNPOST_CARRIAGE_COST (\d+)",
+                  nav.read_text(encoding="utf-8"))
+    if not m:
+        fail("signpost_nav_banked.c: SIGNPOST_CARRIAGE_COST macro not found")
+    macro = int(m.group(1))
+    fares = set()
+    for path in sorted(ROUTES_DIR.glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for meth in doc.get("methods", []):
+            if meth.get("steps", -1) == 0 and meth.get("cost_gold", 0) > 0:
+                fares.add(meth["cost_gold"])
+    if not fares:
+        return  # foot-only fixture sets (self-test) carry no fare
+    if len(fares) != 1:
+        fail("carriage fares disagree across routes: %s" % sorted(fares))
+    if macro != next(iter(fares)):
+        fail("SIGNPOST_CARRIAGE_COST %d != route carriage fare %d"
+             % (macro, next(iter(fares))))
+
+
 def compile_all(out_path):
     battle_ids = load_battle_ids()
     scenes = load_registry()
@@ -1291,6 +1352,7 @@ def compile_all(out_path):
                          {e["id"]: e["acts"] for e in events},
                          {e["id"]: e["weather_mask"] for e in events},
                          {e["id"]: e["kind"] for e in events})
+    check_signpost_fare()
     for r in routes:
         for m in r["methods"]:
             for entry in m["pool"]:

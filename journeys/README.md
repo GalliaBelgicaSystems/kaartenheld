@@ -29,12 +29,23 @@ Each route carries its own economy and tuning, so the same road can
 behave differently per act, and different roads draw different events:
 
 - `supply`: `provisions_price` (merchant gold cost PER PROVISION —
-  one press buys one provision; each map's merchant stocks its
+  the shop's `<qty>` selector locks a quantity, one press buys the
+  whole lot; each map's merchant stocks its
   outgoing road's list price, with an ANY-map fallback row keeping
   the old field-road pricing for any merchant map without its
   own row) plus
   `provisions_per_day` (provisions burned per travel day —
-  a desert route just eats more).
+  a desert route just eats more) plus
+  `gear_tier` (1..3: which material tier this road's merchant
+  stocks per slot -- field 1, town 2, desolate 3; lanterns clamp
+  to their 2-tier max).  The shop also sells buy-once
+  road gear out of GameState in those material tiers, replacing the
+  old kit at full durability on every purchase.
+  All tuning (tier names, prices, wear per day, per-tier effects)
+  lives in gear/*.json, compiled into per-bank ROM tables; each shop
+  row sells this road's tier, the HERO tab shows material + durability
+  (`LEATHER 100` = leather at 100%).  Gear wears per burned travel day
+  and breaks at 0%; see "Supply shop & forecast strip" below.
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
   range plus detour range, plus a rare `jackpot` haul that can
   rescue a starving party; green roads roll it at 30%, the desert
@@ -121,7 +132,48 @@ that weather holds — rain and storm sharpen a ford or a climb
 (+hurt), fog eats a shortcut's saving (−save) or stretches a wrong
 turn (+delay). Battle options only sharpen `hurt`. The deltas bake
 into the staged event (both branches), so the outcome lines already
-show the weather-sharpened numbers.
+show the weather-sharpened numbers. A lantern in the pack cancels
+the fog navigation extras (delay/save only — a mixed fog delta still
+applies in full, so no penalty is ever silently dropped) and keeps
+a resting camp hidden: unlit rests roll a 1/5 night ambush, lit
+rests never do.
+
+## Supply shop & forecast strip
+
+Each map's supply merchant opens a menu-style shop (no map behind
+it): a `SUPPLY` title, a `GOLD` row, one row per good, a `LEAVE`
+row, and a message line (`BOUGHT!` / `NEED GOLD!` / `OWNED!` /
+`FULL!`). The provisions row carries a `<qty>` lock-in selector
+(LEFT/RIGHT sizes it, A buys the whole quantity at once); the gear
+rows sell this merchant's fixed tier (A buys it at full durability,
+replacing whatever is worn; all numbers come from gear/*.json). A
+row shows the tier price (`80G`), `FIX` to re-buy a matching worn
+tier (half price at/above half durability, full price below), or
+`MAX` when topped here or holding a better tier from down the road;
+`OWNED!` fires on a `MAX` row. The quantity never
+exceeds what the purse covers or what fits under
+the 99-stock cap, and a full stockroom refuses with `FULL!` instead
+of charging for rations you never receive.
+
+Gear wears only while travelling: every burned travel day costs
+durability by the tier's wear rate (see gear/*.json), floored at 0.
+At 0% the item breaks: tier and ownership clear and the arrival
+popup names every broken slot (`YOUR BOOTS BROKE!`), so the next
+merchant visit re-buys rather than FIXes.  A broken slot grants
+nothing: no step shave, full rain/fog taxes, no hunt softening,
+no navigation cancel, no rest protection. The HERO tab lists each
+slot as material + durability (`LEATHER 100` = leather at 100%; the
+names come from gear/*.json, shared with the shop and logic tables).
+
+The journey screen's last two rows are the forecast strip: row 16
+holds the pointer tile under today, row 17 the 5-day window (last
+observed days, then today, then the next four peeked weathers —
+`g_travel_wx_future`, rolled from a dedicated weather stream so
+camp rolls and event picks can never reshuffle it). The window
+slides from the first step, so the strip always shows today plus
+four forecast days; the history ring only scrolls into view on the
+last four steps. Only sun and rain icons exist on the sheet, so
+fog/snow/wind all render as rain for now.
 
 ## Event list
 

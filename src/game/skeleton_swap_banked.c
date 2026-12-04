@@ -1,4 +1,4 @@
-#pragma bank 11
+#pragma bank 9
 
 #include <stdint.h>
 #include <gb/gb.h>
@@ -9,8 +9,10 @@
 #include "world/world.h"
 #include "gfx/rpg_tile_lookup.h"
 
-/* Tunnel skeleton bone art (ROM bank 11: banks 5 and 8 are full in the
- * debug/release links).  With BONE_TAKEN set on an underground tileset,
+/* Tunnel skeleton bone art (ROM bank 9: banks 5 and 8 are full and
+ * bank 11 filled up with the travel-gear breakage path; the body is
+ * trampoline-entry-only VRAM-to-VRAM with no ROM table reads, so any
+ * bank with room works).  With BONE_TAKEN set on an underground tileset,
  * VRAM slot 30
  * (skeleton with bone) is repainted with the slot-31 no-bone art.  Both
  * tiles share TILE_UNDERGROUND_1E = 254 -- the u8 TileType space is

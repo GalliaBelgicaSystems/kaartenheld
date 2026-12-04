@@ -17,15 +17,15 @@
  * only, no fixed-bank calls, no di/ei, scroll-aware ring cell writes.
  */
 
-#define SIGNPOST_CARRIAGE_COST 50
+#define SIGNPOST_CARRIAGE_COST 250
 
 static uint8_t s_sp_id;
 static uint8_t s_sp_phase;
 static uint8_t s_sp_method;
 
-static const char s_sp_carriage[] = "CARRIAGE 50G >";
+static const char s_sp_carriage[] = "CARRIAGE 250G >";
 static const char s_sp_walk[] = "< WALK";
-static const char s_sp_poor[] = "NEED 50G!";
+static const char s_sp_poor[] = "NEED 250G!";
 
 static void sp_put_char_ring(uint8_t x, uint8_t y, char ch, uint8_t ox, uint8_t oy)
 {

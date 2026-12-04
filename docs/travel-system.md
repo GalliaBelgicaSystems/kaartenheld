@@ -655,18 +655,63 @@ is allowed — the fixed-bank wrapper never rolls (AGENTS.md §52.18).
 
 Journeys place 4–6 visible white checkpoints on the row-5 track
 (distinct cols 4–15, rolled at journey start from the journey RNG
-stream, so scenario seeds pin the layout). The hero marches
+stream, so scenario seeds pin the layout). The first checkpoint
+always lands within five steps: one dot is forced into the earliest
+cols whose reach threshold is <= 5 done (clamped to 5 done for
+hypothetically long routes). The hero marches
 automatically between checkpoints (playing his walk cycle) and stops
 indefinitely on each white checkpoint so the player assesses HP,
 supplies, and days and picks HUNT, REST, STUDY MAP, or [B] CONTINUE.
 Each checkpoint action triggers a positive or negative outcome (hunt:
 provisions/jackpot haul, knife injury, or wildlife ambush; rest: HP
-heal or mosquito slowdown until the next checkpoint; study: shortcut
+heal, mosquito slowdown until the next checkpoint, or a night ambush
+on a 1/5 roll -- a lantern in the pack keeps the camp hidden, so lit
+rests never ambush; study: shortcut
 or getting lost), consumes the dot, and resumes marching toward the
 next checkpoint. Between checkpoints, rare random road events (river
 crossing, torn pack, ambush, ruins, etc.) can interrupt the march.
 Fleeing road battles is impossible — the journey is one way (the
 empty-combo back-out bloups instead).
+
+## Equipment tiers & durability
+
+Road kit comes in material tiers; each roadside merchant stocks
+exactly one tier per slot -- field cloth/wooden/candle, town rubber/
+cloth/oil, desolate leather/mithril/oil (lanterns top out at tier 2).
+All tuning lives in gear/*.json (tiers, prices, wear rates, per-tier
+effect params), compiled by tools/screen_compiler/gear_compile.py
+into per-bank ROM tables, so the JSON files are the only place a
+number is written: boots run cloth → rubber → leather (each step
+shaves more off the trip), umbrellas wooden → cloth → mithril
+(rain-tax relief then hunt-penalty erasure), lanterns candle → oil
+lamp (the candle can blow out in the rain, oil never does).  The
+shop row shows this merchant's tier (`80G` to buy, `FIX` to restore
+a matching worn tier -- half price at/above half durability, full
+price below, `MAX` when topped here or holding a better tier); the
+HERO tab lists each slot as material + durability (`BOOTS` row
+showing `LEATHER 100`).
+
+Better materials shave more steps, round the rain ration tax down,
+erase hunt penalties, and wear slower: every burned travel day
+costs durability by the tier's wear rate, floored at zero.  At 0%
+the item breaks: tier and ownership clear (the slot reads unowned)
+and the arrival popup names every broken slot (`YOUR BOOTS BROKE!`),
+so the hero knows to re-buy at the next merchant.  A broken slot
+grants nothing -- no shave, full taxes, no fog-navigation cancel,
+and no rest protection -- until replaced.
+
+Two deliberate asymmetries. Boots apply once, at journey start, so
+wear during a trip only matters for the next one: they are a
+cross-trip sink, and a broken pair means the next trip starts
+unshaved unless re-bought. And tiers buy days and safety, not gold profit: a
+saved step is worth about a day's rations plus a day off the
+Convergence countdown, so cloth roughly breaks even in gold over
+its life while leather mostly buys schedule.
+
+Storage is generic GameState variables (boots/umbrella tier + percent
+in variables 15/16, lantern tier + percent packed into variable 14),
+so saves, snapshots, and scenario descriptors cover the kit with no
+transport churn.
 
 ---
 

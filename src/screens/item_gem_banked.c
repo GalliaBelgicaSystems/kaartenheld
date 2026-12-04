@@ -192,7 +192,9 @@ static void gem_draw_gem(Game *g, uint8_t bit, uint8_t y, uint8_t selected)
 
 /* QUEST/HERO bodies (same bank: direct call, no trampoline).  The fixed
  * dispatch routes every non-DECK tab here; GEM handles its own tab and
- * forwards QUEST and HERO, so the fixed bank pays no extra branch. */
+ * forwards QUEST and HERO, so the fixed bank pays no extra branch.
+ * (The travel-demo gear overlay paints HERO rows 11-14 right after,
+ * dispatched from the fixed HERO branch in item_screen.c.) */
 void item_quest_nav_banked(void);
 void item_quest_render_banked(void);
 void item_status_render_banked(void);
