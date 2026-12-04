@@ -50,7 +50,8 @@ TRAVEL_SRCS = $(SRC_DIR)/game/travel.c $(SRC_DIR)/game/travel_screen.c \
 	$(SRC_DIR)/game/travel_content.c $(SRC_DIR)/game/travel_paint_banked.c \
 	$(SRC_DIR)/game/travel_supply_banked.c \
 	$(SRC_DIR)/game/travel_logic_banked.c $(SRC_DIR)/game/travel_art_content.c \
-	$(SRC_DIR)/game/travel_chrome_content.c $(SRC_DIR)/game/signpost_nav_banked.c
+	$(SRC_DIR)/game/travel_chrome_content.c $(SRC_DIR)/game/signpost_nav_banked.c \
+	$(SRC_DIR)/game/travel_gear_status_banked.c
 SRCS := $(filter-out $(TEST_CONTENT_SRCS) $(TRAVEL_SRCS),$(SRCS))
 # Release-only source: the title-logo data+loader must stay in bank 5 for
 # the harness build (layout-pinned; AGENTS.md 52.19) but moves to bank 11 in
@@ -121,7 +122,7 @@ OBJS_TRAVEL = $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/travel/%.o,$(RELEASE_SRCS))
 # Emulator detection
 EMULATOR ?= $(shell command -v pyboy 2>/dev/null || command -v sameboy 2>/dev/null || command -v mgba-sdl 2>/dev/null || command -v mgba-qt 2>/dev/null || command -v mgba 2>/dev/null || echo "")
 
-.PHONY: all release debug travel-demo run run-debug test test-harness test-scenario test-sentinels validate state roundtrip screenshot screenshots gifs manual verify-walkthrough parity lint lint-travel memmap stack-budget verify-oam verify-vram verify-scroll verify-music verify-endurance vram-check vram-text vram-dialogue gfx manifest palette-check ramp-check tiles tiles-check reload-boss-tiles reload-boss-tiles-check levels-test levels-test-check doctor music music-preview music-size sfx sfx-preview level levels levels-check screens screens-check dialogues dialogues-check shops shops-check journeys journeys-check travel-art travel-art-check spawns-check entities entities-check registry-check editor clean enemy-ranks card-costs economy-check
+.PHONY: all release debug travel-demo run run-debug test test-harness test-scenario test-sentinels validate state roundtrip screenshot screenshots gifs manual verify-walkthrough parity lint lint-travel memmap stack-budget verify-oam verify-vram verify-scroll verify-music verify-endurance vram-check vram-text vram-dialogue gfx manifest palette-check ramp-check tiles tiles-check reload-boss-tiles reload-boss-tiles-check levels-test levels-test-check doctor music music-preview music-size sfx sfx-preview level levels levels-check screens screens-check dialogues dialogues-check shops shops-check journeys journeys-check travel-art travel-art-check gear gear-check gear-selftest spawns-check entities entities-check registry-check editor clean enemy-ranks card-costs economy-check
 
 all: $(TARGET)
 
@@ -173,9 +174,9 @@ lint: gfx tiles sfx $(SRCS)
 # Travel-demo lint pass: compile-to-assembly -Wf-Wall, banked-ABI,
 # banked-di/ei, and LCD-off checks over TRAVEL_SRCS + -DTRAVEL_DEMO
 # branches so travel-demo code never skips lint.
-lint-travel: gfx tiles sfx journeys
+lint-travel: gfx tiles sfx journeys gear
 	@ok=1; \
-	for f in $(TRAVEL_SRCS) $(SRC_DIR)/game/events_content.c $(SRC_DIR)/game/slime_trio_spawn_banked.c $(SRC_DIR)/game/content.c $(SRC_DIR)/game/choice_nav_banked.c $(SRC_DIR)/core/event.c $(SRC_DIR)/core/game.c $(SRC_DIR)/screens/battle_screen.c $(SRC_DIR)/screens/dialogue_screen.c $(SRC_DIR)/screens/screen.c $(SRC_DIR)/screens/save_load_screen.c $(SRC_DIR)/world/interaction.c; do \
+	for f in $(TRAVEL_SRCS) $(SRC_DIR)/game/events_content.c $(SRC_DIR)/game/slime_trio_spawn_banked.c $(SRC_DIR)/game/content.c $(SRC_DIR)/game/choice_nav_banked.c $(SRC_DIR)/core/event.c $(SRC_DIR)/core/game.c $(SRC_DIR)/screens/battle_screen.c $(SRC_DIR)/screens/dialogue_screen.c $(SRC_DIR)/screens/item_screen.c $(SRC_DIR)/screens/item_status_banked.c $(SRC_DIR)/screens/screen.c $(SRC_DIR)/screens/save_load_screen.c $(SRC_DIR)/world/interaction.c; do \
 		out=$$($(CC) -S -DTRAVEL_DEMO -Wf-Wall $(INCLUDES) -o /dev/null "$$f" 2>&1 || true); \
 		if echo "$$out" | grep -q "warning"; then \
 			echo "=== $$f (TRAVEL_DEMO) ==="; echo "$$out" | grep "warning"; ok=0; \
@@ -532,6 +533,26 @@ travel-art:
 travel-art-check:
 	@python3 tools/screen_compiler/travel_art_compile.py --all --check
 
+# Travel gear: gear/*.json is the source of truth for travel gear
+# tuning (tiers, prices, wear, per-tier effect params).  The compiler
+# emits per-bank tables (bank 8 shop + bank 11 logic read their own
+# copy; banks cannot share ROM data).  Main ROMs never include the
+# tables (TRAVEL_SRCS only).
+gear:
+	@python3 tools/screen_compiler/gear_compile.py --all -o src/game/
+	@echo "All gear compiled to src/game/gear_*_generated.h"
+
+gear-check:
+	@python3 tools/screen_compiler/gear_compile.py --all --check
+
+gear-selftest:
+	@python3 tools/screen_compiler/gear_compile.py --self-test
+
+# File-timestamp rule for gear tables so the three banked readers only
+# recompile when gear JSONs or the compiler change.
+src/game/gear_tiers_generated.h src/game/gear_shop_generated.h src/game/gear_logic_generated.h src/game/gear_names_generated.h &: gear/boots.json gear/umbrella.json gear/lantern.json tools/screen_compiler/gear_compile.py
+	@python3 tools/screen_compiler/gear_compile.py --all -o src/game/
+
 # Spawn actions: EVENT_ACTION_SPAWN_* rows in src/game/events_content.c
 # carry compiled bytes (e.g. the slime ow_type); validate.py resolves
 # the live values and fails loudly on drift (never hand-synced).
@@ -748,6 +769,9 @@ src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard a
 
 $(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/travel_routes_generated.h
 $(BUILD_DIR)/travel/game/events_content.o: src/game/travel_routes_generated.h
+$(BUILD_DIR)/travel/game/travel_supply_banked.o: src/game/gear_shop_generated.h src/game/gear_tiers_generated.h
+$(BUILD_DIR)/travel/game/travel_logic_banked.o: src/game/gear_logic_generated.h src/game/gear_tiers_generated.h
+$(BUILD_DIR)/travel/game/travel_gear_status_banked.o: src/game/gear_names_generated.h src/game/gear_tiers_generated.h
 $(BUILD_DIR)/travel/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
 	$(CC) -c -DTRAVEL_DEMO $(INCLUDES) -o $@ $<

@@ -46,7 +46,8 @@ typedef char travel_layout_ck_TravelRoute_weather_prov[offsetof(TravelRoute, wea
 typedef char travel_layout_ck_TravelRoute_weather_hunt[offsetof(TravelRoute, weather_hunt) == 75 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_weather_max_shifts[offsetof(TravelRoute, weather_max_shifts) == 83 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_method_count[offsetof(TravelRoute, method_count) == 84 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_methods[offsetof(TravelRoute, methods) == 85 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_gear_tier[offsetof(TravelRoute, gear_tier) == 85 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_methods[offsetof(TravelRoute, methods) == 86 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_name[offsetof(TravelMethod, name) == 0 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_cost_gold[offsetof(TravelMethod, cost_gold) == 12 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_steps[offsetof(TravelMethod, steps) == 14 ? 1 : -1];
@@ -70,7 +71,7 @@ typedef char travel_layout_ck_TravelEvent_weather_mask[offsetof(TravelEvent, wea
 typedef char travel_layout_ck_TravelEvent_opt_label[offsetof(TravelEvent, opt_label) == 42 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_risk[offsetof(TravelEvent, opt_risk) == 60 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_ok[offsetof(TravelEvent, opt_ok) == 62 ? 1 : -1];
-typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 505 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 506 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelMethod[sizeof(TravelMethod) == 210 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelEvent[sizeof(TravelEvent) == 122 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelOutcome[sizeof(TravelOutcome) == 30 ? 1 : -1];
@@ -107,6 +108,7 @@ const TravelRoute g_travel_routes[] = {
         { 10, -10, -20, -10, -10, -5, -15, -5 }, /* weather_hunt (jackpot-chance delta) */
         1, /* weather_max_shifts (changes/trip) */
         2, /* method_count */
+        3, /* gear_tier (this road's merchant stock) */
         {
             { /* carriage */
                 "CARRIAGE", /* name */
@@ -164,6 +166,7 @@ const TravelRoute g_travel_routes[] = {
         { 10, -10, -20, -10, -10, -5, -15, -5 }, /* weather_hunt (jackpot-chance delta) */
         1, /* weather_max_shifts (changes/trip) */
         2, /* method_count */
+        1, /* gear_tier (this road's merchant stock) */
         {
             { /* carriage */
                 "CARRIAGE", /* name */
@@ -221,6 +224,7 @@ const TravelRoute g_travel_routes[] = {
         { 10, -10, -20, -10, -10, -5, -15, -5 }, /* weather_hunt (jackpot-chance delta) */
         1, /* weather_max_shifts (changes/trip) */
         2, /* method_count */
+        1, /* gear_tier (this road's merchant stock) */
         {
             { /* carriage */
                 "CARRIAGE", /* name */
@@ -278,6 +282,7 @@ const TravelRoute g_travel_routes[] = {
         { 10, -10, -20, -10, -10, -5, -15, -5 }, /* weather_hunt (jackpot-chance delta) */
         1, /* weather_max_shifts (changes/trip) */
         2, /* method_count */
+        2, /* gear_tier (this road's merchant stock) */
         {
             { /* carriage */
                 "CARRIAGE", /* name */
@@ -3382,8 +3387,26 @@ void travel_wx_apply_banked(void)
 {
     uint8_t i;
     const TravelWxMod *m;
+    int16_t gear;
+    uint8_t ltier;
+    uint8_t ldur;
+    uint8_t llit;
     if (g_travel_weather == TRAVEL_WEATHER_NONE) return;
     if (s_event.kind != TRAVEL_EVENT_CHOICE) return;
+    /* Lit-lantern latch for the fog check below (legacy tier-0 bits
+     * guide on ownership alone; tiered lanterns need durability).
+     * Packing lives once in travel.h (macros); this template only
+     * binds it to the staged row. */
+    gear = g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
+    ltier = TRAVEL_LANTERN_TIEROF(gear);
+    ldur = 0;
+    if (gear >= 0) {
+        ldur = TRAVEL_GEAR_DUROF(gear);
+    }
+    /* Shared bank-11 active rule: legacy tier-0 bits guide on
+     * ownership alone, tiered lanterns need durability. */
+    llit = (uint8_t)((ltier == 0) ? (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0)
+                                  : (ldur > 0));
     for (i = 0; i < g_travel_wxmod_count; i++) {
         m = &g_travel_wxmods[i];
         if (m->event != g_travel_event) continue;
@@ -3392,8 +3415,7 @@ void travel_wx_apply_banked(void)
          * extras fall away; mixed mods still apply in full, so a future
          * fog mod carrying hurt/prov/days is never silently dropped). */
         if (m->weather == TRAVEL_WEATHER_FOG &&
-            (g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &
-             TRAVEL_GEAR_LANTERN) != 0 &&
+            llit &&
             (m->delay != 0 || m->save != 0) &&
             m->hurt == 0 && m->days == 0 && m->prov == 0) continue;
         if (m->option == 0) {

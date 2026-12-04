@@ -9,28 +9,21 @@
 #include "banked.h"
 #include "game_ids.h"
 
-/* Blank-loop bound for the HERO filler rows (shared with the gear
- * block below): demo builds show gear on rows 11-14, main ROMs keep
- * the original single blank loop bit-identical. */
-#ifdef TRAVEL_DEMO
-#define ST_HERO_BLANK_TOP 11
-#else
-#define ST_HERO_BLANK_TOP 11
-#endif
-
 /* ── HERO-tab content, bank-13 body ────────────────────────────────
  * The hero/wallet summary + hero-status portrait moved out of
  * bank 2 (item_content_banked.c), which sits hard against 16 KB in the
  * debug build (AGENTS.md 52.18/55.5).  It reads no banked tables -- only
  * the staged Game*, always-mapped WRAM and UI tile ids -- so any bank
- * with room works; bank 13 (fresh for the QUEST/GEMS cluster) has it.
+ * with room works; bank 13 (home of the GEMS cluster) has it.
  * The bank-2 header/dispatch it left behind keeps DECK only.
  *
- * ABI: the fixed dispatch in item_screen.c sends TAB_DECK to bank 2 and
+ * ABI: the fixed dispatch sends TAB_DECK to bank 2 and
  * everything else to bank 13's item_gem_render_banked, which forwards
- * TAB_HERO here in-bank (same pattern as the QUEST forward).  Reads the
- * staged Game* (g_bk_ptr_a) and always-mapped WRAM; calls no
- * fixed-bank functions. */
+ * TAB_HERO here in-bank (same pattern as the QUEST forward).  In
+ * travel-demo ROMs the bank-15 gear overlay
+ * (travel_gear_status_banked.c, rows 11-14) paints right after this
+ * body returns.  Reads the staged Game* (g_bk_ptr_a) and always-mapped
+ * WRAM; calls no fixed-bank functions. */
 
 /* Shared draw scratch owned by item_content_banked.c (same note as the
  * QUEST/GEMS bodies): the trampoline is non-reentrant and only one tab
@@ -259,27 +252,13 @@ void item_status_render_banked(void)
         ST_DRAW_TEXT(0, hy, NULL, 20);
 
 #ifdef TRAVEL_DEMO
-    /* Travel-demo road gear (bought in the supply shop): names + owned
-     * state, so the hero can check the kit on this screen.  Rows 11-14
-     * sit under the blank filler, above the row-15 border.  Main ROMs
-     * keep the single blank loop below bit-identical (bound macro). */
-    {
-        int16_t gear =
-            g->state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
-        ST_DRAW_TEXT(0, 11, "GEAR", 4);
-        ST_DRAW_TEXT(4, 11, NULL, 16);
-        ST_DRAW_TEXT(0, 12, "BOOTS", 5);
-        ST_DRAW_TEXT(5, 12, NULL, 4);
-        ST_DRAW_TEXT(9, 12, (((uint8_t)gear & TRAVEL_GEAR_BOOTS) != 0) ? "OWNED" : "-----", 11);
-        ST_DRAW_TEXT(0, 13, "UMBRELLA", 8);
-        ST_DRAW_TEXT(8, 13, NULL, 1);
-        ST_DRAW_TEXT(9, 13, (((uint8_t)gear & TRAVEL_GEAR_UMBRELLA) != 0) ? "OWNED" : "-----", 11);
-        ST_DRAW_TEXT(0, 14, "LANTERN", 7);
-        ST_DRAW_TEXT(7, 14, NULL, 2);
-        ST_DRAW_TEXT(9, 14, (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0) ? "OWNED" : "-----", 11);
-    }
+    /* Rows 11-14 (road-gear material + durability) are painted by the
+     * bank-15 travel gear body (travel_gear_status_banked.c), run
+     * sequentially after this one by the fixed HERO dispatch: bank 13
+     * could not hold the material names.  Main ROMs keep the blank
+     * loop below. */
 #else
-    for (hy = ST_HERO_BLANK_TOP; hy <= 14; hy++)
+    for (hy = 11; hy <= 14; hy++)
         ST_DRAW_TEXT(0, hy, NULL, 20);
 #endif
 

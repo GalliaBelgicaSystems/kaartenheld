@@ -63,6 +63,9 @@ uint8_t g_travel_warn;       /* starving-blink repaint request (paint-armed) */
 uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
 uint8_t g_travel_march_tick; /* frame counter between auto-march steps */
 uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
+uint8_t g_travel_broken;     /* gear slots broken to 0% this trip
+                              * (TRAVEL_BROKEN_* bits, set by tb_wear_step,
+                              * consumed by the broke popup) */
 
 /* Staged table rows: copied from bank 14 on stage, read by logic
  * and render from WRAM (never map a ROM window around a render).
@@ -94,6 +97,7 @@ void travel_markers_gen_banked(void);
 void travel_marker_step_banked(void);
 void travel_clear_state_banked(void);
 void travel_cycle_choice_banked(void);
+void travel_boots_shave_banked(void);
 /* Supply bodies (bank 8, src/game/travel_supply_banked.c) and the
  * forecast peek (bank 11) are declared in travel.h; no local
  * duplicates (one declaration per body). */
@@ -223,18 +227,18 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     }
     g_travel_total = m->steps;
     g_travel_left = m->steps;
-    /* Walking boots: a quarter fewer steps (>>2 floors: 10->8, 8->6,
-     * 16->12; >>2 is a shift, never the forbidden / or %).  Shaved
-     * before marker generation so checkpoint thresholds match the
-     * shorter trip.  Carriages (steps == 0) return above, so boots
-     * only ever shorten walks. */
-    if ((game_variable_get(&g->state, VARIABLE_ID_TRAVEL_GEAR) &
-         (int16_t)TRAVEL_GEAR_BOOTS) != 0) {
-        uint8_t shave;
-        shave = (uint8_t)(m->steps >> 2);
-        g_travel_total = (uint8_t)(g_travel_total - shave);
-        g_travel_left = (uint8_t)(g_travel_left - shave);
-    }
+    /* Walking boots shave steps by material (bank-11 body: the fixed
+     * bank is full, AGENTS.md 52.18): cloth eighths, rubber quarters
+     * (the old flat boots), leather quarters+eighths.  Shaved before
+     * marker generation so checkpoint thresholds match the shorter
+     * trip.  Carriages (steps == 0) return above, so boots only ever
+     * shorten walks. */
+    g_bk_call_bank = 11;
+    g_bk_call_target = (uint16_t)&travel_boots_shave_banked;
+    g_bk_byte_a = m->steps;
+    banked_call_run();
+    g_travel_total = (uint8_t)(g_travel_total - g_bk_byte_b);
+    g_travel_left = (uint8_t)(g_travel_left - g_bk_byte_b);
     /* Seed the travel stream from the shared RNG (nonzero prevents fixed point). */
     g_travel_rng = rng_next();
     if (!g_travel_rng) g_travel_rng = 0xACE1;
@@ -391,7 +395,11 @@ static void travel_update_supply(Game *g)
 }
 
 /* Arrive: load the route destination, stop travel, switch back to
- * OVERWORLD on the same frame. */
+ * OVERWORLD on the same frame.  Broken kit diverts first: if the wear
+ * step removed anything this trip, the destination waits behind the
+ * broke popup (same message-view machinery as every other road
+ * message) and dismissing it lands.  Faint always wins over breakage:
+ * every caller checks faint first. */
 static void travel_arrive(Game *g)
 {
     const SceneDefinition *def;
@@ -399,6 +407,14 @@ static void travel_arrive(Game *g)
     uint8_t x;
     uint8_t y;
     if (!g) return;
+    if (g_travel_broken != 0) {
+        /* The trip is over (shortcut arrivals land here with steps
+         * left): zero the counter so dismissing the popup resumes
+         * into an immediate arrival, then stage the message. */
+        g_travel_left = 0;
+        travel_show_msg(g, TRAVEL_MSG_BROKE, SFX_BACK);
+        return;
+    }
     scene = s_route.dest_scene;
     x = s_route.dest_x;
     y = s_route.dest_y;
@@ -580,6 +596,7 @@ void travel_do_faint(Game *g)
     if (!g) return;
     r = (uint8_t)rng_next();
     g_travel_noprov = 0;
+    g_travel_broken = 0;
     if (r < TRAVEL_FAINT_SAFE_ROLL) {
         g_travel_faint = TRAVEL_FAINT_SAFE;
         travel_set_hp(g, g->state.party.members[0].max_hp);
@@ -679,8 +696,8 @@ static void travel_resolve_help(Game *g)
         return;
     }
     travel_marker_done();
-    /* A choice that burns the last rations faints right away instead
-     * of waiting for the next step's burn. */
+    /* A choice whose burn leaves the party starving faints right away
+     * instead of waiting for the next step's burn. */
     if (travel_check_faint(g)) {
         return;
     }
@@ -1016,6 +1033,11 @@ void travel_update(Game *g)
         if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
             if (g_travel_msg == TRAVEL_MSG_FAINTED) {
                 travel_faint_apply(g);
+                return;
+            }
+            if (g_travel_msg == TRAVEL_MSG_BROKE) {
+                g_travel_broken = 0;
+                travel_arrive(g);
                 return;
             }
             g_travel_event = TRAVEL_EVENT_NONE;
