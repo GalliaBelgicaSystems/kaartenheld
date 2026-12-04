@@ -743,7 +743,7 @@ static void travel_advance(Game *g)
         travel_arrive(g);
         return;
     }
-    if (g_travel_ruins_step != 0 && g_travel_left == g_travel_ruins_step &&
+    if (g_travel_ruins_step != 0 && g_travel_left == 1 &&
         TRAVEL_EVENT_RUINS_SIGHT != TRAVEL_EVENT_NONE) {
         g_travel_ruins_step = 0;
         travel_stage_pick(g, TRAVEL_EVENT_RUINS_SIGHT);
@@ -770,12 +770,6 @@ static void travel_advance(Game *g)
         travel_arrive(g);
         return;
     }
-    if (g_travel_ruins_step != 0 && g_travel_left == g_travel_ruins_step &&
-        TRAVEL_EVENT_RUINS_SIGHT != TRAVEL_EVENT_NONE) {
-        g_travel_ruins_step = 0;
-        travel_stage_pick(g, TRAVEL_EVENT_RUINS_SIGHT);
-        return;
-    }
     /* White checkpoint reached: pause auto-march and let the player
      * decide (HUNT / REST / STUDY MAP or B to continue). */
     g_bk_call_bank = 15;
@@ -784,6 +778,15 @@ static void travel_advance(Game *g)
     if (g_bk_byte_b) {
         audio_play_sfx(SFX_CURSOR);
         g->render_cache.valid = false;
+        return;
+    }
+    /* Eagle-dungeon ruins sighting runs on the open road (never hijacking a
+     * white checkpoint); the g_travel_left == 1 guard above ensures it still
+     * fires before arrival if every step hits a checkpoint. */
+    if (g_travel_ruins_step != 0 && g_travel_left <= g_travel_ruins_step &&
+        TRAVEL_EVENT_RUINS_SIGHT != TRAVEL_EVENT_NONE) {
+        g_travel_ruins_step = 0;
+        travel_stage_pick(g, TRAVEL_EVENT_RUINS_SIGHT);
         return;
     }
     roll = rng_next();
