@@ -203,6 +203,17 @@ void ui_load_tileset_banked(void)
                 src = g_tileset_underground;
                 pal_src = g_tile_pal_underground;
                 tile_count = 36;
+                {
+                    static const uint8_t s_ug_slot_b5[47] = {
+                        20, 22, 23, 24, 25, 26, 27, 28,
+                        29, 29, 29, 29, 28, 32, 29, 29,
+                        29, 29, 29, 21,  0,  1,  2,  3,
+                         4,  5,  6,  7,  8,  9, 10, 11,
+                        12, 13, 14, 15, 16, 17, 18, 19,
+                        29, 29, 29, 29, 29, 29, 30
+                    };
+                    for (i = 0; i < 47; i++) g_tile_slot_wram[i] = s_ug_slot_b5[i];
+                }
                 break;
             case WORLD_TILESET_DUNGEON:
                 src = 0; /* streamed from bank 14 by ui_load_dungeon_tileset_banked */
