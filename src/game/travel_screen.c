@@ -11,6 +11,7 @@
  * (never nested), first-entry CRAM/OAM setup, and render-cache update. */
 
 void travel_paint_banked(void);
+void travel_hero_step_banked(void);
 void travel_chrome_load_banked(void);
 void travel_wx_peek_banked(void);
 
@@ -25,7 +26,12 @@ void travel_screen_render(Game *g)
     uint8_t same_screen;
     if (!g) return;
     rc = &g->render_cache;
-    if (rc->valid && rc->prev_screen == SCREEN_JOURNEY) return;
+    if (rc->valid && rc->prev_screen == SCREEN_JOURNEY) {
+        g_bk_call_bank = 13;
+        g_bk_call_target = (uint16_t)&travel_hero_step_banked;
+        banked_call_run();
+        return;
+    }
     same_screen = (uint8_t)(rc->prev_screen == SCREEN_JOURNEY);
     if (!same_screen) {
         ui_set_cram_palette(WORLD_TILESET_TRAVEL);

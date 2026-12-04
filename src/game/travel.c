@@ -73,7 +73,6 @@ static void travel_marker_done(void);
 static void travel_show_msg(Game *g, uint8_t msg, uint8_t sfx);
 static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down);
 static void travel_stage_pick(Game *g, uint8_t force);
-static void travel_enter_ruins(Game *g);
 
 /* Bank-11 logic bodies (src/game/travel_logic_banked.c). */
 void travel_burn_banked(void);
@@ -116,13 +115,13 @@ static void travel_load_route(uint8_t route)
         if (route >= art_count) {
             g_travel_strip_valid = 0;
         } else {
-            src = (const uint8_t *)&travel_art_strips[0];
+            src = (const uint8_t *)&travel_art_strips[0] + 2;
             for (i = 0; i < route; i++) {
                 src += 96;
             }
-            banked_copy(14, g_travel_strip_cells, src + 2, 32);
-            banked_copy(14, g_travel_strip_pals, src + 34, 32);
-            banked_copy(14, g_travel_strip_ramps, src + 66, 24);
+            banked_copy(14, g_travel_strip_cells, src, 32);
+            banked_copy(14, g_travel_strip_pals, src + 32, 32);
+            banked_copy(14, g_travel_strip_ramps, src + 64, 24);
             g_travel_strip_valid = 1;
         }
     }
@@ -825,27 +824,19 @@ static void travel_resolve_ruins(Game *g, uint8_t explore)
 {
     if (!g) return;
     g_travel_failed = 0;
+    travel_marker_done();
     if (explore) {
         g_travel_msg = TRAVEL_MSG_NONE;
         g_travel_event = TRAVEL_EVENT_NONE;
         g_travel_choice = 0;
-        travel_marker_done();
-        travel_enter_ruins(g);
+        g_travel_in_ruins = 1;
+        audio_play_sfx(SFX_CONFIRM);
+        scene_load(g, SCENE_DUNGEON_EAGLE_ROOM_1, 7, 9);
+        audio_play_music(MUSIC_UNDERGROUND);
+        screen_change(g, SCREEN_OVERWORLD);
         return;
     }
-    travel_marker_done();
     travel_show_msg(g, TRAVEL_MSG_IGNORED, SFX_CONFIRM);
-}
-
-/* Suspend the journey inside the Eagle dungeon (1=active). */
-static void travel_enter_ruins(Game *g)
-{
-    if (!g) return;
-    g_travel_in_ruins = 1;
-    audio_play_sfx(SFX_CONFIRM);
-    scene_load(g, SCENE_DUNGEON_EAGLE_ROOM_1, 7, 9);
-    audio_play_music(MUSIC_UNDERGROUND);
-    screen_change(g, SCREEN_OVERWORLD);
 }
 
 /* Leave the Eagle dungeon back to the journey (defeating the boss burns 1 day;

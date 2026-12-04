@@ -365,44 +365,67 @@ static void tp_strip_cells(void)
     }
 }
 
-/* Journey progress hero on OAM slot 38 over ground row 4: walk cycle in
- * IDLE, idle frame whenever an event/message/menu pauses the march. */
+/* Pixel offset (0..120) along the 15-tile ground track for `done` steps. */
+static uint8_t tp_track_px(uint8_t done, uint8_t total)
+{
+    uint16_t acc;
+    uint8_t px;
+    if (done >= total || total == 0) return 120u;
+    acc = (uint16_t)(((uint16_t)done << 7) - ((uint16_t)done << 3));
+    px = 0;
+    while (px < 120u && acc >= total) {
+        acc = (uint16_t)(acc - (uint16_t)total);
+        px++;
+    }
+    return px;
+}
+
+/* Journey progress hero on OAM slot 38 over ground row 4: smooth pixel walk
+ * between steps while marching, idle frame whenever an event/menu pauses. */
 static void tp_progress_hero(uint8_t view)
 {
     uint8_t total;
     uint8_t left;
     uint8_t done;
-    uint16_t acc;
-    uint8_t q;
-    uint8_t col;
+    uint8_t px;
+    uint8_t max_px;
     total = g_travel_total;
     left = g_travel_left;
-    done = 0;
-    if (left >= total || total == 0) {
-        col = 2;
-    } else {
-        done = (uint8_t)(total - left);
-        acc = (uint16_t)(((uint16_t)done << 4) - (uint16_t)done);
-        q = 0;
-        while (q < 15 && acc >= total) {
-            acc = (uint16_t)(acc - (uint16_t)total);
-            q++;
+    done = (left >= total || total == 0) ? 0 : (uint8_t)(total - left);
+    px = tp_track_px(done, total);
+    if (view == TRAVEL_VIEW_MARCHING && total > 0 && done < total) {
+        uint8_t next_px = tp_track_px((uint8_t)(done + 1u), total);
+        uint8_t dx = (uint8_t)(next_px - px);
+        uint8_t tick = g_travel_march_tick;
+        uint8_t shift = g_travel_slow ? 5u : 4u;
+        uint16_t acc = 0;
+        uint8_t i;
+        for (i = 0; i < dx; i++) {
+            acc = (uint16_t)(acc + tick);
         }
-        col = (uint8_t)(2 + q);
-    }
-    if (view == TRAVEL_VIEW_MARCHING) {
+        px = (uint8_t)(px + (uint8_t)(acc >> shift));
         shadow_OAM[PLAYER_SPRITE_NUM].tile =
-            (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + (uint8_t)(done & 1u));
+            (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((tick >> 2) & 1u));
     } else {
         shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
     }
     /* Clamp display at the next unconsumed white checkpoint (never boost). */
-    if (g_travel_mdone < g_travel_mcount && col > g_travel_mpos[g_travel_mdone]) {
-        col = g_travel_mpos[g_travel_mdone];
+    if (g_travel_mdone < g_travel_mcount) {
+        max_px = (uint8_t)((uint8_t)(g_travel_mpos[g_travel_mdone] - 2u) << 3);
+        if (px > max_px) px = max_px;
     }
     shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
-    shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)((uint8_t)(col << 3) + 8u);
+    shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)(24u + px);
     shadow_OAM[PLAYER_SPRITE_NUM].y = (uint8_t)(4u * 8u + 16u);
+}
+
+void travel_hero_step_banked(void)
+{
+    if (!g_travel_marching || g_travel_event != TRAVEL_EVENT_NONE ||
+        g_travel_msg != TRAVEL_MSG_NONE || g_travel_supply) {
+        return;
+    }
+    tp_progress_hero(TRAVEL_VIEW_MARCHING);
 }
 
 /* Diff-skipping text row with space padding.  Only clears VBK=1 attr to 0
