@@ -404,7 +404,25 @@ static void sp_detail(void)
     }
 }
 
-/* Voyage board (MenuFrame-style, no map behind it): title, gold,
+/* Centered one-line text (space-padded to 20 cols so a longer
+ * previous line clears fully). */
+static void sp_centered(uint8_t y, const char *s, uint8_t maxlen)
+{
+    uint8_t len;
+    uint8_t x;
+    uint8_t i;
+    len = 0;
+    while (len < maxlen && s[len] != '\0') len++;
+    x = (len >= 20) ? 0 : (uint8_t)(((uint8_t)(20 - len)) >> 1);
+    g_tp_n = 0;
+    for (i = 0; i < x; i++) {
+        sp_putc(' ');
+    }
+    sp_puts(s);
+    sp_line_done(y);
+}
+
+/* Voyage board (MenuFrame-style, no map behind it): destination title,
  * voyage rows, forecast detail, inline provisions/gear stocking,
  * leave row, message row.  The journey map painters never run for
  * this view, so nothing can ghost through. */
@@ -414,13 +432,14 @@ static void sp_plan_board(void)
     uint8_t i;
     gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
     if (gold < 0) gold = 0;
-    sp_text(7, 0, "VOYAGE", 6);
+    sp_centered(0, "DESTINATION:", 12);
+    sp_centered(1, s_route.name, TRAVEL_TEXT_LEN);
     /* Separator drawn, not a 20-byte literal (keeps bank 16 lean). */
     g_tp_n = 0;
     for (i = 0; i < 20; i++) {
         sp_putc('-');
     }
-    sp_line_done(1);
+    sp_line_done(2);
     g_tp_n = 0;
     sp_puts("  GOLD: ");
     sp_put_u16((uint16_t)gold);

@@ -375,7 +375,7 @@ def wait_board(d, ticks=300):
     assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY
                       and tbyte(d, "g_travel_supply") == 1,
                       ticks=ticks), (d.screen(), d.rows())
-    assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=200), d.rows()
+    assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=200), d.rows()
 
 
 def board_goto(d, idx):
@@ -1166,7 +1166,7 @@ def test_supply():
         wait_board(d)
         assert d.text_has("PROV"), d.rows()
         assert d.text_has("LEAVE"), d.rows()
-        assert d.text_has("VOYAGE"), d.rows()
+        assert d.text_has("DESTINATION"), d.rows()
         assert d.text_has("BOOTS"), d.rows()
         assert d.text_has("UMBRELLA"), d.rows()
         assert d.text_has("LANTERN"), d.rows()
@@ -1241,7 +1241,7 @@ def test_gear():
         boot_to_signpost(d)
         d.press("a", settle=20)
         wait_board(d)
-        assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=200), d.rows()
+        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=200), d.rows()
         assert d.wait_for(lambda: d.text_has("GOLD: 100"),
                           ticks=300), d.rows()
         assert _gear_var(d) == 0, _gear_var(d)
@@ -1332,7 +1332,7 @@ def test_gear():
                 break
             d.press("right", settle=14)
         wait_board(d)
-        assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
         # Tier-2 rows replace the tier-1 kit at the tier-2 price.
         board_goto(d, BOARD_BOOTS)  # BOOTS row
         assert d.wait_for(lambda: d.text_has("> BOOTS %dG" % _gear_price("boots", 2)),
@@ -1400,7 +1400,7 @@ def test_gear():
         assert d.scene()["player_y"] == 16, d.scene()
         d.press("up", settle=14)  # bump the signpost: board opens
         wait_board(d)
-        assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
         # Tier-3 rows: leather + mithril replace; oil is already max.
         board_goto(d, BOARD_BOOTS)  # BOOTS row
         assert d.wait_for(lambda: d.text_has("> BOOTS %dG" % _gear_price("boots", 3)),
@@ -1993,7 +1993,7 @@ def test_gear_broke():
                 break
             d.press("right", settle=14)
         wait_board(d)
-        assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
         board_goto(d, BOARD_BOOTS)  # BOOTS row
         assert d.wait_for(lambda: d.text_has("> BOOTS %dG" % _gear_price("boots", 2)),
                           ticks=200), d.rows()
@@ -2085,7 +2085,7 @@ def test_gear_fix():
         boot_to_signpost(d)
         d.press("a", settle=20)
         wait_board(d)
-        assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
         paddr = d.r.state + OFF_VARIABLES + 2 * (15 - 1)
         for dur, expected_price in ((99, full // 2), (50, full // 2),
                                     (49, full), (0, full)):
@@ -2119,7 +2119,7 @@ def test_shop_limits():
         boot_to_signpost(d)
         d.press("a", settle=20)
         wait_board(d)
-        assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
         # First-entry attribute map is zeroed: overworld attrs must not
         # leak under board text (harness asserts can't see VRAM attrs).
         # Row 8 carries the 4 forecast icons (travel1 chrome, slot 1).

@@ -141,7 +141,7 @@ rests never do.
 ## Voyage board & forecast strip
 
 Each map's signpost opens the voyage board at once (no descriptive
-text first): a `VOYAGE` title, a `GOLD` row, one row per voyage method
+text first): a `DESTINATION:` header naming the road, a `GOLD` row, one row per voyage method
 (`CARRIAGE` instant, `WALK` slog -- carriage stays a peer row, never
 a toggle), a forecast detail block, inline provisions/gear stocking,
 a `LEAVE` row, and a message line (`BOUGHT!` / `NEED GOLD!` /
