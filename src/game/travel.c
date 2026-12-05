@@ -292,6 +292,26 @@ static void travel_burn(Game *g, uint8_t n, uint8_t step_mode)
     banked_call_run();
 }
 
+/* Deterministic voyage-board seed (no shared-RNG draw): mix of the
+ * origin map, the route, and the Convergence day counter, diffused
+ * with one xorshift round.  Reopening the board replays the identical
+ * forecast until the hero moves to another area or a day burns (which
+ * changes the scene or the counter).  Shift/xor only (AGENTS.md 52.18). */
+static uint16_t travel_board_seed(void)
+{
+    uint16_t s;
+    int16_t day;
+    s = (uint16_t)(((uint16_t)g_game.state.scene.scene_id << 8) | (uint16_t)(g_travel_route + 1));
+    day = game_variable_get(&g_game.state, VARIABLE_ID_DAY);
+    if (day < 0) day = 0;
+    s ^= (uint16_t)day;
+    s ^= (uint16_t)(s << 7);
+    s ^= (uint16_t)(s >> 9);
+    s ^= (uint16_t)(s << 8);
+    if (!s) s = 0xACE1;
+    return s;
+}
+
 /* Open the voyage board for a route (event-executor hook, content.h;
  * also the signpost picker's confirm path via dialogue code 13).
  * Stages the route, defaults the preview to WALK, seeds the weather
@@ -309,13 +329,13 @@ void travel_open_supply(uint8_t route)
     g_travel_supply = 1;
     travel_clear_state();
     g_travel_choice = g_travel_method;
-    /* Seed both streams (nonzero guards the xorshift fixed point):
-     * the weather stream parks on the travel seed (no independent
-     * draw).  The preview clones/restores and buys never roll, so the
-     * journey's first days match the board's NEXT exactly when GO
+    /* Deterministic board seed (no shared-RNG draw, so opening the
+     * board never perturbs other rolls): the previewed forecast
+     * replays identically until the hero moves to another area or a
+     * day burns.  The preview clones/restores and buys never roll, so
+     * the journey's first days match the board's NEXT exactly when GO
      * follows the open. */
-    g_travel_rng = rng_next();
-    if (!g_travel_rng) g_travel_rng = 0xACE1;
+    g_travel_rng = travel_board_seed();
     g_travel_wxrng = g_travel_rng;
     g_travel_active = 1;
     screen_change(&g_game, SCREEN_JOURNEY);

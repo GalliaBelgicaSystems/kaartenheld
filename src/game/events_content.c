@@ -83,15 +83,44 @@ const EventDefinition g_events[] = {
         1,
         {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_MERCHANT_TRAVEL_TIPS, 0, 0 }}
     },
-    /* Signpost journeys (travel demo): NO event rows.  Interacting
-     * with a signpost falls through to its actor dialogue
-     * (field/village/desolate_signpost, choice kind SIGNPOST): the
-     * last row picks the destination, then CARRIAGE/WALK, and the
-     * picker confirm (code 13) opens the journey with the staged
-     * route + method -- no full-screen method view.  The chapter
-     * filter for the field road's act lives in the picker
-     * (signpost_nav_banked.c), and the road mapping in the dialogue
-     * ids, so one dialogue per signpost covers every act. */
+    /* Signpost journeys (travel demo): the signpost opens the voyage
+     * board at once, no descriptive dialogue first.  One row per
+     * travel signpost (first-match wins); the field road walks its
+     * act-1 variant while CHAPTER is 1.  Deliberately no ANY-map
+     * fallback: any other signpost (ruins exit, main-game boards)
+     * keeps its own dialogue. */
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_FIELD,
+        1,
+        {{ EVENT_COND_VARIABLE, VARIABLE_ID_CHAPTER, 1, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE_ACT1, 0, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 0, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_TOWN,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_TOWN_TO_DESOLATE, 0, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_DESOLATE_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_DESOLATE_TO_FIELD, 0, 0 }}
+    },
+    /* Signpost picker (travel demo): the SIGNPOST-kind dialogues stay
+     * compiled but no travel signpost reaches them anymore (the rows
+     * above open the board first).  The chapter filter for the field
+     * road's act lives in the event rows now, not the picker. */
     {
         /* Sunken-ruins AP chest (travel demo, one-shot via its own
          * flag): the relic raises the pool by 1 and warns the road

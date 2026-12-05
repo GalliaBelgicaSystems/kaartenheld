@@ -140,23 +140,27 @@ rests never do.
 
 ## Voyage board & forecast strip
 
-Each map's signpost opens the voyage board (no map behind it): a
-`VOYAGE` title, a `GOLD` row, one row per voyage method (`CARRIAGE`
-instant, `WALK` slog -- carriage stays a peer row, never a toggle),
-a forecast detail block, inline provisions/gear stocking, a `LEAVE`
-row, and a message line (`BOUGHT!` / `NEED GOLD!` / `NEED PROV!` /
-`OWNED!` / `FULL!`).  The detail block previews the highlighted
-voyage before committing: `DAYS` (boots-shaved steps), dynamic
-`NEED ~N` provisions (first 4 days burn the peeked forecast, snow
-burning double, the rest the likeliest weather; gear-aware so kit
-visibly lowers it, camp/detour/loot effects stay out by design),
+Each map's signpost opens the voyage board at once (no descriptive
+text first): a `VOYAGE` title, a `GOLD` row, one row per voyage method
+(`CARRIAGE` instant, `WALK` slog -- carriage stays a peer row, never
+a toggle), a forecast detail block, inline provisions/gear stocking,
+a `LEAVE` row, and a message line (`BOUGHT!` / `NEED GOLD!` /
+`NEED PROV!` / `OWNED!` / `FULL!`).  The detail block previews the
+highlighted voyage before committing: `DAYS` (boots-shaved steps),
+dynamic `NEED ~N` provisions (first 4 days burn the peeked forecast,
+snow burning double, the rest the likeliest weather; gear-aware so
+kit visibly lowers it, camp/detour/loot effects stay out by design),
 `HAVE`, first-day `BURN`, the 4-day `NEXT` forecast as journey chrome
 icons (sun/rain, same two-icon map as the travel screen's strip),
 and `DANGER` (`NONE`/`CALM`/`ROUGH` from the method frequency --
 never event names).  The forecast is exact, not an estimate: GO
 continues the board's weather stream, so the marched days match the
-previewed icons one by one.  `GO` on a voyage row starts it (the board blocks poor
-carriages with `NEED GOLD!` and under-provisioned walks with
+previewed icons one by one.  It also stays put while you linger:
+reopening the board replays the identical forecast until the hero
+moves to another map or a day burns (the preview seed mixes origin
+map, route, and the Convergence day counter; opening the board draws
+no RNG itself).  `GO` on a voyage row starts it (the board blocks
+poor carriages with `NEED GOLD!` and under-provisioned walks with
 `NEED PROV!`); `B`/`LEAVE` backs out unmoved.  The merchant NPC only
 explains the road (ask the signpost, walk needs prov, rain/heat eat
 more, hunt low, rest heals, gear helps) instead of selling.

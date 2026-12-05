@@ -365,15 +365,6 @@ def boot_to_overworld(d):
     print("boot->overworld OK (title -> new game -> intro -> field)")
 
 
-def pick_pages_to(d, dest_row, tries=6):
-    """Advance signpost descriptive pages until the destination row shows."""
-    for _ in range(tries):
-        if d.text_has(dest_row):
-            return
-        d.press("a", settle=20)
-    assert d.text_has(dest_row), d.rows()
-
-
 # Voyage-board rows (mirror TRAVEL_PLAN_* in src/game/travel.h).
 BOARD_CARRIAGE, BOARD_WALK, BOARD_PROV = 0, 1, 2
 BOARD_BOOTS, BOARD_UMBRELLA, BOARD_LANTERN, BOARD_LEAVE = 3, 4, 5, 6
@@ -407,11 +398,11 @@ def board_go_walk(d):
                       ticks=300), (d.screen(), d.rows())
 
 
-def pick_walk(d, dest_row):
-    """From an open signpost dialogue: page to dest, confirm -> voyage
-    board, check the pre-commit info, GO on WALK."""
-    pick_pages_to(d, dest_row)
-    d.press("a", settle=20)
+def open_board_go(d):
+    """Bump the faced signpost (unless the walk-up bump already opened
+    it): check the pre-commit info, GO on WALK."""
+    if not (d.screen() == SCREEN_JOURNEY and tbyte(d, "g_travel_supply") == 1):
+        d.press("a", settle=20)
     wait_board(d)
     assert d.text_has("DAYS"), d.rows()
     assert d.text_has("NEED"), d.rows()
@@ -464,28 +455,24 @@ def wait_idle(d, ticks=400):
                    d.rows())
 
 
-def boot_to_picker(d):
-    """Boot to the field signpost dialogue with the destination row showing."""
+def boot_to_signpost(d):
+    """Boot to the field signpost with the voyage board one bump away."""
     boot_to_overworld(d)
     st = d.scene()
     d.press("down")
     st = d.scene()
     assert (st["player_x"], st["player_y"]) == (5, 8), st
-    d.press("a", settle=30)
-    assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE, ticks=300), \
-        "no DIALOGUE after signpost (screen=%d)" % d.screen()
-    pick_pages_to(d, "FIELD ROAD")
 
 
 def boot_to_journey(d):
-    boot_to_picker(d)
-    pick_walk(d, "FIELD ROAD")
+    boot_to_signpost(d)
+    open_board_go(d)
     assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
     print("boot->journey OK")
 
 
 def select_foot(d):
-    # picker already confirmed WALK: hero auto-marches to the first white
+    # board GO confirmed WALK: hero auto-marches to the first white
     # checkpoint and stops indefinitely at the HUNT/REST/STUDY/CONTINUE menu
     wait_idle(d)
     assert travel_choice(d) == 0, travel_choice(d)  # HUNT default
@@ -640,11 +627,10 @@ def test_unprepared():
     normally."""
     d = D()
     try:
-        boot_to_picker(d)
+        boot_to_signpost(d)
         gold0 = d.gold()
         _poke_provisions(d, 4)  # boundary: one short still refuses
-        pick_pages_to(d, "FIELD ROAD")
-        d.press("a", settle=20)
+        d.press("a", settle=20)  # bump the signpost: board opens at once
         wait_board(d)
         board_goto(d, BOARD_WALK)
         d.press("a", settle=30)  # GO on WALK with 4 prov: refused
@@ -665,10 +651,6 @@ def test_unprepared():
         print("unprepared OK: LEAVE backs out unmoved")
         _poke_provisions(d, 5)
         d.press("down", settle=12)  # bump the signpost again
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_pages_to(d, "FIELD ROAD")
-        d.press("a", settle=20)
         wait_board(d)
         board_go_walk(d)  # 5 provisions starts the journey
         print("unprepared OK: 5 provisions starts the journey")
@@ -1030,11 +1012,7 @@ def test_days():
         d.press("down")
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (5, 8), st
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), \
-            "no DIALOGUE after signpost (screen=%d)" % d.screen()
-        pick_walk(d, "FIELD ROAD")
+        open_board_go(d)
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
         print("boot->journey OK (chapter 2)")
         select_foot(d)
@@ -1104,11 +1082,10 @@ def test_premium():
     """Paid carriage: deducts fare, arrives instantly, no days, no events."""
     d = D()
     try:
-        boot_to_picker(d)
+        boot_to_signpost(d)
         d.poke_gold(300)
         assert d.gold() == 300, d.gold()
-        pick_pages_to(d, "FIELD ROAD")
-        d.press("a", settle=20)
+        d.press("a", settle=20)  # bump the signpost: board opens at once
         wait_board(d)
         assert d.text_has("CARRIAGE 250G"), d.rows()
         assert d.text_has("WALK 8D"), d.rows()  # chapter 1: act-1 road
@@ -1133,10 +1110,9 @@ def test_nogold():
     gold kept; B backs out to the field."""
     d = D()
     try:
-        boot_to_picker(d)
+        boot_to_signpost(d)
         assert d.gold() == 100, d.gold()
-        pick_pages_to(d, "FIELD ROAD")
-        d.press("a", settle=20)
+        d.press("a", settle=20)  # bump the signpost: board opens at once
         wait_board(d)
         board_goto(d, BOARD_CARRIAGE)
         d.press("a", settle=20)  # GO carriage: refused
@@ -1187,10 +1163,6 @@ def test_supply():
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (5, 8), st
         d.press("down", settle=12)  # bump the signpost: board opens
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_pages_to(d, "FIELD ROAD")
-        d.press("a", settle=20)
         wait_board(d)
         assert d.text_has("PROV"), d.rows()
         assert d.text_has("LEAVE"), d.rows()
@@ -1266,7 +1238,7 @@ def test_gear():
     per leg; boot shave per tier via staged kits below."""
     d = D()
     try:
-        boot_to_picker(d)
+        boot_to_signpost(d)
         d.press("a", settle=20)
         wait_board(d)
         assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=200), d.rows()
@@ -1346,10 +1318,6 @@ def test_gear():
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (5, 8), st
         d.press("a", settle=30)  # still facing the signpost: board again
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_pages_to(d, "FIELD ROAD")
-        d.press("a", settle=20)
         wait_board(d)
         board_go_walk(d)
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
@@ -1360,13 +1328,9 @@ def test_gear():
         # Town board at the town signpost (5,7): the board stocks tier 2.
         _settle_overworld(d)
         for _ in range(6):
-            if d.screen() == SCREEN_DIALOGUE:
+            if d.screen() == SCREEN_JOURNEY:
                 break
             d.press("right", settle=14)
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_pages_to(d, "DESOLATE ROAD")
-        d.press("a", settle=20)
         wait_board(d)
         assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
         # Tier-2 rows replace the tier-1 kit at the tier-2 price.
@@ -1418,12 +1382,10 @@ def test_gear():
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
         for _ in range(5):
-            d.press("right", settle=14)
-            if d.screen() == SCREEN_DIALOGUE:
+            if d.screen() == SCREEN_JOURNEY:
                 break
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_walk(d, "DESOLATE ROAD")
+            d.press("right", settle=14)
+        open_board_go(d)
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
         select_foot(d)
         st = _walk_leg_econ(d, SCENE_ACT2_DESOLATE, "town->desolate")
@@ -1436,11 +1398,7 @@ def test_gear():
                 break
             d.press("up", settle=14)
         assert d.scene()["player_y"] == 16, d.scene()
-        d.press("up", settle=14)  # bump the signpost
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_pages_to(d, "FIELD ROAD")
-        d.press("a", settle=20)
+        d.press("up", settle=14)  # bump the signpost: board opens
         wait_board(d)
         assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
         # Tier-3 rows: leather + mithril replace; oil is already max.
@@ -1528,10 +1486,7 @@ def _boots_shave_steps(tier):
         d.press("down", settle=20)
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (5, 8), st
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_walk(d, "FIELD ROAD")
+        open_board_go(d)
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
         select_foot(d)
         return d.total_steps()
@@ -2034,13 +1989,9 @@ def test_gear_broke():
                           ticks=300), d.screen()
         # The town board sells tier 2: re-buy boots fresh.
         for _ in range(6):
-            if d.screen() == SCREEN_DIALOGUE:
+            if d.screen() == SCREEN_JOURNEY:
                 break
             d.press("right", settle=14)
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_pages_to(d, "DESOLATE ROAD")
-        d.press("a", settle=20)
         wait_board(d)
         assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
         board_goto(d, BOARD_BOOTS)  # BOOTS row
@@ -2131,7 +2082,7 @@ def test_gear_fix():
     full = _gear_price("boots", 1)
     d = D()
     try:
-        boot_to_picker(d)
+        boot_to_signpost(d)
         d.press("a", settle=20)
         wait_board(d)
         assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
@@ -2165,7 +2116,7 @@ def test_shop_limits():
     charging, and first-entry attrs are zeroed (lcd-off wipe proof)."""
     d = D()
     try:
-        boot_to_picker(d)
+        boot_to_signpost(d)
         d.press("a", settle=20)
         wait_board(d)
         assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
@@ -2445,7 +2396,7 @@ def test_board_forecast():
     import json
     d = D()
     try:
-        boot_to_picker(d)
+        boot_to_signpost(d)
         d.press("a", settle=20)
         wait_board(d)
         rows = d.rows()
@@ -2478,6 +2429,18 @@ def test_board_forecast():
             (need, names, mode, rows)
         print("board OK: NEED ~%d = %s + 4x %s; BURN %d/D" %
               (need, "+".join(str(rate(n)) for n in names), mode.upper(), burn))
+        # Reopening on the same map and day replays the identical
+        # forecast (the seed mixes map + route + day only).
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        d.press("a", settle=20)  # bump the signpost again
+        wait_board(d)
+        fut2 = [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
+                for i in range(4)]
+        assert fut2 == wx_ids, (fut2, wx_ids)
+        print("board OK: reopen shows the identical forecast")
         # March until 4 days have burned (left 8 -> 4).  Step 1 usually
         # fires during GO's own settle; anchor on absolute left instead
         # of per-iteration drops.  The scripted ruins offer is IGNORED
@@ -3336,16 +3299,21 @@ def test_camp():
 
         # 3c. Starving on open road does NOT force an ambush: hero marches
         # cleanly to the next white checkpoint so the player can hunt.
+        # Fully staged checkpoint (no stale pending slot, no scripted
+        # ruins offer): the stop lands after exactly one step, before
+        # the second dry day would faint.
         _stage_checkpoint(d)
         d.poke_php(15)
         raw = struct.pack("<h", 0)
         d.pb.memory[addr_prov] = raw[0]
         d.pb.memory[addr_prov + 1] = raw[1]
         d.pb.memory[d.r.sym.wram("g_travel_mdone")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_mpending")] = 0xFF
         d.pb.memory[d.r.sym.wram("g_travel_mcount")] = 4
-        d.pb.memory[d.r.sym.wram("g_travel_mthr")] = 4  # 2 steps ahead (done=2 -> 4)
+        d.pb.memory[d.r.sym.wram("g_travel_mthr")] = 3  # 1 step ahead (done=2 -> 3)
         d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
         d.pb.memory[d.r.sym.wram("g_travel_left")] = 8
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
         _poke_u16(d, "g_rng_state", 0x0001)  # 0x8181: no rare roll
         d.press("b", settle=12)
         assert d.wait_for(lambda: tbyte(d, "g_travel_marching") == 0
@@ -3450,10 +3418,7 @@ def test_events():
         d.press("down")
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (5, 8), st
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE, ticks=300), \
-            "no DIALOGUE after signpost (screen=%d)" % d.screen()
-        pick_walk(d, "FIELD ROAD")
+        open_board_go(d)
         select_foot(d)
         assert d.total_steps() == 10, d.total_steps()
         gold0 = d.gold()
@@ -3506,12 +3471,10 @@ def test_acts():
         _poke_provisions(d, 30)
         assert d.prov() == 30, d.prov()
         for _ in range(5):
-            d.press("right", settle=14)
-            if d.screen() == SCREEN_DIALOGUE:
+            if d.screen() == SCREEN_JOURNEY:
                 break
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_walk(d, "DESOLATE ROAD")
+            d.press("right", settle=14)
+        open_board_go(d)
         wait_idle(d)
         assert d.total_steps() == 16, d.total_steps()
         print("outward road OK: 16 steps")
@@ -3531,12 +3494,10 @@ def test_acts():
         print("desolate trip OK: arrived at the desolate field")
         # Loop closer from the desolate signpost: 10 steps to the field.
         for _ in range(4):
-            d.press("up", settle=14)
-            if d.screen() == SCREEN_DIALOGUE:
+            if d.screen() == SCREEN_JOURNEY:
                 break
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_walk(d, "FIELD ROAD")
+            d.press("up", settle=14)
+        open_board_go(d)
         wait_idle(d)
         assert d.total_steps() == 10, d.total_steps()
         print("loop road OK: 10 steps")
@@ -3560,10 +3521,7 @@ def test_acts():
         d.press("down")
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (5, 8), st
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_walk(d, "FIELD ROAD")
+        open_board_go(d)
         select_foot(d)
         assert d.total_steps() == 10, d.total_steps()
         print("act-2 road OK: 10 steps")
@@ -4159,13 +4117,9 @@ def test_loop_economy():
         # is lost), then retry each step until the position commits.
         _settle_overworld(d)
         for _ in range(6):
-            if d.screen() == SCREEN_DIALOGUE:
+            if d.screen() == SCREEN_JOURNEY:
                 break
             d.press("right", settle=14)
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_pages_to(d, "DESOLATE ROAD")
-        d.press("a", settle=20)
         wait_board(d)
         _buy_all_provisions(d)
         print("loop-econ: stocked at town: %d prov %dG" % (d.prov(), d.gold()))
@@ -4181,11 +4135,7 @@ def test_loop_economy():
                 break
             d.press("up", settle=14)
         assert d.scene()["player_y"] == 16, d.scene()
-        d.press("up", settle=14)  # bump the signpost
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        pick_pages_to(d, "FIELD ROAD")
-        d.press("a", settle=20)
+        d.press("up", settle=14)  # bump the signpost: board opens
         wait_board(d)
         _buy_all_provisions(d)
         print("loop-econ: stocked at desolate: %d prov %dG" % (d.prov(), d.gold()))
