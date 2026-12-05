@@ -1198,3 +1198,133 @@ void travel_faint_stage_banked(void)
     g_game.world.player.hp = hp;
 }
 
+/* ── Voyage-board preview (bank 17) ─────────────────────────────
+ * Stages the previewed method's DAYS into g_travel_total, dynamic
+ * PROV NEED into g_travel_left, the 4-day forecast into
+ * g_travel_wx_future, and the first-day burn rate (capped like the
+ * HUD row) into g_travel_wrate -- all read by the bank-16 board
+ * paint.  Idempotent: clones and restores the weather stream +
+ * latch, so looks never consume the live stream.
+ *
+ * NEED is forecast-driven, not a flat estimate: the first (up to) 4
+ * days burn their peeked weather's rate, remaining days burn the
+ * route's likeliest (max-weight) weather's rate.  Rates are
+ * gear-aware (same umbrella/fog relief as the burn path), so buying
+ * kit visibly lowers NEED.  No * / % anywhere (AGENTS.md 52.18). */
+
+/* Effective rations for one day under weather w (mirror of
+ * tb_step_rate with the weather parameterized instead of live). */
+static int16_t tp_rate_for(uint8_t w)
+{
+    int16_t rate;
+    uint8_t tier;
+    int8_t wprov;
+    rate = (int16_t)s_route.provisions_per_day;
+    if (w == TRAVEL_WEATHER_NONE || w >= TRAVEL_WEATHER_COUNT) {
+        return rate;
+    }
+    wprov = s_route.weather_prov[w];
+    if (wprov > 0) {
+        if (w == TRAVEL_WEATHER_RAIN &&
+            tb_gear_active(TRAVEL_SLOT_UMBRELLA)) {
+            tier = tb_gear_tier(TRAVEL_SLOT_UMBRELLA);
+            if (tier == TRAVEL_TIER_NONE ||
+                GEAR_UMBRELLA_TAXDIV[(uint8_t)(tier - 1)] == 0) {
+                wprov = 0;
+            } else {
+                wprov = (int8_t)(((uint8_t)wprov + 1u) >> 1);
+            }
+        }
+        if (w == TRAVEL_WEATHER_FOG &&
+            tb_gear_active(TRAVEL_SLOT_LANTERN)) {
+            wprov = 0;
+        }
+    }
+    rate = (int16_t)(rate + (int16_t)wprov);
+    if (rate < 0) rate = 0;
+    return rate;
+}
+
+void travel_plan_preview_banked(void)
+{
+    uint8_t method;
+    uint8_t steps;
+    uint8_t days;
+    uint8_t i;
+    uint8_t k;
+    uint8_t mode;
+    uint8_t mode_w;
+    uint8_t w;
+    int16_t need;
+    int16_t first;
+    uint8_t sv_w;
+    uint8_t sv_h;
+    uint8_t sv_s;
+    uint16_t sv_rng;
+    method = g_travel_method;
+    if (method >= s_route.method_count) {
+        method = 1;
+        if (method >= s_route.method_count) method = 0;
+        g_travel_method = method;
+    }
+    /* Constant method indices: variable stride would need * (AGENTS.md
+     * 52.18); TRAVEL_METHODS_MAX == 2 is asserted in travel.c. */
+    if (method == 0) {
+        steps = s_route.methods[0].steps;
+    } else {
+        steps = s_route.methods[1].steps;
+    }
+    /* Walking boots shave steps (same body as the journey start, so
+     * the previewed DAYS always match the real trip). */
+    g_bk_byte_a = steps;
+    travel_boots_shave_banked();
+    if (steps >= g_bk_byte_b) {
+        days = (uint8_t)(steps - g_bk_byte_b);
+    } else {
+        days = 0;
+    }
+    /* Four-day forecast from a cloned weather stream (mirrors the
+     * journey peek: same stay/decay/latch walk, live state restored). */
+    sv_w = g_travel_weather;
+    sv_h = g_travel_weather_held;
+    sv_s = g_travel_weather_shifts;
+    sv_rng = g_travel_wxrng;
+    for (i = 0; i < 4; i++) {
+        tb_weather_roll();
+        g_travel_wx_future[i] = g_travel_weather;
+    }
+    g_travel_weather = sv_w;
+    g_travel_weather_held = sv_h;
+    g_travel_weather_shifts = sv_s;
+    g_travel_wxrng = sv_rng;
+    /* Likeliest weather (max weight, ties to the first): the burn
+     * rate for days past the peeked window. */
+    mode = 0;
+    mode_w = 0;
+    for (i = 0; i < TRAVEL_WEATHER_COUNT; i++) {
+        w = s_route.weather_weight[i];
+        if (w > mode_w) {
+            mode_w = w;
+            mode = i;
+        }
+    }
+    need = 0;
+    k = (days < 4) ? days : 4;
+    for (i = 0; i < k; i++) {
+        need = (int16_t)(need + tp_rate_for(g_travel_wx_future[i]));
+    }
+    for (i = k; i < days; i++) {
+        need = (int16_t)(need + tp_rate_for(mode));
+    }
+    if (need > 99) need = 99;
+    if (need < 0) need = 0;
+    g_travel_total = days;
+    g_travel_left = (uint8_t)need;
+    if (days == 0) {
+        g_travel_wrate = 0;
+    } else {
+        first = tp_rate_for(g_travel_wx_future[0]);
+        g_travel_wrate = (uint8_t)(first > 9 ? 9 : first);
+    }
+}
+

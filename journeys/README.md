@@ -138,14 +138,28 @@ applies in full, so no penalty is ever silently dropped) and keeps
 a resting camp hidden: unlit rests roll a 1/5 night ambush, lit
 rests never do.
 
-## Supply shop & forecast strip
+## Voyage board & forecast strip
 
-Each map's supply merchant opens a menu-style shop (no map behind
-it): a `SUPPLY` title, a `GOLD` row, one row per good, a `LEAVE`
-row, and a message line (`BOUGHT!` / `NEED GOLD!` / `OWNED!` /
-`FULL!`). The provisions row carries a `<qty>` lock-in selector
+Each map's signpost opens the voyage board (no map behind it): a
+`VOYAGE` title, a `GOLD` row, one row per voyage method (`CARRIAGE`
+instant, `WALK` slog -- carriage stays a peer row, never a toggle),
+a forecast detail block, inline provisions/gear stocking, a `LEAVE`
+row, and a message line (`BOUGHT!` / `NEED GOLD!` / `NEED PROV!` /
+`OWNED!` / `FULL!`).  The detail block previews the highlighted
+voyage before committing: `DAYS` (boots-shaved steps), dynamic
+`NEED ~N` provisions (first 4 days burn the peeked forecast, the rest
+the likeliest weather, gear-aware so kit visibly lowers it), `HAVE`,
+first-day `BURN`, the 4-letter `NEXT` forecast, and `DANGER`
+(`NONE`/`CALM`/`ROUGH` from the method frequency -- never event
+names).  `GO` on a voyage row starts it (the board blocks poor
+carriages with `NEED GOLD!` and under-provisioned walks with
+`NEED PROV!`); `B`/`LEAVE` backs out unmoved.  The merchant NPC only
+explains the road (ask the signpost, walk needs prov, rain/heat eat
+more, hunt low, rest heals, gear helps) instead of selling.
+
+The provisions row carries a `<qty>` lock-in selector
 (LEFT/RIGHT sizes it, A buys the whole quantity at once); the gear
-rows sell this merchant's fixed tier (A buys it at full durability,
+rows sell this road's fixed tier (A buys it at full durability,
 replacing whatever is worn; all numbers come from gear/*.json). A
 row shows the tier price (`80G`), `FIX` to re-buy a matching worn
 tier (half price at/above half durability, full price below), or
@@ -159,7 +173,7 @@ Gear wears only while travelling: every burned travel day costs
 durability by the tier's wear rate (see gear/*.json), floored at 0.
 At 0% the item breaks: tier and ownership clear and the arrival
 popup names every broken slot (`YOUR BOOTS BROKE!`), so the next
-merchant visit re-buys rather than FIXes.  A broken slot grants
+board visit re-buys rather than FIXes.  A broken slot grants
 nothing: no step shave, full rain/fog taxes, no hunt softening,
 no navigation cancel, no rest protection. The HERO tab lists each
 slot as material + durability (`LEATHER 100` = leather at 100%; the

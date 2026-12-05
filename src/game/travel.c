@@ -100,9 +100,9 @@ void travel_restore_dungeon_banked(void);
 void travel_cycle_choice_banked(void);
 void travel_boots_shave_banked(void);
 void travel_faint_stage_banked(void);
-/* Supply bodies (bank 8, src/game/travel_supply_banked.c) and the
- * forecast peek (bank 15) are declared in travel.h; no local
- * duplicates (one declaration per body). */
+void travel_plan_preview_banked(void);
+/* Plan update body (bank 16, src/game/travel_supply_banked.c) is
+ * declared in travel.h; no local duplicate (one declaration per body). */
 
 /* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
 void signpost_nav_reset_banked(void);
@@ -204,12 +204,9 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     }
     g_travel_total = m->steps;
     g_travel_left = m->steps;
-    /* Walking boots shave steps by material (bank-15 body: the fixed
-     * bank is full, AGENTS.md 52.18): cloth eighths, rubber quarters
-     * (the old flat boots), leather quarters+eighths.  Shaved before
-     * marker generation so checkpoint thresholds match the shorter
-     * trip.  Carriages (steps == 0) return above, so boots only ever
-     * shorten walks. */
+    /* Boots shave steps (bank-17 body) before marker generation so
+     * checkpoint thresholds match the shorter trip.  Carriages
+     * (steps == 0) return above, so boots only ever shorten walks. */
     g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_boots_shave_banked;
     g_bk_byte_a = m->steps;
@@ -227,6 +224,13 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_active = 1;
     screen_change(g, SCREEN_JOURNEY);
+    /* Board -> journey stays on SCREEN_JOURNEY, so screen_change is a
+     * no-op and the render cache still names the board: force the
+     * full journey first-entry init (chrome stream, CRAM, OAM restore,
+     * strip load) instead of a same-screen repaint over board text.
+     * From dialogue/overworld this only re-seeds the entry path. */
+    g->render_cache.valid = false;
+    g->render_cache.prev_screen = SCREEN_OVERWORLD;
 }
 
 /* Start a route with the signpost picker's method already chosen. */
@@ -273,7 +277,11 @@ static void travel_burn(Game *g, uint8_t n, uint8_t step_mode)
     banked_call_run();
 }
 
-/* Open the route's supply merchant (event-executor hook, content.h). */
+/* Open the voyage board for a route (event-executor hook, content.h;
+ * also the signpost picker's confirm path via dialogue code 13).
+ * Stages the route, defaults the preview to WALK, seeds the weather
+ * stream for the forecast preview, and switches to SCREEN_JOURNEY.
+ * The board owns provisioning/gear/GO; the merchant NPC only talks. */
 void travel_open_supply(uint8_t route)
 {
     uint8_t count;
@@ -281,9 +289,18 @@ void travel_open_supply(uint8_t route)
     if (route >= count) return;
     travel_load_route(route);
     g_travel_route = route;
-    g_travel_method = 0xFF;
+    g_travel_method = 1;
+    if (g_travel_method >= s_route.method_count) g_travel_method = 0;
     g_travel_supply = 1;
     travel_clear_state();
+    g_travel_choice = g_travel_method;
+    /* Seed both streams (nonzero guards the xorshift fixed point):
+     * the journey start reseeds anyway, so the preview forecast is
+     * an estimate, never a promise. */
+    g_travel_rng = rng_next();
+    if (!g_travel_rng) g_travel_rng = 0xACE1;
+    g_travel_wxrng = rng_next();
+    if (!g_travel_wxrng) g_travel_wxrng = 0xACE1;
     g_travel_active = 1;
     screen_change(&g_game, SCREEN_JOURNEY);
 }
@@ -297,77 +314,20 @@ static void travel_exit_to_overworld(Game *g)
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Single staging helper for the three bank-8 supply bodies (fixed-bank
- * diet: one wrapper instead of three near-identical ones).  Unused
- * g_bk_byte_a values are harmless: bodies that don't take an argument
- * never read it. */
-static void travel_call_supply(Game *g, uint16_t target, uint8_t arg)
+/* Voyage-board update (bank-16 body): all board input runs there
+ * (same bank as the buy bodies, so no cross-bank calls); the fixed
+ * side only acts on START (go) and EXIT (back out).  Buys, cursor
+ * moves, and messages never leave the banked body. */
+static void travel_update_plan(Game *g)
 {
     if (!g) return;
     g_bk_call_bank = 16;
-    g_bk_call_target = target;
-    g_bk_byte_a = arg;
+    g_bk_call_target = (uint16_t)&travel_plan_update_banked;
     banked_call_run();
-}
-
-/* Buy g_travel_qty provisions at once (bank-8 body, capped at 99).
- * All-or-nothing: a poorer purse bloups and buys nothing. */
-static void travel_buy_supply(Game *g)
-{
-    travel_call_supply(g, (uint16_t)&travel_supply_buy_banked, 0);
-}
-
-/* Nudge the supply quantity (bank-8 body, clamps 1..affordable/99). */
-static void travel_adjust_qty(Game *g, uint8_t inc)
-{
-    travel_call_supply(g, (uint16_t)&travel_supply_qty_banked, inc);
-}
-
-/* Buy-once travel gear (bank-8 body, choice in g_bk_byte_a). */
-static void travel_buy_gear(Game *g, uint8_t choice)
-{
-    travel_call_supply(g, (uint16_t)&travel_supply_gear_banked, choice);
-}
-
-static void travel_update_supply(Game *g)
-{
-    if (!g) return;
-    if (input_pressed(INPUT_UP)) {
-        travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 0);
-        return;
-    }
-    if (input_pressed(INPUT_DOWN)) {
-        travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 1);
-        return;
-    }
-    if (input_pressed(INPUT_LEFT)) {
-        if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
-            travel_adjust_qty(g, 0);
-        } else {
-            travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 0);
-        }
-        return;
-    }
-    if (input_pressed(INPUT_RIGHT)) {
-        if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
-            travel_adjust_qty(g, 1);
-        } else {
-            travel_cycle_choice(g, TRAVEL_SUPPLY_MAX, 1);
-        }
-        return;
-    }
-    if (input_pressed(INPUT_B)) {
+    if (g_bk_byte_a == TRAVEL_PLAN_RES_START) {
+        travel_start_method(g_travel_route, g_bk_byte_b);
+    } else if (g_bk_byte_a == TRAVEL_PLAN_RES_EXIT) {
         travel_exit_to_overworld(g);
-        return;
-    }
-    if (input_pressed(INPUT_A) || input_pressed(INPUT_START)) {
-        if (g_travel_choice == TRAVEL_SUPPLY_LEAVE) {
-            travel_exit_to_overworld(g);
-        } else if (g_travel_choice == TRAVEL_SUPPLY_PROV) {
-            travel_buy_supply(g);
-        } else {
-            travel_buy_gear(g, g_travel_choice);
-        }
     }
 }
 
@@ -973,7 +933,7 @@ void travel_update(Game *g)
         g->render_cache.valid = false;
     }
     if (g_travel_supply) {
-        travel_update_supply(g);
+        travel_update_plan(g);
         return;
     }
     if (g_travel_msg != TRAVEL_MSG_NONE) {

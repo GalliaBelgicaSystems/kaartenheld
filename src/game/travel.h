@@ -173,20 +173,28 @@
 #define TRAVEL_LANTERN_KEEPMASK 0xE7u
 #define TRAVEL_LANTERN_PACK(keep, t, d) ((int16_t)(((int16_t)((uint8_t)(keep) & TRAVEL_LANTERN_KEEPMASK)) | ((int16_t)((uint8_t)(((uint8_t)(t) & TRAVEL_GEAR_LANTERN_TIER_MASK) << TRAVEL_GEAR_LANTERN_TIER_SHIFT))) | ((int16_t)(((uint16_t)(d)) << 8))))
 
-/* Supply-shop rows (g_travel_choice order). */
-#define TRAVEL_SUPPLY_PROV     0
-#define TRAVEL_SUPPLY_BOOTS    1
-#define TRAVEL_SUPPLY_UMBRELLA 2
-#define TRAVEL_SUPPLY_LANTERN  3
-#define TRAVEL_SUPPLY_LEAVE    4
-#define TRAVEL_SUPPLY_MAX      4
+/* Voyage-plan board rows (g_travel_choice order).  The signpost opens
+ * this board; the merchant is explain-only.  Rows 0/1 pick the voyage
+ * method (carriage instant, walk slog -- carriage stays a peer row);
+ * rows 2..5 stock up inline through the same buy bodies; 6 leaves.
+ * The detail block follows g_travel_method (the previewed method),
+ * set whenever the cursor sits on a voyage row. */
+#define TRAVEL_PLAN_CARRIAGE 0
+#define TRAVEL_PLAN_WALK     1
+#define TRAVEL_PLAN_PROV     2
+#define TRAVEL_PLAN_BOOTS    3
+#define TRAVEL_PLAN_UMBRELLA 4
+#define TRAVEL_PLAN_LANTERN  5
+#define TRAVEL_PLAN_LEAVE    6
+#define TRAVEL_PLAN_MAX      6
 
-/* Supply-shop message (g_travel_shop_msg, row 17 like the main shop). */
-#define TRAVEL_SHOP_MSG_NONE   0
-#define TRAVEL_SHOP_MSG_BOUGHT 1
-#define TRAVEL_SHOP_MSG_POOR   2
-#define TRAVEL_SHOP_MSG_OWNED  3
-#define TRAVEL_SHOP_MSG_FULL   4
+/* Voyage-shop message (g_travel_shop_msg, row 17 like the main shop). */
+#define TRAVEL_SHOP_MSG_NONE    0
+#define TRAVEL_SHOP_MSG_BOUGHT  1
+#define TRAVEL_SHOP_MSG_POOR    2
+#define TRAVEL_SHOP_MSG_OWNED   3
+#define TRAVEL_SHOP_MSG_FULL    4
+#define TRAVEL_SHOP_MSG_NEEDPROV 5
 
 /* Auto-march cadence between checkpoints (frames per step/day) and
  * contextual open-road roll odds (out of 256 per open-road step). */
@@ -426,20 +434,36 @@ void travel_starve_battle_banked(void);
  * effective ration rate for the HUD row.  Called from fixed code before
  * paint; the paint never rolls. */
 void travel_wx_peek_banked(void);
-/* Supply-shop bodies (bank 8, src/game/travel_supply_banked.c): the
- * fixed screen dispatches here for the supply view.  One declaration
- * each, here -- never duplicated per-TU. */
+/* Supply-shop bodies (bank 16, src/game/travel_supply_banked.c): the
+ * provisions/gear buy bodies shared with the voyage board.  One
+ * declaration each, here -- never duplicated per-TU. */
 void travel_supply_qty_banked(void);
 void travel_supply_buy_banked(void);
 void travel_supply_gear_banked(void);
-void travel_supply_paint_banked(void);
+/* Voyage-board paint (bank 16, same file). */
+void travel_plan_paint_banked(void);
+/* Plan update (bank 16, same file): handles all board input; reports
+ * TRAVEL_PLAN_RES_* in g_bk_byte_a (method in g_bk_byte_b for START).
+ * The fixed wrapper acts on START/EXIT; buys run inline same-bank. */
+void travel_plan_update_banked(void);
+/* Plan preview (bank 17, src/game/travel_logic_banked.c): stages the
+ * previewed method's DAYS into g_travel_total, dynamic PROV NEED into
+ * g_travel_left, the 4-day forecast into g_travel_wx_future, and the
+ * first-day burn rate into g_travel_wrate.  Idempotent (clones and
+ * restores the weather stream); runs every plan frame before paint. */
+void travel_plan_preview_banked(void);
+
+/* Plan update outcome codes (g_bk_byte_a; method in g_bk_byte_b for START). */
+#define TRAVEL_PLAN_RES_NONE  0
+#define TRAVEL_PLAN_RES_START 3
+#define TRAVEL_PLAN_RES_EXIT  4
 
 /* Shared paint scratch (WRAM BSS, defined once in travel.c).  The
- * journey paint (bank 13) and the supply-shop paint (bank 8) never run
- * in the same frame (fixed-dispatch if/else), so they share one set
- * instead of paying for two (follows the item screens' s_ic_* pattern).
- * Helpers stay duplicated per bank (AGENTS.md 52.11.1 forbids
- * cross-bank calls); only the data is shared. */
+ * journey paint (bank 13) and the voyage-board paint (bank 16) never
+ * run in the same frame (fixed-dispatch if/else), so they share one
+ * set instead of paying for two (follows the item screens' s_ic_*
+ * pattern).  Helpers stay duplicated per bank (AGENTS.md 52.11.1
+ * forbids cross-bank calls); only the data is shared. */
 extern char g_tp_line[21];
 extern uint8_t g_tp_row_used[18];
 extern uint8_t g_tp_n;

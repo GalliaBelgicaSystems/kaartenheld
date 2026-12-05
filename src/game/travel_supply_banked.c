@@ -10,12 +10,15 @@
 
 #pragma bank 16
 
-/* ── Travel-demo supply-shop paint (travel-demo ROM only, bank 8) ───
- * The MenuFrame-style shop (title, gold, goods, leave, message) lives
- * here instead of bank 13 with the journey paint: bank 13 is at the
- * brim (shared item-cluster bodies + travel paint).  The fixed wrapper
- * (travel_screen.c) dispatches here for the supply view and to bank 13
- * for every other view -- sequential dispatches, never nested.
+/* ── Voyage-board paint (travel-demo ROM only, bank 16) ──────
+ * The signpost's pre-commit screen: voyage rows (carriage instant,
+ * walk slog) with a detail block (DAYS, dynamic PROV NEED, HAVE,
+ * burn rate, 4-day forecast, DANGER) plus inline provisions/gear
+ * stocking through the shared buy bodies below.  Lives here instead
+ * of bank 13 with the journey paint: bank 13 is at the brim (shared
+ * item-cluster bodies + travel paint).  The fixed wrapper
+ * (travel_screen.c) runs the bank-17 preview before dispatching here,
+ * so this paint only reads staged WRAM (never rolls).
  *
  * Bank discipline (AGENTS.md 52.11.1/52.11.3): self-contained -- WRAM
  * reads (g_game state, g_travel_* staging, s_route) plus same-bank
@@ -242,17 +245,128 @@ static void sp_gear(uint8_t idx, uint8_t y, const char *label,
     sp_line_done(y);
 }
 
-/* Supply shop (main-shop layout, no map behind it): centered title,
- * gold row, one row per good, leave row, message row.  The journey map
- * painters never run for this view, so nothing can ghost through. */
-static void sp_supply_shop(void)
+/* Voyage-board detail helpers: forecast letter per weather id
+ * (CLEAR C, RAIN R, STORM T, HEAT H, COLD K, WIND W, SNOW S, FOG F). */
+static char sp_wx_letter(uint8_t w)
+{
+    if (w == TRAVEL_WEATHER_CLEAR) return 'C';
+    if (w == TRAVEL_WEATHER_RAIN) return 'R';
+    if (w == TRAVEL_WEATHER_STORM) return 'T';
+    if (w == TRAVEL_WEATHER_HEAT) return 'H';
+    if (w == TRAVEL_WEATHER_COLD) return 'K';
+    if (w == TRAVEL_WEATHER_WIND) return 'W';
+    if (w == TRAVEL_WEATHER_SNOW) return 'S';
+    if (w == TRAVEL_WEATHER_FOG) return 'F';
+    return '-';
+}
+
+/* Previewed method's step count (constant indices: variable stride
+ * would need *, AGENTS.md 52.18). */
+static uint8_t sp_preview_steps(void)
+{
+    if (g_travel_method == 0) return s_route.methods[0].steps;
+    return s_route.methods[1].steps;
+}
+
+/* Previewed method's event frequency (DANGER source). */
+static uint8_t sp_preview_freq(void)
+{
+    if (g_travel_method == 0) return s_route.methods[0].frequency;
+    return s_route.methods[1].frequency;
+}
+
+/* One voyage row: "> CARRIAGE 250G" (cost from the table) or
+ * "> WALK 10D" (steps from the table).  Names are data-driven. */
+static void sp_voyage(uint8_t idx, uint8_t y, uint8_t method)
+{
+    int16_t cost;
+    uint8_t steps;
+    if (method == 0) {
+        cost = s_route.methods[0].cost_gold;
+        if (cost < 0) cost = 0;
+        g_tp_n = 0;
+        sp_putc((idx == g_travel_choice) ? '>' : ' ');
+        sp_putc(' ');
+        sp_puts(s_route.methods[0].name);
+        sp_putc(' ');
+        sp_put_u16((uint16_t)cost);
+        sp_putc('G');
+        sp_line_done(y);
+        return;
+    }
+    steps = s_route.methods[1].steps;
+    g_tp_n = 0;
+    sp_putc((idx == g_travel_choice) ? '>' : ' ');
+    sp_putc(' ');
+    sp_puts(s_route.methods[1].name);
+    sp_putc(' ');
+    sp_put_u16((uint16_t)steps);
+    sp_putc('D');
+    sp_line_done(y);
+}
+
+/* Detail block for the previewed method (DAYS/NEED staged by the
+ * bank-17 preview every frame): carriage shows its instant terms,
+ * walk shows the forecast-driven numbers.  Never spoils event names:
+ * DANGER is CALM/ROUGH from the method frequency only. */
+static void sp_detail(void)
+{
+    int16_t have;
+    uint8_t freq;
+    have = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
+    if (have < 0) have = 0;
+    if (sp_preview_steps() == 0) {
+        sp_text(0, 6, "INSTANT ARRIVAL", 20);
+        sp_text(0, 7, "NO PROV NO EVENTS", 20);
+        sp_text(0, 8, "", 20);
+        sp_text(0, 9, "DANGER NONE", 20);
+        return;
+    }
+    g_tp_n = 0;
+    sp_puts("DAYS ");
+    sp_put_u16((uint16_t)g_travel_total);
+    sp_puts(" NEED ~");
+    sp_put_u16((uint16_t)g_travel_left);
+    sp_line_done(6);
+    g_tp_n = 0;
+    sp_puts("HAVE ");
+    sp_put_u16((uint16_t)have);
+    sp_puts(" BURN ");
+    sp_put_u16((uint16_t)g_travel_wrate);
+    sp_puts("/D");
+    sp_line_done(7);
+    g_tp_n = 0;
+    sp_puts("NEXT ");
+    sp_putc(sp_wx_letter(g_travel_wx_future[0]));
+    sp_putc(' ');
+    sp_putc(sp_wx_letter(g_travel_wx_future[1]));
+    sp_putc(' ');
+    sp_putc(sp_wx_letter(g_travel_wx_future[2]));
+    sp_putc(' ');
+    sp_putc(sp_wx_letter(g_travel_wx_future[3]));
+    sp_line_done(8);
+    freq = sp_preview_freq();
+    if (freq == 0) {
+        sp_text(0, 9, "DANGER NONE", 20);
+    } else if (freq <= 8) {
+        sp_text(0, 9, "DANGER CALM", 20);
+    } else {
+        sp_text(0, 9, "DANGER ROUGH", 20);
+    }
+}
+
+/* Voyage board (MenuFrame-style, no map behind it): title, gold,
+ * voyage rows, forecast detail, inline provisions/gear stocking,
+ * leave row, message row.  The journey map painters never run for
+ * this view, so nothing can ghost through. */
+static void sp_plan_board(void)
 {
     int16_t gold;
     uint8_t i;
     gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
     if (gold < 0) gold = 0;
-    sp_text(7, 0, "SUPPLY", 6);
-    /* Separator drawn, not a 20-byte literal (keeps bank 8 lean). */
+    sp_text(7, 0, "VOYAGE", 6);
+    /* Separator drawn, not a 20-byte literal (keeps bank 16 lean). */
     g_tp_n = 0;
     for (i = 0; i < 20; i++) {
         sp_putc('-');
@@ -262,11 +376,14 @@ static void sp_supply_shop(void)
     sp_puts("  GOLD: ");
     sp_put_u16((uint16_t)gold);
     sp_line_done(3);
-    sp_supply(TRAVEL_SUPPLY_PROV, 5, "PROV");
-    sp_gear(TRAVEL_SUPPLY_BOOTS, 6, "BOOTS", TRAVEL_SLOT_BOOTS);
-    sp_gear(TRAVEL_SUPPLY_UMBRELLA, 7, "UMBRELLA", TRAVEL_SLOT_UMBRELLA);
-    sp_gear(TRAVEL_SUPPLY_LANTERN, 8, "LANTERN", TRAVEL_SLOT_LANTERN);
-    sp_text(0, 9, (g_travel_choice == TRAVEL_SUPPLY_LEAVE) ? "> LEAVE" : "  LEAVE", 20);
+    sp_voyage(TRAVEL_PLAN_CARRIAGE, 4, 0);
+    sp_voyage(TRAVEL_PLAN_WALK, 5, 1);
+    sp_detail();
+    sp_supply(TRAVEL_PLAN_PROV, 10, "PROV");
+    sp_gear(TRAVEL_PLAN_BOOTS, 11, "BOOTS", TRAVEL_SLOT_BOOTS);
+    sp_gear(TRAVEL_PLAN_UMBRELLA, 12, "UMBRELLA", TRAVEL_SLOT_UMBRELLA);
+    sp_gear(TRAVEL_PLAN_LANTERN, 13, "LANTERN", TRAVEL_SLOT_LANTERN);
+    sp_text(0, 14, (g_travel_choice == TRAVEL_PLAN_LEAVE) ? "> LEAVE" : "  LEAVE", 20);
     if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
         sp_text(0, 17, "BOUGHT!", 20);
     } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_POOR) {
@@ -275,10 +392,12 @@ static void sp_supply_shop(void)
         sp_text(0, 17, "OWNED!", 20);
     } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
         sp_text(0, 17, "FULL!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_NEEDPROV) {
+        sp_text(0, 17, "NEED PROV!", 20);
     } else {
         sp_text(0, 17, "", 20);
     }
-    /* Journey hero parks offscreen: the shop shows no map.  The
+    /* Journey hero parks offscreen: the board shows no map.  The
      * overworld and journey paints reposition OAM on exit. */
     shadow_OAM[PLAYER_SPRITE_NUM].x = 0;
     shadow_OAM[PLAYER_SPRITE_NUM].y = 0;
@@ -286,7 +405,7 @@ static void sp_supply_shop(void)
 
 /* No-arg dispatch body: reads same_screen in g_bk_byte_a and staged
  * travel state straight from WRAM. */
-void travel_supply_paint_banked(void)
+void travel_plan_paint_banked(void)
 {
     uint8_t same_screen;
     uint8_t y;
@@ -297,7 +416,7 @@ void travel_supply_paint_banked(void)
     if (!same_screen) {
         sp_frame_clear();
     }
-    sp_supply_shop();
+    sp_plan_board();
     if (same_screen) {
         for (y = 2; y < 18; y++) {
             if (!g_tp_row_used[y]) {
@@ -307,10 +426,9 @@ void travel_supply_paint_banked(void)
     }
 }
 
-/* ── Supply-shop logic (bank 8, with the shop paint above) ─────────
- * Moved out of bank 11 (travel_logic_banked.c), which sits exactly at
- * 16 KB: the shop bodies read only WRAM (GameState, g_travel_* staging,
- * s_route), never banked tables, so any bank works.  The tiny GameState
+/* ── Voyage-board shared buy logic (bank 16) ───────────────────
+ * Moved here with the board paint: the bodies read only WRAM
+ * (GameState, g_travel_* staging, s_route), never banked tables.  The tiny GameState
  * helpers below duplicate the bank-11 originals (a banked body cannot
  * call across banks, AGENTS.md 52.11.1): KEEP IN SYNC. */
 #define TB_GOLD_MAX 9999 /* keep in sync with travel_logic_banked.c */
@@ -560,8 +678,8 @@ void travel_supply_buy_banked(void)
     g_game.render_cache.valid = false;
 }
 
-/* Tiered gear buy (bank 8).  In: g_bk_byte_a = supply row
- * (TRAVEL_SUPPLY_BOOTS/UMBRELLA/LANTERN).  This road's merchant stocks
+/* Tiered gear buy (bank 16).  In: g_bk_byte_a = plan row
+ * (TRAVEL_PLAN_BOOTS/UMBRELLA/LANTERN).  This road's board stocks
  * exactly s_route.gear_tier per slot (lantern clamps to its max): A
  * buys that tier at its price, replacing whatever is worn, back to
  * 100.  A matching worn tier re-buys (FIX pricing: half at/above half
@@ -580,13 +698,13 @@ void travel_supply_gear_banked(void)
     uint8_t bit;
     int16_t gold;
     choice = g_bk_byte_a;
-    if (choice == TRAVEL_SUPPLY_BOOTS) {
+    if (choice == TRAVEL_PLAN_BOOTS) {
         slot = TRAVEL_SLOT_BOOTS;
         bit = TRAVEL_GEAR_BOOTS;
-    } else if (choice == TRAVEL_SUPPLY_UMBRELLA) {
+    } else if (choice == TRAVEL_PLAN_UMBRELLA) {
         slot = TRAVEL_SLOT_UMBRELLA;
         bit = TRAVEL_GEAR_UMBRELLA;
-    } else if (choice == TRAVEL_SUPPLY_LANTERN) {
+    } else if (choice == TRAVEL_PLAN_LANTERN) {
         slot = TRAVEL_SLOT_LANTERN;
         bit = TRAVEL_GEAR_LANTERN;
     } else {
@@ -625,4 +743,119 @@ void travel_supply_gear_banked(void)
     g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
     g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
     g_game.render_cache.valid = false;
+}
+
+/* ── Voyage-board update (bank 16) ─────────────────────────────
+ * All board input runs here (same bank as the buy bodies, so buys
+ * are direct calls, never cross-bank).  Reports TRAVEL_PLAN_RES_*
+ * in g_bk_byte_a (method in g_bk_byte_b for START); the fixed
+ * wrapper acts on START/EXIT only.  Cursor moves and buys repaint
+ * via render_cache + the SFX mailbox (AGENTS.md 52.28). */
+
+/* Cycle the 0..TRAVEL_PLAN_MAX cursor; landing on a voyage row also
+ * moves the preview there so the detail block follows. */
+static void sp_plan_cycle(uint8_t down)
+{
+    if (down) {
+        g_travel_choice = (g_travel_choice >= TRAVEL_PLAN_MAX)
+            ? 0 : (uint8_t)(g_travel_choice + 1);
+    } else {
+        g_travel_choice = (g_travel_choice == 0)
+            ? TRAVEL_PLAN_MAX : (uint8_t)(g_travel_choice - 1);
+    }
+    if (g_travel_choice <= TRAVEL_PLAN_WALK) {
+        g_travel_method = g_travel_choice;
+    }
+    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    g_game.render_cache.valid = false;
+}
+
+/* Stage a board message with a back blip (failed GO / failed buy). */
+static void sp_plan_note(uint8_t msg)
+{
+    g_travel_shop_msg = msg;
+    g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+    g_game.render_cache.valid = false;
+}
+
+void travel_plan_update_banked(void)
+{
+    uint8_t edges;
+    uint8_t m;
+    int16_t cost;
+    int16_t gold;
+    int16_t prov;
+    edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
+    g_bk_byte_a = TRAVEL_PLAN_RES_NONE;
+    if (edges & (uint8_t)(1u << INPUT_UP)) {
+        sp_plan_cycle(0);
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_DOWN)) {
+        sp_plan_cycle(1);
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_LEFT)) {
+        if (g_travel_choice == TRAVEL_PLAN_PROV) {
+            g_bk_byte_a = 0;
+            travel_supply_qty_banked();
+            g_bk_byte_a = TRAVEL_PLAN_RES_NONE;
+        } else {
+            sp_plan_cycle(0);
+        }
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_RIGHT)) {
+        if (g_travel_choice == TRAVEL_PLAN_PROV) {
+            g_bk_byte_a = 1;
+            travel_supply_qty_banked();
+            g_bk_byte_a = TRAVEL_PLAN_RES_NONE;
+        } else {
+            sp_plan_cycle(1);
+        }
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_B)) {
+        g_bk_byte_a = TRAVEL_PLAN_RES_EXIT;
+        return;
+    }
+    if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_START))) {
+        m = g_travel_choice;
+        if (m <= TRAVEL_PLAN_WALK) {
+            /* Pre-commit checks with board feedback (the fixed
+             * travel_start_loaded guards stay as a backstop). */
+            if (m == 0) {
+                cost = s_route.methods[0].cost_gold;
+                gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+                if (gold < cost) {
+                    sp_plan_note(TRAVEL_SHOP_MSG_POOR);
+                    return;
+                }
+            } else {
+                prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
+                if (prov < (int16_t)TRAVEL_MIN_PROVISIONS) {
+                    sp_plan_note(TRAVEL_SHOP_MSG_NEEDPROV);
+                    return;
+                }
+            }
+            g_travel_method = m;
+            g_bk_byte_a = TRAVEL_PLAN_RES_START;
+            g_bk_byte_b = m;
+            return;
+        }
+        if (m == TRAVEL_PLAN_LEAVE) {
+            g_bk_byte_a = TRAVEL_PLAN_RES_EXIT;
+            return;
+        }
+        if (m == TRAVEL_PLAN_PROV) {
+            travel_supply_buy_banked();
+            return;
+        }
+        /* Gear rows share the buy body (choice in g_bk_byte_a); the
+         * outcome byte doubles as the gear row id, so reset it after:
+         * TRAVEL_PLAN_BOOTS collides with TRAVEL_PLAN_RES_START. */
+        g_bk_byte_a = m;
+        travel_supply_gear_banked();
+        g_bk_byte_a = TRAVEL_PLAN_RES_NONE;
+    }
 }
