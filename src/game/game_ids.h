@@ -273,7 +273,7 @@ typedef enum {
  * in-bank). */
 #define GAME_EVENT_BANK  11
 #ifdef TRAVEL_DEMO
-#define GAME_EVENT_COUNT 52
+#define GAME_EVENT_COUNT 57
 #else
 #define GAME_EVENT_COUNT 44
 #endif

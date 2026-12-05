@@ -47,36 +47,7 @@ const EventDefinition g_events[] = {
         /* Travel-demo supply merchants: the signpost owns the voyage
          * board (route + provisions + gear in one screen), so ANY
          * merchant just explains the road instead of selling: walk
-         * needs provisions, rain/heat eat more, hunt low, rest heals.
-         * One row per merchant map (first-match wins) plus an ANY-map
-         * fallback, mirroring the old shop rows. */
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_FIELD,
-        0,
-        {{ EVENT_COND_NONE, 0, 0, false, false }},
-        1,
-        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_MERCHANT_TRAVEL_TIPS, 0, 0 }}
-    },
-    {
-        /* Town merchant: road tips for the desolate road ahead. */
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_TOWN,
-        0,
-        {{ EVENT_COND_NONE, 0, 0, false, false }},
-        1,
-        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_MERCHANT_TRAVEL_TIPS, 0, 0 }}
-    },
-    {
-        /* Desolate merchant: road tips for the field road home. */
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_DESOLATE_FIELD,
-        0,
-        {{ EVENT_COND_NONE, 0, 0, false, false }},
-        1,
-        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_MERCHANT_TRAVEL_TIPS, 0, 0 }}
-    },
-    {
-        /* Legacy fallback: any other merchant map (today only the
-         * unwired act-1 village) tips the same way instead of
-         * silently losing its interaction.  Specific rows above
-         * win by first-match order. */
+         * needs provisions, rain/heat eat more, hunt low, rest heals. */
         EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, EVENT_MAP_ANY,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},

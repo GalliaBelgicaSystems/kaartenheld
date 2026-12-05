@@ -6,7 +6,7 @@
 #include "world/world.h"
 
 /* Journey screen (travel-demo ROM only).  Paint lives in bank 13
- * (travel_paint_banked.c) and the supply-shop paint in bank 8
+ * (travel_paint_banked.c) and the voyage board + buys in bank 16
  * (travel_supply_banked.c: bank 13 is at the brim); chrome tiles
  * live in bank 14 next to the journey tables.  All banked bodies are
  * declared once in travel.h -- never locally here (one declaration per

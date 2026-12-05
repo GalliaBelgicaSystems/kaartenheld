@@ -2359,26 +2359,6 @@ def test_wx_forecast():
         d.close()
 
 
-def _march_step(d):
-    """March exactly one auto-step (B at checkpoints, no camp)."""
-    l0 = tbyte(d, "g_travel_left")
-    for _ in range(400):
-        if _idle_cursor(d) is not None:
-            d.press("b", settle=8)
-        elif tbyte(d, "g_travel_left") != l0:
-            break
-        else:
-            d.tick(5)
-    assert tbyte(d, "g_travel_left") == l0 - 1, d.rows()
-    d.tick(3)  # let the burn writes land before reading
-
-
-def _read_burned(d):
-    """Current weather, settled after the last burn."""
-    d.tick(3)
-    return _travel_weather(d)
-
-
 def _board_row(d, prefix):
     for r in d.rows():
         if r.startswith(prefix):
@@ -2387,19 +2367,24 @@ def _board_row(d, prefix):
 
 
 def test_board_forecast():
-    """Board forecast continuity (chapter-1 road, no gear, no snow):
-    the previewed NEXT 4 weathers, NEED and first-day BURN match the
-    first 4 marched days exactly -- GO continues the board's stream
-    instead of reseeding.  The board stamps journey chrome icons
-    (read back from WRAM here, the harness only sees '?' tiles).
-    Rare rolls off, ruins disarmed."""
+    """Board forecast continuity + UI invariants (chapter-1 road):
+    - DESTINATION header shows the road name on row 1
+    - NEXT row stamps journey chrome tiles (sun=246 / rain=247) and
+      clears them + VBK=1 attrs when switching to CARRIAGE
+    - reopening on the same map+day replays the identical forecast,
+      while advancing DAY changes it
+    - gear + SNOW doubling visibly update DAYS/NEED/BURN on the board
+    - GO continues g_travel_wxrng 1:1 while seeding g_travel_rng freshly
+      from rng_next(), so the first 4 marched days match NEXT exactly."""
     import json
+    import struct
     d = D()
     try:
         boot_to_signpost(d)
         d.press("a", settle=20)
         wait_board(d)
         rows = d.rows()
+        assert rows[1].strip() == "FIELD ROAD", rows
         detail = next(r for r in rows if "NEED ~" in r)
         days = int(detail.split()[1])
         need = int(detail.split("~")[1].split()[0])
@@ -2409,10 +2394,22 @@ def test_board_forecast():
         assert _board_row(d, "NEXT "), rows  # icon strip label
         assert days == 8, (days, rows)
         assert have == d.prov(), (have, d.prov())
-        # Forecast ids straight from WRAM staging.
+        # Forecast ids straight from WRAM staging + VRAM tilemap icons.
         fut = d.r.sym.wram("g_travel_wx_future")
         wx_ids = [d.pb.memory[fut + i] for i in range(4)]
         assert all(0 <= w <= 7 for w in wx_ids), (wx_ids, rows)
+        expected_tiles = [208 + (38 if w in (0, 3) else 39) for w in wx_ids]
+        vram_row8 = [d.pb.memory[0x9800 + 8 * 32 + 5 + i] for i in range(4)]
+        assert vram_row8 == expected_tiles, (vram_row8, expected_tiles, wx_ids)
+        assert d.row_attrs(8) == [0] * 5 + [1] * 4 + [0] * 11, d.row_attrs(8)
+        # Switching WALK -> CARRIAGE clears row 8 icons & attrs cleanly,
+        # and returning to WALK restores them.
+        board_goto(d, BOARD_CARRIAGE)
+        assert d.text_has("INSTANT ARRIVAL"), d.rows()
+        assert d.row_attrs(8) == [0] * 20, d.row_attrs(8)
+        board_goto(d, BOARD_WALK)
+        assert [d.pb.memory[0x9800 + 8 * 32 + 5 + i] for i in range(4)] == expected_tiles
+        assert d.row_attrs(8) == [0] * 5 + [1] * 4 + [0] * 11, d.row_attrs(8)
         order = ["clear", "rain", "storm", "heat", "cold", "wind", "snow", "fog"]
         names = [order[w] for w in wx_ids]
         # Host-side expectation from the route JSON (no gear at boot:
@@ -2427,10 +2424,12 @@ def test_board_forecast():
         mode = max(route["weather"], key=lambda k: route["weather"][k]["weight"])
         assert need == sum(rate(n) for n in names) + (days - 4) * rate(mode), \
             (need, names, mode, rows)
-        print("board OK: NEED ~%d = %s + 4x %s; BURN %d/D" %
-              (need, "+".join(str(rate(n)) for n in names), mode.upper(), burn))
+        print("board OK: NEED ~%d = %s + 4x %s; BURN %d/D; chrome tiles %s" %
+              (need, "+".join(str(rate(n)) for n in names), mode.upper(), burn,
+               vram_row8))
         # Reopening on the same map and day replays the identical
-        # forecast (the seed mixes map + route + day only).
+        # forecast; changing DAY yields a different forecast, and
+        # restoring DAY restores the original forecast.
         board_goto(d, BOARD_LEAVE)
         d.press("a", settle=20)
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
@@ -2440,17 +2439,85 @@ def test_board_forecast():
         fut2 = [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
                 for i in range(4)]
         assert fut2 == wx_ids, (fut2, wx_ids)
-        print("board OK: reopen shows the identical forecast")
+        day_addr = d.r.state + OFF_VARIABLES + 2 * (10 - 1)  # VARIABLE_ID_DAY
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        d.pb.memory[day_addr], d.pb.memory[day_addr + 1] = struct.pack("<h", 177)
+        d.press("a", settle=20)
+        wait_board(d)
+        fut_day177 = [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
+                      for i in range(4)]
+        assert fut_day177 != wx_ids, (fut_day177, wx_ids)
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        d.pb.memory[day_addr], d.pb.memory[day_addr + 1] = struct.pack("<h", 180)
+        d.press("a", settle=20)
+        wait_board(d)
+        assert [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
+                for i in range(4)] == wx_ids
+        print("board OK: reopen stable on day 180, shifts on day 177")
+        # Live gear update + snow double-burn on the board (staged in
+        # WRAM, then restored before GO): cloth boots shave 8 -> 7 days,
+        # cloth umbrella drops rain tax to 0, SNOW doubles step NEED.
+        _poke_slot(d, 15, 1, 100)  # cloth boots
+        _poke_slot(d, 16, 2, 100)  # cloth umbrella
+        board_goto(d, BOARD_BOOTS)  # force repaint via cursor move
+        board_goto(d, BOARD_WALK)
+        rows_gear = d.rows()
+        detail_gear = next(r for r in rows_gear if "NEED ~" in r)
+        days_gear = int(detail_gear.split()[1])
+        need_gear = int(detail_gear.split("~")[1].split()[0])
+        assert days_gear == 7, (days_gear, rows_gear)
+        assert need_gear < need, (need_gear, need, rows_gear)
+        s_route = d.r.sym.wram("s_route")
+        saved_weights = [d.pb.memory[s_route + 43 + i] for i in range(8)]
+        for i in range(8):
+            d.pb.memory[s_route + 43 + i] = 100 if i == 6 else 0  # SNOW=100
+        d.pb.memory[d.r.sym.wram("g_travel_wxrng")] = 0x1234 & 0xFF
+        d.pb.memory[d.r.sym.wram("g_travel_wxrng") + 1] = 0x1234 >> 8
+        board_goto(d, BOARD_BOOTS)
+        board_goto(d, BOARD_WALK)
+        snow_detail = next(r for r in d.rows() if "NEED ~" in r)
+        snow_need = int(snow_detail.split("~")[1].split()[0])
+        snow_burn = int(_board_row(d, "HAVE ").split()[3].split("/")[0])
+        # SNOW burn/day = base + snow tax (5); SNOW doubles per-step NEED -> 7 * 10 = 70
+        exp_snow = rate("snow")
+        assert snow_burn == exp_snow, (snow_burn, exp_snow, d.rows())
+        assert snow_need == 7 * 2 * exp_snow, (snow_need, exp_snow, d.rows())
+        print("board OK: gear lowers DAYS 8->%d NEED %d->%d; SNOW doubles NEED (%d)" %
+              (days_gear, need, need_gear, snow_need))
+        for i in range(8):
+            d.pb.memory[s_route + 43 + i] = saved_weights[i]
+        _poke_slot(d, 15, 0, 0)
+        _poke_slot(d, 16, 0, 0)
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        d.press("a", settle=20)
+        wait_board(d)
         # March until 4 days have burned (left 8 -> 4).  Step 1 usually
         # fires during GO's own settle; anchor on absolute left instead
         # of per-iteration drops.  The scripted ruins offer is IGNORED
         # (burns nothing, uses no stream); checkpoints get B.
+        wx_addr = d.r.sym.wram("g_travel_wxrng")
+        rng_addr = d.r.sym.wram("g_travel_rng")
+        board_wxrng = d.pb.memory[wx_addr] | (d.pb.memory[wx_addr + 1] << 8)
         day0 = d.day()
         prov0 = d.prov()
         board_go_walk(d)
         _fq, _, _, _ = _foot_offsets(d)
         d.pb.memory[_fq] = 0
         d.tick(2)
+        # g_travel_rng must be seeded independently from rng_next() on GO,
+        # not frozen to the board weather seed.
+        trip_rng = d.pb.memory[rng_addr] | (d.pb.memory[rng_addr + 1] << 8)
+        assert trip_rng != 0 and trip_rng != board_wxrng, \
+            (hex(trip_rng), hex(board_wxrng))
         for _ in range(600):
             if tbyte(d, "g_travel_event") != 0xFF and \
                     d.text_has("explore them?"):
@@ -2478,7 +2545,7 @@ def test_board_forecast():
         assert d.day() == day0 - 4, (day0, d.day())
         assert d.prov() == prov0 - sum(rate(n) for n in names), \
             (prov0, d.prov(), names)
-        print("board OK: first 4 days match NEXT %s, -%d prov" %
+        print("board OK: first 4 days match NEXT %s, -%d prov (independent g_travel_rng)" %
               (" ".join(n.upper() for n in names), prov0 - d.prov()))
     finally:
         d.close()
@@ -3603,7 +3670,6 @@ def test_weather():
         assert 0 <= w <= 7, w
         day0 = d.day()
         f0 = d.prov()
-        left0 = tbyte(d, "g_travel_left")
         # Leave checkpoint #1 (press B) for one clean step and check delta.
         # The burn lands with the step (day/prov/weather move together);
         # wait for the day to move, not the step counter.
@@ -3704,7 +3770,6 @@ def test_fixes():
         for i in range(8):
             d.pb.memory[s_route + 43 + i] = 100 if i == 0 else 0
         day1 = d.day()
-        left1 = tbyte(d, "g_travel_left")
         d.press("b", settle=8)  # stay 0 forces the single allowed change
         assert d.wait_for(lambda: d.weather() == 0, ticks=300), d.rows()
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1

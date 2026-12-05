@@ -31,7 +31,7 @@ uint8_t g_travel_msg;
 uint8_t g_travel_wrate;      /* effective provisions/day for the HUD row (BSS zero) */
 
 /* Shared paint scratch (one set for the bank-13 journey paint and the
- * bank-8 supply paint: the fixed dispatch runs exactly one per frame). */
+ * bank-16 board paint: the fixed dispatch runs exactly one per frame). */
 char g_tp_line[21];
 uint8_t g_tp_row_used[18];
 uint8_t g_tp_n;
@@ -100,12 +100,8 @@ void travel_restore_dungeon_banked(void);
 void travel_cycle_choice_banked(void);
 void travel_boots_shave_banked(void);
 void travel_faint_stage_banked(void);
-void travel_plan_preview_banked(void);
-/* Plan update body (bank 16, src/game/travel_supply_banked.c) is
- * declared in travel.h; no local duplicate (one declaration per body). */
-
-/* Bank-11 signpost picker reset (src/game/signpost_nav_banked.c). */
-void signpost_nav_reset_banked(void);
+/* Bank-16 board update/paint and bank-17 preview/seed bodies are
+ * declared in travel.h; no local duplicates (one declaration per body). */
 
 /* banked_copy() takes a uint8_t byte count; fail the build loudly if any
  * staged chunk ever grows past 255 bytes. */
@@ -165,19 +161,18 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     int16_t gold;
     Game *g;
     uint8_t from_board;
+    uint16_t saved_wx;
     if (method >= s_route.method_count) method = 0;
     m = travel_method_ptr(method);
     g = &g_game;
     gold = currency_get(&g->state, CURRENCY_ID_GOLD);
     if (gold < m->cost_gold) return;
-    /* Under-provisioned walkers never leave: the signpost turns them
-     * away with a dialogue box (instant carriage needs no rations). */
+    /* Under-provisioned walkers never leave (board already blocks this;
+     * backstop abandons board state cleanly before showing dialogue). */
     if (m->steps > 0 &&
         game_variable_get(&g->state, VARIABLE_ID_PROVISIONS) <
         (int16_t)TRAVEL_MIN_PROVISIONS) {
-        g_bk_call_bank = 11;
-        g_bk_call_target = (uint16_t)&signpost_nav_reset_banked;
-        banked_call_run();
+        travel_abandon(g);
         dialogue_start_def(&g->dialogue,
                            (DialogueId)DIALOGUE_ID_TRAVEL_UNPREPARED);
         audio_play_sfx(SFX_BACK);
@@ -189,10 +184,10 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
                      (int16_t)(0 - m->cost_gold));
     }
     audio_play_sfx(SFX_CONFIRM);
-    /* Board GO (supply still set) keeps the board-open seeds: the
-     * preview already rolled the first days from them.  The event
-     * path reseeds below as before. */
+    /* Board GO (supply still set) preserves the board's weather stream
+     * across travel_clear_state() so the marched days match NEXT 1:1. */
     from_board = g_travel_supply;
+    saved_wx = g_travel_wxrng;
     g_travel_route = route;
     g_travel_method = method;
     g_travel_choice = 0;
@@ -204,9 +199,7 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     g_travel_origin_y = g->state.scene.player_y;
     travel_clear_state();
     if (from_board) {
-        /* Restore what clear_state zeroed (travel_rng survived it:
-         * nothing rolls between board open and GO). */
-        g_travel_wxrng = g_travel_rng;
+        g_travel_wxrng = saved_wx;
     }
     if (m->steps == 0) {
         travel_arrive(g);
@@ -223,13 +216,12 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     banked_call_run();
     g_travel_total = (uint8_t)(g_travel_total - g_bk_byte_b);
     g_travel_left = (uint8_t)(g_travel_left - g_bk_byte_b);
-    /* Seed the travel stream from the shared RNG (nonzero prevents
-     * fixed point) -- event path only.  Board GO keeps the open seed
-     * (markers_gen skips its own seeding then, via g_bk_byte_a). */
-    if (!from_board) {
-        g_travel_rng = rng_next();
-        if (!g_travel_rng) g_travel_rng = 0xACE1;
-    }
+    /* Always seed the travel stream from the shared RNG (nonzero
+     * guards fixed point) so checkpoints, ruins, and camp rolls keep
+     * playthrough entropy; markers_gen skips re-seeding g_travel_wxrng
+     * when from_board != 0 so the weather forecast stays continuous. */
+    g_travel_rng = rng_next();
+    if (!g_travel_rng) g_travel_rng = 0xACE1;
     g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_markers_gen_banked;
     g_bk_byte_a = from_board;
@@ -246,16 +238,6 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
      * From dialogue/overworld this only re-seeds the entry path. */
     g->render_cache.valid = false;
     g->render_cache.prev_screen = SCREEN_OVERWORLD;
-}
-
-/* Start a route with the signpost picker's method already chosen. */
-void travel_start_method(uint8_t route, uint8_t method)
-{
-    uint8_t count;
-    banked_copy(14, &count, &g_travel_route_count, 1);
-    if (route >= count) return;
-    travel_load_route(route);
-    travel_start_loaded(route, method);
 }
 
 /* Start a route (event-executor hook, content.h): pick first free method. */
@@ -292,30 +274,9 @@ static void travel_burn(Game *g, uint8_t n, uint8_t step_mode)
     banked_call_run();
 }
 
-/* Deterministic voyage-board seed (no shared-RNG draw): mix of the
- * origin map, the route, and the Convergence day counter, diffused
- * with one xorshift round.  Reopening the board replays the identical
- * forecast until the hero moves to another area or a day burns (which
- * changes the scene or the counter).  Shift/xor only (AGENTS.md 52.18). */
-static uint16_t travel_board_seed(void)
-{
-    uint16_t s;
-    int16_t day;
-    s = (uint16_t)(((uint16_t)g_game.state.scene.scene_id << 8) | (uint16_t)(g_travel_route + 1));
-    day = game_variable_get(&g_game.state, VARIABLE_ID_DAY);
-    if (day < 0) day = 0;
-    s ^= (uint16_t)day;
-    s ^= (uint16_t)(s << 7);
-    s ^= (uint16_t)(s >> 9);
-    s ^= (uint16_t)(s << 8);
-    if (!s) s = 0xACE1;
-    return s;
-}
-
-/* Open the voyage board for a route (event-executor hook, content.h;
- * also the signpost picker's confirm path via dialogue code 13).
+/* Open the voyage board for a route (event-executor hook, content.h).
  * Stages the route, defaults the preview to WALK, seeds the weather
- * stream for the forecast preview, and switches to SCREEN_JOURNEY.
+ * stream deterministically in bank 17, and switches to SCREEN_JOURNEY.
  * The board owns provisioning/gear/GO; the merchant NPC only talks. */
 void travel_open_supply(uint8_t route)
 {
@@ -329,14 +290,12 @@ void travel_open_supply(uint8_t route)
     g_travel_supply = 1;
     travel_clear_state();
     g_travel_choice = g_travel_method;
-    /* Deterministic board seed (no shared-RNG draw, so opening the
-     * board never perturbs other rolls): the previewed forecast
-     * replays identically until the hero moves to another area or a
-     * day burns.  The preview clones/restores and buys never roll, so
-     * the journey's first days match the board's NEXT exactly when GO
-     * follows the open. */
-    g_travel_rng = travel_board_seed();
-    g_travel_wxrng = g_travel_rng;
+    /* Deterministic board weather seed (bank 17, no shared-RNG draw):
+     * the previewed forecast replays identically until the hero moves
+     * or a day burns, and GO continues g_travel_wxrng 1:1. */
+    g_bk_call_bank = 17;
+    g_bk_call_target = (uint16_t)&travel_board_seed_banked;
+    banked_call_run();
     g_travel_active = 1;
     screen_change(&g_game, SCREEN_JOURNEY);
 }
@@ -361,7 +320,7 @@ static void travel_update_plan(Game *g)
     g_bk_call_target = (uint16_t)&travel_plan_update_banked;
     banked_call_run();
     if (g_bk_byte_a == TRAVEL_PLAN_RES_START) {
-        travel_start_method(g_travel_route, g_bk_byte_b);
+        travel_start_loaded(g_travel_route, g_bk_byte_b);
     } else if (g_bk_byte_a == TRAVEL_PLAN_RES_EXIT) {
         travel_exit_to_overworld(g);
     }

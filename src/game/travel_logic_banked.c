@@ -6,7 +6,7 @@
 #include "travel.h"
 #include "gear_logic_generated.h"
 
-/* ── Travel simulation & camp logic (travel-demo ROM only, bank 11) ─
+/* ── Travel simulation & camp logic (travel-demo ROM only, bank 17) ─
  * Keeps pure WRAM travel math out of the fixed bank (AGENTS.md 52.18):
  * day/ration burn, starvation, ambient weather, camp actions (hunt /
  * rest / study), choice outcome resolution, road-marker generation and
@@ -1260,9 +1260,30 @@ static int16_t tp_need_for(uint8_t w)
     int16_t rate;
     rate = tp_rate_for(w);
     if (w == TRAVEL_WEATHER_SNOW) {
-        rate = (int16_t)(rate + tp_rate_for(w));
+        rate = (int16_t)(rate + rate);
     }
     return rate;
+}
+
+/* Deterministic voyage-board weather seed (bank 17, no shared-RNG
+ * draw): mixes origin scene, route, and Convergence day with one
+ * xorshift round into g_travel_wxrng.  Reopening the board replays the
+ * identical forecast until the hero moves to another area or a day
+ * burns, while GO seeds g_travel_rng freshly from rng_next(). */
+void travel_board_seed_banked(void)
+{
+    uint16_t s;
+    int16_t day;
+    s = (uint16_t)(((uint16_t)g_game.state.scene.scene_id << 8) |
+                   (uint16_t)(g_travel_route + 1));
+    day = tb_get(VARIABLE_ID_DAY);
+    if (day < 0) day = 0;
+    s ^= (uint16_t)day;
+    s ^= (uint16_t)(s << 7);
+    s ^= (uint16_t)(s >> 9);
+    s ^= (uint16_t)(s << 8);
+    if (!s) s = 0xACE1;
+    g_travel_wxrng = s;
 }
 
 void travel_plan_preview_banked(void)
@@ -1317,9 +1338,10 @@ void travel_plan_preview_banked(void)
     g_travel_weather_held = sv_h;
     g_travel_weather_shifts = sv_s;
     g_travel_wxrng = sv_rng;
-    /* Likeliest weather (max weight, ties to the first): the burn
-     * rate for days past the peeked window. */
-    mode = 0;
+    /* Likeliest weather (max weight, ties to the first; stays NONE on
+     * climateless roads where all weights are 0): the burn rate for
+     * days past the peeked window. */
+    mode = TRAVEL_WEATHER_NONE;
     mode_w = 0;
     for (i = 0; i < TRAVEL_WEATHER_COUNT; i++) {
         w = s_route.weather_weight[i];
@@ -1336,7 +1358,7 @@ void travel_plan_preview_banked(void)
     for (i = k; i < days; i++) {
         need = (int16_t)(need + tp_need_for(mode));
     }
-    if (need > 99) need = 99;
+    if (need > 255) need = 255;
     if (need < 0) need = 0;
     g_travel_total = days;
     g_travel_left = (uint8_t)need;

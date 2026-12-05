@@ -1,18 +1,18 @@
 """Capture travel-demo journey screens with the new tile chrome.
 
-Drives: field boot -> signpost dialogue -> destination row (method
-pick shot) -> WALK -> camp IDLE (chrome buttons shot). Saves to
-screenshots/review/.
+Drives: field boot -> signpost voyage board (board + buy shot) -> WALK
+-> journey march + camp IDLE (chrome buttons shot) -> HERO gear tab.
+Saves to screenshots/review/.
 Usage: python3 tools/capture_travel_chrome.py (inside nix develop).
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.join("tools"))
-from verify_travel_demo import (D, boot_to_overworld, pick_pages_to,
-                                confirm_dest, SCREEN_DIALOGUE,
-                                SCREEN_OVERWORLD,
-                                SCREEN_JOURNEY, SCREEN_ITEM)
+from verify_travel_demo import (D, boot_to_signpost, wait_board,
+                                board_goto, board_go_walk,
+                                BOARD_BOOTS, BOARD_LEAVE,
+                                SCREEN_OVERWORLD, SCREEN_ITEM)
 
 OUT = os.path.join("screenshots", "review")
 
@@ -31,19 +31,11 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     d = D()
     try:
-        boot_to_overworld(d)
-        st = d.scene()
-        d.press("down")
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), "no DIALOGUE (screen=%d)" % d.screen()
-        pick_pages_to(d, "FIELD ROAD")
-        confirm_dest(d)  # destination confirmed -> method row
-        assert d.wait_for(lambda: d.text_has("< WALK"), ticks=300), d.rows()
-        shot(d, "travel-chrome-method.png")
-        d.press("a", settle=0)  # WALK (default) -> journey marching
+        boot_to_signpost(d)
+        d.press("a", settle=20)
+        wait_board(d)
+        shot(d, "travel-chrome-board.png")
+        board_go_walk(d)
         assert d.wait_for(lambda: d.text_has("TRAVELING"), ticks=300), d.rows()
         d.tick(2)  # open road, before the first auto-step (cost row shows)
         shot(d, "travel-chrome-march.png")
@@ -51,25 +43,20 @@ def main():
         shot(d, "travel-chrome-idle.png")
     finally:
         d.close()
-    # Second session: supply shop + HERO gear list (fresh hero, no
+    # Second session: board gear buy + HERO gear list (fresh hero, no
     # journey state to disturb the chrome shots above).
     d = D()
     try:
-        boot_to_overworld(d)
-        st = d.scene()
-        for b in ("down", "right", "right"):
-            d.press(b, settle=20)
-        d.press("down", settle=12)  # bump the merchant: supply opens
-        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
-                          ticks=300), d.screen()
-        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
-        shot(d, "travel-chrome-supply.png")
-        d.press("down", settle=12)  # BOOTS row
+        boot_to_signpost(d)
+        d.press("a", settle=20)
+        wait_board(d)
+        board_goto(d, BOARD_BOOTS)
         d.press("a", settle=20)  # buy boots (100 -> 50G)
-        assert d.wait_for(lambda: d.text_has("BOOTS OWNED"),
+        assert d.wait_for(lambda: d.text_has("BOOTS MAX"),
                           ticks=300), d.rows()
-        shot(d, "travel-chrome-supply-bought.png")
-        d.press("b", settle=20)  # leave the shop
+        shot(d, "travel-chrome-board-bought.png")
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
         d.press("start", settle=20)  # quick screen

@@ -26,10 +26,10 @@
  * di/ei, never uses * / %.  The text helpers below mirror
  * travel_paint_banked.c's protocol (diff-skip against
  * g_ui_screen_buf, attr reset when overwriting chrome): a banked body
- * cannot call across banks, so sharing one copy is impossible -- but
- * the shop never stamps chrome/strip cells, so the buffer stays ASCII
- * and every write here stays single-write fast.  KEEP IN SYNC if that
- * protocol changes.
+ * cannot call across banks, so sharing one copy is impossible.  Row 8
+ * stamps weather chrome icons (0x80+idx, slot 1); sp_text clears VBK=1
+ * attributes to 0 whenever text overwrites a chrome mark (e.g. toggling
+ * WALK -> CARRIAGE).  KEEP IN SYNC if that protocol changes.
  */
 
 /* Shared paint scratch lives in travel.c (g_tp_*, one set for both
@@ -96,8 +96,8 @@ static void sp_attr_write(volatile uint8_t *dst, uint8_t attr)
 }
 
 /* Diff-skipping text row with space padding.  Only clears VBK=1 attr to 0
- * when overwriting a non-ASCII tile (>=0x80): the shop never stamps
- * chrome, so text-on-text updates stay single-write fast. */
+ * when overwriting a non-ASCII chrome tile (>=0x80), keeping text-on-text
+ * updates single-write fast while clearing row-8 weather icons cleanly. */
 static void sp_text(uint8_t x, uint8_t y, const char *text, uint8_t max_chars)
 {
     uint8_t i;
@@ -382,11 +382,12 @@ static void sp_detail(void)
     sp_put_u16((uint16_t)g_travel_wrate);
     sp_puts("/D");
     sp_line_done(7);
-    /* NEXT forecast: "NEXT " label plus the 4 peeked days as journey
-     * chrome icons (same two-icon map as the travel screen's strip). */
+    /* NEXT forecast: "NEXT " label plus up to 4 peeked days as journey
+     * chrome icons (slots past g_travel_total stay blank, matching the
+     * travel screen's strip). */
     sp_text(0, 8, "NEXT ", 5);
     for (i = 0; i < 4; i++) {
-        icon = sp_wx_icon(g_travel_wx_future[i]);
+        icon = (i < g_travel_total) ? sp_wx_icon(g_travel_wx_future[i]) : 0xFF;
         if (icon == 0xFF) {
             sp_blank_cell((uint8_t)(5 + i), 8);
         } else {
@@ -537,7 +538,7 @@ static void sp_tb_add_gold(int16_t delta)
     g_game.state.currency.amount[CURRENCY_ID_GOLD - 1] = v;
 }
 
-/* ── Tiered gear access (bank-8 mirror of the bank-11 helpers) ────
+/* ── Tiered gear access (bank-16 mirror of the bank-17 helpers) ───
  * Packing lives once in travel.h (TRAVEL_GEAR_*OF/PACK macros);
  * these thin wrappers only bind it to sp_tb_get/sp_tb_set.
  * Duplicated per bank because a banked body cannot call across
@@ -699,7 +700,7 @@ static void sp_reclamp_qty(void)
     }
 }
 
-/* Bulk provisions buy (bank 8): buys the whole locked-in quantity in
+/* Bulk provisions buy (bank 16): buys the whole locked-in quantity in
  * one go.  You pay for what fits: the quantity is capped by remaining
  * stock room (99-stock cap), and a short purse or a full stockroom
  * bloups with NEED GOLD / FULL instead of charging for rations you
@@ -851,6 +852,7 @@ void travel_plan_update_banked(void)
     uint8_t edges;
     uint8_t m;
     int16_t cost;
+    uint8_t steps;
     int16_t gold;
     int16_t prov;
     edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
@@ -890,16 +892,24 @@ void travel_plan_update_banked(void)
     if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_START))) {
         m = g_travel_choice;
         if (m <= TRAVEL_PLAN_WALK) {
-            /* Pre-commit checks with board feedback (the fixed
-             * travel_start_loaded guards stay as a backstop). */
+            /* Pre-commit checks with board feedback (matching
+             * travel_start_loaded's gold/provisions guards using
+             * constant method indices, AGENTS.md 52.18). */
             if (m == 0) {
                 cost = s_route.methods[0].cost_gold;
+                steps = s_route.methods[0].steps;
+            } else {
+                cost = s_route.methods[1].cost_gold;
+                steps = s_route.methods[1].steps;
+            }
+            if (cost > 0) {
                 gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
                 if (gold < cost) {
                     sp_plan_note(TRAVEL_SHOP_MSG_POOR);
                     return;
                 }
-            } else {
+            }
+            if (steps > 0) {
                 prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
                 if (prov < (int16_t)TRAVEL_MIN_PROVISIONS) {
                     sp_plan_note(TRAVEL_SHOP_MSG_NEEDPROV);

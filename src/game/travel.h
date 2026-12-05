@@ -428,7 +428,7 @@ extern TravelEventFail s_event_fail;
 void travel_wx_apply_banked(void);
 void travel_pool_pick_banked(void);
 void travel_starve_battle_banked(void);
-/* Forecast peek (bank 11): clones the weather stream + latch, rolls
+/* Forecast peek (bank 17): clones the weather stream + latch, rolls
  * four days ahead with the same stay/decay/latch walk and parks them
  * in g_travel_wx_future, then restores the live state.  Also bakes the
  * effective ration rate for the HUD row.  Called from fixed code before
@@ -452,6 +452,10 @@ void travel_plan_update_banked(void);
  * first-day burn rate into g_travel_wrate.  Idempotent (clones and
  * restores the weather stream); runs every plan frame before paint. */
 void travel_plan_preview_banked(void);
+/* Deterministic board weather seed (bank 17, same file): seeds
+ * g_travel_wxrng from origin scene, route, and Convergence day without
+ * touching the shared RNG or g_travel_rng. */
+void travel_board_seed_banked(void);
 
 /* Plan update outcome codes (g_bk_byte_a; method in g_bk_byte_b for START). */
 #define TRAVEL_PLAN_RES_NONE  0
