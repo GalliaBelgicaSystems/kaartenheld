@@ -164,6 +164,7 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     const TravelMethod *m;
     int16_t gold;
     Game *g;
+    uint8_t from_board;
     if (method >= s_route.method_count) method = 0;
     m = travel_method_ptr(method);
     g = &g_game;
@@ -188,6 +189,10 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
                      (int16_t)(0 - m->cost_gold));
     }
     audio_play_sfx(SFX_CONFIRM);
+    /* Board GO (supply still set) keeps the board-open seeds: the
+     * preview already rolled the first days from them.  The event
+     * path reseeds below as before. */
+    from_board = g_travel_supply;
     g_travel_route = route;
     g_travel_method = method;
     g_travel_choice = 0;
@@ -198,6 +203,11 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     g_travel_origin_x = g->state.scene.player_x;
     g_travel_origin_y = g->state.scene.player_y;
     travel_clear_state();
+    if (from_board) {
+        /* Restore what clear_state zeroed (travel_rng survived it:
+         * nothing rolls between board open and GO). */
+        g_travel_wxrng = g_travel_rng;
+    }
     if (m->steps == 0) {
         travel_arrive(g);
         return;
@@ -213,11 +223,16 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     banked_call_run();
     g_travel_total = (uint8_t)(g_travel_total - g_bk_byte_b);
     g_travel_left = (uint8_t)(g_travel_left - g_bk_byte_b);
-    /* Seed the travel stream from the shared RNG (nonzero prevents fixed point). */
-    g_travel_rng = rng_next();
-    if (!g_travel_rng) g_travel_rng = 0xACE1;
+    /* Seed the travel stream from the shared RNG (nonzero prevents
+     * fixed point) -- event path only.  Board GO keeps the open seed
+     * (markers_gen skips its own seeding then, via g_bk_byte_a). */
+    if (!from_board) {
+        g_travel_rng = rng_next();
+        if (!g_travel_rng) g_travel_rng = 0xACE1;
+    }
     g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_markers_gen_banked;
+    g_bk_byte_a = from_board;
     banked_call_run();
     g_travel_marching = 1;
     g_travel_march_tick = 0;
@@ -295,12 +310,13 @@ void travel_open_supply(uint8_t route)
     travel_clear_state();
     g_travel_choice = g_travel_method;
     /* Seed both streams (nonzero guards the xorshift fixed point):
-     * the journey start reseeds anyway, so the preview forecast is
-     * an estimate, never a promise. */
+     * the weather stream parks on the travel seed (no independent
+     * draw).  The preview clones/restores and buys never roll, so the
+     * journey's first days match the board's NEXT exactly when GO
+     * follows the open. */
     g_travel_rng = rng_next();
     if (!g_travel_rng) g_travel_rng = 0xACE1;
-    g_travel_wxrng = rng_next();
-    if (!g_travel_wxrng) g_travel_wxrng = 0xACE1;
+    g_travel_wxrng = g_travel_rng;
     g_travel_active = 1;
     screen_change(&g_game, SCREEN_JOURNEY);
 }

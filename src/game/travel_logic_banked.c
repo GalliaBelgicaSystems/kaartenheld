@@ -902,12 +902,17 @@ void travel_markers_gen_banked(void)
     g_travel_mcount = 0;
     g_travel_mdone = 0;
     if (g_travel_total == 0) return;
-    /* Seed the weather stream from one travel draw: camp rolls, marker
-     * rolls and event picks keep consuming the travel stream without
-     * ever reshuffling the weather (and the shared-RNG stream that
-     * faint/risk rolls draw from is untouched). */
-    tb_rng_step();
-    g_travel_wxrng = g_travel_rng;
+    /* Seed the weather stream from one travel draw (event path only):
+     * camp rolls, marker rolls and event picks keep consuming the
+     * travel stream without ever reshuffling the weather (and the
+     * shared-RNG stream that faint/risk rolls draw from is untouched).
+     * Board-open journeys (g_bk_byte_a != 0) keep the previewed
+     * stream: the board already rolled the first days from this seed,
+     * so re-seeding here would desync the forecast. */
+    if (!g_bk_byte_a) {
+        tb_rng_step();
+        g_travel_wxrng = g_travel_rng;
+    }
     count = tb_roll(TRAVEL_MARKERS_MIN, TRAVEL_MARKERS_MAX);
     /* First checkpoint within five steps: thresholds grow with col, so
      * the earliest col whose reach exceeds 5 caps an early window; a
@@ -1207,10 +1212,13 @@ void travel_faint_stage_banked(void)
  * latch, so looks never consume the live stream.
  *
  * NEED is forecast-driven, not a flat estimate: the first (up to) 4
- * days burn their peeked weather's rate, remaining days burn the
- * route's likeliest (max-weight) weather's rate.  Rates are
- * gear-aware (same umbrella/fog relief as the burn path), so buying
- * kit visibly lowers NEED.  No * / % anywhere (AGENTS.md 52.18). */
+ * days burn their peeked weather's step cost (snow burns two days per
+ * step), remaining days burn the route's likeliest (max-weight)
+ * weather's step cost.  Rates are gear-aware (same umbrella/fog
+ * relief as the burn path), so buying kit visibly lowers NEED.
+ * Camp/detour/loot effects stay out by design (the board shows the
+ * march baseline; HUNT/REST/STUDY and events move it).  No * / %
+ * anywhere (AGENTS.md 52.18). */
 
 /* Effective rations for one day under weather w (mirror of
  * tb_step_rate with the weather parameterized instead of live). */
@@ -1242,6 +1250,18 @@ static int16_t tp_rate_for(uint8_t w)
     }
     rate = (int16_t)(rate + (int16_t)wprov);
     if (rate < 0) rate = 0;
+    return rate;
+}
+
+/* Rations one travel STEP costs under weather w: snow (like the
+ * mosquito slowdown) burns two days per step.  Sums, never multiplies. */
+static int16_t tp_need_for(uint8_t w)
+{
+    int16_t rate;
+    rate = tp_rate_for(w);
+    if (w == TRAVEL_WEATHER_SNOW) {
+        rate = (int16_t)(rate + tp_rate_for(w));
+    }
     return rate;
 }
 
@@ -1311,10 +1331,10 @@ void travel_plan_preview_banked(void)
     need = 0;
     k = (days < 4) ? days : 4;
     for (i = 0; i < k; i++) {
-        need = (int16_t)(need + tp_rate_for(g_travel_wx_future[i]));
+        need = (int16_t)(need + tp_need_for(g_travel_wx_future[i]));
     }
     for (i = k; i < days; i++) {
-        need = (int16_t)(need + tp_rate_for(mode));
+        need = (int16_t)(need + tp_need_for(mode));
     }
     if (need > 99) need = 99;
     if (need < 0) need = 0;

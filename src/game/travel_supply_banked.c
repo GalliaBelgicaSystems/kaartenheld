@@ -245,19 +245,64 @@ static void sp_gear(uint8_t idx, uint8_t y, const char *label,
     sp_line_done(y);
 }
 
-/* Voyage-board detail helpers: forecast letter per weather id
- * (CLEAR C, RAIN R, STORM T, HEAT H, COLD K, WIND W, SNOW S, FOG F). */
-static char sp_wx_letter(uint8_t w)
+/* Chrome slot per tile (mirror of the bank-13 journey paint: 1
+ * box/labels/icons, 2 floors, 3 markers -- the weather icons are all
+ * travel1 brown-on-white, slot 1). */
+static uint8_t sp_chrome_slot(uint8_t idx)
 {
-    if (w == TRAVEL_WEATHER_CLEAR) return 'C';
-    if (w == TRAVEL_WEATHER_RAIN) return 'R';
-    if (w == TRAVEL_WEATHER_STORM) return 'T';
-    if (w == TRAVEL_WEATHER_HEAT) return 'H';
-    if (w == TRAVEL_WEATHER_COLD) return 'K';
-    if (w == TRAVEL_WEATHER_WIND) return 'W';
-    if (w == TRAVEL_WEATHER_SNOW) return 'S';
-    if (w == TRAVEL_WEATHER_FOG) return 'F';
-    return '-';
+    if (idx >= 36) return 1;
+    if (idx >= 32) return 3;
+    if (idx >= 29) return 2;
+    return 1;
+}
+
+/* Single chrome cell stamp (buffer mark 0x80+idx, diff-skip). */
+static void sp_cell(uint8_t x, uint8_t y, uint8_t idx)
+{
+    uint8_t tile;
+    char mark;
+    if (y >= 18 || x >= 20) return;
+    g_tp_row_used[y] = 1;
+    mark = (char)(0x80u + idx);
+    tile = (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx);
+    VBK_REG = 0;
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
+    g_tp_buf = &g_ui_screen_buf[y][x];
+    if ((uint8_t)*g_tp_buf != (uint8_t)mark) {
+        sp_sync_write(g_tp_dst, tile);
+        *g_tp_buf = mark;
+        sp_attr_write(g_tp_dst, sp_chrome_slot(idx));
+    }
+}
+
+/* Blank one cell back to space (attr reset when clearing chrome). */
+static void sp_blank_cell(uint8_t x, uint8_t y)
+{
+    uint8_t old;
+    if (y >= 18 || x >= 20) return;
+    g_tp_row_used[y] = 1;
+    VBK_REG = 0;
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
+    g_tp_buf = &g_ui_screen_buf[y][x];
+    old = (uint8_t)*g_tp_buf;
+    if (old != (uint8_t)' ') {
+        sp_sync_write(g_tp_dst, ui_font_tile_base);
+        *g_tp_buf = ' ';
+        if (old >= 0x80u) {
+            sp_attr_write(g_tp_dst, 0);
+        }
+    }
+}
+
+/* Two-icon weather map (mirrors the journey strip: CLEAR/HEAT read
+ * as sun, everything else as rain, NONE as blank). */
+static uint8_t sp_wx_icon(uint8_t w)
+{
+    if (w == TRAVEL_WEATHER_NONE || w >= TRAVEL_WEATHER_COUNT) return 0xFF;
+    if (w == TRAVEL_WEATHER_CLEAR || w == TRAVEL_WEATHER_HEAT) {
+        return TCHROME_WEATHER_SUN;
+    }
+    return TCHROME_WEATHER_RAIN;
 }
 
 /* Previewed method's step count (constant indices: variable stride
@@ -313,6 +358,8 @@ static void sp_detail(void)
 {
     int16_t have;
     uint8_t freq;
+    uint8_t i;
+    uint8_t icon;
     have = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
     if (have < 0) have = 0;
     if (sp_preview_steps() == 0) {
@@ -335,16 +382,18 @@ static void sp_detail(void)
     sp_put_u16((uint16_t)g_travel_wrate);
     sp_puts("/D");
     sp_line_done(7);
-    g_tp_n = 0;
-    sp_puts("NEXT ");
-    sp_putc(sp_wx_letter(g_travel_wx_future[0]));
-    sp_putc(' ');
-    sp_putc(sp_wx_letter(g_travel_wx_future[1]));
-    sp_putc(' ');
-    sp_putc(sp_wx_letter(g_travel_wx_future[2]));
-    sp_putc(' ');
-    sp_putc(sp_wx_letter(g_travel_wx_future[3]));
-    sp_line_done(8);
+    /* NEXT forecast: "NEXT " label plus the 4 peeked days as journey
+     * chrome icons (same two-icon map as the travel screen's strip). */
+    sp_text(0, 8, "NEXT ", 5);
+    for (i = 0; i < 4; i++) {
+        icon = sp_wx_icon(g_travel_wx_future[i]);
+        if (icon == 0xFF) {
+            sp_blank_cell((uint8_t)(5 + i), 8);
+        } else {
+            sp_cell((uint8_t)(5 + i), 8, icon);
+        }
+    }
+    sp_text(9, 8, "", 11);
     freq = sp_preview_freq();
     if (freq == 0) {
         sp_text(0, 9, "DANGER NONE", 20);

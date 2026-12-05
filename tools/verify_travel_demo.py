@@ -24,6 +24,9 @@ inside `nix develop` for PyBoy)
            FULL at 99 stock without charging, zeroed entry attrs
   forecast: 4 peeked days vs 4 burned days (march + camp HUNT),
            proving camp rolls can't reshuffle the weather
+  board:   voyage-board forecast continuity (chapter-1 road): the
+           previewed NEXT 4 weathers, NEED and first-day BURN match
+           the first 4 marched days exactly (same stream)
   study:   forced +2-step LOST costs 2 steps unlit, 0 lit
   starve:  starving draws ambushes on hunger days 1 and 5 only
            (forced starve pool: markers pure NEEDS, surprise
@@ -2168,9 +2171,12 @@ def test_shop_limits():
         assert d.wait_for(lambda: d.text_has("VOYAGE"), ticks=300), d.rows()
         # First-entry attribute map is zeroed: overworld attrs must not
         # leak under board text (harness asserts can't see VRAM attrs).
-        for y in (0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 17):
+        # Row 8 carries the 4 forecast icons (travel1 chrome, slot 1).
+        for y in (0, 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 17):
             assert d.row_attrs(y) == [0] * 20, (y, d.row_attrs(y))
-        print("limits OK: board attrs zeroed on entry")
+        assert d.row_attrs(8) == [0] * 5 + [1] * 4 + [0] * 11, \
+            d.row_attrs(8)
+        print("limits OK: board attrs zeroed on entry (icons slotted)")
         d.poke_gold(0)
         assert d.gold() == 0, d.gold()
         board_goto(d, BOARD_PROV)
@@ -2317,66 +2323,200 @@ def test_study_lantern():
             d.close()
 
 
+def _hunt_seed_no_ambush(start=1):
+    """Travel-RNG seed whose next tb_roll(1, 100) lands above the hunt
+    ambush cutoff (10): the camp HUNT burns exactly one day with no
+    fight, keeping the day/weather 1:1.  Mirrors tb_roll's masked
+    rejection sampler exactly."""
+    def step(x):
+        x ^= (x << 7) & 0xFFFF
+        x &= 0xFFFF
+        x ^= (x >> 9)
+        x &= 0xFFFF
+        x ^= (x << 8) & 0xFFFF
+        return x & 0xFFFF
+
+    for seed in range(start, 60000):
+        x = seed
+        mask = 127
+        while True:
+            x = step(x)
+            r = x & mask
+            if r < 100:
+                break
+        if r >= 10:
+            return seed
+    raise AssertionError("no clean hunt seed found")
+
+
 def test_wx_forecast():
-    """Forecast-strip exactness: record the 4 peeked days, then march
-    and HUNT through 4 burned days. Camp rolls draw the travel stream,
-    weather rolls draw their own -- every observed day must match the
-    peek, proving player actions can't reshuffle the forecast."""
+    """Forecast-strip exactness: from a checkpoint idle, record the 4
+    peeked days, then burn exactly 4 days (2 marched steps + 2 clean
+    HUNTs) and compare each burned day in order.  Rare rolls and the
+    scripted ruins offer are disarmed (both poke cleanly at idle).
+    Camp rolls draw the travel stream, weather rolls draw their own --
+    every observed day must match the peek, proving player actions
+    can't reshuffle the forecast.  Burns are counted by day-drops
+    (one reading per burn after a short settle), so march timing can
+    never smear two days into one assert."""
     d = D()
     try:
         boot_to_journey(d)
+        select_foot(d)
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        d.tick(2)
         pred = _travel_future(d)
-        idx = 0
-        day0 = d.day()
+        assert len(pred) == 4, pred
         max_hp = d.r.hero()["max_hp"]
-        for _ in range(6000):
-            if idx >= 4:
+        seen = []
+        day0 = d.day()
+        seed = 1
+        hunts = 0
+        for _ in range(2000):
+            if len(seen) >= 4:
                 break
-            _poke_provisions(d, 30)  # never starve mid-observation
-            d.poke_php(max_hp)  # never faint mid-observation
-            if d.screen() == SCREEN_BATTLE:
-                assert win_fight(d), "forecast-run fight lost?"
-                d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
-                           ticks=600)
+            if d.day() < day0 - len(seen):
+                # A burn landed; its writes settle a few frames later.
+                d.tick(3)
+                seen.append(_travel_weather(d))
                 continue
-            if d.screen() != SCREEN_JOURNEY:
-                d.tick(10)
-                continue
-            msg = tbyte(d, "g_travel_msg")
-            ev = tbyte(d, "g_travel_event")
-            march = tbyte(d, "g_travel_marching")
-            if msg != 0:
-                if d.text_has("[A] CONTINUE"):
-                    d.press("a", settle=12)
-                else:
-                    d.tick(5)
-                continue
-            if ev != 0xFF:
-                if d.text_has("[A] FIGHT"):
-                    d.press("a", settle=20)
-                    continue
-                # Decline choices (opt2 keeps state closest to
-                # untouched); re-observe afterwards -- a choice may
-                # burn days, but every burn still walks the same
-                # predicted sequence.
-                d.press("down", settle=12)
-                d.press("a", settle=16)
-                continue
-            if march == 0:
-                if not _camp_goto(d, 0):  # HUNT
-                    d.tick(5)
-                    continue
+            cur = _idle_cursor(d)
+            if cur is not None and hunts < 2:
+                _poke_provisions(d, 30)
+                d.poke_php(max_hp)
+                assert _camp_goto(d, 0), d.rows()  # HUNT
+                seed = _hunt_seed_no_ambush(seed)
+                _poke_u16(d, "g_travel_rng", seed)
+                seed += 1
+                d.tick(2)
                 d.press("a", settle=30)  # hunt burns one day
-                continue
-            d.tick(5)  # auto-marching: wait out the step cadence
-            while d.day() < day0 and idx < 4:
-                assert d.screen() == SCREEN_JOURNEY, d.screen()
-                assert _travel_weather(d) == pred[idx], \
-                    (idx, _travel_weather(d), pred)
-                idx += 1
-                day0 -= 1
-        assert idx == 4, (idx, pred, d.rows())
+                hunts += 1
+                assert d.wait_for(lambda: d.text_has("[A] CONTINUE"),
+                                  ticks=300), d.rows()
+                d.press("a", settle=2)  # dismiss; short settle: no step fits
+            elif cur is not None:
+                d.press("b", settle=2)  # continue; short settle
+            else:
+                d.tick(1)
+        assert len(seen) == 4, (seen, pred, d.rows())
+        assert seen == pred, (seen, pred, d.rows())
+        assert d.day() == day0 - 4, (day0, d.day())
         print("forecast OK: 4 burned days matched the peek")
+    finally:
+        d.close()
+
+
+def _march_step(d):
+    """March exactly one auto-step (B at checkpoints, no camp)."""
+    l0 = tbyte(d, "g_travel_left")
+    for _ in range(400):
+        if _idle_cursor(d) is not None:
+            d.press("b", settle=8)
+        elif tbyte(d, "g_travel_left") != l0:
+            break
+        else:
+            d.tick(5)
+    assert tbyte(d, "g_travel_left") == l0 - 1, d.rows()
+    d.tick(3)  # let the burn writes land before reading
+
+
+def _read_burned(d):
+    """Current weather, settled after the last burn."""
+    d.tick(3)
+    return _travel_weather(d)
+
+
+def _board_row(d, prefix):
+    for r in d.rows():
+        if r.startswith(prefix):
+            return r
+    assert False, (prefix, d.rows())
+
+
+def test_board_forecast():
+    """Board forecast continuity (chapter-1 road, no gear, no snow):
+    the previewed NEXT 4 weathers, NEED and first-day BURN match the
+    first 4 marched days exactly -- GO continues the board's stream
+    instead of reseeding.  The board stamps journey chrome icons
+    (read back from WRAM here, the harness only sees '?' tiles).
+    Rare rolls off, ruins disarmed."""
+    import json
+    d = D()
+    try:
+        boot_to_picker(d)
+        d.press("a", settle=20)
+        wait_board(d)
+        rows = d.rows()
+        detail = next(r for r in rows if "NEED ~" in r)
+        days = int(detail.split()[1])
+        need = int(detail.split("~")[1].split()[0])
+        have_row = _board_row(d, "HAVE ")
+        have = int(have_row.split()[1])
+        burn = int(have_row.split()[3].split("/")[0])
+        assert _board_row(d, "NEXT "), rows  # icon strip label
+        assert days == 8, (days, rows)
+        assert have == d.prov(), (have, d.prov())
+        # Forecast ids straight from WRAM staging.
+        fut = d.r.sym.wram("g_travel_wx_future")
+        wx_ids = [d.pb.memory[fut + i] for i in range(4)]
+        assert all(0 <= w <= 7 for w in wx_ids), (wx_ids, rows)
+        order = ["clear", "rain", "storm", "heat", "cold", "wind", "snow", "fog"]
+        names = [order[w] for w in wx_ids]
+        # Host-side expectation from the route JSON (no gear at boot:
+        # rate = per-day + weather tax).
+        route = json.load(open("journeys/routes/field_to_village_act1.json"))
+        base = route["supply"]["provisions_per_day"]
+
+        def rate(wname):
+            return base + route["weather"][wname]["provisions"]
+
+        assert burn == rate(names[0]), (burn, names, rows)
+        mode = max(route["weather"], key=lambda k: route["weather"][k]["weight"])
+        assert need == sum(rate(n) for n in names) + (days - 4) * rate(mode), \
+            (need, names, mode, rows)
+        print("board OK: NEED ~%d = %s + 4x %s; BURN %d/D" %
+              (need, "+".join(str(rate(n)) for n in names), mode.upper(), burn))
+        # March until 4 days have burned (left 8 -> 4).  Step 1 usually
+        # fires during GO's own settle; anchor on absolute left instead
+        # of per-iteration drops.  The scripted ruins offer is IGNORED
+        # (burns nothing, uses no stream); checkpoints get B.
+        day0 = d.day()
+        prov0 = d.prov()
+        board_go_walk(d)
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0
+        d.tick(2)
+        for _ in range(600):
+            if tbyte(d, "g_travel_event") != 0xFF and \
+                    d.text_has("explore them?"):
+                d.press("down", settle=12)  # toggle to IGNORE
+                d.press("a", settle=20)
+                assert d.wait_for(lambda: d.text_has("YOU WALK ON."),
+                                  ticks=300), d.rows()
+                d.press("a", settle=20)
+                continue
+            if tbyte(d, "g_travel_msg") != 0 and \
+                    d.text_has("[A] CONTINUE"):
+                d.press("a", settle=20)
+                continue
+            if tbyte(d, "g_travel_left") <= 4:
+                break
+            if _idle_cursor(d) is not None:
+                d.press("b", settle=8)
+            else:
+                d.tick(5)
+        assert tbyte(d, "g_travel_left") == 4, d.rows()
+        d.tick(3)  # let the burn's writes land before reading
+        hist = d.r.sym.wram("g_travel_wx_hist")
+        seen = [d.pb.memory[hist + i] for i in range(4)]
+        assert seen == wx_ids, (seen, wx_ids, names)
+        assert d.day() == day0 - 4, (day0, d.day())
+        assert d.prov() == prov0 - sum(rate(n) for n in names), \
+            (prov0, d.prov(), names)
+        print("board OK: first 4 days match NEXT %s, -%d prov" %
+              (" ".join(n.upper() for n in names), prov0 - d.prov()))
     finally:
         d.close()
 
@@ -4097,6 +4237,8 @@ if __name__ == "__main__":
         test_shop_limits()
     elif mode == "forecast":
         test_wx_forecast()
+    elif mode == "board":
+        test_board_forecast()
     elif mode == "study":
         test_study_lantern()
     elif mode == "starve":

@@ -147,11 +147,15 @@ a forecast detail block, inline provisions/gear stocking, a `LEAVE`
 row, and a message line (`BOUGHT!` / `NEED GOLD!` / `NEED PROV!` /
 `OWNED!` / `FULL!`).  The detail block previews the highlighted
 voyage before committing: `DAYS` (boots-shaved steps), dynamic
-`NEED ~N` provisions (first 4 days burn the peeked forecast, the rest
-the likeliest weather, gear-aware so kit visibly lowers it), `HAVE`,
-first-day `BURN`, the 4-letter `NEXT` forecast, and `DANGER`
-(`NONE`/`CALM`/`ROUGH` from the method frequency -- never event
-names).  `GO` on a voyage row starts it (the board blocks poor
+`NEED ~N` provisions (first 4 days burn the peeked forecast, snow
+burning double, the rest the likeliest weather; gear-aware so kit
+visibly lowers it, camp/detour/loot effects stay out by design),
+`HAVE`, first-day `BURN`, the 4-day `NEXT` forecast as journey chrome
+icons (sun/rain, same two-icon map as the travel screen's strip),
+and `DANGER` (`NONE`/`CALM`/`ROUGH` from the method frequency --
+never event names).  The forecast is exact, not an estimate: GO
+continues the board's weather stream, so the marched days match the
+previewed icons one by one.  `GO` on a voyage row starts it (the board blocks poor
 carriages with `NEED GOLD!` and under-provisioned walks with
 `NEED PROV!`); `B`/`LEAVE` backs out unmoved.  The merchant NPC only
 explains the road (ask the signpost, walk needs prov, rain/heat eat
