@@ -123,7 +123,9 @@ staging one pinned line per leg was the opposite of this design.
 The daylight bar goes away. The journey chrome shows a clock:
 `DAY n`, hour tick, sun/moon, and ticks to the marker
 (`MARKER IN N`). Provisions + burn rate stay exactly as today;
-the voyage board, NEED preview, and forecast strip are untouched.
+the voyage board, NEED preview, and forecast strip are untouched:
+every trip day still has its own forecast, the board previews the
+coming days, and each dawn rolls that day's forecasted condition.
 
 ## 9. Observability and tests
 
