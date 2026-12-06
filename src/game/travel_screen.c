@@ -25,7 +25,7 @@ void travel_screen_render(Game *g)
     if (!g) return;
     rc = &g->render_cache;
     if (rc->valid && rc->prev_screen == SCREEN_JOURNEY) {
-        g_bk_call_bank = 13;
+        g_bk_call_bank = 17;
         g_bk_call_target = (uint16_t)&travel_hero_step_banked;
         banked_call_run();
         return;
@@ -33,7 +33,7 @@ void travel_screen_render(Game *g)
     same_screen = (uint8_t)(rc->prev_screen == SCREEN_JOURNEY);
     if (!same_screen) {
         ui_set_cram_palette(WORLD_TILESET_TRAVEL);
-        /* Stream chrome tiles (bank 14) before bank-13 paint stamps them. */
+        /* Stream chrome tiles (bank 14) before the journey paint stamps them. */
         g_bk_call_bank = 14;
         g_bk_call_target = (uint16_t)&travel_chrome_load_banked;
         banked_call_run();
@@ -53,12 +53,12 @@ void travel_screen_render(Game *g)
         g_bk_byte_a = same_screen;
         banked_call_run();
     } else {
-        /* Peek the 4-day weather forecast (bank 17) before the bank-13
-         * paint reads it (sequential dispatches, never nested). */
+        /* Peek the 4-day weather forecast (bank 17) before the bank-17
+         * journey paint reads it (sequential dispatches, never nested). */
         g_bk_call_bank = 17;
         g_bk_call_target = (uint16_t)&travel_wx_peek_banked;
         banked_call_run();
-        g_bk_call_bank = 13;
+        g_bk_call_bank = 17;
         g_bk_call_target = (uint16_t)&travel_paint_banked;
         g_bk_byte_a = same_screen;
         banked_call_run();

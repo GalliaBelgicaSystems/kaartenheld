@@ -269,6 +269,15 @@ typedef enum {
      * wipes the old zone's bits (leaving a zone respawns it).  Silent
      * settles (zone 0 on boot/staged setup) emit nothing. */
     EVENT_ZONE_CHANGED,
+    /* Travel day/night legs (docs/new-travel-experiment.md §11,
+     * travel-demo only, append-only wire contract): d0 = trip day.
+     * NIGHTFALL d1 = over-budget micro-steps; CAMP_SAFE/ROUGH d1 =
+     * shop open (1) or closed (0); AMBIENT_SHOWN d0 = event id. */
+    EVENT_DAY_STARTED,
+    EVENT_NIGHTFALL,
+    EVENT_CAMP_SAFE,
+    EVENT_CAMP_ROUGH,
+    EVENT_AMBIENT_SHOWN,
 } GameEventType;
 
 typedef struct {

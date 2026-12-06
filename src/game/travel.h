@@ -2,12 +2,13 @@
 #define TRAVEL_H
 
 /* Travel-demo journey slice (travel-demo ROM only, TRAVEL_SRCS).
- * Data-driven random road events over a fixed-step route: each
- * [B] press advances one step and may roll a pool event
- * (ambush battle or help/ignore choice).  Helping pays gold but
- * adds a detour step; ignoring keeps the schedule.  The camp menu
- * (HUNT/REST/STUDY) holds the once-a-day camp actions; walking on
- * is never a menu pick.
+ * Day/night legs over a fixed-day route (docs/new-travel-experiment.md):
+ * each dawn grants a daylight budget in micro-steps; every micro-step
+ * (auto-march or B, identical cost) burns one.  Open-road micro-steps
+ * may roll a pool event (ambush battle or help/ignore choice); delays
+ * and shortcuts price in micro-steps, full days burn the Convergence
+ * clock.  Each leg ends in the mandatory dusk camp menu (SLEEP ends
+ * the day, PROV stocks the quartermaster, closed at night).
  *
  * Engine vs game layer: everything here is game content + game-owned
  * runtime.  The engine only reaches it through the hooks declared in
@@ -45,8 +46,12 @@
 #define TRAVEL_EVENT_BATTLE 1
 #define TRAVEL_EVENT_CHOICE 2
 #define TRAVEL_EVENT_RUINS 3
+#define TRAVEL_EVENT_AMBIENT 4
 
 #define TRAVEL_EVENT_NONE 0xFF
+/* Sentinel parked in g_travel_event while a bank-17 ambient line is
+ * staged (0xFE is never a real event index: tables cap at 254). */
+#define TRAVEL_EVENT_AMBIENT_STAGED 0xFE
 
 /* Journey screen views (travel_paint_banked.c render switch). */
 #define TRAVEL_VIEW_CHECKPOINT 0
@@ -56,6 +61,8 @@
 #define TRAVEL_VIEW_SUPPLY 4
 #define TRAVEL_VIEW_RUINS 5
 #define TRAVEL_VIEW_MARCHING 6
+#define TRAVEL_VIEW_CAMP 7
+#define TRAVEL_VIEW_AMBIENT 8
 
 /* Result message ids (g_travel_msg). */
 #define TRAVEL_MSG_NONE 0
@@ -70,6 +77,9 @@
 #define TRAVEL_MSG_REST_SLOW 10
 #define TRAVEL_MSG_FAINTED 11
 #define TRAVEL_MSG_BROKE 12
+#define TRAVEL_MSG_NIGHTFALL 13
+#define TRAVEL_MSG_CAMP_SAFE 14
+#define TRAVEL_MSG_CAMP_ROUGH 15
 
 /* Faint (the road never kills: 0 provisions for starve_prov_every
  * consecutive turns, or HP hitting zero from any road cause, faints
@@ -103,13 +113,36 @@
 #define TRAVEL_RES_ARRIVE 2
 #define TRAVEL_RES_BATTLE 3
 
-/* Outcome codes returned by travel_camp_banked() in g_bk_byte_b. */
+/* Micro-step outcome codes (travel_step_banked, g_bk_byte_a; forced
+ * stage id class in g_bk_byte_b for TRAVEL_STEP_FORCE).  0 needs no
+ * fixed action (quiet march, NIGHTFALL banner, or ambient staged
+ * inline, all with SFX mailbox + repaint handled banked-side). */
+#define TRAVEL_STEP_NONE 0
+#define TRAVEL_STEP_CAMP 1
+#define TRAVEL_STEP_ARRIVE 2
+#define TRAVEL_STEP_NIGHT_AMBUSH 3
+#define TRAVEL_STEP_POOL 4
+#define TRAVEL_STEP_STARVE 5
+#define TRAVEL_STEP_FORCE 6
+#define TRAVEL_STEP_FORCE_MERCHANT 1
+#define TRAVEL_STEP_FORCE_RUINS 2
+/* Dusk-camp input outcomes (travel_camp_update_banked, g_bk_byte_a). */
+#define TRAVEL_CAMPUI_NONE 0
+#define TRAVEL_CAMPUI_SLEEP 1
+#define TRAVEL_CAMPUI_BUY 2
+/* Outcome codes returned by travel_camp_sleep_banked() in g_bk_byte_b. */
 #define TRAVEL_CAMP_RES_MSG 0
 #define TRAVEL_CAMP_RES_ARRIVE 1
 #define TRAVEL_CAMP_RES_AMBUSH 2
+#define TRAVEL_CAMP_RES_FAINT 3
 
-/* Camp menu options (CHECKPOINT view, g_travel_choice order).
- * B (CONTINUE) leaves the checkpoint and marches to the next marker. */
+/* Day/night leg camp menu (CAMP view, g_travel_choice order).
+ * SLEEP ends the day (Convergence +1, rations burned, next dawn);
+ * PROV opens the quartermaster quantity buy (closed at night).
+ * Legacy HUNT/REST/STUDY ids stay for the retired banked bodies
+ * (dead, never staged by the new menu). */
+#define TRAVEL_CAMP_SLEEP 0
+#define TRAVEL_CAMP_PROV 1
 #define TRAVEL_CAMP_HUNT 0
 #define TRAVEL_CAMP_REST 1
 #define TRAVEL_CAMP_STUDY 2
@@ -195,8 +228,21 @@
 #define TRAVEL_SHOP_MSG_OWNED   3
 #define TRAVEL_SHOP_MSG_FULL    4
 #define TRAVEL_SHOP_MSG_NEEDPROV 5
+#define TRAVEL_SHOP_MSG_CLOSED  6
 
-/* Auto-march cadence between checkpoints (frames per step/day) and
+/* Day/night leg tuning (docs/new-travel-experiment.md §3-§4).
+ * Each dawn grants TRAVEL_DAYLIGHT micro-steps; snow halves it.
+ * Legs run TRAVEL_LEG_LEN micro-steps (boots shave: cloth -1,
+ * rubber -2, leather -3). Night marches at the slow cadence;
+ * each night micro-step rolls a small ambush (halved lit). */
+#define TRAVEL_LEG_LEN 6u
+#define TRAVEL_DAYLIGHT 8u
+#define TRAVEL_DAYLIGHT_SNOW 4u
+#define TRAVEL_NIGHT_AMBUSH_CHANCE 13u
+#define TRAVEL_NIGHT_AMBUSH_LIT 6u
+#define TRAVEL_CAMP_AMBUSH_CHANCE 20u
+
+/* Auto-march cadence between micro-steps (frames per step) and
  * contextual open-road roll odds (out of 256 per open-road step). */
 #define TRAVEL_MARCH_FRAMES 16u
 #define TRAVEL_MARCH_SLOW_FRAMES 32u
@@ -377,11 +423,11 @@ extern uint8_t g_travel_broken;  /* gear slots broken to 0% this trip
                                   * (TRAVEL_BROKEN_* bits): tb_wear_step
                                   * latches them as items are removed;
                                   * the broke popup consumes them. */
-/* Random white checkpoints (travel-tileset.csv "step marker"):
- * 4-6 per journey at distinct track cols 4-15.  The hero marches
- * automatically between checkpoints (rare random road events may
- * interrupt the open road) and stops at each white dot so the player
- * chooses HUNT / REST / STUDY MAP or CONTINUE (B). */
+/* White track dots (travel-tileset.csv "step marker"): 4-6 per
+ * journey at distinct track cols 4-15.  Pure progress marks since the
+ * day/night leg rework (no menu stops): the hero marches past them
+ * and the dusk camp holds the one decision per day.  Thresholds are
+ * still day-indexed so dots extinguish as trip days complete. */
 #define TRAVEL_MARKERS_MIN 4
 #define TRAVEL_MARKERS_MAX 6
 #define TRAVEL_MARKER_COL_MIN 4
@@ -395,6 +441,24 @@ extern uint8_t g_travel_warn;       /* starving-blink repaint request, paint-arm
 extern uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
 extern uint8_t g_travel_march_tick; /* frame counter between march steps */
 extern uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
+/* Day/night leg state (docs/new-travel-experiment.md §3-§5, §10).
+ * Transient WRAM BSS, zero at boot (AGENTS.md §52.27):
+ * daylight = remaining budget this leg, night = 1 once exhausted,
+ * day = 1-indexed trip day, leg_step/leg_total = micro-step progress,
+ * camp = 1 while the dusk camp menu holds the march,
+ * ambient_event = pinned ambient table index for this leg (or NONE),
+ * ambient_step = leg_step at which it stages,
+ * ambient_seen = bitmask of ambient table indices shown this trip. */
+extern uint8_t g_travel_daylight;
+extern uint8_t g_travel_night;
+extern uint8_t g_travel_day;
+extern uint8_t g_travel_leg_step;
+extern uint8_t g_travel_leg_total;
+extern uint8_t g_travel_camp;
+extern uint8_t g_travel_ambient_event;
+extern uint8_t g_travel_ambient_step;
+extern uint8_t g_travel_ambient_seen0;
+extern uint8_t g_travel_ambient_seen1;
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + hold bookkeeping:
  * g_travel_weather_held counts consecutive days under the current
  * condition (drives the stay/decay fifths roll), g_travel_weather_shifts
@@ -422,6 +486,18 @@ extern uint8_t g_travel_wx_future[4];
 extern TravelRoute s_route;
 extern TravelEvent s_event;
 extern TravelEventFail s_event_fail;
+
+/* Compact ambient flavor table (travel_ambient_content.c, ROM bank 17):
+ * one pinned beat per leg, read directly by the bank-17 dawn/pin bodies
+ * (same bank, no banked_copy).  16 entries max (WRAM seen bitmask). */
+typedef struct {
+    char text[TRAVEL_TEXT_LEN + 1];
+    uint8_t weather_mask; /* bit w set = stages while weather w holds */
+    uint16_t act_mask;    /* bit (a-1) set = admits act a */
+} TravelAmbient;
+
+extern const TravelAmbient g_travel_ambients[];
+extern const uint8_t g_travel_ambient_count;
 
 /* No-arg banked weather-bake, pool-pick & starve-pick bodies (emitted into
  * travel_content.c, ROM bank 14, next to the tables they read). */
@@ -456,6 +532,16 @@ void travel_plan_preview_banked(void);
  * g_travel_wxrng from origin scene, route, and Convergence day without
  * touching the shared RNG or g_travel_rng. */
 void travel_board_seed_banked(void);
+/* Day/night leg bodies (bank 17, src/game/travel_logic_banked.c):
+ * dawn resets the leg (weather roll, daylight budget, ambient pin),
+ * daylight_tick burns one budget per micro-step and latches night,
+ * camp_sleep resolves SLEEP (burn/heal/day advance/dawn or arrive),
+ * camp_buy resolves the quartermaster PROV buy (closed at night). */
+void travel_dawn_banked(void);
+void travel_daylight_tick_banked(void);
+void travel_camp_sleep_banked(void);
+void travel_step_banked(void);
+void travel_camp_update_banked(void);
 
 /* Plan update outcome codes (g_bk_byte_a; method in g_bk_byte_b for START). */
 #define TRAVEL_PLAN_RES_NONE  0

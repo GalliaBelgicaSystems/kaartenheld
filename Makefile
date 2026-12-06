@@ -47,7 +47,8 @@ CONTENT_SRCS = $(SRC_DIR)/game/scenes_content.c $(SRC_DIR)/game/actors_content.c
 # main ROMs so journey content can never affect the main game or its
 # memory budget; linked into OBJS_TRAVEL only.
 TRAVEL_SRCS = $(SRC_DIR)/game/travel.c $(SRC_DIR)/game/travel_screen.c \
-	$(SRC_DIR)/game/travel_content.c $(SRC_DIR)/game/travel_paint_banked.c \
+	$(SRC_DIR)/game/travel_content.c $(SRC_DIR)/game/travel_ambient_content.c \
+	$(SRC_DIR)/game/travel_paint_banked.c \
 	$(SRC_DIR)/game/travel_supply_banked.c \
 	$(SRC_DIR)/game/travel_logic_banked.c $(SRC_DIR)/game/travel_art_content.c \
 	$(SRC_DIR)/game/travel_chrome_content.c $(SRC_DIR)/game/signpost_nav_banked.c \
@@ -763,7 +764,9 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 
 # File-timestamp rule for journey tables so travel_content.o only
 # recompiles when journey JSONs change (not on every make invocation).
-src/game/travel_content.c src/game/travel_routes_generated.h &: $(wildcard journeys/routes/*.json) $(wildcard journeys/events/*.json) tools/screen_compiler/journey_compile.py
+# The ambient table (travel_ambient_content.c, bank 17) rides the same
+# rule: one compiler run emits both files.
+src/game/travel_content.c src/game/travel_ambient_content.c src/game/travel_routes_generated.h &: $(wildcard journeys/routes/*.json) $(wildcard journeys/events/*.json) tools/screen_compiler/journey_compile.py
 	@python3 tools/screen_compiler/journey_compile.py --all -o src/game/travel_content.c
 
 # File-timestamp rule for travel strip art so travel_art_content.o only

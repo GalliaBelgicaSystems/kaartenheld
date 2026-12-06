@@ -49,7 +49,14 @@ Event schemas (kind):
             only stages while one of the listed weathers holds
             (e.g. a fog event needs fog).  Pools must keep at least
             one admissible event for every weather the road allows,
-            or compilation fails.
+            or compilation fails.  Convention (warning, not error):
+            one choice should not mix micro-step delay/save costs
+            with a full-day burn unless the fiction earns it; when in
+            doubt, price in daylight.
+    ambient: text (<=20 flavor line, [A]-dismissed, no options, no
+            risk rolls, no costs, no rewards).  Pinned once per leg by
+            the runtime (never pooled, never staged directly);
+            optional acts + only_in gate it exactly like other events.
     ruins: text (<=20, prompt), explore_text (<=20, enter line),
             ignore_text (<=20).
 
@@ -75,6 +82,7 @@ LEVELS_DIR = REPO_ROOT / "levels"
 OUT_DEFAULT = REPO_ROOT / "src" / "game" / "travel_content.c"
 OUT_IDS_NAME = "travel_routes_generated.h"
 OUT_LAYOUT_NAME = "travel_layout.json"
+OUT_AMBIENT_NAME = "travel_ambient_content.c"
 
 TRAVEL_POOL_MAX = 64
 TRAVEL_SURPRISE_MAX = 32
@@ -83,6 +91,11 @@ TRAVEL_NAME_LEN = 11
 TRAVEL_OPT_LEN = 8
 TRAVEL_METHODS_MAX = 2
 TRAVEL_BANK = 14
+# Ambient flavor lines (docs/new-travel-experiment.md §7) live in a
+# compact bank-17 table (bank 14 is at the brim): the runtime pins one
+# per leg without replacement.  16 entries max (WRAM seen bitmask).
+AMBIENT_BANK = 17
+AMBIENT_MAX = 16
 
 # Canonical struct layout mirror (must match src/game/travel.h byte
 # for byte: SDCC packs these tables with no padding, verified against
@@ -392,8 +405,18 @@ def load_events(battle_ids):
                            "gold": 0, "delay": 0, "ignore": 0,
                            "acts": check_acts(doc, eid),
                            "weather_mask": check_weather_list(doc, eid)})
+        elif kind == "ambient":
+            check_text("text", doc.get("text"), eid)
+            for key in doc.keys():
+                if key not in ("id", "kind", "text", "acts", "only_in"):
+                    fail("%s: ambient events carry only text (+ optional "
+                         "acts/only_in), got '%s'" % (eid, key))
+            events.append({"id": eid, "kind": "ambient",
+                           "text": doc["text"],
+                           "acts": check_acts(doc, eid),
+                           "weather_mask": check_weather_list(doc, eid)})
         else:
-            fail("%s: kind must be 'battle', 'choice' or 'ruins'" % eid)
+            fail("%s: kind must be 'battle', 'choice', 'ambient' or 'ruins'" % eid)
     if not events:
         fail("no events in journeys/events/")
     if len(events) >= 255:
@@ -625,6 +648,10 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
                     if entry.get("event") not in event_ids:
                         fail("%s/%s: unknown event '%s' in %s"
                              % (rid, mid, entry.get("event"), label))
+                    if event_kinds[entry["event"]] == "ambient":
+                        fail("%s/%s: ambient event '%s' in %s is pinned "
+                             "once per leg by the runtime, never pooled"
+                             % (rid, mid, entry["event"], label))
                     if doc["act"] not in event_acts[entry["event"]]:
                         fail("%s/%s: event '%s' is acts %s, road is act %d"
                              % (rid, mid, entry["event"],
@@ -852,6 +879,10 @@ def emit(routes, events, scenes, battle_ids):
     lines.append("")
     lines.append("const TravelEvent g_travel_events[] = {")
     for e in events:
+        if e["kind"] == "ambient":
+            # Ambient flavor lines live in the compact bank-17 table
+            # (emit_ambient below), never in the bank-14 event tables.
+            continue
         lines.append("    { /* %s */" % e["id"])
         if e["kind"] == "battle":
             lines.append("        TRAVEL_EVENT_BATTLE,")
@@ -1201,6 +1232,10 @@ def emit_fail_body(events, event_index):
     lines.append("/* Fail branches: same order as g_travel_events. */")
     lines.append("const TravelEventFail g_travel_event_fails[] = {")
     for e in events:
+        if e["kind"] == "ambient":
+            # No fail row: ambients are not in g_travel_events, so the
+            # parallel fail table must skip them to keep indices aligned.
+            continue
         lines.append("    { { /* %s */" % e["id"])
         if e["kind"] == "choice":
             doc = e["doc"]
@@ -1330,11 +1365,76 @@ def check_signpost_fare():
              % (macro, next(iter(fares))))
 
 
+def warn_daylight_mixing(events):
+    """Convention (docs/new-travel-experiment.md §6, warning not error):
+    one choice should not mix micro-step delay/save costs with a
+    full-day burn unless the fiction earns it.  When in doubt, price
+    in daylight."""
+    for e in events:
+        if e["kind"] != "choice":
+            continue
+        doc = e["doc"]
+        for opt in ("opt1", "opt2"):
+            for branch_name, branch in (
+                    (opt + "_effects", doc[opt + "_effects"]),
+                    (opt + "_effects.fail",
+                     doc[opt + "_effects"]["fail"])):
+                if branch.get("battle") is not None:
+                    continue
+                if branch.get("days", 0) != 0 and (
+                        branch.get("delay", 0) != 0 or
+                        branch.get("save", 0) != 0):
+                    print("journey_compile: warning: %s: %s mixes "
+                          "micro-step delay/save with a full-day burn "
+                          "(price in daylight unless the fiction earns it)"
+                          % (e["id"], branch_name), file=sys.stderr)
+
+
+def emit_ambient(ambients):
+    """Compact ambient flavor table (bank 17, not bank 14): one pinned
+    beat per leg, read directly by the bank-17 dawn/pin bodies (same
+    bank, no banked_copy).  16 entries max (WRAM seen bitmask)."""
+    lines = []
+    lines.append("/**")
+    lines.append(" * Generated by journey_compile.py.")
+    lines.append(" * Do not edit directly -- edit the journeys JSON and re-run.")
+    lines.append(" * Linked into the travel-demo ROM only (TRAVEL_SRCS).")
+    lines.append(" */")
+    lines.append("")
+    lines.append('#include "travel.h"')
+    lines.append("")
+    lines.append("#pragma bank %d" % AMBIENT_BANK)
+    lines.append("")
+    lines.append("const TravelAmbient g_travel_ambients[] = {")
+    for e in ambients:
+        bits = 0
+        for a in e["acts"]:
+            bits |= (1 << (a - 1))
+        lines.append("    { /* %s */" % e["id"])
+        lines.append("        %s, /* text */" % c_str(e["text"]))
+        lines.append("        %d, /* weather_mask */" % e["weather_mask"])
+        lines.append("        %d, /* act_mask (bit a-1 per admitted act) */"
+                     % bits)
+        lines.append("    },")
+    if not ambients:
+        lines.append('    { "", 0xFF, 0x1FF },')
+    lines.append("};")
+    lines.append("")
+    lines.append("const uint8_t g_travel_ambient_count = %d;" % len(ambients))
+    lines.append("")
+    return "\n".join(lines)
+
+
 def compile_all(out_path):
     battle_ids = load_battle_ids()
     scenes = load_registry()
-    events = load_events(battle_ids)
-    by_id = {e["id"]: e for e in events}
+    events_all = load_events(battle_ids)
+    ambients = [e for e in events_all if e["kind"] == "ambient"]
+    events = [e for e in events_all if e["kind"] != "ambient"]
+    if len(ambients) > AMBIENT_MAX:
+        fail("too many ambient events (%d, max %d: WRAM seen bitmask)"
+             % (len(ambients), AMBIENT_MAX))
+    by_id = {e["id"]: e for e in events_all}
     for e in events:
         if e["kind"] != "choice":
             continue
@@ -1348,10 +1448,11 @@ def compile_all(out_path):
                 if ref is not None and by_id[ref]["kind"] != "battle":
                     fail("%s: %s_effects.battle '%s' is not a battle event"
                          % (e["id"], opt, ref))
-    routes = load_routes(scenes, {e["id"] for e in events},
-                         {e["id"]: e["acts"] for e in events},
-                         {e["id"]: e["weather_mask"] for e in events},
-                         {e["id"]: e["kind"] for e in events})
+    routes = load_routes(scenes, {e["id"] for e in events_all},
+                         {e["id"]: e["acts"] for e in events_all},
+                         {e["id"]: e["weather_mask"] for e in events_all},
+                         {e["id"]: e["kind"] for e in events_all})
+    warn_daylight_mixing(events)
     check_signpost_fare()
     for r in routes:
         for m in r["methods"]:
@@ -1372,11 +1473,14 @@ def compile_all(out_path):
     text = emit(routes, events, scenes, battle_ids)
     hdr = emit_route_ids(routes, events)
     layout = emit_layout(routes)
+    ambient_text = emit_ambient(ambients)
     if out_path is not None:
         out_path.write_text(text, encoding="utf-8")
         (out_path.parent / OUT_IDS_NAME).write_text(hdr, encoding="utf-8")
         (out_path.parent / OUT_LAYOUT_NAME).write_text(layout, encoding="utf-8")
-    return text, hdr, layout
+        (out_path.parent / OUT_AMBIENT_NAME).write_text(ambient_text,
+                                                       encoding="utf-8")
+    return text, hdr, layout, ambient_text
 
 
 def run_selftest():
@@ -1424,7 +1528,8 @@ def run_selftest():
                 "start": "SC1", "destination": "SC2",
                 "origin_biome": "forest", "destination_biome": "village",
                 "dest_x": 0, "dest_y": 0,
-                "supply": {"provisions_price": 2, "provisions_per_day": 2},
+                "supply": {"provisions_price": 2, "provisions_per_day": 2,
+                           "gear_tier": 1},
                 "camp": CAMP, "weather": weather,
                 "weather_max_shifts": max_shifts,
                 "methods": [{"id": "foot", "name": "WALK",
@@ -1470,7 +1575,7 @@ def run_selftest():
                 globals()["LEVELS_DIR"] = tmp / "levels"
                 buf = io.StringIO()
                 with redirect_stderr(buf):
-                    _, _, layout = compile_all(None)
+                    _, _, layout, _ = compile_all(None)
                 err = buf.getvalue()
             except ValueError as ex:
                 if expect is None:
@@ -1597,6 +1702,39 @@ def run_selftest():
          "ev_rain": choice("ev_rain", {"only_in": ["rain"]}),
          "bt_ok": battle("bt_ok")},
         warn="dead content")
+    def ambient(eid, extra=None):
+        doc = {"id": eid, "kind": "ambient", "text": "QUIET TRAIL."}
+        if extra:
+            doc.update(extra)
+        return doc
+
+    # 11. Ambient flavor lines compile into the bank-17 table (not the
+    # bank-14 event tables) and never need a pool slot.
+    layout = attempt(
+        "ambient-ok",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok"),
+         "amb_ok": ambient("amb_ok")})
+    # 12. Ambient events are pinned once per leg, never pooled.
+    attempt(
+        "ambient-in-pool",
+        {"r_ok": route("r_ok", [{"event": "amb_ok", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok"),
+         "amb_ok": ambient("amb_ok")},
+        expect="never pooled")
+    # 13. Ambient events carrying choice/battle/ruins keys are rejected.
+    attempt(
+        "ambient-with-effects",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok"),
+         "amb_ok": ambient("amb_ok", {"gold": 5})},
+        expect="only text")
     print("journeys self-test: %d cases green" % len(results))
     for line in results:
         print("  %s" % line)
@@ -1620,13 +1758,15 @@ def main():
             return 2
         out = Path(args.out) if args.out else OUT_DEFAULT
         if args.check:
-            fresh, fresh_hdr, fresh_layout = compile_all(None)
+            fresh, fresh_hdr, fresh_layout, fresh_ambient = compile_all(None)
             want = out.read_text(encoding="utf-8")
             hdr_path = out.parent / OUT_IDS_NAME
             want_hdr = hdr_path.read_text(encoding="utf-8") if hdr_path.exists() else ""
             layout_path = out.parent / OUT_LAYOUT_NAME
             want_layout = layout_path.read_text(encoding="utf-8") if layout_path.exists() else ""
-            if fresh != want or fresh_hdr != want_hdr or fresh_layout != want_layout:
+            ambient_path = out.parent / OUT_AMBIENT_NAME
+            want_ambient = ambient_path.read_text(encoding="utf-8") if ambient_path.exists() else ""
+            if fresh != want or fresh_hdr != want_hdr or fresh_layout != want_layout or fresh_ambient != want_ambient:
                 print("journeys-check: committed travel content is stale "
                       "(re-run journey_compile.py --all)", file=sys.stderr)
                 return 1

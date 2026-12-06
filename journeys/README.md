@@ -46,14 +46,16 @@ behave differently per act, and different roads draw different events:
   row sells this road's tier, the HERO tab shows material + durability
   (`LEATHER 100` = leather at 100%).  Gear wears per burned travel day
   and breaks at 0%; see "Supply shop & forecast strip" below.
-- `camp`: the daily camp menu tuning — `hunt` (provisions yield
-  range plus detour range, plus a rare `jackpot` haul that can
-  rescue a starving party; green roads roll it at 30%, the desert
-  road leans on richer oases at 30% too, with bigger game),
-  `rest` (heal plus schedule delay),
-  `starve` (HP lost and every-N-days cadence without provisions),
-  `study` (steps-saved / getting-lost ranges plus extra provisions).
+- `camp`: legacy daily-camp tuning, still validated but retired at
+  runtime (docs/new-travel-experiment.md §9): the HUNT/REST/STUDY
+  bodies are dead code and the dusk camp menu (SLEEP + quartermaster
+  PROV buy) needs none of it.  Kept in the schema so old route files
+  stay valid; a follow-up may drop the block (and shrink
+  TravelRoute) once tooling no longer references it.
+  `starve.provisions_every` still matters: consecutive days begun at
+  zero provisions faint the hero at that cadence (2 on all routes).
 - `methods`: carriage (instant, paid) and/or walk (fixed `steps`,
+  now denominated in **days** — one dawn-to-dusk leg each;
   per-step event `frequency`, and a `pool` of `{event, weight}`
   entries; weights sum to at most 255 for the fixed-bank sampler).
 - `weather` (optional): the road's ambient climate — one entry per
@@ -71,8 +73,34 @@ behave differently per act, and different roads draw different events:
   and snow barely at all). Each road tunes its own climate, so
   the same trip runs hotter, colder, or stormier depending on the act:
   act-1 roads stay gentle (light storms, no snow) while act-2 roads
-  roll real heat, cold snaps, and snow. Snow also slows the march:
-  every travelled step burns two days while it falls.
+  roll real heat, cold snaps, and snow. Snow halves the daylight
+  budget (8 -> 4 micro-steps) and doubles the dusk-camp burn.
+
+ ## Day/night legs (docs/new-travel-experiment.md)
+
+ Each trip day is one dawn-to-dusk leg: dawn rolls the weather and
+ grants a daylight budget (8 micro-steps, 4 in snow); every
+ micro-step (auto-march or B -- identical cost) burns one. Boots
+ shave micro-steps off the leg (cloth 6->5, rubber 6->4, leather
+ 6->3); event detours (`delay`) and shortcuts (`save`) price in
+ micro-steps too, while the `days` field (and battle
+ `victory_days`) still burns whole Convergence days. A choice should
+ not mix micro-step and full-day costs unless the fiction earns it
+ (compiler warning, not an error).
+
+ Daylight 0 means NIGHTFALL: the march continues slow (32f cadence)
+ with no new road events except small night ambushes (~5%/step,
+ halved with a lit lantern). Every leg ends in the dusk camp menu:
+
+ - SLEEP ends the day (Convergence clock +1, day's rations burned,
+   next dawn): safe sleep (arrived by day) heals full with the
+   quartermaster open; rough sleep (arrived after dark) heals half
+   (rounded down), closes the shop, and unlit camps may ambush.
+ - PROV buys provisions at the route price (closed at night).
+
+ White checkpoint dots are pure progress marks now (no menu); the
+ forecast-strip math, NEED preview, and Convergence clock are
+ untouched (burns happen at SLEEP, never per micro-step).
 - `weather_max_shifts` (optional, default 1): how many times the
   weather may change in one trip. With 1 a trip holds at most two
   conditions — rainy then sunny, say, but never sunny rainy sunny
@@ -108,6 +136,13 @@ Three kinds:
   death is a cold hard game over.
 - `ruins`: the roadside-ruins detour (explore loads the ruins map,
   ignore keeps the schedule).
+- `ambient`: one flavor line (`text` only, `[A]`-dismissed, no
+  options, no risk rolls, no costs, no rewards). Pinned once per leg
+  by the runtime on an open-road micro-step that rolled no real
+  event (drawn without replacement per trip, never at night, never
+  on checkpoints or camp). `acts` + `only_in` gate it exactly like
+  other events; the compiler validates it the same way, and rejects
+  ambient ids in any route pool (they are pinned, never pooled).
 
 Every scenario gives success and failure the same odds: each option
 carries `risk: 50`, and the compiler rejects anything else.
@@ -125,6 +160,10 @@ and keep universals in every pool: `storm_shelter` needs rain or
 storm, `strange_fog` needs fog, `landslide` needs rain or storm,
 `wild_berries` need clear skies or heat, `muddy_trail` needs rain
 or storm, `heat_haze` needs heat.
+Delay/save are denominated in micro-steps (a landslide costs dusk,
+not a Convergence day); `days` burns whole days. One choice should
+not mix the two unless the fiction earns it (compiler warning).
+
 An option may also carry `wx`: a per-weather delta table keyed by
 weather name (`rain`, `storm`, `fog`, ...) with `hurt`/`delay`/
 `save`/`days`/`provisions` overrides (−10..10) that apply while
@@ -135,8 +174,8 @@ into the staged event (both branches), so the outcome lines already
 show the weather-sharpened numbers. A lantern in the pack cancels
 the fog navigation extras (delay/save only — a mixed fog delta still
 applies in full, so no penalty is ever silently dropped) and keeps
-a resting camp hidden: unlit rests roll a 1/5 night ambush, lit
-rests never do.
+a lit lantern cancels fog navigation extras (delay/save only).
+Unlit rough camps roll a 1/5 night ambush; lit camps never do.
 
 ## Voyage board & forecast strip
 

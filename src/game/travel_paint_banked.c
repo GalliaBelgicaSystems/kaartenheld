@@ -20,7 +20,7 @@
  * only touch VBK=1 when clearing a non-ASCII chrome/strip mark (>=0x80).
  */
 
-#pragma bank 13
+#pragma bank 17
 
 #define CHROME_CURSOR_CELL 0xFEu
 #define TP_HEART_MARK      ((char)0xBFu)
@@ -361,84 +361,126 @@ static void tp_strip_cells(void)
 
 static uint8_t s_hero_px;
 static uint8_t s_step_from_px;
+static uint8_t s_last_step;
 static uint8_t s_last_left;
-static uint8_t s_last_mdone;
+
+/* Journey progress hero: pixel-by-pixel glide across the whole trip in
+ * micro-steps (day/night legs, docs/new-travel-experiment.md).  Trip
+ * progress is done/total micro-steps via repeated addition (no *),
+ * then the 120px target via repeated subtraction (no /).  Per-frame
+ * smoothing toward the target keeps the walk continuous; idle pose
+ * whenever paused at camp, ruins, or an event. */
+static uint8_t tp_trip_target(void)
+{
+    uint8_t total_days;
+    uint8_t done_days;
+    uint8_t leg_total;
+    uint16_t total_micro;
+    uint16_t done_micro;
+    uint8_t i;
+    uint8_t target;
+    total_days = g_travel_total;
+    if (total_days == 0) return 0;
+    leg_total = g_travel_leg_total;
+    if (leg_total == 0) leg_total = 1;
+    done_days = (g_travel_left >= total_days)
+        ? 0 : (uint8_t)(total_days - g_travel_left);
+    total_micro = 0;
+    for (i = 0; i < total_days; i++) {
+        total_micro = (uint16_t)(total_micro + leg_total);
+    }
+    if (total_micro == 0) return 0;
+    done_micro = 0;
+    for (i = 0; i < done_days; i++) {
+        done_micro = (uint16_t)(done_micro + leg_total);
+    }
+    done_micro = (uint16_t)(done_micro + g_travel_leg_step);
+    if (done_micro > total_micro) done_micro = total_micro;
+    /* target = floor(120 * done_micro / total_micro): per-micro share
+     * plus the leftover, all addition/subtraction (no * or /). */
+    {
+        uint8_t per;
+        uint16_t rem;
+        uint16_t tmp;
+        uint16_t acc;
+        uint16_t tacc;
+        per = 0;
+        rem = 120u;
+        while (rem >= total_micro) {
+            rem = (uint16_t)(rem - total_micro);
+            per++;
+        }
+        tacc = 0;
+        tmp = done_micro;
+        while (tmp > 0) {
+            tacc = (uint16_t)(tacc + per);
+            tmp--;
+        }
+        acc = 0;
+        tmp = done_micro;
+        while (tmp > 0) {
+            acc = (uint16_t)(acc + rem);
+            if (acc >= total_micro) {
+                acc = (uint16_t)(acc - total_micro);
+                tacc++;
+            }
+            tmp--;
+        }
+        target = (tacc > 120u) ? 120u : (uint8_t)tacc;
+    }
+    return target;
+}
 
 /* Journey progress hero on OAM slot 38 over ground row 4: continuous
- * pixel-by-pixel walk toward each checkpoint (or flag) while marching,
- * idle pose whenever paused at a checkpoint, ruins prompt, or event. */
+ * pixel-by-pixel glide across the whole trip in micro-steps (day/night
+ * legs), idle pose whenever paused at camp, ruins, or an event. */
 static void tp_progress_hero(uint8_t view, uint8_t fresh)
 {
-    uint8_t total;
     uint8_t left;
-    uint8_t done;
-    uint8_t end_px;
-    total = g_travel_total;
+    uint8_t step_target;
     left = g_travel_left;
-    done = (left >= total || total == 0) ? 0 : (uint8_t)(total - left);
-    if (fresh && done == 0) {
+    step_target = tp_trip_target();
+    if (fresh && step_target == 0) {
         s_hero_px = 0;
         s_step_from_px = 0;
+        s_last_step = g_travel_leg_step;
         s_last_left = left;
-        s_last_mdone = g_travel_mdone;
     }
-    if (g_travel_mdone < g_travel_mcount) {
-        end_px = (uint8_t)((uint8_t)(g_travel_mpos[g_travel_mdone] - 2u) << 3);
-    } else {
-        end_px = 120u;
-    }
-    if (view == TRAVEL_VIEW_CHECKPOINT) {
-        s_hero_px = end_px;
-        s_step_from_px = end_px;
+    if (view == TRAVEL_VIEW_CHECKPOINT || view == TRAVEL_VIEW_CAMP) {
+        s_hero_px = step_target;
+        s_step_from_px = step_target;
+        s_last_step = g_travel_leg_step;
         s_last_left = left;
-        s_last_mdone = g_travel_mdone;
         shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
     } else if (view == TRAVEL_VIEW_MARCHING) {
-        uint8_t steps_rem;
-        uint8_t step_target;
         uint8_t dx;
         uint8_t tick = g_travel_march_tick;
         uint8_t shift = g_travel_slow ? 5u : 4u;
         uint16_t acc = 0;
         uint8_t i;
-        if (fresh || left != s_last_left || g_travel_mdone != s_last_mdone ||
-            tick == 0) {
+        if (fresh || g_travel_leg_step != s_last_step ||
+            left != s_last_left || tick == 0) {
             s_step_from_px = s_hero_px;
+            s_last_step = g_travel_leg_step;
             s_last_left = left;
-            s_last_mdone = g_travel_mdone;
         }
-        if (g_travel_mdone < g_travel_mcount) {
-            uint8_t thr = g_travel_mthr[g_travel_mdone];
-            steps_rem = (thr > done) ? (uint8_t)(thr - done) : 1u;
+        if (step_target <= s_step_from_px) {
+            s_hero_px = step_target;
+            s_step_from_px = step_target;
         } else {
-            steps_rem = (left > 0) ? left : 1u;
-        }
-        if (end_px <= s_step_from_px) {
-            step_target = end_px;
-        } else {
-            uint8_t rem_px = (uint8_t)(end_px - s_step_from_px);
-            uint8_t step_px = 0;
-            while (rem_px >= steps_rem) {
-                rem_px = (uint8_t)(rem_px - steps_rem);
-                step_px++;
+            dx = (uint8_t)(step_target - s_step_from_px);
+            for (i = 0; i < dx; i++) {
+                acc = (uint16_t)(acc + tick);
             }
-            if (step_px == 0) step_px = 1u;
-            step_target = (uint8_t)(s_step_from_px + step_px);
-            if (step_target > end_px) step_target = end_px;
+            s_hero_px = (uint8_t)(s_step_from_px + (uint8_t)(acc >> shift));
+            if (s_hero_px > step_target) s_hero_px = step_target;
         }
-        dx = (step_target > s_step_from_px)
-                 ? (uint8_t)(step_target - s_step_from_px)
-                 : 0u;
-        for (i = 0; i < dx; i++) {
-            acc = (uint16_t)(acc + tick);
-        }
-        s_hero_px = (uint8_t)(s_step_from_px + (uint8_t)(acc >> shift));
         shadow_OAM[PLAYER_SPRITE_NUM].tile =
             (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((tick >> 2) & 1u));
     } else {
         s_step_from_px = s_hero_px;
+        s_last_step = g_travel_leg_step;
         s_last_left = left;
-        s_last_mdone = g_travel_mdone;
         shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
     }
     shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
@@ -676,7 +718,19 @@ static void tp_cost_rate(void)
     tp_cell(9, 8, TCHROME_SUPPLIES_ICON);
     tp_cell(10, 8, TCHROME_SLASH_D_ICON);
     tp_cell(11, 8, TCHROME_AY_ICON);
-    tp_blank_span(12, 20, 8);
+    tp_blank_span(12, 14, 8);
+    if (g_travel_night) {
+        tp_digit(14, 8, 'N');
+        tp_digit(15, 8, 'I');
+        tp_digit(16, 8, 'T');
+        tp_digit(17, 8, 'E');
+    } else {
+        tp_digit(14, 8, 'D');
+        tp_digit(15, 8, 'A');
+        tp_digit(16, 8, 'Y');
+        tp_digit(17, 8, ' ');
+    }
+    tp_two_digits(18, 8, g_travel_daylight);
 }
 
 /* Forecast pointer (row 16): fixed on slot 0 (col 15) under today;
@@ -781,6 +835,77 @@ static void tp_loot(const TravelEvent *e)
     tp_line_done(9);
 }
 
+/* Dusk camp menu (docs/new-travel-experiment.md section 5): SLEEP ends
+ * the day, PROV buys at the route price (closed at night). */
+static void tp_camp_menu(void)
+{
+    uint8_t y;
+    uint8_t qty;
+    uint8_t i;
+    uint16_t total;
+    int16_t gold;
+    for (y = 9; y <= 12; y++) {
+        tp_blank_span(0, 2, y);
+        tp_blank_span(18, 20, y);
+    }
+    g_tp_n = 0;
+    tp_puts("DUSK CAMP");
+    if (g_travel_night) {
+        tp_puts(" NITE");
+    } else {
+        tp_puts(" DAY");
+    }
+    tp_line_done(9);
+    g_tp_n = 0;
+    tp_putc((g_travel_choice == TRAVEL_CAMP_SLEEP) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("SLEEP");
+    tp_line_done(10);
+    qty = g_travel_qty;
+    if (qty < 1) qty = 1;
+    if (qty > 99) qty = 99;
+    total = 0;
+    for (i = 0; i < qty; i++) {
+        total = (uint16_t)(total + (uint16_t)s_route.provisions_price);
+    }
+    g_tp_n = 0;
+    tp_putc((g_travel_choice == TRAVEL_CAMP_PROV) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("PROV ");
+    tp_put_u16((uint16_t)qty);
+    tp_putc(' ');
+    tp_put_u16(total);
+    tp_putc('G');
+    tp_line_done(11);
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (gold < 0) gold = 0;
+    g_tp_n = 0;
+    tp_puts("GOLD ");
+    tp_put_u16((uint16_t)gold);
+    tp_line_done(12);
+    if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
+        tp_text(0, 13, "BOUGHT!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_POOR) {
+        tp_text(0, 13, "NEED GOLD!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
+        tp_text(0, 13, "FULL!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_CLOSED) {
+        tp_text(0, 13, "CLOSED AT NITE", 20);
+    } else if (g_travel_choice == TRAVEL_CAMP_SLEEP) {
+        tp_text(0, 13, "SLEEP: NEXT DAY", 20);
+    } else {
+        tp_text(0, 13, "BUY: NEVER SLEEPS", 20);
+    }
+}
+
+/* Ambient beat (docs/new-travel-experiment.md section 7): one flavor
+ * line, dismissed, no costs, no rewards, no rolls. */
+static void tp_ambient_view(const TravelEvent *e)
+{
+    tp_text(0, 9, e->text, 20);
+    tp_text(0, 11, "[A] CONTINUE", 20);
+}
+
 static void tp_idle_buttons(void)
 {
     uint8_t y;
@@ -861,6 +986,15 @@ static void tp_message_view(const TravelEvent *e)
     } else if (g_travel_msg == TRAVEL_MSG_REST_SLOW) {
         tp_text(0, 9, "EATEN BY MOSQUITOES", 20);
         tp_text(0, 11, "SLOWED TO NEXT STOP", 20);
+    } else if (g_travel_msg == TRAVEL_MSG_NIGHTFALL) {
+        tp_text(0, 9, "NIGHT FALLS.", 20);
+        tp_text(0, 11, "SLOW MARCH...", 20);
+    } else if (g_travel_msg == TRAVEL_MSG_CAMP_SAFE) {
+        tp_text(0, 9, "YOU SLEEP SAFE.", 20);
+        tp_text(0, 11, "FULL HP.", 20);
+    } else if (g_travel_msg == TRAVEL_MSG_CAMP_ROUGH) {
+        tp_text(0, 9, "ROUGH SLEEP.", 20);
+        tp_text(0, 11, "HALF HEAL.", 20);
     } else if (g_travel_msg == TRAVEL_MSG_FAINTED) {
         if (g_travel_faint == TRAVEL_FAINT_SAFE) {
             tp_text(0, 9, "YOU FAINT...", 20);
@@ -920,6 +1054,7 @@ static void tp_message_view(const TravelEvent *e)
 static uint8_t tp_current_view(const TravelEvent *e)
 {
     if (g_travel_supply) return TRAVEL_VIEW_SUPPLY;
+    if (g_travel_camp) return TRAVEL_VIEW_CAMP;
     if (g_travel_msg != TRAVEL_MSG_NONE) return TRAVEL_VIEW_MSG;
     if (g_travel_event == TRAVEL_EVENT_NONE) {
         return g_travel_marching ? TRAVEL_VIEW_MARCHING
@@ -927,6 +1062,7 @@ static uint8_t tp_current_view(const TravelEvent *e)
     }
     if (e->kind == TRAVEL_EVENT_BATTLE) return TRAVEL_VIEW_AMBUSH;
     if (e->kind == TRAVEL_EVENT_RUINS) return TRAVEL_VIEW_RUINS;
+    if (e->kind == TRAVEL_EVENT_AMBIENT) return TRAVEL_VIEW_AMBIENT;
     return TRAVEL_VIEW_HELP;
 }
 
@@ -960,12 +1096,18 @@ void travel_paint_banked(void)
     tp_status_icons();
     tp_lastrow();
     tp_progress_hero(view, (uint8_t)!same_screen);
-    if (view == TRAVEL_VIEW_CHECKPOINT) {
+    if (view == TRAVEL_VIEW_CAMP) {
+        tp_camp_menu();
+        tp_cost_rate();
+    } else if (view == TRAVEL_VIEW_AMBIENT) {
+        tp_ambient_view(e);
+        tp_cost_rate();
+    } else if (view == TRAVEL_VIEW_CHECKPOINT) {
         tp_idle_buttons();
         tp_cost_rate();
     } else if (view == TRAVEL_VIEW_MARCHING) {
         if (g_travel_slow) {
-            tp_text(0, 9, "  SLOWED BY BITES...", 20);
+            tp_text(0, 9, "  NIGHT MARCH...", 20);
         }
         tp_cost_rate();
     } else if (view == TRAVEL_VIEW_AMBUSH) {

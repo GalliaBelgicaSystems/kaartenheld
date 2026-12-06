@@ -714,6 +714,14 @@ void travel_supply_buy_banked(void)
     uint16_t total;
     int16_t gold;
     int16_t room;
+    /* Dusk-camp quartermaster closes at night (the price of arriving
+     * late); the voyage board never runs at night, so it is unaffected. */
+    if (g_travel_night && !g_travel_supply) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_CLOSED;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
     price = s_route.provisions_price;
     q = g_travel_qty;
     if (q < 1) q = 1;

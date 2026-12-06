@@ -1,8 +1,23 @@
 # New Travel Experiment — Day/Night Legs Implementation Plan
 
-Status: PLAN ONLY. No ROM changes yet. This document is the build
-spec for turning each travel day into a real leg with a day/night
-cycle, longer phases, and ambient life between events.
+Status: IMPLEMENTED (Dec 2026). ROM, compiler, content, and verifier
+changes all landed; `tools/verify_travel_demo.py` covers every new
+behavior (nightfall, campshop, ambient, daylength) and the migrated
+old flows. Open questions (§14) resolved as: flat route price closed
+at night; safe sleep full heal / rough half (rounded down); night
+ambush ~5%/step unlit, halved lit; snow halves daylight AND keeps
+the doubled burn; B costs identical daylight; ~10 ambient lines, most
+universal with a few weather-gated; white dots kept as progress dots
+(plus pinned-event slots display). Known follow-ups: TravelRoute
+still carries the retired hunt/rest/study camp tuning (validated but
+unread — drop it in a layout-touching change); the ruins
+chest/LEAVE-RUINS content is scoped to MAP_ACT2_RUINS while entry
+lands in DUNGEON_EAGLE_ROOM_1 (17-room dungeon commit predates this
+experiment — needs a content re-scope, out of scope here); travel-demo
+telemetry event ids (DAY_STARTED/NIGHTFALL/CAMP_SAFE/CAMP_ROUGH/
+AMBIENT_SHOWN) are defined append-only in telemetry.h but the
+travel-demo ROM builds telemetry out, so WRAM (`g_travel_*`) is the
+inspect path there. Original plan below — kept as the build record.
 
 ## 0. Locked decisions (from review)
 
