@@ -18,12 +18,14 @@ about the night — just walking, random encounters, and the clock.
 ## 2. Core loop
 
 ```text
-DAWN:   morning menu (HUNT / STUDY / SLEEP / MARCH).
+DAWN:   morning menu (HUNT / STUDY / SLEEP / MARCH). The next
+        marker's distance is rolled (random per leg, §3).
 MARCH:  auto-march or B, 1 tick per micro-step, toward the marker.
 MARKER: reached by day -> camp menu (SLEEP, + PROV if a
         quartermaster is here) -> sleep -> next dawn.
 NIGHT:  clock passes the day ticks mid-leg -> forced rough sleep
-        on the spot -> next dawn (same morning menu).
+        on the spot -> next dawn (same morning menu, same marker
+        still ahead with its remaining ticks).
 ```
 
 One micro-step always costs exactly 1 tick, auto or B (B keeps its
@@ -35,16 +37,20 @@ the entire reason anyone ever sleeps outside.
 | Thing | Ticks |
 |---|---|
 | 24h cycle | 24 total: **16 day + 8 night** |
-| Marker distance | **8** ticks of marching |
+| Marker distance | **random per leg**, rolled at dawn (e.g. 5–12 ticks, route-tuned range) |
 | Snow day | day portion **8** instead of 16 |
-| Boots shave (cloth/rubber/leather) | marker costs 7 / 6 / 5 |
+| Boots shave (cloth/rubber/leather) | −1 / −2 / −3 off the rolled distance |
 | HUNT | spends 6, advances 3, yields provisions, eats 1 |
 | STUDY | spends 4, may shortcut the remaining distance |
 | Morning SLEEP | spends 1, nothing else (placeholder) |
 
-A clean marker costs 8 of 16 day-ticks, so ~8 ticks of slack absorb
-small delays; a bad day pushes past tick 16 and you sleep out. Snow
-halves the slack, boots buy some back.
+A short marker (≤ day ticks left) usually finishes by day;
+delays eat the slack and push arrival past tick 16 into a forced
+sleep-out. A long marker (> day ticks) guarantees at least one
+rough night outdoors mid-leg — multi-day treks to one camp. Boots
+shave ticks off the rolled distance (cloth −1, rubber −2,
+leather −3, floor of 3). Snow halves the day portion, so the same
+marker that was safe in clear weather strands you in the snow.
 
 ## 4. Menus
 
