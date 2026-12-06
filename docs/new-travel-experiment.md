@@ -1,289 +1,171 @@
-# New Travel Experiment — Day/Night Legs Implementation Plan
+# Travel ticks — 24h cycle plan
 
-Status: PLAN ONLY. No ROM changes yet. This document is the build
-spec for turning each travel day into a real leg with a day/night
-cycle, longer phases, and ambient life between events.
+Status: PLAN (Dec 2026). This replaces the previous day/night-legs
+design completely. The legs/daylight/dawn-camp/study-carry/nightfall-
+choice/ambient implementation lives on branch `experiment-new-travel`
+and is abandoned; nothing is salvaged except the event pool data and
+the voyage board. This doc is the new build record.
 
-## 0. Locked decisions (from review)
+## 1. Goal
 
-- A 10-day trip should take roughly **3–5 minutes** (~20–30 s per day).
-- **B keeps working exactly like today**: instant micro-step advance,
-  dismiss/confirm at menus, continue past checkpoints. No new costs,
-  no forced-march penalty, no behavior to relearn.
-- **Day/night cycle with a daylight budget.** Reach camp before
-  nightfall → sleep safely. Caught out after dark → sleep outside
-  (rough) and risk monsters. **Marching through the night is allowed.**
-- **Camp menu is SLEEP and BUY PROVISIONS.** No hunt/rest/study at
-  camp anymore (see §9 migration).
-- **Event delays are a mix**: small time costs in daylight/micro-steps,
-  rare heavy ordeals in full Convergence days.
-- **Ambient flavor fills the gaps** between signature events.
+A trip is a chain of step markers. Each 24h cycle is a fixed number
+of **ticks**; reaching the next marker costs a fixed number of ticks.
+Some days you reach the marker before nightfall and sleep safe. Some
+days delays eat your ticks, night catches you on the road, and you
+sleep outside. No flavour text, no scouting minigames, no choices
+about the night — just walking, random encounters, and the clock.
 
-## 1. Goal and non-goals
-
-Goal: no one finishes a trip by spamming B through empty days. Every
-leg shows something new, every dusk forces one real decision, and
-the 3–5 minute trip feels like a journey instead of a loading screen.
-
-Non-goals:
-
-- The day-denominated economy does NOT change: burn rates,
-  Convergence clock, NEED math, faint rules, victory/loot, saves.
-- The forecast board does NOT change shape (it already shows days,
-  NEED, burn rate, DANGER, 4-day icons).
-- No new art commissions: reuse journey chrome + font text.
-- No save-format changes: all new state stays transient WRAM.
-
-## 2. Core loop (one day)
+## 2. Core loop
 
 ```text
-DAWN:   roll weather, shift forecast strip, "DAY N" banner
-MARCH:  auto-march (~16-24f per micro-step) or B for an instant
-        micro-step, exactly like today, just more steps per day
-        1 signature road event per leg + 1-2 ambient flavor lines
-DUSK:   track ends at the camp marker -> camp menu (mandatory stop)
-NIGHT:  resolve sleep (safe or rough), tick the clock -> next dawn
+DAWN:   morning menu (HUNT / STUDY / SLEEP / MARCH).
+MARCH:  auto-march or B, 1 tick per micro-step, toward the marker.
+MARKER: reached by day -> camp menu (SLEEP, + PROV if a
+        quartermaster is here) -> sleep -> next dawn.
+NIGHT:  clock passes the day ticks mid-leg -> forced rough sleep
+        on the spot -> next dawn (same morning menu).
 ```
 
-A 5-day trip is 5 runs of the track. Spamming B still moves fast,
-but it can no longer *skip* anything: every leg ends in a camp menu
-and nearly every leg interrupts the march at least once. Trip time
-becomes reading-and-deciding time (~25 s/leg), not walking time.
+One micro-step always costs exactly 1 tick, auto or B (B keeps its
+identical-cost rule). Event delays/detours cost extra ticks; that is
+the entire reason anyone ever sleeps outside.
 
-## 3. Daylight model
+## 3. Numbers (starting tuning, retune by playtesting)
 
-Each dawn grants a daylight budget in micro-steps. Suggested tuning:
+| Thing | Ticks |
+|---|---|
+| 24h cycle | 24 total: **16 day + 8 night** |
+| Marker distance | **8** ticks of marching |
+| Snow day | day portion **8** instead of 16 |
+| Boots shave (cloth/rubber/leather) | marker costs 7 / 6 / 5 |
+| HUNT | spends 6, advances 3, yields provisions, eats 1 |
+| STUDY | spends 4, may shortcut the remaining distance |
+| Morning SLEEP | spends 1, nothing else (placeholder) |
 
-- Leg length: 6 micro-steps. Daylight budget: 8.
-- Every micro-step (auto OR B — identical cost, per the B constraint)
-  burns 1 daylight.
-- Snow days: budget halved (8 -> 4) AND the day's burn stays doubled
-  (existing snow rule, unchanged).
-- Boots shave micro-steps off the leg (cloth 6->5, rubber 6->4,
-  leather 6->3ish — retune from the current step-shave table).
+A clean marker costs 8 of 16 day-ticks, so ~8 ticks of slack absorb
+small delays; a bad day pushes past tick 16 and you sleep out. Snow
+halves the slack, boots buy some back.
 
-Consequences:
+## 4. Menus
 
-- A clean leg always arrives by day (6 <= 8): no penalty for
-  marching straight through, spammer or not.
-- Night is caused, never random: event detour delays (+micro-steps),
-  mosquito slow (existing), snow. The player can always see it coming
-  on the daylight meter (see §7).
-- If daylight hits 0 mid-leg: NIGHTFALL banner + telemetry; marching
-  continues under night rules (§4).
+### Arrival camp (marker reached by day)
 
-Deliberately NOT modeled: hurrying costs, waiting costs, time-of-day
-effects inside events. Keep the clock to one number.
+- **SLEEP** — safe sleep: full heal, burn the day's rations at
+  today's rate, Convergence clock +1, next dawn.
+- **PROV** — quartermaster quantity buy at the route price, but
+  **only if this marker has one**. Merchant presence is per-marker
+  route data: some camps are trading posts, some are just a fire
+  and bedrolls (SLEEP only). Closed at night is moot — arrival
+  camps only happen by day.
 
-## 4. Night rules (marching through the night is allowed)
+### Morning (every dawn, safe or rough)
 
-While night holds (daylight exhausted, camp not yet reached):
+HUNT / STUDY / SLEEP / MARCH, in that order:
 
-- March cadence drops to the slow rate (32f, same constant as the
-  mosquito slowdown — reuse, don't retune).
-- No new road events stage (too dark to see them coming). The one
-  exception: night ambushes. Each night micro-step rolls a small
-  ambush chance (~5%, tunable): unlit travelers fight slimes/bats
-  from the existing battle pool; a lit lantern halves it (the
-  lantern becomes the night gear, mirroring its rest protection).
-- Weather keeps burning normally (rain at night still taxes).
+- **HUNT** — spend 6 ticks, advance 3 toward the marker, gain
+  provisions (forage yield from the route's `hunt` tuning,
+  jackpot kept), consume 1 provision for the effort. Time for
+  food at a bad exchange rate — the knob for starving trips.
+- **STUDY** — spend 4 ticks poring over the route, roll a
+  shortcut from the route's `study_save` range that shrinks the
+  remaining ticks to the marker. No detours, no provisions cost:
+  time is the cost now.
+- **SLEEP** — kept for now though it makes little sense in the
+  morning: rest 1 tick, nothing else.
+- **MARCH** — resume walking (B anywhere is the same: one
+  micro-step, one tick, identical cost as always).
 
-Reaching camp at night forces the rough branch of §5. There is no
-way to "wait out" the night on the road — marching on is always
-allowed, camping rough is always available.
+## 5. Night and rough sleep (forced, no choice)
 
-## 5. Camp menu: SLEEP and BUY PROVISIONS
+The moment a march tick lands past the day portion (tick 16, or 8
+on snow days) without reaching a marker, the march stops and the
+hero sleeps outside on the spot. Same rules as the old rough camp,
+kept as-is:
 
-Dusk camp (track end) opens a menu with exactly two rows:
+- half heal, rounded down;
+- unlit camps roll the night ambush (1/5; lit lanterns never do);
+- the day burns (rations at today's rate, Convergence +1);
+- next dawn shows the morning menu; the marker is still ahead.
 
-- **SLEEP** — ends the day, advances the Convergence clock by 1,
-  burns the day's rations (the existing per-day rate + weather tax,
-  unchanged), then next dawn.
-  - Arrived by day (daylight left): **safe sleep** — full heal,
-    lit-or-not never ambushed, quartermaster open.
-  - Arrived at/after nightfall (daylight 0): **rough sleep** —
-    half heal (rounded down), unlit camps roll the night ambush
-    (same 1/5 as today's unlit rests), and the quartermaster is
-    closed (goes home at dark — this is the real price of arriving
-    late, and it teaches itself).
-- **PROV <qty>** — camp quartermaster, same lock-in selector and
-  all-or-nothing rules as the voyage board, priced at the route's
-  `provisions_price` (no markup by day; night closure is the whole
-  incentive). Buying never ends the day; SLEEP (or START) does.
-  Cap 99, FULL! instead of overcharging — identical semantics.
+There is no MARCH ON, no prompt, no slow night marching. Night is
+something that happens to you, not a phase you play.
 
-Deliberate removals (see §9): HUNT/REST/STUDY leave the camp menu.
-Foraging pressure moves to the NEED preview (stock before you go)
-plus mid-leg events that grant provisions. If playtesting shows
-starvation spikes, the first knob is hunt-yield tuning, not
-re-adding camp hunt.
+## 6. Events: random encounters only, zero flavour
 
-## 6. Event delays: a mix, with a rule
+One roll per micro-step over the route's existing pool, weights
+unchanged. The pool is: ambush battles, ruins offers (visit or
+walk on), NPC meetings (merchant shares, traveler help, and the
+rest). Event `delay` fields already price in micro-steps, so they
+become tick costs with no conversion; `days`/`victory_days` keep
+burning whole Convergence days. The ambient/flavour kind, its
+bank-17 table, its paint, and its tests are deleted outright —
+staging one pinned line per leg was the opposite of this design.
 
-Existing effect fields stay valid; only their denomination gets a
-rule:
+## 7. What gets deleted
 
-- **Daylight/micro-step costs** (the common case): `delay`, `save`,
-  `prov`, `hurt`, `heal`, small `gold`. A landslide costs you dusk,
-  not a Convergence day. A shortcut saves micro-steps (arrive
-  earlier, safer). The NEED forecast already excludes these, which
-  stays correct.
-- **Full-day burns** (the rare heavy case): the `days` field,
-  `victory_days`, dungeon-scale detours. A storm that forces camp
-  for a day, a relic room that costs a day — these keep burning the
-  Convergence clock exactly as today, and NEED keeps excluding them.
+- Ambient system (kind, table, paint, compiler support, tests).
+- Daylight budget, NIGHTFALL banner/choice, slow night marching.
+- Dawn camp as a separate screen (dawn shows the morning menu).
+- Study carry/detour machinery (study becomes spend-ticks-
+  maybe-shortcut, resolved immediately).
+- The retired HUNT/REST/STUDY checkpoint bodies stay retired;
+  HUNT returns in the new morning-menu form above.
+- Quartermaster-at-every-camp (merchant becomes per-marker data).
 
-Convention (enforced by review + a compiler warning, not a hard
-error): a single choice should not mix micro-step delays with a
-`days` burn unless the fiction earns it (e.g., "lose the trail AND
-lose the day"). When in doubt, price in daylight.
+## 8. HUD
 
-## 7. Ambient flavor (gap filler, not content)
+The daylight bar goes away. The journey chrome shows a clock:
+`DAY n`, hour tick, sun/moon, and ticks to the marker
+(`MARKER IN N`). Provisions + burn rate stay exactly as today;
+the voyage board, NEED preview, and forecast strip are untouched.
 
-New event kind `AMBIENT` alongside BATTLE/CHOICE/RUINS:
+## 9. Observability and tests
 
-- One text line (+ optional second line), `[A]`-dismissed, no
-  options, no risk rolls, no costs, no rewards (or a trivial +1 prov
-  berry bush at most — keep it free of economy).
-- Same gating as other events: `acts` + `only_in` weather lists,
-  validated by `journey_compile.py` the same way.
-- Scheduling: 1 ambient pinned per leg, drawn without replacement
-  per trip from a small per-act table (~10 lines is plenty to start),
-  staged on an open-road micro-step that rolled no real event.
-  Never interrupts checkpoints, camp, or night.
-- Purpose is texture, not systems: weather narration ("Heat shimmers
-  off the trail."), omens ("Old boot-prints, heading east."), world
-  hooks (Convergence dread, slime signs).
+Telemetry stays append-only but the vocabulary changes to the new
+model: DAY_STARTED, MARKER_REACHED, ROUGH_SLEEP (forced),
+HUNT/STUDY results, TICK-carried event staging. Snapshot exposes
+the clock tick, ticks-to-marker, and marker merchant presence —
+no byte-layout promises, same as before.
 
-Writing the initial ambient tables is content work (a few dozen
-lines), deliberately sized so it never blocks the systems build.
+Verifier modes are rewritten for the tick model (deterministic
+seeds, runtime pool forcing as established):
 
-## 8. Worked example (5-day FIELD ROAD, no gear)
+- tick clock: marching burns 1/16 day per step, B identical;
+- marker by day: 8 clean ticks reach camp, SLEEP burns the day;
+- forced rough: delays past tick 16 sleep outside (half heal,
+  unlit ambush risk), dawn resumes toward the same marker;
+- morning menu: hunt (ticks pass, small progress, net food),
+  study (ticks pass, shortcut shrinks distance), sleep (1 tick),
+  march resumes;
+- merchant sometimes: PROV present/absent per marker data;
+- events: ambush / ruins / merchant stage from the pool, delays
+  cost ticks, no flavour lines anywhere (grep the suite);
+- snow: 8-tick day, doubled burn, same forced-sleep rule.
 
-Route: 5 days, 3 prov/day, clear-biased climate, 6 micro-steps/leg,
-8 daylight budget.
+## 10. Economy and out-of-scope (unchanged)
 
-- Day 1 (CLEAR): march 6, no event, camp by day. SLEEP. Burn 3.
-  NEED preview said ~15 + mode days; on track.
-- Day 2 (RAIN): march, river-crossing event (ford: +1 step, or pay
-  bridge toll). Camp by day, barely. SLEEP. Burn 4.
-- Day 3 (STORM): march, landslide detour (+2 steps) pushes past
-  dusk. NIGHTFALL on step 7. March on in the dark (slow), one night
-  ambush (win), reach camp. Rough SLEEP (half heal, quartermaster
-  closed). Burn 4 + 0 extra days (delays were daylight, not days).
-- Day 4 (CLEAR): ambient line ("A slime watches from a stump."),
-  camp by day. BUY 10 prov, SLEEP. Burn 3.
-- Day 5 (WIND): march, arrive. Total: 5 Convergence days, same as
-  the old 5-step trip's clock cost, but ~2 minutes of actual play
-  instead of ~20 seconds of mashing.
+Convergence clock, per-day ration burn at sleep, faint rules,
+victory loot/gold, gear wear, the voyage board + supply shop +
+NEED preview, saves. None of that moves.
 
-## 9. Migration (what happens to the old systems)
+## 11. Build order
 
-- **White checkpoints** become pure progress dots + pinned-event
-  slots (no menu). The checkpoint menu (HUNT/REST/STUDY/CONTINUE)
-  is deleted; dusk camp replaces it 1:1 as the decision point.
-- **Camp bodies** (`travel_camp_banked` hunt/rest/study branches),
-  mosquito slow, lantern rest protection: hunt/rest/study retire;
-  mosquito slow retires with them (night-slow replaces the mechanic,
-  lantern keeps its fog + night roles). Remove the bodies if bank
-  space is needed; otherwise leave dead (flag the follow-up).
-- **travel_update checkpoints**: replaced by dusk-camp entry +
-  night rules. The auto-march core, B-nudge, event staging, faint,
-  victory, ruins, and faint/capture paths are untouched.
-- **Tests to retire or rewrite**: every camp-* verifier mode (hunt,
-  rest, study, mosquito, lantern-rest, camp-fix paths) plus the
-  `_stage_checkpoint` / `_camp_goto` helpers; the ruin/ambush/hunt
-  flows they cover move to leg/ambient coverage.
-- **`g_travel_slow`**: repurpose or retire (it currently means
-  mosquito-bitten; night could reuse the same slow path).
+1. Tick clock + marker march + arrival camp (SLEEP only) +
+   forced rough sleep. No menus beyond SLEEP.
+2. Morning menu: HUNT / STUDY / SLEEP / MARCH with the tick
+   costs in §3–§4.
+3. Per-marker merchant data + PROV at trading-post camps.
+4. Delete ambient/study-carry/nightfall-choice/daylight
+   remnants from the old branch's files (they never land here —
+   this branch starts before them).
+5. Verifier rewrite (§9), then the full gate
+   (`validate`: memmap, lint, test-harness, test, verify-oam,
+   stack-budget, verify-music, verify-walkthrough).
 
-## 10. Technical shape
+## 12. Open questions
 
-- New transient WRAM (BSS, zero-init per AGENTS.md §52.27):
-  `g_travel_daylight` (uint8, remaining budget),
-  `g_travel_night` (uint8 flag, set at 0, cleared at dawn).
-  ~2 B; re-run `make stack-budget` + the §52.19 sentinels after
-  any banked-body placement change.
-- New views in the existing journey screen (no new ScreenId):
-  `TRAVEL_VIEW_CAMP` (overlay menu like the old checkpoint menu)
-  plus the night state. Same `MenuFrame` + diff-skip paint pattern;
-  first-entry LCD discipline unchanged.
-- New banked bodies behind thin fixed wrappers
-  (AGENTS.md §52.11.1): daylight tick, dusk entry, camp resolve,
-  night ambush roll, ambient stager. Bank 17 has room; keep all
-  fixed-bank additions to staging + single dispatch calls
-  (fixed bank is near its ceiling).
-- `journey_compile.py`: accept `kind: ambient` (+ schema + the
-  existing acts/only_in validation, no new machinery), and emit a
-  compiler *warning* (not error) for choices mixing daylight and
-  full-day costs.
-- Journey content JSON: no route schema changes required. Ambient
-  tables are new files under `journeys/events/` with the ambient
-  kind (or a dedicated `journeys/ambient/` dir if the compiler
-  prefers; keep the loader generic).
-- Render: NIGHTFALL banner on the transient message row (no new
-  layout). Persistent day/night indicator is P1: options are (a) a
-  moon tile next to the new sun tile in the chrome sheet (needs a
-  gfx rule + VRAM window check), or (b) a font DAY/NITE tag in the
-  status row. Do not block the systems build on it.
-- Debug ROM first: all new state rides `g_travel_*` WRAM, so no
-  snapshot/descriptor version bumps are expected unless a section
-  is added (keep it to existing sections + version notes if so).
-
-## 11. Telemetry & harness contract (non-optional, per AGENTS.md)
-
-- New events (append-only): `DAY_STARTED` (day number),
-  `NIGHTFALL` (day number, micro-steps over), `CAMP_SAFE` /
-  `CAMP_ROUGH` (day number, which), `AMBIENT_SHOWN` (event id).
-- `INSPECT`/snapshot gains: time-of-day (DAY/NIGHT), daylight
-  remaining, camp state. No byte-layout promises to scenarios.
-- At least one scenario per new behavior: safe camp, rough camp,
-  night march + night ambush (lit vs unlit lantern), ambient shown,
-  snow-halved budget, shop-closed-at-night.
-- The board's NEED/preview assertions stay exactly as they are
-  (forecast math is untouched).
-
-## 12. Test plan (host side, `tools/verify_travel_demo.py`)
-
-- New modes: `nightfall` (forced delays push past dusk; assert
-  NIGHTFALL + rough camp + closed shop), `campshop` (day-camp buy,
-  night-camp refusal), `ambient` (forced ambient pool: shown,
-  dismissed, no state change), `daylength` (10-step route takes
-  N±X frames, B-spam can't finish under the floor).
-- Updated modes: every march loop gets longer tick budgets and step
-  counts (4-6 micro-steps/day instead of 1 step/day); camp-* modes
-  retire with the bodies they cover; the honest-economy `loop`
-  stays valid (slower, same asserts).
-- Keep the deterministic seeding: board-open seeds stay put, so
-  all of the above stages deterministically under `SET_RNG`-style
-  pokes like today.
-
-## 13. Suggested build order
-
-1. Micro-steps + daylight budget + mandatory dusk camp
-   (SLEEP/BUY), B semantics byte-identical. Camp HUNT/REST/STUDY
-   retired in the same diff (flag tests to update, don't leave
-   them red).
-2. Night rules: forced rough camp, night marching (slow, no
-   events except ambushes), lantern relevance, shop closed.
-3. Ambient kind + compiler + seed tables + guaranteed daily beat.
-4. Observability: telemetry, snapshot fields, scenarios.
-5. Persistent day/night indicator (only if the transient banner
-   proves insufficient in playtesting).
-
-## 14. Open questions (need answers before Phase 1)
-
-1. Camp shop pricing: route price flat, small markup, or closed at
-   night only (recommended: flat by day, closed at night)?
-2. Safe sleep heals full HP — too generous, or right for a
-   no-game-over road? (Rough: half, rounded down?)
-3. Night ambush rate and lantern effect (proposal: ~5%/step
-   unlit, halved lit — tune in playtesting)?
-4. Snow: halved daylight *and* doubled burn (proposal), or only
-   one of the two?
-5. Should B cost the same daylight as auto-march (proposal: yes,
-   identical), or should hurrying trade daylight for speed?
-6. Who writes the first ~30 ambient lines, and do we want them
-   per-act from the start or one shared table?
-7. Keep the white checkpoint dots as pure progress/event pins,
-   or drop the dots entirely in favor of a clean track?
+- Marker merchant pattern default (every Nth? route-authored?).
+- Hunt/study/boot numbers (§3 is a first guess).
+- Clock display format (row layout, icons).
+- Whether any current pool event depends on flavour/ambient
+  staging and needs reweighting once ambient is gone.
