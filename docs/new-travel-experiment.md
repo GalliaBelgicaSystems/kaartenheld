@@ -37,9 +37,12 @@ the entire reason anyone ever sleeps outside.
 | Thing | Ticks |
 |---|---|
 | 24h cycle | 24 total: **16 day + 8 night** |
-| Marker distance | **random per leg**, rolled at dawn (e.g. 5–12 ticks, route-tuned range) |
+| Marker distance | **random per leg**, rolled at dawn from the
+  route range (shipped routes: 5–12 ticks) |
 | Snow day | day portion **8** instead of 16 |
-| Boots shave (cloth/rubber/leather) | −1 / −2 / −3 off the rolled distance |
+| Boots shave | the existing proportional shift tables apply to
+  the roll (better boots shave more; bare/worn feet shave
+  nothing); result floored at 3 |
 | HUNT | spends 6, advances 3, yields provisions, eats 1 |
 | STUDY | spends 4, may shortcut the remaining distance |
 | Morning SLEEP | spends 1, nothing else (placeholder) |
@@ -48,9 +51,9 @@ A short marker (≤ day ticks left) usually finishes by day;
 delays eat the slack and push arrival past tick 16 into a forced
 sleep-out. A long marker (> day ticks) guarantees at least one
 rough night outdoors mid-leg — multi-day treks to one camp. Boots
-shave ticks off the rolled distance (cloth −1, rubber −2,
-leather −3, floor of 3). Snow halves the day portion, so the same
-marker that was safe in clear weather strands you in the snow.
+shave the rolled distance through the existing shift tables (kept
+data-driven, not hardcoded); snow halves the day portion, so the
+same marker that was safe in clear weather strands you in the snow.
 
 ## 4. Menus
 

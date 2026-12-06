@@ -387,7 +387,7 @@ static void tp_progress_hero(uint8_t view, uint8_t fresh)
     } else {
         end_px = 120u;
     }
-    if (view == TRAVEL_VIEW_CHECKPOINT) {
+    if (view == TRAVEL_VIEW_CAMP) {
         s_hero_px = end_px;
         s_step_from_px = end_px;
         s_last_left = left;
@@ -781,24 +781,39 @@ static void tp_loot(const TravelEvent *e)
     tp_line_done(9);
 }
 
-static void tp_idle_buttons(void)
+/* Clock line (row y): DAY d, tick within the day, SUN/NITE, and
+ * ticks left to the marker.  Text-only (tiles later); the verifier
+ * reads WRAM, this row is for humans. */
+static void tp_clock(uint8_t y)
 {
-    uint8_t y;
-    for (y = 9; y <= 12; y++) {
-        tp_blank_span(0, 2, y);
-        tp_blank_span(18, 20, y);
+    uint8_t dayticks;
+    g_tp_n = 0;
+    tp_puts("DAY ");
+    tp_put_u16((uint16_t)g_travel_day);
+    tp_puts(" T");
+    tp_put_u16((uint16_t)g_travel_tick);
+    tp_putc(' ');
+    dayticks = (g_travel_weather == TRAVEL_WEATHER_SNOW)
+        ? TRAVEL_SNOW_DAY_TICKS : TRAVEL_DAY_TICKS;
+    if (g_travel_tick > dayticks) {
+        tp_puts("NITE");
+    } else {
+        tp_puts("SUN ");
     }
-    tp_chrome_box(2, 9, 5, 4, s_hunt_tiles,
-                  (uint8_t)(g_travel_choice == TRAVEL_CAMP_HUNT));
-    tp_chrome_box(7, 9, 5, 4, s_rest_tiles,
-                  (uint8_t)(g_travel_choice == TRAVEL_CAMP_REST));
-    tp_chrome_box(12, 9, 6, 4, s_study_tiles,
-                  (uint8_t)(g_travel_choice == TRAVEL_CAMP_STUDY));
-    for (y = 13; y <= 15; y++) {
-        tp_blank_span(0, 6, y);
-        tp_blank_span(14, 20, y);
-    }
-    tp_chrome_box(6, 13, 8, 3, s_continue_tiles, 0);
+    tp_puts(" M");
+    tp_put_u16((uint16_t)g_travel_mdist);
+    tp_line_done(y);
+}
+
+/* Marker camp menu (step 1: SLEEP only; the morning menu grows this
+ * view in step 2 with HUNT/STUDY/SLEEP/MARCH rows). */
+static void tp_camp_menu(void)
+{
+    tp_text(0, 9, "CAMP", 20);
+    tp_text(0, 10, "> SLEEP", 20);
+    tp_text(0, 11, "", 20);
+    tp_text(0, 12, "", 20);
+    tp_clock(13);
 }
 
 static void tp_message_view(const TravelEvent *e)
@@ -923,7 +938,7 @@ static uint8_t tp_current_view(const TravelEvent *e)
     if (g_travel_msg != TRAVEL_MSG_NONE) return TRAVEL_VIEW_MSG;
     if (g_travel_event == TRAVEL_EVENT_NONE) {
         return g_travel_marching ? TRAVEL_VIEW_MARCHING
-                                 : TRAVEL_VIEW_CHECKPOINT;
+                                 : TRAVEL_VIEW_CAMP;
     }
     if (e->kind == TRAVEL_EVENT_BATTLE) return TRAVEL_VIEW_AMBUSH;
     if (e->kind == TRAVEL_EVENT_RUINS) return TRAVEL_VIEW_RUINS;
@@ -960,13 +975,11 @@ void travel_paint_banked(void)
     tp_status_icons();
     tp_lastrow();
     tp_progress_hero(view, (uint8_t)!same_screen);
-    if (view == TRAVEL_VIEW_CHECKPOINT) {
-        tp_idle_buttons();
+    if (view == TRAVEL_VIEW_CAMP) {
+        tp_camp_menu();
         tp_cost_rate();
     } else if (view == TRAVEL_VIEW_MARCHING) {
-        if (g_travel_slow) {
-            tp_text(0, 9, "  SLOWED BY BITES...", 20);
-        }
+        tp_clock(9);
         tp_cost_rate();
     } else if (view == TRAVEL_VIEW_AMBUSH) {
         tp_text(0, 9, e->text, 20);

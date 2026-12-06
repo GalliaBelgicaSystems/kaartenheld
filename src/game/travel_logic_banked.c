@@ -287,6 +287,8 @@ static uint8_t tb_pick_weighted(const uint8_t *weights, uint8_t count)
     return 0;
 }
 
+/* Tick delay (event detour), defined beside the sleep/dawn bodies. */
+static void tb_add_ticks(uint8_t delay);
 /* Grow both journey counters by the same clamped delta so
  * steps_done (total - left) stays invariant at the 255 ceiling. */
 static void tb_add_steps(uint8_t delay)
@@ -546,14 +548,17 @@ static void tb_weather_roll(void)
 
 /* Burn Convergence days, route rations, starvation tallies, and flip
  * the Lord supreme at zero.  step_mode == 1 rolls today's weather first
- * and burns 2 days in SNOW (1 otherwise); step_mode == 0 burns explicit n. */
+ * and burns 2 days in SNOW (1 otherwise); step_mode == 2 burns the
+ * explicit count with no weather roll (sleep burns at the current
+ * rate, dawn owns the forecasted roll); step_mode == 0 rolls weather
+ * per burned day (event/victory day tolls). */
 static void tb_burn_days(uint8_t n, uint8_t step_mode)
 {
     uint8_t i;
     int16_t day;
     int16_t prov;
     int16_t rate;
-    if (step_mode) {
+    if (step_mode == 1) {
         tb_weather_roll();
         n = (g_travel_weather == TRAVEL_WEATHER_SNOW || g_travel_slow) ? 2 : 1;
     }
@@ -839,16 +844,18 @@ void travel_resolve_help_banked(void)
         g_bk_byte_a = TRAVEL_RES_FAINT;
         return;
     }
+    /* Detours cost clock ticks (time passes, no progress); shortcuts
+     * eat the remaining marker distance (zeroing it resolves the
+     * marker on the next march tick: arrival or camp, never a day). */
     if (o->delay > 0) {
-        tb_add_steps((uint8_t)o->delay);
+        tb_add_ticks((uint8_t)o->delay);
     }
     if (o->save > 0) {
-        if ((uint8_t)o->save >= g_travel_left) {
-            g_bk_byte_a = TRAVEL_RES_ARRIVE;
-            return;
+        if ((uint8_t)o->save >= g_travel_mdist) {
+            g_travel_mdist = 0;
+        } else {
+            g_travel_mdist = (uint8_t)(g_travel_mdist - (uint8_t)o->save);
         }
-        g_travel_left = (uint8_t)(g_travel_left - (uint8_t)o->save);
-        g_travel_total = (uint8_t)(g_travel_total - (uint8_t)o->save);
     }
     g_travel_msg = is_opt1 ? TRAVEL_MSG_HELPED : TRAVEL_MSG_IGNORED;
     g_bk_byte_c = (o->gold > 0) ? SFX_CASH : SFX_CONFIRM;
@@ -1110,6 +1117,9 @@ void travel_clear_state_banked(void)
     g_travel_march_tick = 0;
     g_travel_slow = 0;
     g_travel_broken = 0;
+    g_travel_tick = 0;
+    g_travel_mdist = 0;
+    g_travel_day = 0;
     for (i = 0; i < TRAVEL_MARKERS_MAX; i++) {
         g_travel_mpos[i] = 0;
         g_travel_mthr[i] = 0;
@@ -1153,6 +1163,100 @@ void travel_boots_shave_banked(void)
         }
     }
     g_bk_byte_b = shave;
+}
+
+/* Tick delay (event detour): the clock jumps without progress.  The
+ * next march tick re-checks nightfall, so a big delay can force a
+ * rough sleep on its own. */
+static void tb_add_ticks(uint8_t delay)
+{
+    uint8_t room;
+    room = (uint8_t)(255 - g_travel_tick);
+    if (delay > room) delay = room;
+    g_travel_tick = (uint8_t)(g_travel_tick + delay);
+}
+
+/* Dawn: roll the forecasted day (one weather-stream draw per day, so
+ * the board preview stays exact), reset the clock, count the day,
+ * record it for the forecast strip, and resume marching.  A fresh
+ * marker distance rolls only when the previous marker was reached
+ * (mdist == 0: journey start or camp sleep); after a forced rough
+ * sleep the remaining ticks carry over into the new day. */
+void travel_dawn_banked(void)
+{
+    uint8_t roll;
+    uint8_t shave;
+    tb_weather_roll();
+    g_travel_tick = 0;
+    if (g_travel_day < 255) g_travel_day++;
+    g_travel_wx_hist[(uint8_t)((g_travel_day - 1) & 3)] = g_travel_weather;
+    if (g_travel_mdist == 0) {
+        roll = tb_roll(TRAVEL_MARKER_MIN, TRAVEL_MARKER_MAX);
+        g_bk_byte_a = roll;
+        travel_boots_shave_banked();
+        shave = g_bk_byte_b;
+        if (shave >= roll) {
+            roll = 1;
+        } else {
+            roll = (uint8_t)(roll - shave);
+        }
+        if (roll < TRAVEL_MARKER_FLOOR) roll = TRAVEL_MARKER_FLOOR;
+        g_travel_mdist = roll;
+    }
+    g_travel_marching = 1;
+    g_travel_march_tick = 0;
+}
+
+/* SLEEP (in: g_bk_byte_a = rough).  Safe sleeps heal full and never
+ * ambush; rough sleeps heal half of missing (rounded down) and an
+ * unlit camp rolls the 1/5 night ambush BEFORE the burn (victory
+ * burns the day, matching the old camp ambushes).  Both burn the
+ * day's rations at today's rate (snow doubles) with no weather roll,
+ * then dawn owns the forecasted roll.  Out: TRAVEL_CAMP_RES_MSG (a
+ * dawned next day waits behind the message) or AMBUSH. */
+void travel_sleep_banked(void)
+{
+    uint8_t rough;
+    uint8_t lantern;
+    uint8_t ltier;
+    uint8_t roll;
+    uint8_t old_hp;
+    uint8_t max_hp;
+    rough = g_bk_byte_a;
+    g_bk_byte_b = TRAVEL_CAMP_RES_MSG;
+    g_bk_byte_c = SFX_CONFIRM;
+    /* Snapshot the camp's protection BEFORE the burn (same pattern as
+     * the old REST: a candle at 4% or less still lights the sleep
+     * that spends its last durability). */
+    lantern = tb_gear_active(TRAVEL_SLOT_LANTERN);
+    ltier = tb_gear_tier(TRAVEL_SLOT_LANTERN);
+    if (lantern && ltier != TRAVEL_TIER_NONE &&
+        GEAR_LANTERN_BLOWOUT[(uint8_t)(ltier - 1)] != 0 &&
+        g_travel_weather == TRAVEL_WEATHER_RAIN &&
+        tb_roll(1, 2) == 1) {
+        lantern = 0;
+    }
+    if (rough && !lantern) {
+        roll = tb_roll(1, 100);
+        if (roll <= TRAVEL_CAMP_ROUGH_AMBUSH_CHANCE) {
+            g_bk_byte_b = TRAVEL_CAMP_RES_AMBUSH;
+            return;
+        }
+    }
+    old_hp = g_game.state.party.members[0].hp;
+    max_hp = g_game.state.party.members[0].max_hp;
+    if (rough) {
+        tb_apply_hp((int8_t)((uint8_t)(max_hp - old_hp) >> 1), 0);
+    } else {
+        g_game.state.party.members[0].hp = max_hp;
+        g_game.world.player.hp = max_hp;
+    }
+    g_travel_amount = (uint8_t)(g_game.state.party.members[0].hp - old_hp);
+    g_travel_extra = 0;
+    tb_burn_days((g_travel_weather == TRAVEL_WEATHER_SNOW) ? 2 : 1, 2);
+    if (g_game.state.party.members[0].hp == 0) return;
+    travel_dawn_banked();
+    g_travel_msg = TRAVEL_MSG_RESTED;
 }
 
 /* Camp/event menu cursor cycle (SFX via same-frame mailbox, 52.28). */
@@ -1315,15 +1419,10 @@ void travel_plan_preview_banked(void)
     } else {
         steps = s_route.methods[1].steps;
     }
-    /* Walking boots shave steps (same body as the journey start, so
-     * the previewed DAYS always match the real trip). */
-    g_bk_byte_a = steps;
-    travel_boots_shave_banked();
-    if (steps >= g_bk_byte_b) {
-        days = (uint8_t)(steps - g_bk_byte_b);
-    } else {
-        days = 0;
-    }
+    /* DAYS preview: one marker per step.  Boots shave ticks off
+     * each rolled marker, never the marker count, so the previewed
+     * trip length is the raw step count (matches the real trip). */
+    days = steps;
     /* Four-day forecast from a cloned weather stream (mirrors the
      * journey peek: same stay/decay/latch walk, live state restored). */
     sv_w = g_travel_weather;

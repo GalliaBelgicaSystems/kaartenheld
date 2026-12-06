@@ -2,12 +2,13 @@
 #define TRAVEL_H
 
 /* Travel-demo journey slice (travel-demo ROM only, TRAVEL_SRCS).
- * Data-driven random road events over a fixed-step route: each
- * [B] press advances one step and may roll a pool event
- * (ambush battle or help/ignore choice).  Helping pays gold but
- * adds a detour step; ignoring keeps the schedule.  The camp menu
- * (HUNT/REST/STUDY) holds the once-a-day camp actions; walking on
- * is never a menu pick.
+ * Tick-based road travel (docs/new-travel-experiment.md): each 24h
+ * cycle is 24 ticks (16 day + 8 night, 8 day ticks on snow); every
+ * marched micro-step (auto or B, identical cost) burns 1 tick toward
+ * a randomly-rolled step marker. Reach it by day for the SLEEP camp;
+ * run past the day ticks and the hero sleeps rough on the spot.
+ * Random pool events stage per micro-step (ambush, ruins, NPC
+ * meetings); their delays cost ticks, which is what causes nights.
  *
  * Engine vs game layer: everything here is game content + game-owned
  * runtime.  The engine only reaches it through the hooks declared in
@@ -49,7 +50,7 @@
 #define TRAVEL_EVENT_NONE 0xFF
 
 /* Journey screen views (travel_paint_banked.c render switch). */
-#define TRAVEL_VIEW_CHECKPOINT 0
+#define TRAVEL_VIEW_CAMP 0
 #define TRAVEL_VIEW_AMBUSH 1
 #define TRAVEL_VIEW_HELP 2
 #define TRAVEL_VIEW_MSG 3
@@ -108,8 +109,11 @@
 #define TRAVEL_CAMP_RES_ARRIVE 1
 #define TRAVEL_CAMP_RES_AMBUSH 2
 
-/* Camp menu options (CHECKPOINT view, g_travel_choice order).
- * B (CONTINUE) leaves the checkpoint and marches to the next marker. */
+/* Camp menu (CAMP view, g_travel_choice order).  Step 1 is SLEEP
+ * only (the morning HUNT/STUDY/SLEEP/MARCH menu lands in step 2).
+ * The HUNT/REST/STUDY ids stay for the retired checkpoint bodies
+ * (dead, never staged). */
+#define TRAVEL_CAMP_SLEEP 0
 #define TRAVEL_CAMP_HUNT 0
 #define TRAVEL_CAMP_REST 1
 #define TRAVEL_CAMP_STUDY 2
@@ -196,13 +200,26 @@
 #define TRAVEL_SHOP_MSG_FULL    4
 #define TRAVEL_SHOP_MSG_NEEDPROV 5
 
-/* Auto-march cadence between checkpoints (frames per step/day) and
- * contextual open-road roll odds (out of 256 per open-road step). */
+/* Auto-march cadence (frames per micro-step) and contextual
+ * open-road roll odds (out of 256 per micro-step tick). */
 #define TRAVEL_MARCH_FRAMES 16u
 #define TRAVEL_MARCH_SLOW_FRAMES 32u
 #define TRAVEL_STARVE_AMBUSH_CHANCE 14u
 #define TRAVEL_MERCHANT_LOW_PROV 6
 #define TRAVEL_MERCHANT_CHANCE 24u
+
+/* 24h tick cycle (docs/new-travel-experiment.md): 16 day ticks + 8
+ * night ticks per day; snow days run 8 day ticks.  One marched
+ * micro-step (auto or B) costs exactly 1 tick.  Marker distance is
+ * rolled per leg in ticks (boots shave the roll, floored). */
+#define TRAVEL_DAY_TICKS 16u
+#define TRAVEL_NIGHT_TICKS 8u
+#define TRAVEL_SNOW_DAY_TICKS 8u
+#define TRAVEL_MARKER_MIN 5u
+#define TRAVEL_MARKER_MAX 12u
+#define TRAVEL_MARKER_FLOOR 3u
+/* Unlit rough-sleep night ambush (1/5, matching the old REST risk). */
+#define TRAVEL_CAMP_ROUGH_AMBUSH_CHANCE 20u
 
 /* One way to travel a route: paid instant (steps 0, no events) or a
  * slow foot slog. Two pools: pool_* is the MARKER pool (3-6 dots per
@@ -377,11 +394,11 @@ extern uint8_t g_travel_broken;  /* gear slots broken to 0% this trip
                                   * (TRAVEL_BROKEN_* bits): tb_wear_step
                                   * latches them as items are removed;
                                   * the broke popup consumes them. */
-/* Random white checkpoints (travel-tileset.csv "step marker"):
- * 4-6 per journey at distinct track cols 4-15.  The hero marches
- * automatically between checkpoints (rare random road events may
- * interrupt the open road) and stops at each white dot so the player
- * chooses HUNT / REST / STUDY MAP or CONTINUE (B). */
+/* White checkpoint dots (travel-tileset.csv "step marker"): pure
+ * progress marks on the strip now (the march never stops at them;
+ * camps and rough sleeps are the only stops).  Thresholds stay in
+ * distance-done units (markers completed) so the strip keeps working
+ * unchanged. */
 #define TRAVEL_MARKERS_MIN 4
 #define TRAVEL_MARKERS_MAX 6
 #define TRAVEL_MARKER_COL_MIN 4
@@ -392,9 +409,15 @@ extern uint8_t g_travel_mcount; /* checkpoints placed this journey */
 extern uint8_t g_travel_mdone;  /* checkpoints consumed (ordered prefix) */
 extern uint8_t g_travel_mpending; /* active checkpoint index, or NONE */
 extern uint8_t g_travel_warn;       /* starving-blink repaint request, paint-armed */
-extern uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
-extern uint8_t g_travel_march_tick; /* frame counter between march steps */
-extern uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
+extern uint8_t g_travel_marching;   /* 1 = auto-marching toward the marker */
+extern uint8_t g_travel_march_tick; /* frame counter between march micro-steps */
+extern uint8_t g_travel_slow;       /* retired (mosquito slow is gone); kept so
+                                     * the struct layout and old bodies compile */
+/* Tick clock (docs/new-travel-experiment.md): ticks within the day
+ * (0-23), ticks of marching left to the marker, days elapsed. */
+extern uint8_t g_travel_tick;
+extern uint8_t g_travel_mdist;
+extern uint8_t g_travel_day;
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + hold bookkeeping:
  * g_travel_weather_held counts consecutive days under the current
  * condition (drives the stay/decay fifths roll), g_travel_weather_shifts
@@ -405,11 +428,10 @@ extern uint8_t g_travel_weather;
 extern uint8_t g_travel_weather_held;
 extern uint8_t g_travel_weather_shifts;
 /* Forecast-strip history + peek (rows 16-17): the last four observed
- * step weathers (ring indexed step & 3, written by travel_advance) and
+ * day weathers (ring indexed by day, written by travel_dawn) and
  * the next four predicted weathers (written by the bank-11 peek body
  * from a cloned RNG/state, so looks never consume the live stream).
- * History is immutable (trip extensions append, shortcuts drop the
- * tail); the strip re-derives from live state every paint, so no
+ * The strip re-derives from live state every paint, so no
  * explicit recompute runs on length changes. */
 extern uint8_t g_travel_wx_hist[4];
 extern uint8_t g_travel_wx_future[4];
