@@ -46,10 +46,11 @@ behave differently per act, and different roads draw different events:
   row sells this road's tier, the HERO tab shows material + durability
   (`LEATHER 100` = leather at 100%).  Gear wears per burned travel day
   and breaks at 0%; see "Supply shop & forecast strip" below.
-- `camp`: legacy daily-camp tuning, still validated but retired at
-  runtime (docs/new-travel-experiment.md §9): the HUNT/REST/STUDY
-  bodies are dead code and the dusk camp menu (SLEEP + quartermaster
-  PROV buy) needs none of it.  Kept in the schema so old route files
+- `camp`: legacy daily-camp tuning, still validated; HUNT/REST
+  are retired at runtime (docs/new-travel-experiment.md §9) — those
+  bodies are dead code — while STUDY is live again behind the camp
+  STUDY row (dusk carry / dawn in-place, `study_save/lost/prov`).
+  Kept in the schema so old route files
   stay valid; a follow-up may drop the block (and shrink
   TravelRoute) once tooling no longer references it.
   `starve.provisions_every` still matters: consecutive days begun at
@@ -88,15 +89,24 @@ behave differently per act, and different roads draw different events:
  not mix micro-step and full-day costs unless the fiction earns it
  (compiler warning, not an error).
 
- Daylight 0 means NIGHTFALL: the march continues slow (32f cadence)
- with no new road events except small night ambushes (~5%/step,
- halved with a lit lantern). Every leg ends in the dusk camp menu:
+ Daylight 0 mid-leg holds the march on a NIGHTFALL choice: MAKE
+ CAMP sleeps rough on the spot (half heal rounded down, unlit
+ ambush risk, day burns, next dawn) or MARCH ON keeps marching
+ slow (32f cadence) with no new road events except small night
+ ambushes (~5%/step, halved with a lit lantern). Every leg ends
+ in the dusk camp menu:
 
  - SLEEP ends the day (Convergence clock +1, day's rations burned,
    next dawn): safe sleep (arrived by day) heals full with the
    quartermaster open; rough sleep (arrived after dark) heals half
    (rounded down), closes the shop, and unlit camps may ambush.
  - PROV buys provisions at the route price (closed at night).
+ - STUDY MAP scouts the next leg for a shortcut (pays the route's
+   `study_prov`, shortcut shrinks the leg, getting lost grows it,
+   lit lantern cushions the detour; latched to the next dawn at
+   dusk, applied in place at dawn).
+ - Trips open on a dawn camp (STUDY/PROV, no SLEEP row): B/START
+   marches out.
 
  White checkpoint dots are pure progress marks now (no menu); the
  forecast-strip math, NEED preview, and Convergence clock are

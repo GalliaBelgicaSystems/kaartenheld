@@ -837,30 +837,14 @@ static void tp_loot(const TravelEvent *e)
 
 /* Dusk camp menu (docs/new-travel-experiment.md section 5): SLEEP ends
  * the day, PROV buys at the route price (closed at night). */
-static void tp_camp_menu(void)
+/* Dusk camp menu (SLEEP/PROV/STUDY) and dawn camp menu (STUDY/PROV:
+ * no SLEEP row; B/START marches).  STUDY scouts the leg for a
+ * shortcut (applied at once at dawn, carried to dawn at dusk). */
+static void tp_camp_prov_row(uint8_t y)
 {
-    uint8_t y;
     uint8_t qty;
     uint8_t i;
     uint16_t total;
-    int16_t gold;
-    for (y = 9; y <= 12; y++) {
-        tp_blank_span(0, 2, y);
-        tp_blank_span(18, 20, y);
-    }
-    g_tp_n = 0;
-    tp_puts("DUSK CAMP");
-    if (g_travel_night) {
-        tp_puts(" NITE");
-    } else {
-        tp_puts(" DAY");
-    }
-    tp_line_done(9);
-    g_tp_n = 0;
-    tp_putc((g_travel_choice == TRAVEL_CAMP_SLEEP) ? '>' : ' ');
-    tp_putc(' ');
-    tp_puts("SLEEP");
-    tp_line_done(10);
     qty = g_travel_qty;
     if (qty < 1) qty = 1;
     if (qty > 99) qty = 99;
@@ -876,26 +860,95 @@ static void tp_camp_menu(void)
     tp_putc(' ');
     tp_put_u16(total);
     tp_putc('G');
-    tp_line_done(11);
+    tp_line_done(y);
+}
+
+static void tp_camp_study_row(uint8_t y, uint8_t selected)
+{
+    g_tp_n = 0;
+    tp_putc(selected ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("STUDY MAP");
+    tp_line_done(y);
+}
+
+static void tp_camp_menu(void)
+{
+    uint8_t y;
+    uint8_t dawn;
+    int16_t gold;
+    dawn = (uint8_t)(g_travel_camp == TRAVEL_CAMP_DAWN);
+    for (y = 9; y <= 12; y++) {
+        tp_blank_span(0, 2, y);
+        tp_blank_span(18, 20, y);
+    }
+    g_tp_n = 0;
+    if (dawn) {
+        tp_puts("DAWN CAMP");
+    } else {
+        tp_puts("DUSK CAMP");
+        if (g_travel_night) {
+            tp_puts(" NITE");
+        } else {
+            tp_puts(" DAY");
+        }
+    }
+    tp_line_done(9);
+    if (dawn) {
+        tp_camp_study_row(10, (uint8_t)(g_travel_choice == 0));
+        tp_camp_prov_row(11);
+        tp_text(0, 12, "", 20);
+    } else {
+        g_tp_n = 0;
+        tp_putc((g_travel_choice == TRAVEL_CAMP_SLEEP) ? '>' : ' ');
+        tp_putc(' ');
+        tp_puts("SLEEP");
+        tp_line_done(10);
+        tp_camp_prov_row(11);
+        tp_camp_study_row(12, (uint8_t)(g_travel_choice == TRAVEL_CAMP_STUDY));
+    }
     gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
     if (gold < 0) gold = 0;
     g_tp_n = 0;
     tp_puts("GOLD ");
     tp_put_u16((uint16_t)gold);
-    tp_line_done(12);
+    tp_line_done(13);
     if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
-        tp_text(0, 13, "BOUGHT!", 20);
+        tp_text(0, 14, "BOUGHT!", 20);
     } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_POOR) {
-        tp_text(0, 13, "NEED GOLD!", 20);
+        tp_text(0, 14, "NEED GOLD!", 20);
     } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
-        tp_text(0, 13, "FULL!", 20);
+        tp_text(0, 14, "FULL!", 20);
     } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_CLOSED) {
-        tp_text(0, 13, "CLOSED AT NITE", 20);
-    } else if (g_travel_choice == TRAVEL_CAMP_SLEEP) {
-        tp_text(0, 13, "SLEEP: NEXT DAY", 20);
+        tp_text(0, 14, "CLOSED AT NITE", 20);
+    } else if (!dawn && g_travel_choice == TRAVEL_CAMP_SLEEP) {
+        tp_text(0, 14, "SLEEP: NEXT DAY", 20);
+    } else if (!dawn && g_travel_choice == TRAVEL_CAMP_PROV) {
+        tp_text(0, 14, "BUY: NEVER SLEEPS", 20);
+    } else if (dawn) {
+        tp_text(0, 14, "B/START: MARCH", 20);
     } else {
-        tp_text(0, 13, "BUY: NEVER SLEEPS", 20);
+        tp_text(0, 14, "STUDY: SCOUT LEG", 20);
     }
+}
+
+/* Nightfall choice: daylight ran out mid-leg.  MAKE CAMP sleeps
+ * rough on the spot (half heal, unlit ambush risk, day burns);
+ * MARCH ON keeps marching in the dark. */
+static void tp_nightfall_view(void)
+{
+    tp_text(0, 9, "NIGHT FALLS.", 20);
+    g_tp_n = 0;
+    tp_putc((g_travel_choice == TRAVEL_NIGHT_MAKECAMP) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("MAKE CAMP");
+    tp_line_done(10);
+    g_tp_n = 0;
+    tp_putc((g_travel_choice == TRAVEL_NIGHT_MARCHON) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("MARCH ON");
+    tp_line_done(11);
+    tp_text(0, 13, "A:OK", 20);
 }
 
 /* Ambient beat (docs/new-travel-experiment.md section 7): one flavor
@@ -1054,6 +1107,7 @@ static void tp_message_view(const TravelEvent *e)
 static uint8_t tp_current_view(const TravelEvent *e)
 {
     if (g_travel_supply) return TRAVEL_VIEW_SUPPLY;
+    if (g_travel_nightask) return TRAVEL_VIEW_NIGHTFALL;
     if (g_travel_camp) return TRAVEL_VIEW_CAMP;
     if (g_travel_msg != TRAVEL_MSG_NONE) return TRAVEL_VIEW_MSG;
     if (g_travel_event == TRAVEL_EVENT_NONE) {
@@ -1096,7 +1150,10 @@ void travel_paint_banked(void)
     tp_status_icons();
     tp_lastrow();
     tp_progress_hero(view, (uint8_t)!same_screen);
-    if (view == TRAVEL_VIEW_CAMP) {
+    if (view == TRAVEL_VIEW_NIGHTFALL) {
+        tp_nightfall_view();
+        tp_cost_rate();
+    } else if (view == TRAVEL_VIEW_CAMP) {
         tp_camp_menu();
         tp_cost_rate();
     } else if (view == TRAVEL_VIEW_AMBIENT) {

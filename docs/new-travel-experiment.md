@@ -2,15 +2,16 @@
 
 Status: IMPLEMENTED (Dec 2026). ROM, compiler, content, and verifier
 changes all landed; `tools/verify_travel_demo.py` covers every new
-behavior (nightfall, campshop, ambient, daylength) and the migrated
-old flows. Open questions (§14) resolved as: flat route price closed
+behavior (nightfall, campshop, ambient, daylength, dawn camp, study)
+and the migrated old flows. Open questions (§14) resolved as: flat route price closed
 at night; safe sleep full heal / rough half (rounded down); night
 ambush ~5%/step unlit, halved lit; snow halves daylight AND keeps
 the doubled burn; B costs identical daylight; ~10 ambient lines, most
 universal with a few weather-gated; white dots kept as progress dots
 (plus pinned-event slots display). Known follow-ups: TravelRoute
-still carries the retired hunt/rest/study camp tuning (validated but
-unread — drop it in a layout-touching change); the ruins
+still carries the retired hunt/rest camp tuning (validated but
+unread — drop it in a layout-touching change; study tuning is live
+again behind the STUDY row); the ruins
 chest/LEAVE-RUINS content is scoped to MAP_ACT2_RUINS while entry
 lands in DUNGEON_EAGLE_ROOM_1 (17-room dungeon commit predates this
 experiment — needs a content re-scope, out of scope here); travel-demo
@@ -28,8 +29,9 @@ inspect path there. Original plan below — kept as the build record.
 - **Day/night cycle with a daylight budget.** Reach camp before
   nightfall → sleep safely. Caught out after dark → sleep outside
   (rough) and risk monsters. **Marching through the night is allowed.**
-- **Camp menu is SLEEP and BUY PROVISIONS.** No hunt/rest/study at
-  camp anymore (see §9 migration).
+- **Camp menu is SLEEP/STUDY/PROV at dusk, STUDY/PROV at dawn.**
+  Nightfall mid-leg offers MAKE CAMP (sleep rough on the spot) or
+  MARCH ON (see §5 follow-up, Dec 2026).
 - **Event delays are a mix**: small time costs in daylight/micro-steps,
   rare heavy ordeals in full Convergence days.
 - **Ambient flavor fills the gaps** between signature events.
@@ -107,9 +109,9 @@ Reaching camp at night forces the rough branch of §5. There is no
 way to "wait out" the night on the road — marching on is always
 allowed, camping rough is always available.
 
-## 5. Camp menu: SLEEP and BUY PROVISIONS
+## 5. Camp menu: SLEEP/STUDY/PROV (dusk), STUDY/PROV (dawn)
 
-Dusk camp (track end) opens a menu with exactly two rows:
+Dusk camp (track end) opens a menu with three rows (SLEEP / PROV / STUDY MAP):
 
 - **SLEEP** — ends the day, advances the Convergence clock by 1,
   burns the day's rations (the existing per-day rate + weather tax,
@@ -126,12 +128,34 @@ Dusk camp (track end) opens a menu with exactly two rows:
   `provisions_price` (no markup by day; night closure is the whole
   incentive). Buying never ends the day; SLEEP (or START) does.
   Cap 99, FULL! instead of overcharging — identical semantics.
+- **STUDY MAP** — scouts tomorrow's leg for a shortcut: pays the
+  route's `study_prov` up front (floored at zero, never a day burn),
+  then rolls shortcut (`study_save_min/max`, shrinks the next leg)
+  vs getting lost (`study_lost_min/max`, grows it). A lit lantern
+  cushions the lost steps. At dusk the result latches as a carry
+  applied to the next dawn; at dawn it reshapes today's leg in
+  place (dawn camps offer STUDY/PROV with no SLEEP row — the trip
+  starts there, so there is nothing to sleep through; B/START
+  marches out).
 
-Deliberate removals (see §9): HUNT/REST/STUDY leave the camp menu.
+Deliberate removals (see §9): HUNT/REST leave the camp menu.
+STUDY is back (Dec 2026 follow-up): the retired `camp.study`
+tuning (`save/lost/prov`) prices it again, no new content fields.
 Foraging pressure moves to the NEED preview (stock before you go)
 plus mid-leg events that grant provisions. If playtesting shows
 starvation spikes, the first knob is hunt-yield tuning, not
 re-adding camp hunt.
+
+## 5.1 Nightfall choice (Dec 2026 follow-up)
+
+Daylight 0 mid-leg no longer marches on silently: the march holds
+on a NIGHTFALL choice — **MAKE CAMP** sleeps rough on the spot
+(same rough rules as a night camp: half heal rounded down, unlit
+ambush risk, day burns, next dawn), **MARCH ON** keeps marching
+slow through the dark (no new road events except ~5%/step night
+ambushes, halved lit). B confirms like A here. The old
+"forced rough camp at the track end" is unchanged for legs that
+reach camp after dark.
 
 ## 6. Event delays: a mix, with a rule
 
@@ -197,11 +221,13 @@ Route: 5 days, 3 prov/day, clear-biased climate, 6 micro-steps/leg,
 - **White checkpoints** become pure progress dots + pinned-event
   slots (no menu). The checkpoint menu (HUNT/REST/STUDY/CONTINUE)
   is deleted; dusk camp replaces it 1:1 as the decision point.
-- **Camp bodies** (`travel_camp_banked` hunt/rest/study branches),
-  mosquito slow, lantern rest protection: hunt/rest/study retire;
+- **Camp bodies** (`travel_camp_banked` hunt/rest branches),
+  mosquito slow, lantern rest protection: hunt/rest retire;
   mosquito slow retires with them (night-slow replaces the mechanic,
-  lantern keeps its fog + night roles). Remove the bodies if bank
-  space is needed; otherwise leave dead (flag the follow-up).
+  lantern keeps its fog + night roles). The old STUDY branch is back
+  in service behind the new STUDY menu row (Dec 2026). Remove the
+  dead bodies if bank space is needed; otherwise leave dead (flag
+  the follow-up).
 - **travel_update checkpoints**: replaced by dusk-camp entry +
   night rules. The auto-march core, B-nudge, event staging, faint,
   victory, ruins, and faint/capture paths are untouched.
@@ -276,11 +302,11 @@ Route: 5 days, 3 prov/day, clear-biased climate, 6 micro-steps/leg,
 ## 13. Suggested build order
 
 1. Micro-steps + daylight budget + mandatory dusk camp
-   (SLEEP/BUY), B semantics byte-identical. Camp HUNT/REST/STUDY
-   retired in the same diff (flag tests to update, don't leave
-   them red).
-2. Night rules: forced rough camp, night marching (slow, no
-   events except ambushes), lantern relevance, shop closed.
+   (SLEEP/STUDY/PROV; dawn STUDY/PROV), B semantics byte-identical.
+   Camp HUNT/REST retired in the same diff (flag tests to update,
+   don't leave them red).
+2. Night rules: NIGHTFALL choice (MAKE CAMP rough / MARCH ON slow,
+   no events except ambushes), lantern relevance, shop closed.
 3. Ambient kind + compiler + seed tables + guaranteed daily beat.
 4. Observability: telemetry, snapshot fields, scenarios.
 5. Persistent day/night indicator (only if the transient banner

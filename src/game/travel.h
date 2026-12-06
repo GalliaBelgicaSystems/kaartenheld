@@ -63,6 +63,7 @@
 #define TRAVEL_VIEW_MARCHING 6
 #define TRAVEL_VIEW_CAMP 7
 #define TRAVEL_VIEW_AMBIENT 8
+#define TRAVEL_VIEW_NIGHTFALL 9
 
 /* Result message ids (g_travel_msg). */
 #define TRAVEL_MSG_NONE 0
@@ -115,8 +116,8 @@
 
 /* Micro-step outcome codes (travel_step_banked, g_bk_byte_a; forced
  * stage id class in g_bk_byte_b for TRAVEL_STEP_FORCE).  0 needs no
- * fixed action (quiet march, NIGHTFALL banner, or ambient staged
- * inline, all with SFX mailbox + repaint handled banked-side). */
+ * fixed action (quiet march, ambient staged inline, or nightfall
+ * choice armed -- all with SFX mailbox + repaint handled banked-side). */
 #define TRAVEL_STEP_NONE 0
 #define TRAVEL_STEP_CAMP 1
 #define TRAVEL_STEP_ARRIVE 2
@@ -124,28 +125,40 @@
 #define TRAVEL_STEP_POOL 4
 #define TRAVEL_STEP_STARVE 5
 #define TRAVEL_STEP_FORCE 6
+#define TRAVEL_STEP_NIGHTFALL 7
 #define TRAVEL_STEP_FORCE_MERCHANT 1
 #define TRAVEL_STEP_FORCE_RUINS 2
-/* Dusk-camp input outcomes (travel_camp_update_banked, g_bk_byte_a). */
+/* Camp input outcomes (travel_camp_update_banked, g_bk_byte_a). */
 #define TRAVEL_CAMPUI_NONE 0
 #define TRAVEL_CAMPUI_SLEEP 1
 #define TRAVEL_CAMPUI_BUY 2
+#define TRAVEL_CAMPUI_STUDY 3
+#define TRAVEL_CAMPUI_MARCH 4
 /* Outcome codes returned by travel_camp_sleep_banked() in g_bk_byte_b. */
 #define TRAVEL_CAMP_RES_MSG 0
 #define TRAVEL_CAMP_RES_ARRIVE 1
 #define TRAVEL_CAMP_RES_AMBUSH 2
 #define TRAVEL_CAMP_RES_FAINT 3
 
-/* Day/night leg camp menu (CAMP view, g_travel_choice order).
+/* Camp menu (g_travel_choice order).  Dusk camp (g_travel_camp == 1):
  * SLEEP ends the day (Convergence +1, rations burned, next dawn);
- * PROV opens the quartermaster quantity buy (closed at night).
- * Legacy HUNT/REST/STUDY ids stay for the retired banked bodies
- * (dead, never staged by the new menu). */
+ * PROV opens the quartermaster quantity buy (closed at night);
+ * STUDY scouts tomorrow's leg (shortcut/detour carried to dawn).
+ * Dawn camp (g_travel_camp == 2, no SLEEP row): STUDY scouts today's
+ * leg in place, PROV buys, B/START marches.  Legacy HUNT/REST ids
+ * stay for the retired banked bodies (dead, never staged). */
 #define TRAVEL_CAMP_SLEEP 0
 #define TRAVEL_CAMP_PROV 1
+#define TRAVEL_CAMP_STUDY 2
 #define TRAVEL_CAMP_HUNT 0
 #define TRAVEL_CAMP_REST 1
-#define TRAVEL_CAMP_STUDY 2
+/* Nightfall choice (g_travel_choice order while g_travel_nightask). */
+#define TRAVEL_NIGHT_MAKECAMP 0
+#define TRAVEL_NIGHT_MARCHON 1
+/* Dusk vs dawn camp (g_travel_camp). */
+#define TRAVEL_CAMP_NONE 0
+#define TRAVEL_CAMP_DUSK 1
+#define TRAVEL_CAMP_DAWN 2
 
 /* ── Supply-shop travel gear (travel-demo merchant) ──────────────
  * Ownership is one GameState variable bitmask (VARIABLE_ID_TRAVEL_GEAR,
@@ -459,6 +472,11 @@ extern uint8_t g_travel_ambient_event;
 extern uint8_t g_travel_ambient_step;
 extern uint8_t g_travel_ambient_seen0;
 extern uint8_t g_travel_ambient_seen1;
+/* Nightfall choice (1 while the MAKE CAMP / MARCH ON prompt holds the
+ * march) and the dusk-study carry (signed micro-step delta applied
+ * to the next leg at dawn, then cleared).  Transient WRAM, BSS zero. */
+extern uint8_t g_travel_nightask;
+extern int8_t g_travel_study_carry;
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + hold bookkeeping:
  * g_travel_weather_held counts consecutive days under the current
  * condition (drives the stay/decay fifths roll), g_travel_weather_shifts
@@ -540,6 +558,7 @@ void travel_board_seed_banked(void);
 void travel_dawn_banked(void);
 void travel_daylight_tick_banked(void);
 void travel_camp_sleep_banked(void);
+void travel_camp_study_banked(void);
 void travel_step_banked(void);
 void travel_camp_update_banked(void);
 

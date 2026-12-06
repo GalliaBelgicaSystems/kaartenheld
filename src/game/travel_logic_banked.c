@@ -1124,6 +1124,8 @@ void travel_clear_state_banked(void)
     g_travel_ambient_step = 0xFF;
     g_travel_ambient_seen0 = 0;
     g_travel_ambient_seen1 = 0;
+    g_travel_nightask = 0;
+    g_travel_study_carry = 0;
     g_travel_mcount = 0;
     g_travel_mdone = 0;
     g_travel_mpending = TRAVEL_EVENT_NONE;
@@ -1208,13 +1210,6 @@ static uint8_t tb_ambient_ok(uint8_t i);
 static void tb_ambient_pin(void);
 void travel_daylight_tick_banked(void);
 
-static void tb_step_msg(uint8_t msg, uint8_t sfx)
-{
-    g_travel_msg = msg;
-    g_bk_sfx_req = (uint8_t)(sfx + 1);
-    g_game.render_cache.valid = false;
-}
-
 /* Stage the pinned ambient inline (same-bank table read, WRAM writes,
  * mailbox SFX): the fixed side does nothing for this outcome. */
 static void tb_ambient_stage(void)
@@ -1282,7 +1277,9 @@ void travel_step_banked(void)
     travel_daylight_tick_banked();
     if (g_bk_byte_b) {
         g_bk_byte_b = 0;
-        tb_step_msg(TRAVEL_MSG_NIGHTFALL, SFX_ALERT);
+        g_bk_byte_a = TRAVEL_STEP_NIGHTFALL;
+        g_bk_sfx_req = (uint8_t)(SFX_ALERT + 1);
+        g_game.render_cache.valid = false;
         return;
     }
     if (g_travel_leg_step < 255) g_travel_leg_step++;
@@ -1391,15 +1388,22 @@ static uint8_t tb_camp_qty_max(void)
     return max;
 }
 
+/* Dusk/dawn camp input (bank 17).  Dusk rows are SLEEP/PROV/STUDY
+ * (max 2); dawn rows are STUDY/PROV (max 1, no SLEEP row).  A acts on
+ * the cursor row; B confirms at dusk but marches at dawn; START
+ * sleeps at dusk and marches at dawn.  Qty lives on PROV (1) in both. */
 void travel_camp_update_banked(void)
 {
     uint8_t edges;
     uint8_t max;
     uint8_t q;
+    uint8_t dawn;
     edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
     g_bk_byte_a = TRAVEL_CAMPUI_NONE;
+    dawn = (uint8_t)(g_travel_camp == TRAVEL_CAMP_DAWN);
+    max = dawn ? 1 : 2;
     if (edges & (uint8_t)((1u << INPUT_UP) | (1u << INPUT_DOWN))) {
-        g_travel_choice = (g_travel_choice >= 1) ? 0 : 1;
+        g_travel_choice = (g_travel_choice >= max) ? 0 : (uint8_t)(g_travel_choice + 1);
         g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
         g_game.render_cache.valid = false;
         return;
@@ -1418,6 +1422,10 @@ void travel_camp_update_banked(void)
             g_travel_qty = q;
             g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
             g_game.render_cache.valid = false;
+        } else if (!dawn) {
+            g_travel_choice = (g_travel_choice >= 2) ? 0 : (uint8_t)(g_travel_choice + 1);
+            g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+            g_game.render_cache.valid = false;
         } else {
             g_travel_choice = (g_travel_choice >= 1) ? 0 : 1;
             g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
@@ -1426,14 +1434,117 @@ void travel_camp_update_banked(void)
         return;
     }
     if (edges & (uint8_t)(1u << INPUT_START)) {
-        g_bk_byte_a = TRAVEL_CAMPUI_SLEEP;
+        if (dawn) {
+            g_travel_camp = TRAVEL_CAMP_NONE;
+            g_travel_marching = 1;
+            g_travel_march_tick = 0;
+            g_bk_sfx_req = (uint8_t)(SFX_CONFIRM + 1);
+            g_game.render_cache.valid = false;
+            g_bk_byte_a = TRAVEL_CAMPUI_MARCH;
+        } else {
+            g_bk_byte_a = TRAVEL_CAMPUI_SLEEP;
+        }
         return;
     }
-    if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_B))) {
-        g_bk_byte_a = (g_travel_choice == TRAVEL_CAMP_SLEEP)
-            ? TRAVEL_CAMPUI_SLEEP : TRAVEL_CAMPUI_BUY;
+    if (edges & (uint8_t)(1u << INPUT_A)) {
+        if (!dawn && g_travel_choice == TRAVEL_CAMP_SLEEP) {
+            g_bk_byte_a = TRAVEL_CAMPUI_SLEEP;
+        } else if (g_travel_choice == TRAVEL_CAMP_PROV) {
+            g_bk_byte_a = TRAVEL_CAMPUI_BUY;
+        } else {
+            g_bk_byte_a = TRAVEL_CAMPUI_STUDY;
+        }
         return;
     }
+    if (edges & (uint8_t)(1u << INPUT_B)) {
+        if (dawn) {
+            g_travel_camp = TRAVEL_CAMP_NONE;
+            g_travel_marching = 1;
+            g_travel_march_tick = 0;
+            g_bk_sfx_req = (uint8_t)(SFX_CONFIRM + 1);
+            g_game.render_cache.valid = false;
+            g_bk_byte_a = TRAVEL_CAMPUI_MARCH;
+            return;
+        }
+        if (g_travel_choice == TRAVEL_CAMP_SLEEP) {
+            g_bk_byte_a = TRAVEL_CAMPUI_SLEEP;
+        } else if (g_travel_choice == TRAVEL_CAMP_PROV) {
+            g_bk_byte_a = TRAVEL_CAMPUI_BUY;
+        } else {
+            g_bk_byte_a = TRAVEL_CAMPUI_STUDY;
+        }
+        return;
+    }
+}
+
+/* STUDY MAP (bank 17): scout the leg for a shortcut.  Costs the
+ * route's study provisions up front (floored at zero, never a day
+ * burn), then rolls saved vs lost with the lantern cushioning lost
+ * steps.  At dawn it reshapes today's leg at once; at dusk it latches
+ * the carry the next dawn applies.  Reports MSG (result line in
+ * g_travel_amount/extra) with the SFX mailbox. */
+void travel_camp_study_banked(void)
+{
+    uint8_t saved;
+    uint8_t lost;
+    uint8_t net;
+    uint8_t extra;
+    uint8_t cushion;
+    uint8_t lantern;
+    uint8_t ltier;
+    g_bk_byte_b = TRAVEL_CAMP_RES_MSG;
+    tb_add_prov((int8_t)(0 - (int8_t)s_route.study_prov));
+    saved = tb_roll(s_route.study_save_min, s_route.study_save_max);
+    lost = tb_roll(s_route.study_lost_min, s_route.study_lost_max);
+    net = 0;
+    extra = 0;
+    if (saved >= lost) {
+        net = (uint8_t)(saved - lost);
+    } else {
+        /* Getting lost still happens; a lit lantern cushions the
+         * detour (never below zero, never a shortcut). */
+        extra = (uint8_t)(lost - saved);
+        lantern = tb_gear_active(TRAVEL_SLOT_LANTERN);
+        if (lantern) {
+            ltier = tb_gear_tier(TRAVEL_SLOT_LANTERN);
+            cushion = (ltier == TRAVEL_TIER_NONE)
+                ? 2 : GEAR_LANTERN_CUSHION[(uint8_t)(ltier - 1)];
+            extra = (extra <= cushion) ? 0 : (uint8_t)(extra - cushion);
+        }
+    }
+    if (net == 0 && extra == 0) {
+        g_travel_amount = 0;
+        g_travel_extra = 0;
+        g_travel_msg = TRAVEL_MSG_STUDIED;
+        g_bk_sfx_req = (uint8_t)(SFX_CONFIRM + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    if (net > 0) {
+        g_travel_amount = net;
+        g_travel_extra = 0;
+        g_travel_msg = TRAVEL_MSG_STUDIED;
+        if (g_travel_camp == TRAVEL_CAMP_DUSK) {
+            g_travel_study_carry = (int8_t)(0 - (int8_t)net);
+        } else if (g_travel_leg_total > net) {
+            g_travel_leg_total = (uint8_t)(g_travel_leg_total - net);
+        } else {
+            g_travel_leg_total = 1;
+        }
+    } else {
+        g_travel_amount = 0;
+        g_travel_extra = extra;
+        g_travel_msg = TRAVEL_MSG_LOST;
+        if (g_travel_camp == TRAVEL_CAMP_DUSK) {
+            g_travel_study_carry = (int8_t)extra;
+        } else if ((uint8_t)(255 - g_travel_leg_total) > extra) {
+            g_travel_leg_total = (uint8_t)(g_travel_leg_total + extra);
+        } else {
+            g_travel_leg_total = 255;
+        }
+    }
+    g_bk_sfx_req = (uint8_t)(SFX_CONFIRM + 1);
+    g_game.render_cache.valid = false;
 }
 
 /* Stage faint outcome + hero HP (in: g_bk_byte_a = RNG byte).  Fixed-bank
@@ -1442,8 +1553,8 @@ void travel_camp_update_banked(void)
 
 /* ── Day/night leg bodies (docs/new-travel-experiment.md §3-§5) ───
  * One dawn per trip day: weather roll, daylight budget (8, snow 4),
- * leg counters reset, night cleared, ambient pinned from the WRAM
- * pool (built once by fixed code at journey start).  Micro-steps
+ * leg counters reset, night cleared, study carry applied, ambient
+ * pinned from this bank's table.  Micro-steps
  * burn daylight (auto OR B, identical); 0 latches night + slow.
  * Camp SLEEP burns the day (snow double), heals (safe full, rough
  * half rounded down), wears kit, and dawns the next leg or arrives.
@@ -1567,8 +1678,18 @@ void travel_dawn_banked(void)
     g_travel_leg_step = 0;
     g_travel_leg_total = tb_leg_total();
     if (g_travel_leg_total == 0) g_travel_leg_total = 1;
-    g_travel_camp = 0;
-    g_travel_marching = 1;
+    /* A dusk study scouts tomorrow: apply the carry, then clear it. */
+    if (g_travel_study_carry != 0) {
+        int16_t total;
+        total = (int16_t)((int16_t)g_travel_leg_total + (int16_t)g_travel_study_carry);
+        if (total < 1) total = 1;
+        if (total > 250) total = 250;
+        g_travel_leg_total = (uint8_t)total;
+        g_travel_study_carry = 0;
+    }
+    g_travel_camp = TRAVEL_CAMP_DAWN;
+    g_travel_choice = 0;
+    g_travel_marching = 0;
     g_travel_march_tick = 0;
     /* White dots are pure progress marks now (no menu stops): consume
      * them silently as trip days complete. */
@@ -1581,8 +1702,8 @@ void travel_dawn_banked(void)
 }
 
 /* One micro-step of daylight (auto OR B, identical cost).  Zero
- * latches night + slow and stages the NIGHTFALL banner behind
- * g_bk_byte_b = 1 (fixed shows it); otherwise 0. */
+ * latches night + slow and reports it behind g_bk_byte_b = 1 (the
+ * step body arms the NIGHTFALL choice); otherwise 0. */
 void travel_daylight_tick_banked(void)
 {
     g_bk_byte_b = 0;
@@ -1593,7 +1714,6 @@ void travel_daylight_tick_banked(void)
     if (g_travel_daylight == 0) {
         g_travel_night = 1;
         g_travel_slow = 1;
-        g_travel_msg = TRAVEL_MSG_NIGHTFALL;
         g_bk_byte_b = 1;
     }
 }
@@ -1674,13 +1794,11 @@ void travel_camp_sleep_banked(void)
     }
     g_travel_amount = 0;
     g_travel_extra = 0;
-    g_travel_msg = rough ? TRAVEL_MSG_CAMP_ROUGH : TRAVEL_MSG_CAMP_SAFE;
     if (g_travel_left == 0) {
         g_bk_byte_b = 1;
         return;
     }
     travel_dawn_banked();
-    g_travel_msg = rough ? TRAVEL_MSG_CAMP_ROUGH : TRAVEL_MSG_CAMP_SAFE;
 }
 
 void travel_faint_stage_banked(void)

@@ -77,6 +77,8 @@ uint8_t g_travel_ambient_event;
 uint8_t g_travel_ambient_step;
 uint8_t g_travel_ambient_seen0;
 uint8_t g_travel_ambient_seen1;
+uint8_t g_travel_nightask;
+int8_t g_travel_study_carry;
 
 /* Staged table rows: copied from bank 14 on stage, read by logic
  * and render from WRAM (never map a ROM window around a render).
@@ -100,6 +102,8 @@ static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down);
 static void travel_stage_pick(Game *g, uint8_t force);
 static void travel_enter_camp(Game *g);
 static void travel_do_sleep(Game *g);
+static void travel_do_study(Game *g);
+static void travel_enter_nightask(Game *g);
 
 /* Bank-17 logic bodies (src/game/travel_logic_banked.c).  The retired
  * checkpoint bodies (travel_camp_banked HUNT/REST/STUDY,
@@ -512,6 +516,7 @@ void travel_do_faint(Game *g)
     uint8_t r;
     if (!g) return;
     g_travel_camp = 0;
+    g_travel_nightask = 0;
     r = (uint8_t)rng_next();
     g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_faint_stage_banked;
@@ -696,7 +701,7 @@ static void travel_enter_camp(Game *g)
         travel_arrive(g);
         return;
     }
-    g_travel_camp = 1;
+    g_travel_camp = TRAVEL_CAMP_DUSK;
     g_travel_marching = 0;
     g_travel_march_tick = 0;
     g_travel_choice = TRAVEL_CAMP_SLEEP;
@@ -717,6 +722,7 @@ static void travel_do_sleep(Game *g)
     g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_camp_sleep_banked;
     banked_call_run();
+    g->render_cache.valid = false;
     res = g_bk_byte_b;
     if (res == TRAVEL_CAMP_RES_FAINT) {
         travel_do_faint(g);
@@ -750,6 +756,31 @@ static void travel_do_sleep(Game *g)
         travel_arrive(g);
         return;
     }
+}
+
+/* STUDY: scout the leg behind bank 17 (provisions cost, shortcut or
+ * detour, no day burned).  At dawn it reshapes today's leg at once;
+ * at dusk it latches the carry applied by the next dawn. */
+static void travel_do_study(Game *g)
+{
+    if (!g) return;
+    g_bk_call_bank = 17;
+    g_bk_call_target = (uint16_t)&travel_camp_study_banked;
+    banked_call_run();
+}
+
+/* NIGHTFALL choice: daylight ran out mid-leg.  The march holds for
+ * one decision: MAKE CAMP sleeps rough on the spot (same rough rules
+ * as a night camp), MARCH ON keeps marching in the dark. */
+static void travel_enter_nightask(Game *g)
+{
+    if (!g) return;
+    g_travel_nightask = 1;
+    g_travel_choice = TRAVEL_NIGHT_MAKECAMP;
+    g_travel_marching = 0;
+    g_travel_march_tick = 0;
+    audio_play_sfx(SFX_ALERT);
+    g->render_cache.valid = false;
 }
 
 /* Consume the active white checkpoint once the player chooses an action
@@ -818,6 +849,10 @@ static void travel_advance(Game *g)
     }
     if (res == TRAVEL_STEP_POOL) {
         travel_stage_pick(g, TRAVEL_EVENT_NONE);
+        return;
+    }
+    if (res == TRAVEL_STEP_NIGHTFALL) {
+        travel_enter_nightask(g);
         return;
     }
 }
@@ -949,7 +984,9 @@ void travel_update(Game *g)
             g_travel_event = TRAVEL_EVENT_NONE;
             g_travel_choice = 0;
             g_travel_failed = 0;
-            g_travel_marching = 1;
+            /* A dismissed result stays put at camp (study results);
+             * on the open road it resumes the march. */
+            g_travel_marching = (uint8_t)(g_travel_camp == TRAVEL_CAMP_NONE);
             g_travel_march_tick = 0;
             travel_show_msg(g, TRAVEL_MSG_NONE, SFX_CONFIRM);
         }
@@ -957,6 +994,33 @@ void travel_update(Game *g)
     }
     if (g_travel_event != TRAVEL_EVENT_NONE) {
         travel_update_event(g);
+        return;
+    }
+    /* Nightfall choice (daylight ran out mid-leg): MAKE CAMP sleeps
+     * rough on the spot under the same rough-camp rules; MARCH ON
+     * keeps marching in the dark.  B confirms like A here. */
+    if (g_travel_nightask) {
+        if (input_pressed(INPUT_UP) || input_pressed(INPUT_LEFT)) {
+            travel_cycle_choice(g, 1, 0);
+            return;
+        }
+        if (input_pressed(INPUT_DOWN) || input_pressed(INPUT_RIGHT)) {
+            travel_cycle_choice(g, 1, 1);
+            return;
+        }
+        if (input_pressed(INPUT_A) || input_pressed(INPUT_B) ||
+            input_pressed(INPUT_START)) {
+            g_travel_nightask = 0;
+            if (g_travel_choice == TRAVEL_NIGHT_MAKECAMP) {
+                travel_do_sleep(g);
+            } else {
+                g_travel_marching = 1;
+                g_travel_march_tick = 0;
+                audio_play_sfx(SFX_CONFIRM);
+                g->render_cache.valid = false;
+            }
+            return;
+        }
         return;
     }
     /* Auto-marching between camps: hero walks automatically at
@@ -976,9 +1040,10 @@ void travel_update(Game *g)
         }
         return;
     }
-    /* Dusk camp (mandatory stop): one bank-17 body reads the edges
-     * and reports SLEEP or BUY; START always sleeps.  The quartermaster
-     * closes at night inside the shared bank-16 buy body. */
+    /* Camp menus: dusk offers SLEEP/STUDY/PROV, dawn offers STUDY/PROV
+     * (no SLEEP row; B/START marches).  One bank-17 body reads the
+     * edges; the quartermaster closes at night inside the shared
+     * bank-16 buy body. */
     if (g_travel_camp) {
         g_bk_call_bank = 17;
         g_bk_call_target = (uint16_t)&travel_camp_update_banked;
@@ -989,6 +1054,8 @@ void travel_update(Game *g)
             g_bk_call_bank = 16;
             g_bk_call_target = (uint16_t)&travel_supply_buy_banked;
             banked_call_run();
+        } else if (g_bk_byte_a == TRAVEL_CAMPUI_STUDY) {
+            travel_do_study(g);
         }
         return;
     }
