@@ -236,10 +236,12 @@
 #define TRAVEL_LANTERN_KEEPMASK 0xE7u
 #define TRAVEL_LANTERN_PACK(keep, t, d) ((int16_t)(((int16_t)((uint8_t)(keep) & TRAVEL_LANTERN_KEEPMASK)) | ((int16_t)((uint8_t)(((uint8_t)(t) & TRAVEL_GEAR_LANTERN_TIER_MASK) << TRAVEL_GEAR_LANTERN_TIER_SHIFT))) | ((int16_t)(((uint16_t)(d)) << 8))))
 
-/* Voyage-plan board rows (g_travel_choice order).  The signpost opens
- * this board; the merchant is explain-only.  Rows 0/1 pick the voyage
- * method (carriage instant, walk slog -- carriage stays a peer row);
- * rows 2..5 stock up inline through the same buy bodies; 6 leaves.
+/* Voyage-plan board rows (g_travel_choice order).  The signpost
+ * opens the overview: rows 0/1 pick the voyage method (carriage
+ * instant, walk slog -- carriage stays a peer row), the detail
+ * block previews it, row 6 leaves.  The roadside merchant opens the
+ * same screen in shop mode (g_travel_shop): the voyage rows hide and
+ * the cursor cycles rows 2..6 (PROV/BOOTS/UMBRELLA/LANTERN/LEAVE).
  * The detail block follows g_travel_method (the previewed method),
  * set whenever the cursor sits on a voyage row. */
 #define TRAVEL_PLAN_CARRIAGE 0
@@ -435,7 +437,11 @@ extern const uint8_t g_travel_wxmod_count;
 extern uint8_t g_travel_active;
 extern uint8_t g_travel_route;
 extern uint8_t g_travel_method;
-extern uint8_t g_travel_supply; /* supply merchant open (pre-travel shop) */
+extern uint8_t g_travel_supply; /* supply view open (pre-travel) */
+extern uint8_t g_travel_shop; /* supply view mode: 1 = roadside merchant
+ * shop (stock rows + LEAVE), 0 = signpost voyage overview
+ * (strip preview, forecast, GO rows + LEAVE).  Set by the event
+ * executor on open; only read while g_travel_supply is set. */
 extern uint8_t g_travel_total;
 extern uint8_t g_travel_left;
 extern uint8_t g_travel_event;

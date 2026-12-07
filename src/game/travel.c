@@ -21,6 +21,7 @@ uint8_t g_travel_active;
 uint8_t g_travel_route;
 uint8_t g_travel_method;
 uint8_t g_travel_supply;
+uint8_t g_travel_shop; /* merchant-shop vs signpost-overview (BSS zero) */
 uint8_t g_travel_total;
 uint8_t g_travel_left;
 uint8_t g_travel_event;

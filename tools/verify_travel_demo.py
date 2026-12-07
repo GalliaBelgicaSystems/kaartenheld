@@ -1146,46 +1146,40 @@ def test_nogold():
         d.close()
 
 
+def wait_shop(d, ticks=300):
+    """Merchant shop open (supply view in shop mode)."""
+    assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY
+                      and tbyte(d, "g_travel_supply") == 1
+                      and tbyte(d, "g_travel_shop") == 1,
+                      ticks=ticks), (d.screen(), d.rows())
+
+
+def boot_to_merchant(d):
+    """Boot to the field merchant with the shop one bump away."""
+    boot_to_overworld(d)
+    for b in ("down", "right", "right"):
+        d.press(b, settle=20)
+    st = d.scene()
+    assert (st["player_x"], st["player_y"]) == (7, 8), st
+
+
 def test_supply():
-    """Field merchant explains the road; the signpost board sells
-    provisions with gold, then leaves back to the field unmoved."""
+    """Field merchant runs the supply shop: provisions with gold
+    (single + bulk quantity), then LEAVE backs out unmoved.  The
+    signpost board no longer sells."""
     d = D()
     try:
-        boot_to_overworld(d)
-        st = d.scene()
-        for b in ("down", "right", "right"):
-            d.press(b, settle=20)
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (7, 8), st
-        d.press("down", settle=12)  # bump the merchant: road tips
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        assert d.wait_for(lambda: d.text_has("ASK THE SIGNPOST"),
-                          ticks=300), d.rows()
-        assert d.text_has("NEEDS PROV"), d.rows()
-        for _ in range(8):
-            if d.screen() == SCREEN_OVERWORLD:
-                break
-            d.press("a", settle=20)
-        assert d.screen() == SCREEN_OVERWORLD, d.screen()
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (7, 8), st
-        print("supply OK: merchant explains the road, hero unmoved")
-        # Signpost board: left twice to (5,8), bump the signpost.
-        d.press("left", settle=20)
-        d.press("left", settle=20)
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
-        d.press("down", settle=12)  # bump the signpost: board opens
-        wait_board(d)
+        boot_to_merchant(d)
+        d.press("down", settle=12)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.text_has("SUPPLY"), d.rows()
         assert d.text_has("PROV"), d.rows()
         assert d.text_has("LEAVE"), d.rows()
-        assert d.text_has("DESTINATION"), d.rows()
         assert d.text_has("BOOTS"), d.rows()
         assert d.text_has("UMBRELLA"), d.rows()
         assert d.text_has("LANTERN"), d.rows()
-        assert d.text_has("DAYS"), d.rows()
-        assert d.text_has("DANGER"), d.rows()
+        assert not d.text_has("WALK"), d.rows()
+        assert not d.text_has("DAYS"), d.rows()
         assert d.prov() == 4, d.prov()
         assert d.gold() == 100, d.gold()
         assert d.wait_for(lambda: d.text_has("<1>"), ticks=300), d.rows()
@@ -1207,7 +1201,8 @@ def test_supply():
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
         st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
+        assert (st["player_x"], st["player_y"]) == (7, 8), st
+        print("supply OK: merchant shop, hero unmoved on LEAVE")
         print("supply OK: bought provisions, left unmoved")
     finally:
         d.close()
@@ -1252,15 +1247,15 @@ def test_gear():
     per leg; boot shave per tier via staged kits below."""
     d = D()
     try:
-        boot_to_signpost(d)
-        d.press("a", settle=20)
-        wait_board(d)
-        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=200), d.rows()
+        boot_to_merchant(d)
+        d.press("down", settle=12)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=200), d.rows()
         assert d.wait_for(lambda: d.text_has("GOLD: 100"),
                           ticks=300), d.rows()
         assert _gear_var(d) == 0, _gear_var(d)
         gold = 100
-        # Field board stocks tier 1 only: a staged tier-2 pair is
+        # Field merchant stocks tier 1 only: a staged tier-2 pair is
         # better than anything here (MAX, never a downgrade sale).
         _poke_slot(d, 15, 2, 100)
         board_goto(d, BOARD_BOOTS)  # BOOTS row
@@ -1269,7 +1264,7 @@ def test_gear():
         d.press("a", settle=20)
         assert d.gold() == gold, d.gold()
         assert d.text_has("OWNED!"), d.rows()
-        print("gear OK: field board refuses downgrade (MAX/OWNED!)")
+        print("gear OK: field merchant refuses downgrade (MAX/OWNED!)")
         _poke_slot(d, 15, 0, 0)
         board_goto(d, BOARD_PROV)  # repaint
         board_goto(d, BOARD_BOOTS)  # BOOTS row, repainted
@@ -1327,11 +1322,15 @@ def test_gear():
         d.press("b", settle=20)  # close quick screen
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
-        # Walk FIELD ROAD to town: town board stocks tier 2.
+        # Walk FIELD ROAD to town: town merchant stocks tier 2.
         _poke_provisions(d, 60)
         st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (7, 8), st
+        d.press("left", settle=20)
+        d.press("left", settle=20)
+        st = d.scene()
         assert (st["player_x"], st["player_y"]) == (5, 8), st
-        d.press("a", settle=30)  # still facing the signpost: board again
+        d.press("down", settle=20)  # bump the signpost: board opens
         wait_board(d)
         board_go_walk(d)
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
@@ -1339,14 +1338,14 @@ def test_gear():
         st = _walk_leg_econ(d, SCENE_ACT2_TOWN, "field->town")
         assert (st["player_x"], st["player_y"]) == (2, 7), st
         print("gear OK: reached town")
-        # Town board at the town signpost (5,7): the board stocks tier 2.
+        # Town merchant (3,8): the shop stocks tier 2.
         _settle_overworld(d)
-        for _ in range(6):
-            if d.screen() == SCREEN_JOURNEY:
-                break
-            d.press("right", settle=14)
-        wait_board(d)
-        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
+        d.press("right", settle=14)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (3, 7), st
+        d.press("down", settle=14)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
         # Tier-2 rows replace the tier-1 kit at the tier-2 price.
         board_goto(d, BOARD_BOOTS)  # BOOTS row
         assert d.wait_for(lambda: d.text_has("> BOOTS %dG" % _gear_price("boots", 2)),
@@ -1387,8 +1386,9 @@ def test_gear():
         assert (d.r.variable(14) & 0x18) == 0x10, d.r.variable(14)
         assert d.text_has("LANTERN MAX"), d.rows()
         print("gear OK: oil lamp replaces candle (tier 2, MAX row)")
-        # Walk DESOLATE ROAD to the desolate board (tier 3): east along
-        # row 7 from (2,7) into the town signpost (5,7).
+        # Walk DESOLATE ROAD to the desolate merchant (tier 3): east
+        # along row 7 from the town merchant, then into the town
+        # signpost (5,7) for the voyage board.
         _poke_provisions(d, 80)
         board_goto(d, BOARD_LEAVE)
         assert d.wait_for(lambda: d.text_has("> LEAVE"), ticks=200), d.rows()
@@ -1405,16 +1405,14 @@ def test_gear():
         st = _walk_leg_econ(d, SCENE_ACT2_DESOLATE, "town->desolate")
         assert (st["player_x"], st["player_y"]) == (5, 17), st
         print("gear OK: reached desolate")
-        # Desolate board at the desolate signpost (5,15): up from (5,16).
+        # Desolate merchant (4,16): up from (5,17), then left-bump.
         _settle_overworld(d)
-        for _ in range(4):
-            if d.scene()["player_y"] == 16:
-                break
-            d.press("up", settle=14)
-        assert d.scene()["player_y"] == 16, d.scene()
-        d.press("up", settle=14)  # bump the signpost: board opens
-        wait_board(d)
-        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
+        d.press("up", settle=14)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (5, 16), st
+        d.press("left", settle=14)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
         # Tier-3 rows: leather + mithril replace; oil is already max.
         board_goto(d, BOARD_BOOTS)  # BOOTS row
         assert d.wait_for(lambda: d.text_has("> BOOTS %dG" % _gear_price("boots", 3)),
@@ -1981,13 +1979,13 @@ def test_gear_broke():
         d.press("b", settle=20)  # close quick screen
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
-        # The town board sells tier 2: re-buy boots fresh.
-        for _ in range(6):
-            if d.screen() == SCREEN_JOURNEY:
-                break
-            d.press("right", settle=14)
-        wait_board(d)
-        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
+        # The town merchant sells tier 2: re-buy boots fresh.
+        d.press("right", settle=14)  # (3,7), facing the merchant below
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (3, 7), st
+        d.press("down", settle=14)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
         board_goto(d, BOARD_BOOTS)  # BOOTS row
         assert d.wait_for(lambda: d.text_has("> BOOTS %dG" % _gear_price("boots", 2)),
                           ticks=200), d.rows()
@@ -2075,10 +2073,10 @@ def test_gear_fix():
     full = _gear_price("boots", 1)
     d = D()
     try:
-        boot_to_signpost(d)
-        d.press("a", settle=20)
-        wait_board(d)
-        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
+        boot_to_merchant(d)
+        d.press("down", settle=20)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
         paddr = d.r.state + OFF_VARIABLES + 2 * (15 - 1)
         for dur, expected_price in ((99, full // 2), (50, full // 2),
                                     (49, full), (0, full)):
@@ -2104,9 +2102,10 @@ def test_gear_fix():
 
 
 def test_shop_limits():
-    """Board guards: broke purse bloups NEED GOLD, the quantity
-    clamps to 1..affordable, a full stockroom reports FULL without
-    charging, and first-entry attrs are zeroed (lcd-off wipe proof)."""
+    """Board + shop guards: board attrs zeroed on entry; the merchant
+    shop refuses a broke purse with NEED GOLD, clamps quantity to
+    1..affordable, and reports FULL on a full stockroom without
+    charging. LEAVE backs out unmoved."""
     d = D()
     try:
         boot_to_signpost(d)
@@ -2115,14 +2114,32 @@ def test_shop_limits():
         assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
         # First-entry attribute map is zeroed: overworld attrs must not
         # leak under board text (harness asserts can't see VRAM attrs).
-        # Row 8 carries the forecast icons (travel1 chrome, slot 1):
-        # one per trip step, the rest blank.
-        for y in (0, 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 17):
+        # Row 8 carries the forecast icons (travel1 chrome, slot 1);
+        # rows 10-11 carry the strip preview (per-cell palette slots),
+        # row 12 the marker dots (slot 3).
+        for y in (0, 1, 3, 4, 5, 6, 7, 9, 13, 14, 17):
             assert d.row_attrs(y) == [0] * 20, (y, d.row_attrs(y))
         steps = d.total_steps()
         assert d.row_attrs(8) == [0] * 5 + [1] * steps + [0] * (15 - steps), \
             d.row_attrs(8)
+        pals = [d.pb.memory[d.r.sym.wram("g_travel_strip_pals") + i]
+                for i in range(32)]
+        slots = {0: 4, 1: 6, 2: 7}
+        for r in (10, 11):
+            want = [0, 0] + [slots.get(pals[(r - 10) * 16 + c], 0)
+                             for c in range(16)] + [0, 0]
+            assert d.row_attrs(r) == want, (r, d.row_attrs(r))
+        assert d.row_attrs(12) == [0, 0] + [3] * 16 + [0, 0], d.row_attrs(12)
         print("limits OK: board attrs zeroed on entry (icons slotted)")
+        # Merchant shop guards: broke purse, quantity clamps, full pack.
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)  # leave the board
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        d.press("right", settle=20)
+        d.press("right", settle=20)
+        d.press("down", settle=20)  # bump the merchant: shop opens
+        wait_shop(d)
         d.poke_gold(0)
         assert d.gold() == 0, d.gold()
         board_goto(d, BOARD_PROV)
@@ -2158,7 +2175,7 @@ def test_shop_limits():
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
         st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
+        assert (st["player_x"], st["player_y"]) == (7, 8), st
         print("limits OK: left unmoved")
     finally:
         d.close()
@@ -2211,12 +2228,13 @@ def _board_row(d, prefix):
 
 
 def test_board_forecast():
-    """Board forecast continuity + UI invariants (chapter-1 road):
+    """Signpost voyage overview (chapter-1 road, no shop rows):
     - DESTINATION header shows the road name on row 1
-    - NEXT row stamps journey chrome tiles (sun=246 / rain=247) and
-      clears them + VBK=1 attrs when switching to CARRIAGE
-    - reopening on the same map+day replays the identical forecast,
-      while advancing DAY changes it
+    - DAYS/NEED/HAVE/BURN + NEXT forecast icons + DANGER
+    - route strip preview (rows 10-11 match the staged strip cells)
+      with marker dots on row 12 (start col 2, camps, flag col 17)
+    - reopening on the same map+day replays the identical forecast
+      (3 consecutive opens), while advancing DAY changes it
     - gear + SNOW doubling visibly update DAYS/NEED/BURN on the board
     - GO continues g_travel_wxrng 1:1 while seeding g_travel_rng freshly
       from rng_next(), so the first 4 marched days match NEXT exactly."""
@@ -2238,6 +2256,10 @@ def test_board_forecast():
         assert _board_row(d, "NEXT "), rows  # icon strip label
         assert days == 2, (days, rows)  # act1 authored estimate
         assert have == d.prov(), (have, d.prov())
+        # No shop rows on the signpost board (merchant owns those).
+        assert not d.text_has("PROV"), d.rows()
+        assert not d.text_has("BOOTS"), d.rows()
+        assert not d.text_has("UMBRELLA"), d.rows()
         # Forecast ids straight from WRAM staging + VRAM tilemap icons.
         # The strip shows one icon per trip step (past-total stays blank).
         fut = d.r.sym.wram("g_travel_wx_future")
@@ -2248,6 +2270,26 @@ def test_board_forecast():
         vram_row8 = [d.pb.memory[0x9800 + 8 * 32 + 5 + i] for i in range(4)]
         assert vram_row8 == expected_tiles, (vram_row8, expected_tiles, wx_ids)
         assert d.row_attrs(8) == [0] * 5 + [1] * steps + [0] * (15 - steps), d.row_attrs(8)
+        # Strip preview: rows 10-11 stamp the staged route cells
+        # (128 + cell id), row 12 carries start/camp/flag markers.
+        cells = [d.pb.memory[d.r.sym.wram("g_travel_strip_cells") + i]
+                 for i in range(32)]
+        strip = [d.pb.memory[0x9800 + y * 32 + x]
+                 for y in (10, 11) for x in range(2, 18)]
+        assert strip == [128 + c for c in cells], (strip, cells)
+        mcount = tbyte(d, "g_travel_mcount")
+        assert mcount == steps, (mcount, steps)
+        mdots = [d.pb.memory[d.r.sym.wram("g_travel_mpos") + i]
+                 for i in range(mcount)]
+        marks = [d.pb.memory[0x9800 + 12 * 32 + x] for x in range(20)]
+        assert marks[2] == 208 + 32, marks  # start dot
+        assert marks[17] == 208 + 35, marks  # end flag
+        for x in range(3, 17):
+            if x in mdots and x != 17:
+                assert marks[x] == 208 + 34, (x, marks)
+            elif x != 17:
+                assert marks[x] == 208 + 33, (x, marks)
+        print("board OK: strip preview matches staged cells, dots at %s" % mdots)
         # Switching WALK -> CARRIAGE clears row 8 icons & attrs cleanly,
         # and returning to WALK restores them.
         board_goto(d, BOARD_CARRIAGE)
@@ -2278,8 +2320,8 @@ def test_board_forecast():
               (need, "+".join(str(rate(n)) for n in names), mode.upper(), burn,
                vram_row8))
         # Reopening on the same map and day replays the identical
-        # forecast; changing DAY yields a different forecast, and
-        # restoring DAY restores the original forecast.
+        # forecast (three consecutive reads); changing DAY yields a
+        # different forecast, and restoring DAY restores the original.
         board_goto(d, BOARD_LEAVE)
         d.press("a", settle=20)
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
@@ -2289,6 +2331,16 @@ def test_board_forecast():
         fut2 = [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
                 for i in range(4)]
         assert fut2 == wx_ids, (fut2, wx_ids)
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        d.press("a", settle=20)  # third open, same map and day
+        wait_board(d)
+        fut3 = [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
+                for i in range(4)]
+        assert fut3 == wx_ids, (fut3, wx_ids)
+        print("board OK: 3 consecutive opens replay the same forecast")
         day_addr = d.r.state + OFF_VARIABLES + 2 * (10 - 1)  # VARIABLE_ID_DAY
         board_goto(d, BOARD_LEAVE)
         d.press("a", settle=20)
@@ -2316,7 +2368,7 @@ def test_board_forecast():
         # SNOW doubles day NEED.
         _poke_slot(d, 15, 1, 100)  # cloth boots
         _poke_slot(d, 16, 2, 100)  # cloth umbrella
-        board_goto(d, BOARD_BOOTS)  # force repaint via cursor move
+        board_goto(d, BOARD_CARRIAGE)  # force repaint via cursor move
         board_goto(d, BOARD_WALK)
         rows_gear = d.rows()
         detail_gear = next(r for r in rows_gear if "NEED ~" in r)
@@ -2331,11 +2383,11 @@ def test_board_forecast():
         rain_saved = [d.pb.memory[s_route + 43 + i] for i in range(8)]
         for i in range(8):
             d.pb.memory[s_route + 43 + i] = 100 if i == 1 else 0
-        board_goto(d, BOARD_BOOTS)
+        board_goto(d, BOARD_CARRIAGE)
         board_goto(d, BOARD_WALK)
         rain_need_umb = int(next(r for r in d.rows() if "NEED ~" in r).split("~")[2].split()[0])
         _poke_slot(d, 16, 0, 0)  # drop the umbrella
-        board_goto(d, BOARD_BOOTS)
+        board_goto(d, BOARD_CARRIAGE)
         board_goto(d, BOARD_WALK)
         rain_need_bare = int(next(r for r in d.rows() if "NEED ~" in r).split("~")[2].split()[0])
         assert rain_need_umb == 2 * 3, (rain_need_umb, d.rows())
@@ -2351,7 +2403,7 @@ def test_board_forecast():
             d.pb.memory[s_route + 43 + i] = 100 if i == 6 else 0  # SNOW=100
         d.pb.memory[d.r.sym.wram("g_travel_wxrng")] = 0x1234 & 0xFF
         d.pb.memory[d.r.sym.wram("g_travel_wxrng") + 1] = 0x1234 >> 8
-        board_goto(d, BOARD_BOOTS)
+        board_goto(d, BOARD_CARRIAGE)
         board_goto(d, BOARD_WALK)
         snow_detail = next(r for r in d.rows() if "NEED ~" in r)
         snow_need = int(snow_detail.split("~")[2].split()[0])
@@ -4134,6 +4186,10 @@ def test_fixes():
         d.pb.memory[addr_prov] = raw[0]
         d.pb.memory[addr_prov + 1] = raw[1]
         march_out(d)
+        # Extend the short road: the next reach must camp (left 1
+        # would arrive instead).
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
         d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 5
         assert _march_to_camp(d), d.rows()
         # 2. Snow double-burn + open pick + single-shift latch: force
@@ -4603,49 +4659,76 @@ def test_wxempty():
 
 def test_loop_economy():
     """Honest-economy loop: no provisions pokes.  Fresh hero walks the
-    full field -> town -> desolate -> field loop, stocking up on each
-    signpost board and hunting/resting on the road.  Arrival
+    full field -> town -> desolate -> field loop, stocking up at each
+    roadside merchant and hunting/camping on the road.  Arrival
     alive proves the tuned economy funds the loop."""
     d = D()
     try:
-        boot_to_signpost(d)
-        d.press("a", settle=20)  # bump the signpost: board opens
+        # Field merchant first: lean start, buy 6 for the 2-day leg.
+        boot_to_merchant(d)
+        d.press("down", settle=20)  # bump the merchant: shop opens
+        wait_shop(d)
+        _buy_provisions(d, 6)
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)  # leave, hero unmoved
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        # Walk to the signpost and GO (overview only, no shopping).
+        d.press("left", settle=20)
+        d.press("left", settle=20)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (5, 8), st
+        d.press("down", settle=20)  # bump the signpost: board opens
         wait_board(d)
-        _buy_provisions(d, 6)  # lean start: 4 + 6 covers the 2-day leg
         board_go_walk(d)
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
         select_foot(d)
         st = _walk_leg_econ(d, SCENE_ACT2_TOWN, "field->town")
         assert (st["player_x"], st["player_y"]) == (2, 7), st
         print("loop-econ: reached town with %d prov %dG" % (d.prov(), d.gold()))
-        # Town signpost at (5,7): walk east into it from (2,7), stock
-        # the board, GO the desolate leg.
-        # Settle the arrival redraw first (a press in the blank frames
-        # is lost), then retry each step until the position commits.
+        # Town merchant at (3,8): stock up, then the signpost GO.
         _settle_overworld(d)
+        d.press("right", settle=14)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (3, 7), st
+        d.press("down", settle=14)  # bump the merchant: shop opens
+        wait_shop(d)
+        _buy_all_provisions(d)
+        print("loop-econ: stocked at town: %d prov %dG" % (d.prov(), d.gold()))
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)  # leave, hero unmoved
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        # East into the (5,7) signpost (retry: a press in the blank
+        # redraw frames is lost).
         for _ in range(6):
             if d.screen() == SCREEN_JOURNEY:
                 break
             d.press("right", settle=14)
         wait_board(d)
-        _buy_all_provisions(d)
-        print("loop-econ: stocked at town: %d prov %dG" % (d.prov(), d.gold()))
         board_go_walk(d)
         wait_idle(d)
         st = _walk_leg_econ(d, SCENE_ACT2_DESOLATE, "town->desolate")
         assert (st["player_x"], st["player_y"]) == (5, 17), st
         print("loop-econ: reached desolate with %d prov %dG" % (d.prov(), d.gold()))
-        # Desolate signpost at (5,15): bump from (5,16), stock, GO home.
+        # Desolate merchant at (4,16): stock up, then the signpost GO.
         _settle_overworld(d)
-        for _ in range(4):
-            if d.scene()["player_y"] == 16:
-                break
-            d.press("up", settle=14)
-        assert d.scene()["player_y"] == 16, d.scene()
-        d.press("up", settle=14)  # bump the signpost: board opens
-        wait_board(d)
+        d.press("up", settle=14)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (5, 16), st
+        d.press("left", settle=14)  # bump the merchant: shop opens
+        wait_shop(d)
         _buy_all_provisions(d)
         print("loop-econ: stocked at desolate: %d prov %dG" % (d.prov(), d.gold()))
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)  # leave, hero unmoved
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        for _ in range(6):
+            if d.screen() == SCREEN_JOURNEY:
+                break
+            d.press("up", settle=14)  # bump the signpost: board opens
+        wait_board(d)
         board_go_walk(d)
         wait_idle(d)
         st = _walk_leg_econ(d, SCENE_ACT2_FIELD, "desolate->field")

@@ -218,7 +218,7 @@ seeds, runtime pool forcing as established):
 ## 10. Economy and out-of-scope (unchanged)
 
 Convergence clock, per-day ration burn at sleep, faint rules,
-victory loot/gold, gear wear, the voyage board + supply shop +
+victory loot/gold, gear wear, the voyage board + merchant shop +
 NEED preview, saves. None of that moves.
 
 ## 11. Build order
@@ -244,6 +244,12 @@ NEED preview, saves. None of that moves.
    full gate (`validate`: memmap, lint, test-harness, test,
    verify-oam, stack-budget, verify-music, verify-walkthrough)
    passes on every step.
+6. DONE — merchant/shop split (§4.1): the signpost board is an
+   overview only (strip preview + marker dots, forecast, NEED,
+   GO/LEAVE), and each roadside merchant opens the full supply
+   shop (PROV + all gear slots + LEAVE). Forecast stays
+   deterministic per (scene, route, day); weather taxes stay in
+   the burn rate and the NEED preview.
 
 ## 12. Open questions
 

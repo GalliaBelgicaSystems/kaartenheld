@@ -2062,5 +2062,14 @@ void travel_plan_preview_banked(void)
         first = tp_rate_for(g_travel_wx_future[0]);
         g_travel_wrate = (uint8_t)(first > 9 ? 9 : first);
     }
+    /* Camp dots for the board's strip preview: the same Bresenham
+     * placement the journey uses.  from_board skips the weather-stream
+     * reseed; GO reseeds the travel stream anyway, so the peek draws
+     * here (ruins scheduling) are discarded.  Runs once per board
+     * open (mcount persists until the next clear). */
+    if (days != 0 && g_travel_mcount == 0) {
+        g_bk_byte_a = 1;
+        travel_markers_gen_banked();
+    }
 }
 
