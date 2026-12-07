@@ -49,6 +49,7 @@ typedef char travel_layout_ck_TravelRoute_method_count[offsetof(TravelRoute, met
 typedef char travel_layout_ck_TravelRoute_gear_tier[offsetof(TravelRoute, gear_tier) == 85 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_methods[offsetof(TravelRoute, methods) == 86 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_camp_merchants[offsetof(TravelRoute, camp_merchants) == 506 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_est_days[offsetof(TravelRoute, est_days) == 508 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_name[offsetof(TravelMethod, name) == 0 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_cost_gold[offsetof(TravelMethod, cost_gold) == 12 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_steps[offsetof(TravelMethod, steps) == 14 ? 1 : -1];
@@ -72,7 +73,7 @@ typedef char travel_layout_ck_TravelEvent_weather_mask[offsetof(TravelEvent, wea
 typedef char travel_layout_ck_TravelEvent_opt_label[offsetof(TravelEvent, opt_label) == 42 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_risk[offsetof(TravelEvent, opt_risk) == 60 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_ok[offsetof(TravelEvent, opt_ok) == 62 ? 1 : -1];
-typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 508 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 509 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelMethod[sizeof(TravelMethod) == 210 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelEvent[sizeof(TravelEvent) == 122 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelOutcome[sizeof(TravelOutcome) == 30 ? 1 : -1];
@@ -137,6 +138,7 @@ const TravelRoute g_travel_routes[] = {
             },
         },
         0x0010, /* camp_merchants bitmask */
+        5, /* est_days (indicative board estimate) */
     },
     { /* field_to_village */
         "FIELD ROAD", /* name */
@@ -196,6 +198,7 @@ const TravelRoute g_travel_routes[] = {
             },
         },
         0x0010, /* camp_merchants bitmask */
+        5, /* est_days (indicative board estimate) */
     },
     { /* field_to_village_act1 */
         "FIELD ROAD", /* name */
@@ -255,6 +258,7 @@ const TravelRoute g_travel_routes[] = {
             },
         },
         0x0008, /* camp_merchants bitmask */
+        4, /* est_days (indicative board estimate) */
     },
     { /* town_to_desolate */
         "DESOLATE ROAD", /* name */
@@ -314,6 +318,7 @@ const TravelRoute g_travel_routes[] = {
             },
         },
         0x4210, /* camp_merchants bitmask */
+        8, /* est_days (indicative board estimate) */
     },
 };
 

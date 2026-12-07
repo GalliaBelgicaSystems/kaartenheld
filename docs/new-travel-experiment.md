@@ -8,37 +8,52 @@ the voyage board. This doc is the new build record.
 
 ## 1. Goal
 
-A trip is a chain of step markers. Each 24h cycle is a fixed number
-of **ticks**; reaching the next marker costs a fixed number of ticks.
-Some days you reach the marker before nightfall and sleep safe. Some
-days delays eat your ticks, night catches you on the road, and you
-sleep outside. No flavour text, no scouting minigames, no choices
-about the night — just walking, random encounters, and the clock.
+A trip is a chain of step markers (white dots on the strip — one
+dot per marker). Each 24h cycle is a fixed number of **ticks**
+(1 tick = 1 hour); the hero strides toward the upcoming dot and
+reaching it IS the camp: safe sleep by day. If night falls mid-leg
+the march stops and the hero chooses: press on through the dark
+(high ambush risk) or make camp rough on the spot. Trip days count
+UP (DAY n); the road's Day estimate is indicative only — shortcuts
+and delays change the actual count, which settles against the
+global Convergence countdown once, at arrival.
 
 ## 2. Core loop
 
 ```text
-DAWN:   morning menu (HUNT / STUDY / SLEEP / MARCH). The next
-        marker's distance is rolled (random per leg, §3).
-MARCH:  auto-march or B, 1 tick per micro-step, toward the marker.
-MARKER: reached by day -> camp menu (SLEEP, + PROV if a
-        quartermaster is here) -> sleep -> next dawn.
-NIGHT:  clock passes the day ticks mid-leg -> forced rough sleep
-        on the spot -> next dawn (same morning menu, same marker
-        still ahead with its remaining ticks).
+DAWN:   "You wake up, what are you going to do?" -> A ->
+        morning menu (HUNT / STUDY / SLEEP / MARCH chrome
+        buttons). The next marker's distance is rolled
+        (random per leg, §3).
+MARCH:  auto-march or B, 1 tick per micro-step, hero strides
+        dot to dot (geometric: covers the remaining distance
+        over the remaining ticks, lands exactly).
+MARKER: reached by day -> "You've reached a safe camp. You
+        sleep safely." -> A -> camp menu (SLEEP, + PROV if a
+        quartermaster is here) -> sleep -> dawn.
+NIGHT:  clock passes the day ticks mid-leg -> "The sun is down.
+        N more hours to reach camp. PRESS ON / MAKE CAMP":
+        press on (march through, ~1/3 ambush per tick) or
+        sleep rough on the spot (half heal, unlit 1/5 ambush).
+        Pressing on through the whole clock burns the night
+        as a full day and dawns into the morning menu.
 ```
 
 One micro-step always costs exactly 1 tick, auto or B (B keeps its
-identical-cost rule). Event delays/detours cost extra ticks; that is
-the entire reason anyone ever sleeps outside. The hero sprite
-strides 1px per burned tick (auto or B alike), so he visibly walks
-the strip between camps instead of teleporting.
+identical-cost rule). The clock reads 24h time from the 06:00 dawn
+(Time: 06:00 → 22:00 day, night to 06:00; snow days run 06:00–14:00).
 
 ## 3. Numbers (starting tuning, retune by playtesting)
 
 | Thing | Ticks |
 |---|---|
-| 24h cycle | 24 total: **16 day + 8 night** |
+| 24h cycle | 24 total: **16 day + 8 night** (dawn 06:00,
+  nightfall 22:00; clock shows Time: HH:00) |
+| Day counter | trip DAYS counts **up** all trip (dawns + victory
+  days); settles against the global Convergence countdown
+  once, at arrival (floored at 0, arms the Lord) |
+| Road estimate | route-authored `days` (indicative; board shows
+  DAYS ~N and NEED ~rate×N) |
 | Marker distance | **random per leg**, rolled at dawn from the
   route range (shipped routes: 5–12 ticks) |
 | Snow day | day portion **8** instead of 16 |
@@ -49,20 +64,24 @@ the strip between camps instead of teleporting.
 | STUDY | spends 4, may shortcut the remaining distance |
 | Morning SLEEP | spends 1, nothing else (placeholder) |
 
-A short marker (≤ day ticks left) usually finishes by day;
-delays eat the slack and push arrival past tick 16 into a forced
-sleep-out. A long marker (> day ticks) guarantees at least one
-rough night outdoors mid-leg — multi-day treks to one camp. Boots
-shave the rolled distance through the existing shift tables (kept
-data-driven, not hardcoded); snow halves the day portion, so the
-same marker that was safe in clear weather strands you in the snow.
+A short marker (≤ day ticks left) usually finishes by day; a
+long marker (> day ticks) guarantees a night choice outdoors
+mid-leg — press on through the dark or sleep rough, then keep
+marching the same marker. Boots shave the rolled distance through
+the existing shift tables (kept data-driven, not hardcoded); snow
+halves the day portion, so the same marker that was safe in clear
+weather strands you in the snow.
 
 ## 4. Menus
 
 ### Arrival camp (marker reached by day)
 
+"You've reached a safe camp. You sleep safely." A continues into
+the camp menu:
+
 - **SLEEP** — safe sleep: full heal, burn the day's rations at
-  today's rate, Convergence clock +1, next dawn.
+  today's rate, trip DAYS +1, next dawn ("You wake up, what are
+  you going to do?" -> A -> morning menu).
 - **PROV** — quartermaster quantity buy at the route price, but
   **only if this marker has one**. Merchant presence is per-marker
   route data: some camps are trading posts, some are just a fire
@@ -88,20 +107,22 @@ with the forecast pointer (`DAY2 T6 SUN M8` + pointer cells):
 - **MARCH** — resume walking (B anywhere is the same: one
   micro-step, one tick, identical cost as always).
 
-## 5. Night and rough sleep (forced, no choice)
+## 5. Night and rough sleep (a choice, not forced)
 
 The moment a march tick lands past the day portion (tick 16, or 8
-on snow days) without reaching a marker, the march stops and the
-hero sleeps outside on the spot. Same rules as the old rough camp,
-kept as-is:
+on snow days) without reaching a marker, the march stops: "The
+sun is down." N more hours to reach camp — PRESS ON or MAKE CAMP.
 
-- half heal, rounded down;
-- unlit camps roll the night ambush (1/5; lit lanterns never do);
-- the day burns (rations at today's rate, Convergence +1);
-- next dawn shows the morning menu; the marker is still ahead.
+- **PRESS ON** — march through the dark. Every night tick rolls
+  a high ambush (~1/3); reaching the camp (or the destination)
+  works exactly like a day arrival. Marching the whole clock
+  round burns the night as a full day and dawns into the morning
+  menu (tired, unhealed, but alive).
+- **MAKE CAMP** — rough sleep on the spot (half heal rounded
+  down; unlit 1/5 night ambush; the day burns; next dawn shows
+  the morning menu with the marker still ahead).
 
-There is no MARCH ON, no prompt, no slow night marching. Night is
-something that happens to you, not a phase you play.
+B anywhere makes camp (the safe default).
 
 ## 6. Events: random encounters only, zero flavour
 
@@ -146,18 +167,23 @@ Verifier modes are rewritten for the tick model (deterministic
 seeds, runtime pool forcing as established):
 
 - tick clock: marching burns 1/16 day per step, B identical;
-- marker by day: 8 clean ticks reach camp, SLEEP burns the day;
-- forced rough: delays past tick 16 sleep outside (half heal,
-  unlit ambush risk), dawn resumes toward the same marker;
-- morning menu: hunt (ticks pass, small progress, net food),
-  study (ticks pass, shortcut shrinks distance), sleep (1 tick),
-  march resumes;
+- marker by day: 8 clean ticks reach camp, arrival text shows,
+  SLEEP tallies the trip day;
+- night choice: past tick 16 the march stops with THE SUN IS
+  DOWN + N MORE HOURS; PRESS ON marches through (seeded ambush),
+  MAKE CAMP sleeps rough (half heal, trip tally, carryover);
+- morning menu: chrome HUNT/STUDY/SLEEP buttons + MARCH (cursor
+  tiles asserted), hunt (+6 ticks, +3 progress, net food),
+  study (+4 ticks, shortcut), sleep (1 tick), march resumes;
+  wake text dismisses into the menu;
 - merchant sometimes: PROV present/absent per marker data
   (trader camps: cursor/quantity/bulk-buy/poor/full/sleep-then-dawn;
   plain camps stay SLEEP-only);
 - events: ambush / ruins / merchant stage from the pool, delays
   cost ticks, no flavour lines anywhere (grep the suite);
-- snow: 8-tick day, doubled burn, same forced-sleep rule.
+- snow: 8-tick day, doubled tally, same night-choice rule;
+- trip days: the tally counts up all trip (global frozen);
+  arrival settles it against the Convergence countdown.
 
 ## 10. Economy and out-of-scope (unchanged)
 
@@ -171,24 +197,20 @@ NEED preview, saves. None of that moves.
    forced rough sleep. No menus beyond SLEEP.
 2. DONE — morning menu: HUNT (+6 ticks, +3 progress, forage with
    jackpot) / STUDY (+4 ticks, shortcut) / SLEEP (1 quiet tick) /
-   MARCH (or B). Ticks past the day portion fizzle into a forced
-   rough sleep. Tested via the `morning` verifier mode; full
-   `validate` gate green.
-3. DONE — per-marker quartermasters: route JSON `camps` lists
-   trader camp indices (compiled into the `camp_merchants` bitmask,
-   last field of TravelRoute so no offset moves); trader camps gain
-   the PROV row (LEFT/RIGHT quantity, A bulk-buys at the route
-   price reusing the board's bank-16 buy body, BOUGHT!/NEED
-   GOLD!/FULL! feedback), plain camps stay SLEEP-only. Camp input
-   runs bank-side (TRAVEL_CAMPUI_*) to protect the fixed-bank
-   budget. Every 5th camp trades (route-authored lists, §12
-   answered: explicit per-route data, not a pattern rule).
-   Tested via the `merchant` verifier mode; full `validate` gate
-   green.
-4. (N/A — this branch starts before the old branch's files; there
-   is no ambient/study-carry/nightfall-choice/daylight code here.)
-5. Verifier rewrite is ongoing per step (§9 + `morning` and
-   `merchant` modes); the
+   MARCH (or B). Tested via the `morning` verifier mode; full
+   `validate` gate green. (Later reworked: chrome buttons in §4,
+   fizzle replaced by the night choice.)
+3. DONE — per-marker quartermasters (see §4). Tested via the
+   `merchant` verifier mode; full `validate` gate green.
+4. DONE — the §1–§2 redesign: dots ARE camps (one dot per
+   marker, hero lands exactly); 24h Time: HH:00 clock; trip DAYS
+   counts up and settles at arrival; night PRESS-ON/MAKE-CAMP
+   choice; arrival + wake texts. Verifier modes: `night`
+   (choice/press/camp/wrap-dawn), arrival/wake text asserts,
+   trip-days settle; all day asserts reworked (global frozen
+   mid-trip). Full `validate` gate green.
+5. Verifier rewrite is ongoing per step (§9 + `morning`,
+   `merchant` and `night` modes); the
    full gate (`validate`: memmap, lint, test-harness, test,
    verify-oam, stack-budget, verify-music, verify-walkthrough)
    passes on every step.
@@ -196,9 +218,9 @@ NEED preview, saves. None of that moves.
 ## 12. Open questions
 
 - Hunt/study/boot numbers (§3 is a first guess).
-- Clock display format (row layout, icons).
 - Whether any current pool event depends on flavour/ambient
   staging and needs reweighting once ambient is gone.
 
-(Answered: merchant placement is route-authored `camps` data —
+(Answered: 24h clock is `Time: HH:00` from the 06:00 dawn;
+merchant placement is route-authored `camps` data —
 shipped routes trade every 5th camp, act-1 mid-trip.)

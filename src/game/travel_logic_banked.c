@@ -555,20 +555,24 @@ static void tb_weather_roll(void)
 static void tb_burn_days(uint8_t n, uint8_t step_mode)
 {
     uint8_t i;
-    int16_t day;
     int16_t prov;
     int16_t rate;
     if (step_mode == 1) {
         tb_weather_roll();
         n = (g_travel_weather == TRAVEL_WEATHER_SNOW || g_travel_slow) ? 2 : 1;
     }
+    /* The trip tally counts up here; the global Convergence countdown
+     * only moves at arrival (settle), never mid-trip. */
+    if (n > 0) {
+        if (g_travel_trip_days <= (uint8_t)(255 - n)) {
+            g_travel_trip_days = (uint8_t)(g_travel_trip_days + n);
+        } else {
+            g_travel_trip_days = 255;
+        }
+    }
     for (i = 0; i < n; i++) {
         if (!step_mode) {
             tb_weather_roll();
-        }
-        day = tb_get(VARIABLE_ID_DAY);
-        if (day > 0) {
-            tb_set(VARIABLE_ID_DAY, (int16_t)(day - 1));
         }
         prov = tb_get(VARIABLE_ID_PROVISIONS);
         rate = tb_step_rate();
@@ -586,10 +590,6 @@ static void tb_burn_days(uint8_t n, uint8_t step_mode)
          * the shop never touches durability). */
         tb_wear_step();
     }
-    day = tb_get(VARIABLE_ID_DAY);
-    if (day == 0 && tb_get(VARIABLE_ID_LORD_POWER) == 0) {
-        tb_set(VARIABLE_ID_LORD_POWER, 1);
-    }
 }
 
 void travel_burn_banked(void)
@@ -597,9 +597,33 @@ void travel_burn_banked(void)
     tb_burn_days(g_bk_byte_a, g_bk_byte_b);
 }
 
+/* Trip tally settle (bank 17): the counted days come off the global
+ * Convergence countdown (floored at zero; hitting zero arms the
+ * Lord's arrival).  Runs once, at the destination. */
+void travel_arrive_settle_banked(void)
+{
+    int16_t day;
+    if (g_travel_trip_days == 0) return;
+    day = tb_get(VARIABLE_ID_DAY);
+    if (day > 0) {
+        if (day > (int16_t)g_travel_trip_days) {
+            day = (int16_t)(day - (int16_t)g_travel_trip_days);
+        } else {
+            day = 0;
+        }
+        tb_set(VARIABLE_ID_DAY, day);
+    }
+    g_travel_trip_days = 0;
+    if (day == 0 && tb_get(VARIABLE_ID_LORD_POWER) == 0) {
+        tb_set(VARIABLE_ID_LORD_POWER, 1);
+    }
+}
+
 /* Cursor cycle lives below (same bank, direct call); forward declare
  * so camp/morning update bodies above it compile warning-free. */
 void travel_cycle_choice_banked(void);
+/* Sleep runner lives below the night body; direct same-bank call. */
+void travel_sleep_run_banked(void);
 
 /* Banked checkpoint-action body (bank 11).  Action id arrives in
  * g_bk_byte_a (0 hunt, 1 rest, 2 study); outcomes can be positive or
@@ -866,52 +890,18 @@ void travel_resolve_help_banked(void)
     g_bk_byte_a = TRAVEL_RES_MSG;
 }
 
-/* ── Random road markers (white checkpoints), bank-11 ─────────────
- * Distinct track cols in TRAVEL_MARKER_COL_MIN..MAX, each pinning one
- * weighted marker-pool event.  Reach thresholds are distance-done
- * values (immune to detour/shortcut total wobble). */
-
-/* First done value whose displayed col reaches c:
- * floor(15 * d / total) >= c - 2  <=>  d = ceil((c - 2) * total / 15).
- * Pure add/subtract (no * or /). */
-static uint8_t tb_marker_threshold(uint8_t c, uint8_t total)
-{
-    uint16_t num;
-    uint8_t i;
-    uint8_t d;
-    num = 14;
-    for (i = 2; i < c; i++) {
-        num = (uint16_t)(num + (uint16_t)total);
-    }
-    d = 0;
-    while (num >= 15) {
-        num = (uint16_t)(num - 15);
-        d++;
-    }
-    return (d > total) ? total : d;
-}
-
-static uint8_t tb_has_marker_col(uint8_t n, uint8_t c)
-{
-    uint8_t i;
-    for (i = 0; i < n; i++) {
-        if (g_travel_mpos[i] == c) return 1;
-    }
-    return 0;
-}
+/* ── Camp dots (white step markers), bank 11 ─────────────────────
+ * One dot per trip marker, evenly spaced across the strip by
+ * Bresenham (pure add/subtract, no division).  Reaching a dot IS
+ * the camp; the hero strides dot to dot. */
 
 void travel_markers_gen_banked(void)
 {
-    uint8_t count;
     uint8_t n;
-    uint8_t guard;
-    uint8_t c;
-    uint8_t i;
-    uint8_t j;
-    uint8_t tmp;
-    uint8_t early_max;
+    uint8_t k;
+    uint8_t x;
+    uint16_t acc;
     g_travel_mcount = 0;
-    g_travel_mdone = 0;
     if (g_travel_total == 0) return;
     /* Seed the weather stream from one travel draw (event path only):
      * camp rolls, marker rolls and event picks keep consuming the
@@ -924,52 +914,20 @@ void travel_markers_gen_banked(void)
         tb_rng_step();
         g_travel_wxrng = g_travel_rng;
     }
-    count = tb_roll(TRAVEL_MARKERS_MIN, TRAVEL_MARKERS_MAX);
-    /* First checkpoint within five steps: thresholds grow with col, so
-     * the earliest col whose reach exceeds 5 caps an early window; a
-     * forced dot inside it keeps mthr[0] <= 5 on any trip. */
-    early_max = TRAVEL_MARKER_COL_MIN;
-    for (c = TRAVEL_MARKER_COL_MIN; c <= TRAVEL_MARKER_COL_MAX; c++) {
-        if (tb_marker_threshold(c, g_travel_total) <= 5) {
-            early_max = c;
-        } else {
-            break;
+    /* Camp dots: one per trip marker (capped), evenly spaced across
+     * the 120px strip by Bresenham (no division).  Strip cols run
+     * 2..17 for px 0..120. */
+    n = g_travel_total;
+    if (n > TRAVEL_DOT_MAX) n = TRAVEL_DOT_MAX;
+    acc = 0;
+    x = 0;
+    for (k = 0; k < n; k++) {
+        acc = (uint16_t)(acc + 120u);
+        while (acc >= g_travel_total) {
+            acc = (uint16_t)(acc - g_travel_total);
+            x++;
         }
-    }
-    /* Random pass: forced early dot first, then distinct cols. */
-    n = 0;
-    c = tb_roll(TRAVEL_MARKER_COL_MIN, early_max);
-    g_travel_mpos[n++] = c;
-    for (guard = 0; guard < 50 && n < count; guard++) {
-        c = tb_roll(TRAVEL_MARKER_COL_MIN, TRAVEL_MARKER_COL_MAX);
-        if (!tb_has_marker_col(n, c)) {
-            g_travel_mpos[n++] = c;
-        }
-    }
-    /* Deterministic fill: ascending first-fit always completes (12 slots). */
-    for (c = TRAVEL_MARKER_COL_MIN; c <= TRAVEL_MARKER_COL_MAX && n < count; c++) {
-        if (!tb_has_marker_col(n, c)) {
-            g_travel_mpos[n++] = c;
-        }
-    }
-    /* Insertion sort ascending (ordered prefix = consumed). */
-    for (i = 1; i < n; i++) {
-        tmp = g_travel_mpos[i];
-        j = i;
-        while (j > 0 && g_travel_mpos[j - 1] > tmp) {
-            g_travel_mpos[j] = g_travel_mpos[j - 1];
-            j--;
-        }
-        g_travel_mpos[j] = tmp;
-    }
-    /* Compute distance-done reach threshold per white checkpoint. */
-    for (i = 0; i < n; i++) {
-        g_travel_mthr[i] = tb_marker_threshold(g_travel_mpos[i], g_travel_total);
-    }
-    /* Belt and braces: even if a future route is so long that col 4
-     * alone needs >5 done, the first stop still lands within 5 steps. */
-    if (n > 0 && g_travel_mthr[0] > 5) {
-        g_travel_mthr[0] = 5;
+        g_travel_mpos[k] = (uint8_t)(2u + (uint8_t)(x >> 3));
     }
     g_travel_mcount = n;
 
@@ -1038,24 +996,6 @@ void travel_restore_dungeon_banked(void)
     }
 }
 
-/* Per-step checkpoint reach check: distance done vs next white dot's
- * threshold.  On arrival, stops the auto-march, clears any prior slow
- * debuff, activates the checkpoint decision menu, and reports 1. */
-void travel_marker_step_banked(void)
-{
-    uint8_t done;
-    g_bk_byte_b = 0;
-    if (g_travel_mdone >= g_travel_mcount) return;
-    done = (uint8_t)(g_travel_total - g_travel_left);
-    if (done < g_travel_mthr[g_travel_mdone]) return;
-    g_travel_marching = 0;
-    g_travel_march_tick = 0;
-    g_travel_slow = 0;
-    g_travel_mpending = g_travel_mdone;
-    g_travel_choice = 0;
-    g_bk_byte_b = 1;
-}
-
 /* Forecast peek (WRAM history + future, rows 16-17): clones the weather
  * stream + latch, rolls four days ahead with the same
  * stay/decay/latch walk, parks them in g_travel_wx_future, then
@@ -1114,8 +1054,6 @@ void travel_clear_state_banked(void)
     g_travel_weather_shifts = 0;
     g_travel_wxrng = 0;
     g_travel_mcount = 0;
-    g_travel_mdone = 0;
-    g_travel_mpending = TRAVEL_EVENT_NONE;
     g_travel_warn = 0;
     g_travel_marching = 0;
     g_travel_march_tick = 0;
@@ -1124,12 +1062,13 @@ void travel_clear_state_banked(void)
     g_travel_tick = 0;
     g_travel_mdist = 0;
     g_travel_day = 0;
+    g_travel_trip_days = 0;
+    g_travel_night = TRAVEL_NIGHT_NONE;
     g_travel_morning = 0;
     g_travel_merchant = 0;
     g_travel_camp = 0;
-    for (i = 0; i < TRAVEL_MARKERS_MAX; i++) {
+    for (i = 0; i < TRAVEL_DOT_MAX; i++) {
         g_travel_mpos[i] = 0;
-        g_travel_mthr[i] = 0;
     }
     for (i = 0; i < 4; i++) {
         g_travel_wx_hist[i] = TRAVEL_WEATHER_NONE;
@@ -1214,6 +1153,7 @@ void travel_dawn_banked(void)
         g_travel_mdist = roll;
     }
     g_travel_choice = 0;
+    g_travel_night = TRAVEL_NIGHT_NONE;
     if (march) {
         g_travel_morning = 0;
         g_travel_marching = 1;
@@ -1224,6 +1164,24 @@ void travel_dawn_banked(void)
     g_travel_march_tick = 0;
     /* Dawn always repaints: new weather, new clock, new menu. */
     g_game.render_cache.valid = false;
+}
+
+/* Press-on wrap (bank 17): the hero marched the whole clock round
+ * (ticks 17-23 pressing on).  The night costs a full day with no
+ * rest; then dawn owns the forecasted roll and the morning menu.
+ * Out: g_bk_byte_a WRAPUI_* (faint skips the dawn roll, like the
+ * sleep body, so a starving stream stays deterministic). */
+void travel_wrap_dawn_banked(void)
+{
+    g_travel_night = TRAVEL_NIGHT_NONE;
+    tb_burn_days(1, 2);
+    if (g_game.state.party.members[0].hp == 0) {
+        g_bk_byte_a = TRAVEL_WRAPUI_FAINT;
+        return;
+    }
+    g_bk_byte_a = 0;
+    travel_dawn_banked();
+    g_bk_byte_a = TRAVEL_WRAPUI_WAKE;
 }
 
 /* SLEEP (in: g_bk_byte_a = rough).  Safe sleeps heal full and never
@@ -1275,10 +1233,14 @@ void travel_sleep_banked(void)
     tb_burn_days((g_travel_weather == TRAVEL_WEATHER_SNOW) ? 2 : 1, 2);
     if (g_game.state.party.members[0].hp == 0) return;
     /* Every dawn opens the morning menu (march-through only happens
-     * on journey start, which dispatches dawn directly). */
+     * on journey start, which dispatches dawn directly).  Re-pin the
+     * result AFTER dawn: the marker roll stages its boots shave in
+     * g_bk_byte_b, which would otherwise alias AMBUSH (2) whenever
+     * the shave lands exactly there. */
     g_bk_byte_a = 0;
     travel_dawn_banked();
-    g_travel_msg = TRAVEL_MSG_RESTED;
+    g_bk_byte_b = TRAVEL_CAMP_RES_MSG;
+    g_travel_msg = TRAVEL_MSG_WAKE;
 }
 
 /* Morning HUNT (bank 17): spend HUNT ticks, advance toward the marker,
@@ -1537,6 +1499,163 @@ void travel_camp_update_banked(void)
     }
 }
 
+/* Night menu input (bank 17): UP/DOWN cycles PRESS ON / MAKE CAMP,
+ * A/START confirms, B makes camp (safe default).  PRESS resumes
+ * marching inline (morning-MARCH pattern); CAMP runs the full sleep
+ * inline and reports unified codes so the fixed side shares one
+ * tail with the dawn/camp menus.  Out: g_bk_byte_a MENUUI_*,
+ * g_bk_byte_c sfx. */
+void travel_night_update_banked(void)
+{
+    uint8_t edges;
+    uint8_t res;
+    edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
+    g_bk_byte_a = TRAVEL_MENUUI_NONE;
+    if (edges & (uint8_t)((1u << INPUT_UP) | (1u << INPUT_DOWN))) {
+        g_bk_byte_a = TRAVEL_NIGHT_MAX;
+        g_bk_byte_b = (uint8_t)((edges & (uint8_t)(1u << INPUT_DOWN)) != 0);
+        travel_cycle_choice_banked();
+        g_bk_byte_a = TRAVEL_MENUUI_NONE;
+        return;
+    }
+    if (edges & (uint8_t)((1u << INPUT_LEFT) | (1u << INPUT_RIGHT))) {
+        g_bk_byte_a = TRAVEL_NIGHT_MAX;
+        g_bk_byte_b = (uint8_t)((edges & (uint8_t)(1u << INPUT_RIGHT)) != 0);
+        travel_cycle_choice_banked();
+        g_bk_byte_a = TRAVEL_MENUUI_NONE;
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_B)) {
+        g_travel_night = TRAVEL_NIGHT_NONE;
+        g_bk_byte_a = 1;
+        travel_sleep_run_banked();
+        res = g_bk_byte_a;
+        if (res == TRAVEL_RUNUI_AMBUSH) {
+            g_bk_byte_a = TRAVEL_MENUUI_SLEEP_AMBUSH;
+            return;
+        }
+        g_bk_byte_a = TRAVEL_MENUUI_MSG;
+        return;
+    }
+    if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_START))) {
+        if (g_travel_choice == TRAVEL_NIGHTOPT_PRESS) {
+            g_travel_night = TRAVEL_NIGHT_PRESS;
+            g_travel_marching = 1;
+            g_travel_march_tick = 0;
+            g_travel_choice = 0;
+            g_bk_sfx_req = (uint8_t)(SFX_CONFIRM + 1);
+            g_game.render_cache.valid = false;
+            g_bk_byte_a = TRAVEL_MENUUI_NONE;
+            return;
+        }
+        g_travel_night = TRAVEL_NIGHT_NONE;
+        g_bk_byte_a = 1;
+        travel_sleep_run_banked();
+        res = g_bk_byte_a;
+        if (res == TRAVEL_RUNUI_AMBUSH) {
+            g_bk_byte_a = TRAVEL_MENUUI_SLEEP_AMBUSH;
+            return;
+        }
+        g_bk_byte_a = TRAVEL_MENUUI_MSG;
+        return;
+    }
+}
+
+/* Press-on night tick (bank 17): high ambush roll on the shared
+ * stream (banked-safe direct read, never the trampoline rng_next).
+ * A hit stages a road battle fixed-side (empty pool falls through
+ * to the march).  Out: g_bk_byte_a = 1 on a hit, 0 quiet. */
+void travel_press_tick_banked(void)
+{
+    g_bk_byte_a = 0;
+    tb_rng_step();
+    if ((uint8_t)(g_travel_rng >> 8) < TRAVEL_NIGHT_PRESS_AMBUSH_CHANCE) {
+        g_bk_byte_a = 1;
+    }
+}
+
+/* Full sleep run (bank 17): executes the sleep body, evaluates
+ * the outcome.  WAKE stages inline on a dawn; AMBUSH/FAINT return
+ * for fixed-side staging (shared-RNG determinism lives fixed-side).
+ * In: g_bk_byte_a = rough.  Out: g_bk_byte_a RUNUI_*, g_bk_byte_c
+ * sfx.  Faint never stages here: the fixed tail re-checks (the hero
+ * is dead on arrival, so the check always fires). */
+void travel_sleep_run_banked(void)
+{
+    uint8_t rough;
+    rough = g_bk_byte_a;
+    g_bk_byte_a = rough;
+    travel_sleep_banked();
+    if (g_bk_byte_b == TRAVEL_CAMP_RES_AMBUSH) {
+        g_bk_byte_a = TRAVEL_RUNUI_AMBUSH;
+        return;
+    }
+    if (g_game.state.party.members[0].hp == 0) {
+        g_bk_byte_a = TRAVEL_RUNUI_FAINT;
+        return;
+    }
+    g_bk_byte_a = TRAVEL_RUNUI_DONE;
+}
+
+/* Unified menu input (bank 17): morning HUNT/STUDY/SLEEP/MARCH,
+ * camp SLEEP/PROV by state.  Cursor moves and MARCH resume inline
+ * in the sub-bodies; SLEEP rows run the full sleep inline here
+ * (safe camp = rough 0, morning fizzle = rough 1).  Fixed side
+ * handles only QTY/BUY (bank-16 bodies), AMBUSH staging, and the
+ * shared faint-check + sfx tail.  Out: g_bk_byte_a MENUUI_*,
+ * g_bk_byte_b QTY dir, g_bk_byte_c sfx. */
+void travel_menu_update_banked(void)
+{
+    uint8_t res;
+    if (g_travel_morning) {
+        travel_morning_update_banked();
+        res = g_bk_byte_a;
+        if (res == TRAVEL_MORNINGUI_NIGHT) {
+            g_bk_byte_a = 1;
+            travel_sleep_run_banked();
+            res = g_bk_byte_a;
+            if (res == TRAVEL_RUNUI_AMBUSH) {
+                g_bk_byte_a = TRAVEL_MENUUI_SLEEP_AMBUSH;
+                return;
+            }
+            g_bk_byte_a = TRAVEL_MENUUI_MSG;
+            return;
+        }
+        if (res == TRAVEL_MORNINGUI_MARCH) {
+            g_bk_byte_a = TRAVEL_MENUUI_MARCH;
+            return;
+        }
+        if (res == TRAVEL_MORNINGUI_AMBUSH) {
+            g_bk_byte_a = TRAVEL_MENUUI_AMBUSH;
+            return;
+        }
+        g_bk_byte_a = TRAVEL_MENUUI_MSG;
+        return;
+    }
+    travel_camp_update_banked();
+    res = g_bk_byte_a;
+    if (res == TRAVEL_CAMPUI_SLEEP) {
+        g_bk_byte_a = 0;
+        travel_sleep_run_banked();
+        res = g_bk_byte_a;
+        if (res == TRAVEL_RUNUI_AMBUSH) {
+            g_bk_byte_a = TRAVEL_MENUUI_SLEEP_AMBUSH;
+            return;
+        }
+        g_bk_byte_a = TRAVEL_MENUUI_MSG;
+        return;
+    }
+    if (res == TRAVEL_CAMPUI_QTY) {
+        g_bk_byte_a = TRAVEL_MENUUI_QTY;
+        return;
+    }
+    if (res == TRAVEL_CAMPUI_BUY) {
+        g_bk_byte_a = TRAVEL_MENUUI_BUY;
+        return;
+    }
+    g_bk_byte_a = TRAVEL_MENUUI_NONE;
+}
+
 /* Camp/event menu cursor cycle (SFX via same-frame mailbox, 52.28). */
 void travel_cycle_choice_banked(void)
 {
@@ -1727,12 +1846,15 @@ void travel_plan_preview_banked(void)
             mode = i;
         }
     }
+    /* NEED preview: provisions over the indicative authored days
+     * (first 4 at the peeked forecast rates, the rest at the modal
+     * rate), staged into the board's total/left scratch. */
     need = 0;
-    k = (days < 4) ? days : 4;
+    k = (s_route.est_days < 4) ? s_route.est_days : 4;
     for (i = 0; i < k; i++) {
         need = (int16_t)(need + tp_need_for(g_travel_wx_future[i]));
     }
-    for (i = k; i < days; i++) {
+    for (i = k; i < s_route.est_days; i++) {
         need = (int16_t)(need + tp_need_for(mode));
     }
     if (need > 255) need = 255;

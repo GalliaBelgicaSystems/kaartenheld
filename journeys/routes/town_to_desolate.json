@@ -43,6 +43,7 @@
     9,
     14
   ],
+  "days": 8,
   "weather": {
     "clear": {
       "weight": 80,

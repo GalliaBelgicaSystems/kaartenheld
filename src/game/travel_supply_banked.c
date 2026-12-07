@@ -370,8 +370,8 @@ static void sp_detail(void)
         return;
     }
     g_tp_n = 0;
-    sp_puts("DAYS ");
-    sp_put_u16((uint16_t)g_travel_total);
+    sp_puts("DAYS ~");
+    sp_put_u16((uint16_t)s_route.est_days);
     sp_puts(" NEED ~");
     sp_put_u16((uint16_t)g_travel_left);
     sp_line_done(6);

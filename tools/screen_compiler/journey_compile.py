@@ -132,6 +132,7 @@ LAYOUT_FIELDS = [
     ("TravelRoute", "gear_tier", 85),
     ("TravelRoute", "methods", 86),
     ("TravelRoute", "camp_merchants", 86 + TRAVEL_METHODS_MAX * 210),
+    ("TravelRoute", "est_days", 86 + TRAVEL_METHODS_MAX * 210 + 2),
     ("TravelMethod", "name", 0),
     ("TravelMethod", "cost_gold", 12),
     ("TravelMethod", "steps", 14),
@@ -157,7 +158,7 @@ LAYOUT_FIELDS = [
     ("TravelEvent", "opt_ok", 62),
 ]
 LAYOUT_SIZES = [
-    ("TravelRoute", 86 + TRAVEL_METHODS_MAX * 210 + 2),
+    ("TravelRoute", 86 + TRAVEL_METHODS_MAX * 210 + 3),
     ("TravelMethod", 210),
     ("TravelEvent", 122),
     ("TravelOutcome", 30),
@@ -511,6 +512,14 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
                 fail("%s: camps indices must be 0..15 (got %r)" % (rid, c))
             mask |= (1 << c)
         doc["camp_merchants"] = mask
+        # Indicative trip length in days (board estimate only; the
+        # actual count tallies up and settles at arrival).
+        est = doc.get("days", None)
+        if not isinstance(est, int) or isinstance(est, bool) or \
+                not (1 <= est <= 30):
+            fail("%s: days must be an indicative 1..30 (got %r)"
+                 % (rid, est))
+        doc["est_days"] = est
         # Ambient weather table (optional; absent = no weather system
         # on this road).  Per-weather roll weight + stay/decay fifths
         # (chance the condition holds tomorrow, minus decay per
@@ -865,6 +874,8 @@ def emit(routes, events, scenes, battle_ids):
         lines.append("        },")
         lines.append("        0x%04X, /* camp_merchants bitmask */"
                      % doc.get("camp_merchants", 0))
+        lines.append("        %d, /* est_days (indicative board estimate) */"
+                     % doc.get("est_days", 3))
         lines.append("    },")
     lines.append("};")
     lines.append("")

@@ -58,6 +58,7 @@
 #define TRAVEL_VIEW_RUINS 5
 #define TRAVEL_VIEW_MARCHING 6
 #define TRAVEL_VIEW_MORNING 7
+#define TRAVEL_VIEW_NIGHT 8
 
 /* Result message ids (g_travel_msg). */
 #define TRAVEL_MSG_NONE 0
@@ -72,6 +73,8 @@
 #define TRAVEL_MSG_REST_SLOW 10
 #define TRAVEL_MSG_FAINTED 11
 #define TRAVEL_MSG_BROKE 12
+#define TRAVEL_MSG_CAMPED 13
+#define TRAVEL_MSG_WAKE 14
 
 /* Faint (the road never kills: 0 provisions for starve_prov_every
  * consecutive turns, or HP hitting zero from any road cause, faints
@@ -130,6 +133,20 @@
 #define TRAVEL_CAMPUI_SLEEP 1
 #define TRAVEL_CAMPUI_QTY 2
 #define TRAVEL_CAMPUI_BUY 3
+/* Full sleep run outcomes (travel_sleep_run_banked in g_bk_byte_a;
+ * sfx rides in g_bk_byte_c).  In: g_bk_byte_a = rough. */
+#define TRAVEL_RUNUI_DONE 0
+#define TRAVEL_RUNUI_AMBUSH 1
+#define TRAVEL_RUNUI_FAINT 2
+/* Unified menu outcomes (travel_menu_update_banked in g_bk_byte_a;
+ * QTY direction rides in g_bk_byte_b, sfx in g_bk_byte_c). */
+#define TRAVEL_MENUUI_NONE 0
+#define TRAVEL_MENUUI_MARCH 1
+#define TRAVEL_MENUUI_MSG 2
+#define TRAVEL_MENUUI_AMBUSH 3
+#define TRAVEL_MENUUI_SLEEP_AMBUSH 4
+#define TRAVEL_MENUUI_QTY 5
+#define TRAVEL_MENUUI_BUY 6
 
 /* Morning menu (MORNING view, g_travel_choice order).  Every dawn
  * opens it: HUNT and STUDY cost ticks, SLEEP passes one tick, MARCH
@@ -334,6 +351,10 @@ typedef struct {
      * 16 markers).  Lives last so no existing offset moves and the
      * verifier's hardcoded weather-block reads keep working. */
     uint16_t camp_merchants;
+    /* Indicative trip length in days (route JSON "days"): the board
+     * estimate only.  Shortcuts and delays change the actual count,
+     * which the journey tallies up and settles at arrival. */
+    uint8_t est_days;
 } TravelRoute;
 
 /* One choice outcome branch (shared by success and failure paths). */
@@ -433,30 +454,48 @@ extern uint8_t g_travel_broken;  /* gear slots broken to 0% this trip
                                   * (TRAVEL_BROKEN_* bits): tb_wear_step
                                   * latches them as items are removed;
                                   * the broke popup consumes them. */
-/* White checkpoint dots (travel-tileset.csv "step marker"): pure
- * progress marks on the strip now (the march never stops at them;
- * camps and rough sleeps are the only stops).  Thresholds stay in
- * distance-done units (markers completed) so the strip keeps working
- * unchanged. */
-#define TRAVEL_MARKERS_MIN 4
-#define TRAVEL_MARKERS_MAX 6
+/* White step-marker dots: one per trip marker, evenly spaced on
+ * the strip; reaching a dot IS the camp (safe sleep).  Dots past the
+ * camps opened so far stay lit; opened ones go dark. */
 #define TRAVEL_MARKER_COL_MIN 4
 #define TRAVEL_MARKER_COL_MAX 15
-extern uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX]; /* checkpoint track cols */
-extern uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX]; /* reach thresholds */
-extern uint8_t g_travel_mcount; /* checkpoints placed this journey */
-extern uint8_t g_travel_mdone;  /* checkpoints consumed (ordered prefix) */
-extern uint8_t g_travel_mpending; /* active checkpoint index, or NONE */
+#define TRAVEL_DOT_MAX 16
+extern uint8_t g_travel_mpos[TRAVEL_DOT_MAX]; /* camp dot track cols */
+extern uint8_t g_travel_mcount; /* camp dots placed this journey */
 extern uint8_t g_travel_warn;       /* starving-blink repaint request, paint-armed */
 extern uint8_t g_travel_marching;   /* 1 = auto-marching toward the marker */
 extern uint8_t g_travel_march_tick; /* frame counter between march micro-steps */
 extern uint8_t g_travel_slow;       /* retired (mosquito slow is gone); kept so
                                      * the struct layout and old bodies compile */
 /* Tick clock (docs/new-travel-experiment.md): ticks within the day
- * (0-23), ticks of marching left to the marker, days elapsed. */
+ * (0-23, dawn is 06:00), ticks of marching left to the marker,
+ * dawns elapsed. */
 extern uint8_t g_travel_tick;
 extern uint8_t g_travel_mdist;
 extern uint8_t g_travel_day;
+/* Trip day tally (every burned day, dawn or victory): counts UP all
+ * trip and pays out against the global Convergence countdown once,
+ * at arrival.  The board estimate stays indicative. */
+extern uint8_t g_travel_trip_days;
+/* Dawn hour (06:00): tick 0 of every day.  Clock hour = (dawn + tick)
+ * mod 24, computed with a subtract loop (no % anywhere). */
+#define TRAVEL_DAWN_HOUR 6u
+/* Night choice (TRAVEL_VIEW_NIGHT): the sun went down mid-leg.
+ * NONE = marching by day; OPEN = PRESS ON / MAKE CAMP menu holds;
+ * PRESS = marching on through the night (high ambush risk). */
+#define TRAVEL_NIGHT_NONE 0
+#define TRAVEL_NIGHT_OPEN 1
+#define TRAVEL_NIGHT_PRESS 2
+extern uint8_t g_travel_night;
+/* Night menu (NIGHT view, g_travel_choice order). */
+#define TRAVEL_NIGHTOPT_PRESS 0
+#define TRAVEL_NIGHTOPT_CAMP 1
+#define TRAVEL_NIGHT_MAX 1
+/* Wrap-dawn outcomes (travel_wrap_dawn_banked in g_bk_byte_a). */
+#define TRAVEL_WRAPUI_WAKE 0
+#define TRAVEL_WRAPUI_FAINT 1
+/* Press-on night ambush odds (out of 256 per micro-step tick). */
+#define TRAVEL_NIGHT_PRESS_AMBUSH_CHANCE 85u
 /* Morning menu latch (1 while the dawn HUNT/STUDY/SLEEP/MARCH menu
  * holds the march; 0 everywhere else, including marker camps). */
 extern uint8_t g_travel_morning;

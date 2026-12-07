@@ -41,6 +41,7 @@
   "camps": [
     3
   ],
+  "days": 4,
   "weather": {
     "clear": {
       "weight": 135,
