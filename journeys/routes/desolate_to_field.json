@@ -39,9 +39,11 @@
     }
   },
   "camps": [
-    4
+    1
   ],
-  "days": 5,
+  "days": 4,
+  "marker_min": 10,
+  "marker_max": 18,
   "weather": {
     "clear": {
       "weight": 95,
@@ -115,7 +117,7 @@
       "id": "foot",
       "name": "WALK",
       "cost_gold": 0,
-      "steps": 10,
+      "steps": 4,
       "frequency": 8,
       "pool": [
         {

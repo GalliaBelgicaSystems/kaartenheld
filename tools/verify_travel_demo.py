@@ -67,9 +67,9 @@ inside `nix develop` for PyBoy)
            down, day burns, remaining marker ticks carry over;
            unlit camps roll the 1/5 night ambush (seeded).
   acts:    per-road per-act tables (shipped tuning): chapter 1
-           walks the 8-step act-1 road, the town signpost walks
-           the 16-step road to the desolate field, whose signpost
-           loops back to the field (10 steps); chapter 2 walks the
+           walks the 2-step act-1 road, the town signpost walks
+           the 2-step road to the desolate field, whose signpost
+           loops back to the field (4 steps); chapter 2 walks the
            10-step act-2 road.
   ruins:   roadside offer (shipped tuning, retries): EXPLORE enters
            the Eagle dungeon with no day burn; the south exit
@@ -424,8 +424,8 @@ def tbyte(d, name):
 
 
 def travel_choice(d):
-    """Camp/morning menu cursor (camp: SLEEP=0 HUNT=1 STUDY=2 PROV=3;
-    morning: HUNT=0 STUDY=1 SLEEP=2 MARCH=3)."""
+    """Camp/morning menu cursor (camp SLEEP=0 HUNT=1 STUDY=2 PROV=3
+    CONTINUE=4; morning HUNT=0 STUDY=1 SLEEP=2 MARCH=3)."""
     return tbyte(d, "g_travel_choice")
 
 
@@ -2971,17 +2971,17 @@ def march_out(d):
 
 
 def menu_goto(d, target):
-    """Move the morning-menu cursor to `target` (0-3), retrying
-    dropped presses (shortest direction, wrap-aware). Edge-triggered
-    input plus PyBoy timing can eat a press; the choice readback
-    makes every navigation deterministic."""
-    assert 0 <= target <= 3, target
+    """Move the camp/morning menu cursor to `target` (camp 0-4, morning
+    0-3), retrying dropped presses.  Always steps DOWN (forward with
+    wrap): any target is reachable within one wrap no matter the menu
+    size.  Edge-triggered input plus PyBoy timing can eat a press; the
+    choice readback makes every navigation deterministic."""
+    assert 0 <= target <= 4, target
     for _ in range(8):
         cur = travel_choice(d)
         if cur == target:
             return
-        fwd = (target - cur) % 4
-        d.press("down" if fwd <= 2 else "up", settle=12)
+        d.press("down", settle=12)
         assert d.wait_for(lambda: travel_choice(d) != cur,
                           ticks=120), (cur, target, d.rows())
     assert travel_choice(d) == target, (target, d.rows())
@@ -3573,13 +3573,14 @@ def test_merchant():
         assert d.wait_for(lambda: d.text_has("HUNT"), ticks=300), d.rows()
         assert d.wait_for(lambda: d.text_has("STUDY"), ticks=300), d.rows()
         assert travel_choice(d) == 0, travel_choice(d)
-        # Cursor cycles STAY/HUNT/STUDY/PROV with wrap.
-        for want, row in ((1, "> HUNT"), (2, "> STUDY"), (3, "> PROV"), (0, "> SLEEP")):
+        # Cursor cycles STAY/HUNT/STUDY/PROV/CONTINUE with wrap.
+        for want, row in ((1, "> HUNT"), (2, "> STUDY"), (3, "> PROV"),
+                          (4, "> CONTINUE"), (0, "> SLEEP")):
             d.press("down", settle=12)
             assert d.wait_for(lambda: travel_choice(d) == want, ticks=120), (want, d.rows())
             assert d.text_has(row), d.rows()
         menu_goto(d, 3)
-        print("merchant OK: trader camp shows STAY/HUNT/STUDY/PROV with wrap")
+        print("merchant OK: trader camp shows STAY/HUNT/STUDY/PROV/CONTINUE with wrap")
         # Quantity: RIGHT x2 -> x3 with the summed price on the row.
         d.press("right", settle=12)
         assert d.wait_for(lambda: d.text_has("PROV x2"), ticks=120), d.rows()
@@ -3737,6 +3738,39 @@ def test_camp_decisions():
         assert not d.text_has("PROV"), d.rows()
         assert camp_sleep(d) == "dawned", d.rows()
         print("camp-decisions OK: dusk camp offers STAY only")
+    finally:
+        d.close()
+
+
+def test_camp_continue():
+    """CONTINUE marches on from a camp without sleeping: fresh marker
+    roll, no WAKE, no trip-day tally, clock keeps running.  Reaching
+    the next marker works the same as after a march-out."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 4
+        select_foot(d)
+        assert d.wait_for(lambda: d.text_has("> SLEEP"), ticks=300), d.rows()
+        assert d.text_has("CONTINUE"), d.rows()
+        t0 = tbyte(d, "g_travel_tick")
+        trip0 = d.trip_days()
+        menu_goto(d, 4)  # up-wrap lands on CONTINUE directly
+        assert d.text_has("> CONTINUE"), d.rows()
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: tbyte(d, "g_travel_marching") == 1, ticks=120), d.rows()
+        assert not d.text_has("YOU WAKE UP"), d.rows()
+        assert d.trip_days() == trip0, d.trip_days()
+        assert tbyte(d, "g_travel_tick") >= t0, (t0, d.rows())
+        mdist = tbyte(d, "g_travel_mdist")
+        assert 8 <= mdist <= 18, mdist
+        print("camp-continue OK: marched on with fresh leg %d, no sleep" % mdist)
+        # The continued leg reaches the next camp like any march.
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        assert _march_to_camp(d), d.rows()
+        assert d.wait_for(lambda: d.text_has("CAMP"), ticks=300), d.rows()
+        print("camp-continue OK: continued leg reaches the next camp")
     finally:
         d.close()
 
@@ -3934,7 +3968,7 @@ def test_acts():
     """Per-road, per-act journey tables (shipped tuning): chapter 1
     walks the act-1 road (2 steps, 1 camp), the town signpost walks the
     2-step road to the desolate field, whose signpost loops back
-    to the field (10 steps), and chapter 2 walks the act-2 road
+    to the field (4 steps), and chapter 2 walks the act-2 road
     (10 steps)."""
     d = None
     try:
@@ -3965,7 +3999,7 @@ def test_acts():
         print("outward road OK: 2 steps")
         # Provision for the loop (the demo boots light and the
         # outward leg eats the rations; like the other poke setups):
-        # 2 + 10 steps at 3/day, plus detour margin.
+        # 2 + 4 steps at 3/day, plus detour margin.
         import struct
         d.poke_php(15)
         addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
@@ -3977,15 +4011,15 @@ def test_acts():
         st = _walk_until_scene(d, SCENE_ACT2_DESOLATE, "town->desolate")
         assert (st["player_x"], st["player_y"]) == (5, 17), st
         print("desolate trip OK: arrived at the desolate field")
-        # Loop closer from the desolate signpost: 10 steps to the field.
+        # Loop closer from the desolate signpost: 4 steps to the field.
         for _ in range(4):
             if d.screen() == SCREEN_JOURNEY:
                 break
             d.press("up", settle=14)
         open_board_go(d)
         wait_idle(d)
-        assert d.total_steps() == 10, d.total_steps()
-        print("loop road OK: 10 steps")
+        assert d.total_steps() == 4, d.total_steps()
+        print("loop road OK: 4 steps")
         st = _walk_until_scene(d, SCENE_ACT2_FIELD, "desolate->field")
         assert (st["player_x"], st["player_y"]) == (5, 7), st
         print("return trip OK: loop closed back on the field")
@@ -4793,6 +4827,8 @@ if __name__ == "__main__":
         test_camp()
     elif mode == "camp_decisions":
         test_camp_decisions()
+    elif mode == "camp_continue":
+        test_camp_continue()
     elif mode == "night":
         test_night()
     elif mode == "merchant":

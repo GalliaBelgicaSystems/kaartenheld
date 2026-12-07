@@ -766,7 +766,9 @@ static uint8_t tp_camp_study_here(void)
 /* Marker camp decision menu: SLEEP (stay the night) always; HUNT and
  * STUDY rows appear while the clock fits them before nightfall;
  * trading posts add the PROV row (quantity via LEFT/RIGHT, bulk buy
- * at the route price) plus a price/message line.  Totals sum, never
+ * at the route price); CONTINUE marches on at once.  Row 15 is the
+ * full clock plus the trader message line (blank on plain camps);
+ * row 16 stays free for the forecast pointer.  Totals sum, never
  * multiply (AGENTS.md 52.18). */
 static void tp_camp_menu(void)
 {
@@ -801,39 +803,51 @@ static void tp_camp_menu(void)
     } else {
         tp_text(0, 12, "", 20);
     }
-    if (!g_travel_merchant) {
+    if (g_travel_merchant) {
+        qty = g_travel_qty;
+        if (qty < 1) qty = 1;
+        if (qty > 99) qty = 99;
+        total = 0;
+        for (i = 0; i < qty; i++) {
+            total = (uint16_t)(total + (uint16_t)s_route.provisions_price);
+        }
+        g_tp_n = 0;
+        tp_putc((g_travel_choice == TRAVEL_CAMP_PROV) ? '>' : ' ');
+        tp_putc(' ');
+        tp_puts("PROV x");
+        tp_put_u16((uint16_t)qty);
+        tp_putc(' ');
+        tp_put_u16(total);
+        tp_putc('G');
+        tp_line_done(13);
+    } else {
         tp_text(0, 13, "", 20);
-        tp_text(0, 14, "", 20);
-        tp_clock(15);
-        return;
-    }
-    qty = g_travel_qty;
-    if (qty < 1) qty = 1;
-    if (qty > 99) qty = 99;
-    total = 0;
-    for (i = 0; i < qty; i++) {
-        total = (uint16_t)(total + (uint16_t)s_route.provisions_price);
     }
     g_tp_n = 0;
-    tp_putc((g_travel_choice == TRAVEL_CAMP_PROV) ? '>' : ' ');
+    tp_putc((g_travel_choice == TRAVEL_CAMP_CONTINUE) ? '>' : ' ');
     tp_putc(' ');
-    tp_puts("PROV x");
-    tp_put_u16((uint16_t)qty);
-    tp_putc(' ');
-    tp_put_u16(total);
-    tp_putc('G');
-    tp_line_done(13);
-    if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
-        tp_text(0, 14, "BOUGHT!", 20);
-    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_POOR) {
-        tp_text(0, 14, "NEED GOLD!", 20);
-    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
-        tp_text(0, 14, "FULL!", 20);
-    } else {
+    tp_puts("CONTINUE");
+    tp_line_done(14);
+    /* Row 15 is the full clock; trader messages share row 16's left
+     * half (cols 0-12, clear of the forecast pointer at 15+).  The
+     * wx pointer paints row 16 first, so the message stamps after
+     * the blank. */
+    if (g_travel_merchant) {
         g_tp_n = 0;
-        tp_put_u16((uint16_t)s_route.provisions_price);
-        tp_puts("G EACH");
-        tp_line_done(14);
+        if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
+            tp_puts("BOUGHT!");
+        } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_POOR) {
+            tp_puts("NEED GOLD!");
+        } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
+            tp_puts("FULL!");
+        } else {
+            tp_put_u16((uint16_t)s_route.provisions_price);
+            tp_puts("G EACH");
+        }
+        g_tp_line[g_tp_n] = '\0';
+        tp_text(0, 16, g_tp_line, 13);
+    } else {
+        tp_text(0, 16, "", 13);
     }
     tp_clock(15);
 }
@@ -1022,6 +1036,10 @@ void travel_paint_banked(void)
     tp_status_icons();
     tp_lastrow();
     tp_place_hero(view);
+    /* Pointer row first: the camp message shares row 16's left half
+     * (cols 0-12, clear of the pointer at 15+) and must stamp after
+     * the row-16 blank.  All other views use disjoint rows. */
+    tp_wx_pointer();
     if (view == TRAVEL_VIEW_MORNING) {
         tp_morning_menu();
         tp_cost_rate();
@@ -1052,7 +1070,6 @@ void travel_paint_banked(void)
         tp_message_view(e);
         tp_cost_rate();
     }
-    tp_wx_pointer();
     if (same_screen) {
         for (y = 2; y < 18; y++) {
             if (!g_tp_row_used[y]) {

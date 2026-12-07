@@ -129,7 +129,7 @@ const TravelRoute g_travel_routes[] = {
             { /* foot */
                 "WALK", /* name */
                 0, /* cost_gold */
-                10, /* steps (0 = instant) */
+                4, /* steps (0 = instant) */
                 8, /* frequency (surprise rolls) */
                 37, /* pool_count (markers) */
                 { 0, 2, 3, 4, 6, 12, 15, 16, 17, 18, 19, 21, 22, 25, 26, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 47, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
@@ -139,10 +139,10 @@ const TravelRoute g_travel_routes[] = {
                 { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
-        0x0010, /* camp_merchants bitmask */
-        5, /* est_days (indicative board estimate) */
-        5, /* marker_min (dawn roll range) */
-        12, /* marker_max (dawn roll range) */
+        0x0002, /* camp_merchants bitmask */
+        4, /* est_days (indicative board estimate) */
+        10, /* marker_min (dawn roll range) */
+        18, /* marker_max (dawn roll range) */
     },
     { /* field_to_village */
         "FIELD ROAD", /* name */

@@ -35,7 +35,8 @@ MARKER: reached by day -> "You've reached a safe camp. You
         (day + night pass), HUNT around the fire (while tick + 6
         fits before nightfall), STUDY the route (while tick + 4
         fits; banks a shortcut off the next dawn roll), PROV buy
-        if a quartermaster is here -> sleep -> dawn.
+        if a quartermaster is here, or CONTINUE marching at once
+        (rolls the next leg, burns nothing) -> sleep / march on.
 NIGHT:  clock passes the day ticks mid-leg -> "The sun is down.
         N more hours to reach camp. PRESS ON / MAKE CAMP":
         press on (march through, ~1/3 ambush per tick) or
@@ -113,6 +114,10 @@ the camp decision menu:
   route data: some camps are trading posts, some are just a fire
   and bedrolls. Closed at night is moot — arrival camps only happen
   by day.
+- **CONTINUE** — march on at once: rolls the next marker leg and
+  resumes walking on the same tick, with no heal and no day burned.
+  Always offered (pressing on into the dark opens the night choice
+  as usual).
 
 ### Morning (every dawn, safe or rough)
 
@@ -195,10 +200,12 @@ seeds, runtime pool forcing as established):
 - tick clock: marching burns 1/16 day per step, B identical;
 - marker by day: clean ticks reach camp, arrival text shows,
   STAY tallies the trip day;
-- camp decisions: STAY/HUNT/STUDY rows by day (PROV on traders);
-  HUNT forages (+6 ticks, no progress), STUDY banks a next-dawn
-  shortcut (+4 ticks), outings hide past their daylight budget,
-  dusk camps offer STAY only, the bank applies at the next dawn;
+- camp decisions: STAY/HUNT/STUDY/PROV/CONTINUE rows by day
+  (PROV on traders, CONTINUE always); HUNT forages (+6 ticks, no
+  progress), STUDY banks a next-dawn shortcut (+4 ticks), CONTINUE
+  rolls the next leg and marches on with no day burned; outings
+  hide past their daylight budget, dusk camps offer STAY only,
+  the bank applies at the next dawn;
 - night choice: past tick 16 the march stops with THE SUN IS
   DOWN + N MORE HOURS; PRESS ON marches through (seeded ambush),
   MAKE CAMP sleeps rough (half heal, trip tally, carryover);

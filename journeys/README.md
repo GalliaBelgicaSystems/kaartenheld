@@ -15,7 +15,7 @@ Never hand-edit the generated C — edit the JSON here instead.
 
 The demo loop is field → town → desolate field → field, all act 2:
 `field_to_village` (10 markers), `town_to_desolate` (2 markers),
-`desolate_to_field` (10 markers), plus the act-1 variant
+`desolate_to_field` (4 markers), plus the act-1 variant
 `field_to_village_act1` (2 markers, walked while chapter 1).
 Town and desolate signposts start their legs; each map also has a
 supply merchant selling that road's stock (one event row per

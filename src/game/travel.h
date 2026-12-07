@@ -119,16 +119,18 @@
  * the night (day + night pass); HUNT forages around the camp and
  * STUDY banks a shortcut for the next dawn, both only while the
  * clock still fits them before nightfall; PROV buys provisions at
- * the route price on trading-post camps only (g_travel_merchant).
+ * the route price on trading-post camps only (g_travel_merchant);
+ * CONTINUE marches on at once (rolls the next leg, burns nothing).
  * B anywhere sleeps (mandatory stop).  Arrival camps only happen by
  * day, so SLEEP is always a safe sleep. */
 #define TRAVEL_CAMP_SLEEP 0
 #define TRAVEL_CAMP_HUNT 1
 #define TRAVEL_CAMP_STUDY 2
 #define TRAVEL_CAMP_PROV 3
+#define TRAVEL_CAMP_CONTINUE 4
 /* Camp menu cursor max (rows cycle with wrap; unavailable rows are
  * skipped by the input body and blanked by paint). */
-#define TRAVEL_CAMP_MAX 3
+#define TRAVEL_CAMP_MAX 4
 /* Retired checkpoint action ids (travel_camp_banked, dead code, never
  * staged): kept distinct from the menu ids above. */
 #define TRAVEL_CAMP_ACT_HUNT 0
@@ -141,6 +143,7 @@
 #define TRAVEL_CAMPUI_QTY 2
 #define TRAVEL_CAMPUI_BUY 3
 #define TRAVEL_CAMPUI_MSG 4
+#define TRAVEL_CAMPUI_MARCH 5
 /* Full sleep run outcomes (travel_sleep_run_banked in g_bk_byte_a;
  * sfx rides in g_bk_byte_c).  In: g_bk_byte_a = rough. */
 #define TRAVEL_RUNUI_DONE 0

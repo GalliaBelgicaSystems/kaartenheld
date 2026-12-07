@@ -1600,13 +1600,45 @@ static void travel_camp_study_banked(void)
     }
 }
 
+/* Camp march-on (bank 17): roll the next leg (same dawn roll +
+ * boots shave + floor, but no day burned, no heal, no morning menu)
+ * and resume marching on the same clock.  Out: CAMPUI_MARCH. */
+static void travel_camp_march_banked(void)
+{
+    uint8_t roll;
+    uint8_t shave;
+    roll = tb_roll(s_route.marker_min, s_route.marker_max);
+    g_bk_byte_a = roll;
+    travel_boots_shave_banked();
+    shave = g_bk_byte_b;
+    if (shave >= roll) {
+        roll = 1;
+    } else {
+        roll = (uint8_t)(roll - shave);
+    }
+    if (roll < TRAVEL_MARKER_FLOOR) roll = TRAVEL_MARKER_FLOOR;
+    g_travel_mdist = roll;
+    g_travel_choice = TRAVEL_CAMP_SLEEP;
+    g_travel_marching = 1;
+    g_travel_march_tick = 0;
+    /* Report AFTER the boots-shave call above: it stages its own
+     * result in g_bk_byte_b and would clobber an earlier write.
+     * Confirm goes through the same-frame mailbox (fixed-side MARCH
+     * returns without touching g_bk_byte_c), mirroring the morning
+     * MARCH path. */
+    g_bk_byte_b = TRAVEL_CAMPUI_MARCH;
+    g_bk_sfx_req = (uint8_t)(SFX_CONFIRM + 1);
+    g_game.render_cache.valid = false;
+}
+
 /* Camp cursor cycle (bank 17): step to the next available decision
  * row with wrap (SLEEP always; HUNT/STUDY while tick + cost fits the
- * day; PROV on trading posts).  Down/right move forward. */
+ * day; PROV on trading posts; CONTINUE always).  Down/right move
+ * forward. */
 static void travel_camp_cycle_banked(uint8_t down, uint8_t dayticks)
 {
     uint8_t i;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < 5; i++) {
         if (down) {
             g_travel_choice = (g_travel_choice >= TRAVEL_CAMP_MAX)
                 ? 0 : (uint8_t)(g_travel_choice + 1);
@@ -1623,7 +1655,13 @@ static void travel_camp_cycle_banked(uint8_t down, uint8_t dayticks)
             if ((uint8_t)(g_travel_tick + TRAVEL_MORNING_STUDY_TICKS) <= dayticks) break;
             continue;
         }
-        if (g_travel_merchant) break;
+        if (g_travel_choice == TRAVEL_CAMP_PROV) {
+            if (g_travel_merchant) break;
+            continue;
+        }
+        /* CONTINUE is always available (nightfall mid-leg opens the
+         * night choice, so marching on is never a dead end). */
+        break;
     }
     g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
     g_game.render_cache.valid = false;
@@ -1633,9 +1671,10 @@ static void travel_camp_cycle_banked(uint8_t down, uint8_t dayticks)
  * LEFT/RIGHT off the PROV row) cycle the available rows; LEFT/RIGHT
  * on PROV adjusts the buy quantity; B sleeps (mandatory stop);
  * A/START runs the row (SLEEP sleeps, HUNT/STUDY forage/bank then
- * report, PROV buys).  Fixed side sleeps, runs the bank-16
- * quantity/buy bodies, or shows the result message.  Out:
- * g_bk_byte_a CAMPUI_*, g_bk_byte_b QTY direction (1 = up). */
+ * report, PROV buys, CONTINUE marches on at once).  Fixed side
+ * sleeps, runs the bank-16 quantity/buy bodies, shows the result
+ * message, or resumes marching.  Out: g_bk_byte_a CAMPUI_*,
+ * g_bk_byte_b QTY direction (1 = up). */
 void travel_camp_update_banked(void)
 {
     uint8_t edges;
@@ -1672,6 +1711,9 @@ void travel_camp_update_banked(void)
             g_bk_byte_a = g_bk_byte_b;
         } else if (g_travel_choice == TRAVEL_CAMP_PROV) {
             g_bk_byte_a = TRAVEL_CAMPUI_BUY;
+        } else if (g_travel_choice == TRAVEL_CAMP_CONTINUE) {
+            travel_camp_march_banked();
+            g_bk_byte_a = g_bk_byte_b;
         } else {
             g_bk_byte_a = TRAVEL_CAMPUI_SLEEP;
         }
@@ -1842,6 +1884,10 @@ void travel_menu_update_banked(void)
     }
     if (res == TRAVEL_CAMPUI_BUY) {
         g_bk_byte_a = TRAVEL_MENUUI_BUY;
+        return;
+    }
+    if (res == TRAVEL_CAMPUI_MARCH) {
+        g_bk_byte_a = TRAVEL_MENUUI_MARCH;
         return;
     }
     if (res == TRAVEL_CAMPUI_MSG) {
