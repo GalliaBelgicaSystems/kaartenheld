@@ -161,7 +161,6 @@ static void tp_blank_span(uint8_t x0, uint8_t x1, uint8_t y)
 /* Stamp a w x h grid of chrome indices via tp_cell (same marks,
  * attrs, and diff-skip; the cursor cell highlights when selected). */
 static void tp_cell(uint8_t x, uint8_t y, uint8_t idx);
-static void tp_clock(uint8_t y);
 static void tp_chrome_box(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h,
                           const uint8_t *tiles, uint8_t selected)
 {
@@ -355,16 +354,18 @@ static void tp_strip_cells(void)
 }
 
 static uint8_t s_hero_px;
+static uint8_t s_last_mdist; /* marker countdown at the last hero stride:
+ * a drop means ticks burned, a rise means a new leg rolled. */
 
 /* Journey progress hero on OAM slot 38 over ground row 4: strides
- * toward the upcoming camp dot, covering the remaining distance
- * over the remaining marker ticks (ceil division, pure
- * add/subtract): the last tick lands exactly on the dot, so camps
- * are reached ON the white spots.  Idle pose at camps, dawn menus,
- * night menus, ruins prompts, or events.  NOTE: this must stay
- * inline in bank 13 — the banked-call trampoline always restores
- * home bank 1, so calling it from banked code strands the return
- * in the wrong bank. */
+ * toward the upcoming camp dot at a CONSTANT per-tick rate
+ * (ceil of remaining px over remaining ticks, pure add/subtract):
+ * one step per burned tick, so the last tick lands exactly on the
+ * dot and the map shows steady progress.  Idle pose at camps,
+ * dawn menus, night menus, ruins prompts, or events.  NOTE: this
+ * must stay inline in bank 13 — the banked-call trampoline always
+ * restores home bank 1, so calling it from banked code strands
+ * the return in the wrong bank. */
 static void tp_progress_hero(uint8_t view, uint8_t fresh)
 {
     uint8_t total;
@@ -375,6 +376,7 @@ static void tp_progress_hero(uint8_t view, uint8_t fresh)
     done = (left >= total || total == 0) ? 0 : (uint8_t)(total - left);
     if (fresh && done == 0) {
         s_hero_px = 0;
+        s_last_mdist = g_travel_mdist;
     }
     if (view == TRAVEL_VIEW_CAMP || view == TRAVEL_VIEW_MORNING ||
         view == TRAVEL_VIEW_NIGHT) {
@@ -387,19 +389,27 @@ static void tp_progress_hero(uint8_t view, uint8_t fresh)
         } else {
             target = 120u;
         }
-        if (target > s_hero_px && g_travel_mdist > 0) {
-            uint8_t rem = (uint8_t)(target - s_hero_px);
-            uint8_t step = 0;
-            uint8_t acc = 0;
-            while (acc < rem) {
-                acc = (uint8_t)(acc + g_travel_mdist);
-                step++;
+        if (g_travel_mdist != s_last_mdist) {
+            /* Exactly one paint step per burned tick (ticks burn
+             * 1:1 in travel_advance): ceil(remaining px / remaining
+             * ticks) keeps the rate constant and lands exactly on
+             * the dot.  New legs (rise), shortcut jumps (drop > 1)
+             * and plain ticks all re-derive from what remains. */
+            if (target > s_hero_px && g_travel_mdist > 0) {
+                uint8_t rem = (uint8_t)(target - s_hero_px);
+                uint8_t step = 0;
+                uint8_t acc = 0;
+                while (acc < rem) {
+                    acc = (uint8_t)(acc + g_travel_mdist);
+                    step++;
+                }
+                if ((uint8_t)(s_hero_px + step) >= target) {
+                    s_hero_px = target;
+                } else {
+                    s_hero_px = (uint8_t)(s_hero_px + step);
+                }
             }
-            if ((uint8_t)(s_hero_px + step) >= target) {
-                s_hero_px = target;
-            } else {
-                s_hero_px = (uint8_t)(s_hero_px + step);
-            }
+            s_last_mdist = g_travel_mdist;
         }
         shadow_OAM[PLAYER_SPRITE_NUM].tile =
             (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((tick >> 2) & 1u));
@@ -654,22 +664,17 @@ static void tp_wx_pointer(void)
     }
     if (g_travel_morning) {
         /* Dawn menu owns row 16's left half: compact clock
-         * ("D12 06:00 M12", 14 cells max) with the forecast pointer
-         * cells 15-19 as everywhere else.  The HUD row 6 and the
-         * other views carry the full DAY/TIME clock. */
-        uint8_t day;
+         * ("TIME 06:00 M8", 13 cells max) with the forecast pointer
+         * cells 15-19 as everywhere else.  Day rides the HUD row;
+         * mdist caps at 99 like every other count. */
         uint8_t dist;
         uint8_t h;
-        day = g_travel_trip_days;
-        if (day > 99) day = 99;
         dist = g_travel_mdist;
         if (dist > 99) dist = 99;
         h = (uint8_t)(TRAVEL_DAWN_HOUR + g_travel_tick);
         while (h >= 24) h = (uint8_t)(h - 24);
         g_tp_n = 0;
-        tp_putc('D');
-        tp_put_u16((uint16_t)day);
-        tp_putc(' ');
+        tp_puts("TIME ");
         if (h < 10) tp_putc('0');
         tp_put_u16((uint16_t)h);
         tp_puts(":00 M");

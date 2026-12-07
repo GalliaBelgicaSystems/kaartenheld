@@ -266,15 +266,15 @@
 #define TRAVEL_DAY_TICKS 16u
 #define TRAVEL_NIGHT_TICKS 8u
 #define TRAVEL_SNOW_DAY_TICKS 8u
-#define TRAVEL_MARKER_MIN 5u
-#define TRAVEL_MARKER_MAX 12u
+/* Marker distance floor (ticks): boots shave the rolled range,
+ * but never below this. */
 #define TRAVEL_MARKER_FLOOR 3u
 /* Unlit rough-sleep night ambush (1/5, matching the old REST risk). */
 #define TRAVEL_CAMP_ROUGH_AMBUSH_CHANCE 20u
 
 /* One way to travel a route: paid instant (steps 0, no events) or a
- * slow foot slog. Two pools: pool_* is the MARKER pool (3-6 dots per
- * journey pin one weighted event each); surprise_* + frequency is the
+ * slow foot slog. Two pools: pool_* is the marker pool (one weighted
+ * event per marker); surprise_* + frequency is the
  * rare roadside roll (ambushes + treasure finds only). Fixed-size rows
  * (bank 14, read via banked_copy; no pointers). Costs/steps/pools
  * validated by journey_compile.py. */
@@ -355,6 +355,12 @@ typedef struct {
      * estimate only.  Shortcuts and delays change the actual count,
      * which the journey tallies up and settles at arrival. */
     uint8_t est_days;
+    /* Per-leg marker distance range in ticks (route JSON
+     * "marker_min"/"marker_max", default 5..12): the dawn roll for
+     * this road.  Short ranges sleep every night; long ranges
+     * strand the march outdoors. */
+    uint8_t marker_min;
+    uint8_t marker_max;
 } TravelRoute;
 
 /* One choice outcome branch (shared by success and failure paths). */
@@ -457,8 +463,6 @@ extern uint8_t g_travel_broken;  /* gear slots broken to 0% this trip
 /* White step-marker dots: one per trip marker, evenly spaced on
  * the strip; reaching a dot IS the camp (safe sleep).  Dots past the
  * camps opened so far stay lit; opened ones go dark. */
-#define TRAVEL_MARKER_COL_MIN 4
-#define TRAVEL_MARKER_COL_MAX 15
 #define TRAVEL_DOT_MAX 16
 extern uint8_t g_travel_mpos[TRAVEL_DOT_MAX]; /* camp dot track cols */
 extern uint8_t g_travel_mcount; /* camp dots placed this journey */

@@ -55,7 +55,8 @@ identical-cost rule). The clock reads 24h time from the 06:00 dawn
 | Road estimate | route-authored `days` (indicative; board shows
   DAYS ~N and NEED ~rate×N) |
 | Marker distance | **random per leg**, rolled at dawn from the
-  route range (shipped routes: 5–12 ticks) |
+  per-route range (field road 8–12: always camps by day;
+  desolate road 12–20: long legs strand the march outdoors) |
 | Snow day | day portion **8** instead of 16 |
 | Boots shave | the existing proportional shift tables apply to
   the roll (better boots shave more; bare/worn feet shave

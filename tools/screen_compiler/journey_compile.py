@@ -133,6 +133,8 @@ LAYOUT_FIELDS = [
     ("TravelRoute", "methods", 86),
     ("TravelRoute", "camp_merchants", 86 + TRAVEL_METHODS_MAX * 210),
     ("TravelRoute", "est_days", 86 + TRAVEL_METHODS_MAX * 210 + 2),
+    ("TravelRoute", "marker_min", 86 + TRAVEL_METHODS_MAX * 210 + 3),
+    ("TravelRoute", "marker_max", 86 + TRAVEL_METHODS_MAX * 210 + 4),
     ("TravelMethod", "name", 0),
     ("TravelMethod", "cost_gold", 12),
     ("TravelMethod", "steps", 14),
@@ -158,7 +160,7 @@ LAYOUT_FIELDS = [
     ("TravelEvent", "opt_ok", 62),
 ]
 LAYOUT_SIZES = [
-    ("TravelRoute", 86 + TRAVEL_METHODS_MAX * 210 + 3),
+    ("TravelRoute", 86 + TRAVEL_METHODS_MAX * 210 + 5),
     ("TravelMethod", 210),
     ("TravelEvent", 122),
     ("TravelOutcome", 30),
@@ -520,6 +522,19 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
             fail("%s: days must be an indicative 1..30 (got %r)"
                  % (rid, est))
         doc["est_days"] = est
+        # Per-leg marker distance range in ticks (optional; defaults
+        # to the global 5..12): the dawn roll for this road.
+        mmin = doc.get("marker_min", 5)
+        mmax = doc.get("marker_max", 12)
+        for v, name in ((mmin, "marker_min"), (mmax, "marker_max")):
+            if not isinstance(v, int) or isinstance(v, bool) or \
+                    not (1 <= v <= 30):
+                fail("%s: %s must be 1..30 (got %r)" % (rid, name, v))
+        if mmin > mmax:
+            fail("%s: marker_min %d > marker_max %d"
+                 % (rid, mmin, mmax))
+        doc["marker_min"] = mmin
+        doc["marker_max"] = mmax
         # Ambient weather table (optional; absent = no weather system
         # on this road).  Per-weather roll weight + stay/decay fifths
         # (chance the condition holds tomorrow, minus decay per
@@ -876,6 +891,10 @@ def emit(routes, events, scenes, battle_ids):
                      % doc.get("camp_merchants", 0))
         lines.append("        %d, /* est_days (indicative board estimate) */"
                      % doc.get("est_days", 3))
+        lines.append("        %d, /* marker_min (dawn roll range) */"
+                     % doc.get("marker_min", 5))
+        lines.append("        %d, /* marker_max (dawn roll range) */"
+                     % doc.get("marker_max", 12))
         lines.append("    },")
     lines.append("};")
     lines.append("")

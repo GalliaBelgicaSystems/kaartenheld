@@ -34,7 +34,9 @@
       "gear_tier": 85,
       "methods": 86,
       "camp_merchants": 506,
-      "est_days": 508
+      "est_days": 508,
+      "marker_min": 509,
+      "marker_max": 510
     },
     "TravelMethod": {
       "name": 0,
@@ -65,7 +67,7 @@
     }
   },
   "sizes": {
-    "TravelRoute": 509,
+    "TravelRoute": 511,
     "TravelMethod": 210,
     "TravelEvent": 122,
     "TravelOutcome": 30,

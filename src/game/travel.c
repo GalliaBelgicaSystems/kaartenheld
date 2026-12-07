@@ -145,13 +145,15 @@ static void travel_load_route(uint8_t route)
     banked_copy(14, (uint8_t *)&s_route.methods[1],
                 (const uint8_t *)&g_travel_routes[route].methods[1],
                 (uint8_t)sizeof(TravelMethod));
-    /* Quartermaster bitmask + indicative day estimate live past the
-     * methods array: stage them on their own (3 bytes, no offset
-     * shift for anything else). */
+    /* Quartermaster bitmask + indicative days + marker range live
+     * past the methods array: stage them on their own (5 bytes, no
+     * offset shift for anything else). */
     banked_copy(14, (uint8_t *)&s_route.camp_merchants,
                 (const uint8_t *)&g_travel_routes[route].camp_merchants,
                 (uint8_t)(sizeof(s_route.camp_merchants) +
-                          sizeof(s_route.est_days)));
+                          sizeof(s_route.est_days) +
+                          sizeof(s_route.marker_min) +
+                          sizeof(s_route.marker_max)));
     /* Stage the active route's strip cells/pals/ramps in bank 14. */
     g_bk_call_bank = 14;
     g_bk_call_target = (uint16_t)&travel_stage_strip_banked;

@@ -1036,7 +1036,10 @@ def test_days():
         assert d.day() == 180, d.day()
         assert d.prov() == f0 - rate0, (f0, d.prov(), rate0)
         print("day burn OK: sleep +1 trip day, -%d prov at today's rate" % rate0)
-        # Snow sleep tallies 2 trip days.
+        # Snow sleep tallies 2 trip days (extend the short road so a
+        # third camp exists instead of arriving).
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 5
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 5
         assert _march_to_camp(d), d.rows()
         d.pb.memory[d.r.sym.wram("g_travel_weather")] = 6  # SNOW tonight
         f0 = d.prov()
@@ -2172,6 +2175,9 @@ def test_wx_forecast():
         assert len(pred) == 4, pred
         seen = []
         trip0 = d.trip_days()
+        # Short road (2 camps): extend the trip so 3 sleeps fit.
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
         for _ in range(3):
             assert _march_to_camp(d), d.rows()
             assert camp_sleep(d) == "dawned", d.rows()
@@ -2218,16 +2224,18 @@ def test_board_forecast():
         have = int(have_row.split()[1])
         burn = int(have_row.split()[3].split("/")[0])
         assert _board_row(d, "NEXT "), rows  # icon strip label
-        assert days == 4, (days, rows)  # act1 authored estimate
+        assert days == 2, (days, rows)  # act1 authored estimate
         assert have == d.prov(), (have, d.prov())
         # Forecast ids straight from WRAM staging + VRAM tilemap icons.
+        # The strip shows one icon per trip step (past-total stays blank).
         fut = d.r.sym.wram("g_travel_wx_future")
         wx_ids = [d.pb.memory[fut + i] for i in range(4)]
         assert all(0 <= w <= 7 for w in wx_ids), (wx_ids, rows)
-        expected_tiles = [208 + (38 if w in (0, 3) else 39) for w in wx_ids]
+        steps = d.total_steps() if hasattr(d, "total_steps") else days
+        expected_tiles = [208 + (38 if w in (0, 3) else 39) for w in wx_ids[:steps]] + [0] * (4 - steps)
         vram_row8 = [d.pb.memory[0x9800 + 8 * 32 + 5 + i] for i in range(4)]
         assert vram_row8 == expected_tiles, (vram_row8, expected_tiles, wx_ids)
-        assert d.row_attrs(8) == [0] * 5 + [1] * 4 + [0] * 11, d.row_attrs(8)
+        assert d.row_attrs(8) == [0] * 5 + [1] * steps + [0] * (15 - steps), d.row_attrs(8)
         # Switching WALK -> CARRIAGE clears row 8 icons & attrs cleanly,
         # and returning to WALK restores them.
         board_goto(d, BOARD_CARRIAGE)
@@ -2235,7 +2243,7 @@ def test_board_forecast():
         assert d.row_attrs(8) == [0] * 20, d.row_attrs(8)
         board_goto(d, BOARD_WALK)
         assert [d.pb.memory[0x9800 + 8 * 32 + 5 + i] for i in range(4)] == expected_tiles
-        assert d.row_attrs(8) == [0] * 5 + [1] * 4 + [0] * 11, d.row_attrs(8)
+        assert d.row_attrs(8) == [0] * 5 + [1] * steps + [0] * (15 - steps), d.row_attrs(8)
         order = ["clear", "rain", "storm", "heat", "cold", "wind", "snow", "fog"]
         names = [order[w] for w in wx_ids]
         # Host-side expectation from the route JSON (no gear at boot:
@@ -2248,8 +2256,12 @@ def test_board_forecast():
 
         assert burn == rate(names[0]), (burn, names, rows)
         mode = max(route["weather"], key=lambda k: route["weather"][k]["weight"])
-        assert need == sum(rate(n) for n in names) + (days - 4) * rate(mode), \
-            (need, names, mode, rows)
+        if days <= 4:
+            assert need == sum(rate(n) for n in names[:days]), \
+                (need, names, mode, rows)
+        else:
+            assert need == sum(rate(n) for n in names) + (days - 4) * rate(mode), \
+                (need, names, mode, rows)
         print("board OK: NEED ~%d = %s + 4x %s; BURN %d/D; chrome tiles %s" %
               (need, "+".join(str(rate(n)) for n in names), mode.upper(), burn,
                vram_row8))
@@ -2288,7 +2300,7 @@ def test_board_forecast():
         print("board OK: reopen stable on day 180, shifts on day 177")
         # Live gear update + snow double-burn on the board (staged in
         # WRAM, then restored before GO): boots never shave the marker
-        # count (DAYS stays 8), cloth umbrella drops rain tax to 0,
+        # count (DAYS stays 2), cloth umbrella drops rain tax to 0,
         # SNOW doubles day NEED.
         _poke_slot(d, 15, 1, 100)  # cloth boots
         _poke_slot(d, 16, 2, 100)  # cloth umbrella
@@ -2298,11 +2310,11 @@ def test_board_forecast():
         detail_gear = next(r for r in rows_gear if "NEED ~" in r)
         days_gear = int(detail_gear.split()[1].lstrip("~"))
         need_gear = int(detail_gear.split("~")[2].split()[0])
-        assert days_gear == 4, (days_gear, rows_gear)
+        assert days_gear == 2, (days_gear, rows_gear)
         assert need_gear <= need, (need_gear, need, rows_gear)
         # Cloth umbrella erases the rain tax visibly: force an
         # all-rain forecast and compare NEED with and without it
-        # (4 indicative days x (3 base + 1 rain), erased to 3 by cloth).
+        # (2 indicative days x (3 base + 1 rain), erased to 3 by cloth).
         s_route = d.r.sym.wram("s_route")
         rain_saved = [d.pb.memory[s_route + 43 + i] for i in range(8)]
         for i in range(8):
@@ -2314,8 +2326,8 @@ def test_board_forecast():
         board_goto(d, BOARD_BOOTS)
         board_goto(d, BOARD_WALK)
         rain_need_bare = int(next(r for r in d.rows() if "NEED ~" in r).split("~")[2].split()[0])
-        assert rain_need_umb == 4 * 3, (rain_need_umb, d.rows())
-        assert rain_need_bare == 4 * 4, (rain_need_bare, d.rows())
+        assert rain_need_umb == 2 * 3, (rain_need_umb, d.rows())
+        assert rain_need_bare == 2 * 4, (rain_need_bare, d.rows())
         print("board OK: cloth umbrella erases rain tax in NEED (%d vs %d)" %
               (rain_need_umb, rain_need_bare))
         _poke_slot(d, 16, 2, 100)  # restore cloth umbrella
@@ -2332,11 +2344,11 @@ def test_board_forecast():
         snow_detail = next(r for r in d.rows() if "NEED ~" in r)
         snow_need = int(snow_detail.split("~")[2].split()[0])
         snow_burn = int(_board_row(d, "HAVE ").split()[3].split("/")[0])
-        # SNOW burn/day = base + snow tax (5); SNOW doubles per-day NEED -> 8 * 2 * 10 = 160
+        # SNOW burn/day = base + snow tax (5); SNOW doubles per-day NEED -> 2 * 2 * 10 = 40
         exp_snow = rate("snow")
         assert snow_burn == exp_snow, (snow_burn, exp_snow, d.rows())
-        assert snow_need == 4 * 2 * exp_snow, (snow_need, exp_snow, d.rows())
-        print("board OK: gear keeps DAYS 4, NEED %d->%d; SNOW doubles NEED (%d)" %
+        assert snow_need == 2 * 2 * exp_snow, (snow_need, exp_snow, d.rows())
+        print("board OK: gear keeps DAYS 2, NEED %d->%d; SNOW doubles NEED (%d)" %
               (need, need_gear, snow_need))
         for i in range(8):
             d.pb.memory[s_route + 43 + i] = saved_weights[i]
@@ -2367,6 +2379,9 @@ def test_board_forecast():
         trip_rng = d.pb.memory[rng_addr] | (d.pb.memory[rng_addr + 1] << 8)
         assert trip_rng != 0 and trip_rng != board_wxrng, \
             (hex(trip_rng), hex(board_wxrng))
+        # Short road (2 camps): extend so 3 sleeps fit.
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
         for _ in range(3):
             assert _march_to_camp(d), d.rows()
             assert camp_sleep(d) == "dawned", d.rows()
@@ -3454,7 +3469,13 @@ def test_merchant():
         s_base = d.r.sym.wram("s_route")
         price = d.pb.memory[s_base + _SROUTE["provisions_price"]]
         assert 1 <= price <= 99, price
-        # select_foot already rests at camp 0 (opened before any pokes):
+        # select_foot already rests at camp 0 (plain: route trades
+        # only at camp 1): SLEEP-only, no PROV row.
+        assert tbyte(d, "g_travel_merchant") == 0, d.rows()
+        assert d.wait_for(lambda: d.text_has("CAMP"), ticks=300), d.rows()
+        d.tick(20)
+        assert not d.text_has("PROV"), d.rows()
+        print("merchant OK: plain camp stays SLEEP-only")
         # sleep out, then make every later camp a trader for this run.
         assert camp_sleep(d) == "dawned", d.rows()
         d.pb.memory[s_base + _SROUTE["camp_merchants"]] = 0xFF
@@ -3520,22 +3541,11 @@ def test_merchant():
         assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
         march_out(d)
         print("merchant OK: trader-camp sleep heals and dawns")
-        # Next camp is plain (all bits clear): SLEEP-only, no PROV row.
-        # (Already marching out of the dawn menu from the sleep above.)
-        d.pb.memory[s_base + _SROUTE["camp_merchants"]] = 0
-        d.pb.memory[s_base + _SROUTE["camp_merchants"] + 1] = 0
-        assert _march_to_camp(d), d.rows()
-        assert tbyte(d, "g_travel_merchant") == 0, d.rows()
-        assert d.wait_for(lambda: d.text_has("CAMP"), ticks=300), d.rows()
-        d.tick(20)  # settle: the PROV row paints a frame after the title
-        assert d.text_has("CAMP"), d.rows()
-        assert not d.text_has("PROV"), d.rows()
-        d.press("down", settle=12)  # cursor blip, stays on SLEEP
-        d.tick(10)
-        assert travel_choice(d) == 0, travel_choice(d)
-        d.press("a", settle=30)  # SLEEP
-        assert d.wait_for(lambda: d.text_has("YOU WAKE UP."), ticks=300), d.rows()
-        print("merchant OK: plain camp stays SLEEP-only")
+        # No more camps on this short road (2 camps + arrival):
+        # marching on arrives at town.
+        st = _walk_until_scene(d, SCENE_ACT2_TOWN, "merchant->town")
+        assert (st["player_x"], st["player_y"]) == (2, 7), st
+        print("merchant OK: arrival after the trader camp")
     finally:
         d.close()
 def test_camp():
@@ -3719,24 +3729,24 @@ def test_rough():
 
 def test_acts():
     """Per-road, per-act journey tables (shipped tuning): chapter 1
-    walks the act-1 road (8 steps), the town signpost walks the
-    16-step road to the desolate field, whose signpost loops back
+    walks the act-1 road (3 steps), the town signpost walks the
+    3-step road to the desolate field, whose signpost loops back
     to the field (10 steps), and chapter 2 walks the act-2 road
     (10 steps)."""
     d = None
     try:
-        # Act-1 road on chapter 1: 8 steps to town.
+        # Act-1 road on chapter 1: 3 steps to town.
         d = D()
         assert d.r.variable(1) == 1, d.r.variable(1)
         boot_to_journey(d)
         select_foot(d)
-        assert d.total_steps() == 8, d.total_steps()
-        print("act-1 road OK: 8 steps")
+        assert d.total_steps() == 3, d.total_steps()
+        print("act-1 road OK: 3 steps")
         _finish_trip(d)
         st = d.scene()
         assert st["scene_id"] == SCENE_ACT2_TOWN, st
         assert (st["player_x"], st["player_y"]) == (2, 7), st
-        # Outward leg from the town signpost: 16 steps to the
+        # Outward leg from the town signpost: 3 steps to the
         # desolate field (the loop's middle leg).  Restock first: the
         # act-1 leg eats the starting rations and the signpost refuses
         # walkers below 5 prov (deterministic gate, not weather luck).
@@ -3748,11 +3758,11 @@ def test_acts():
             d.press("right", settle=14)
         open_board_go(d)
         wait_idle(d)
-        assert d.total_steps() == 16, d.total_steps()
-        print("outward road OK: 16 steps")
+        assert d.total_steps() == 3, d.total_steps()
+        print("outward road OK: 3 steps")
         # Provision for the loop (the demo boots light and the
         # outward leg eats the rations; like the other poke setups):
-        # 16 + 10 steps at 2/day, plus detour margin.
+        # 3 + 10 steps at 2/day, plus detour margin.
         import struct
         d.poke_php(15)
         addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
@@ -3807,7 +3817,7 @@ def test_full():
     try:
         boot_to_journey(d)
         select_foot(d)
-        assert tbyte(d, "g_travel_mcount") >= 4, tbyte(d, "g_travel_mcount")
+        assert tbyte(d, "g_travel_mcount") >= 2, tbyte(d, "g_travel_mcount")
         stops = 0
         seen = 0
         prev_event = 255
@@ -3857,7 +3867,7 @@ def test_full():
                 d.tick(30)
         st = d.scene()
         assert st["scene_id"] == SCENE_ACT2_TOWN, st
-        assert stops >= 4, "expected >=4 marker camps, got %d" % stops
+        assert stops >= 2, "expected >=2 marker camps, got %d" % stops
         # Arrival settles the trip tally against the global countdown
         # (frozen mid-trip) and zeroes the tally for the next trip.
         assert d.trip_days() == 0, d.trip_days()

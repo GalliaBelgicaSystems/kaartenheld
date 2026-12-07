@@ -1140,7 +1140,7 @@ void travel_dawn_banked(void)
     if (g_travel_day < 255) g_travel_day++;
     g_travel_wx_hist[(uint8_t)((g_travel_day - 1) & 3)] = g_travel_weather;
     if (g_travel_mdist == 0) {
-        roll = tb_roll(TRAVEL_MARKER_MIN, TRAVEL_MARKER_MAX);
+        roll = tb_roll(s_route.marker_min, s_route.marker_max);
         g_bk_byte_a = roll;
         travel_boots_shave_banked();
         shave = g_bk_byte_b;
@@ -1629,7 +1629,11 @@ void travel_menu_update_banked(void)
             g_bk_byte_a = TRAVEL_MENUUI_AMBUSH;
             return;
         }
-        g_bk_byte_a = TRAVEL_MENUUI_MSG;
+        if (res == TRAVEL_MORNINGUI_MSG) {
+            g_bk_byte_a = TRAVEL_MENUUI_MSG;
+            return;
+        }
+        g_bk_byte_a = TRAVEL_MENUUI_NONE;
         return;
     }
     travel_camp_update_banked();

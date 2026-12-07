@@ -50,6 +50,8 @@ typedef char travel_layout_ck_TravelRoute_gear_tier[offsetof(TravelRoute, gear_t
 typedef char travel_layout_ck_TravelRoute_methods[offsetof(TravelRoute, methods) == 86 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_camp_merchants[offsetof(TravelRoute, camp_merchants) == 506 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_est_days[offsetof(TravelRoute, est_days) == 508 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_marker_min[offsetof(TravelRoute, marker_min) == 509 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_marker_max[offsetof(TravelRoute, marker_max) == 510 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_name[offsetof(TravelMethod, name) == 0 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_cost_gold[offsetof(TravelMethod, cost_gold) == 12 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_steps[offsetof(TravelMethod, steps) == 14 ? 1 : -1];
@@ -73,7 +75,7 @@ typedef char travel_layout_ck_TravelEvent_weather_mask[offsetof(TravelEvent, wea
 typedef char travel_layout_ck_TravelEvent_opt_label[offsetof(TravelEvent, opt_label) == 42 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_risk[offsetof(TravelEvent, opt_risk) == 60 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_ok[offsetof(TravelEvent, opt_ok) == 62 ? 1 : -1];
-typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 509 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 511 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelMethod[sizeof(TravelMethod) == 210 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelEvent[sizeof(TravelEvent) == 122 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelOutcome[sizeof(TravelOutcome) == 30 ? 1 : -1];
@@ -139,6 +141,8 @@ const TravelRoute g_travel_routes[] = {
         },
         0x0010, /* camp_merchants bitmask */
         5, /* est_days (indicative board estimate) */
+        5, /* marker_min (dawn roll range) */
+        12, /* marker_max (dawn roll range) */
     },
     { /* field_to_village */
         "FIELD ROAD", /* name */
@@ -199,6 +203,8 @@ const TravelRoute g_travel_routes[] = {
         },
         0x0010, /* camp_merchants bitmask */
         5, /* est_days (indicative board estimate) */
+        5, /* marker_min (dawn roll range) */
+        12, /* marker_max (dawn roll range) */
     },
     { /* field_to_village_act1 */
         "FIELD ROAD", /* name */
@@ -247,7 +253,7 @@ const TravelRoute g_travel_routes[] = {
             { /* foot */
                 "WALK", /* name */
                 0, /* cost_gold */
-                8, /* steps (0 = instant) */
+                3, /* steps (0 = instant) */
                 8, /* frequency (surprise rolls) */
                 35, /* pool_count (markers) */
                 { 0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 13, 17, 18, 20, 23, 24, 25, 26, 27, 30, 33, 34, 35, 37, 38, 40, 41, 42, 43, 44, 47, 48, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
@@ -257,8 +263,10 @@ const TravelRoute g_travel_routes[] = {
                 { 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
-        0x0008, /* camp_merchants bitmask */
-        4, /* est_days (indicative board estimate) */
+        0x0002, /* camp_merchants bitmask */
+        2, /* est_days (indicative board estimate) */
+        8, /* marker_min (dawn roll range) */
+        12, /* marker_max (dawn roll range) */
     },
     { /* town_to_desolate */
         "DESOLATE ROAD", /* name */
@@ -307,7 +315,7 @@ const TravelRoute g_travel_routes[] = {
             { /* foot */
                 "WALK", /* name */
                 0, /* cost_gold */
-                16, /* steps (0 = instant) */
+                3, /* steps (0 = instant) */
                 8, /* frequency (surprise rolls) */
                 33, /* pool_count (markers) */
                 { 0, 2, 3, 4, 6, 12, 15, 16, 17, 18, 19, 21, 22, 25, 26, 28, 29, 30, 32, 33, 34, 38, 39, 40, 41, 42, 43, 45, 46, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
@@ -317,8 +325,10 @@ const TravelRoute g_travel_routes[] = {
                 { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
-        0x4210, /* camp_merchants bitmask */
-        8, /* est_days (indicative board estimate) */
+        0x0001, /* camp_merchants bitmask */
+        3, /* est_days (indicative board estimate) */
+        12, /* marker_min (dawn roll range) */
+        20, /* marker_max (dawn roll range) */
     },
 };
 
