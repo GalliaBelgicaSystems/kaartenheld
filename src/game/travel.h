@@ -57,6 +57,7 @@
 #define TRAVEL_VIEW_SUPPLY 4
 #define TRAVEL_VIEW_RUINS 5
 #define TRAVEL_VIEW_MARCHING 6
+#define TRAVEL_VIEW_MORNING 7
 
 /* Result message ids (g_travel_msg). */
 #define TRAVEL_MSG_NONE 0
@@ -109,14 +110,34 @@
 #define TRAVEL_CAMP_RES_ARRIVE 1
 #define TRAVEL_CAMP_RES_AMBUSH 2
 
-/* Camp menu (CAMP view, g_travel_choice order).  Step 1 is SLEEP
- * only (the morning HUNT/STUDY/SLEEP/MARCH menu lands in step 2).
- * The HUNT/REST/STUDY ids stay for the retired checkpoint bodies
- * (dead, never staged). */
+/* Camp menu (CAMP view, g_travel_choice order).  The marker camp is
+ * SLEEP only.  The HUNT/REST/STUDY ids stay for the retired
+ * checkpoint bodies (dead, never staged). */
 #define TRAVEL_CAMP_SLEEP 0
 #define TRAVEL_CAMP_HUNT 0
 #define TRAVEL_CAMP_REST 1
 #define TRAVEL_CAMP_STUDY 2
+
+/* Morning menu (MORNING view, g_travel_choice order).  Every dawn
+ * opens it: HUNT and STUDY cost ticks, SLEEP passes one tick, MARCH
+ * (or B anywhere in the menu) resumes walking. */
+#define TRAVEL_MORNING_HUNT 0
+#define TRAVEL_MORNING_STUDY 1
+#define TRAVEL_MORNING_SLEEP 2
+#define TRAVEL_MORNING_MARCH 3
+#define TRAVEL_MORNING_MAX 3
+/* Morning action outcomes (travel_morning_*_banked in g_bk_byte_a). */
+#define TRAVEL_MORNINGUI_NONE 0
+#define TRAVEL_MORNINGUI_MARCH 1
+#define TRAVEL_MORNINGUI_MSG 2
+#define TRAVEL_MORNINGUI_AMBUSH 3
+#define TRAVEL_MORNINGUI_NIGHT 4
+/* Morning action tick costs (docs/new-travel-experiment.md §3). */
+#define TRAVEL_MORNING_HUNT_TICKS 6u
+#define TRAVEL_MORNING_HUNT_PROGRESS 3u
+#define TRAVEL_MORNING_HUNT_PROV_COST 1
+#define TRAVEL_MORNING_STUDY_TICKS 4u
+#define TRAVEL_MORNING_SLEEP_TICKS 1u
 
 /* ── Supply-shop travel gear (travel-demo merchant) ──────────────
  * Ownership is one GameState variable bitmask (VARIABLE_ID_TRAVEL_GEAR,
@@ -418,6 +439,9 @@ extern uint8_t g_travel_slow;       /* retired (mosquito slow is gone); kept so
 extern uint8_t g_travel_tick;
 extern uint8_t g_travel_mdist;
 extern uint8_t g_travel_day;
+/* Morning menu latch (1 while the dawn HUNT/STUDY/SLEEP/MARCH menu
+ * holds the march; 0 everywhere else, including marker camps). */
+extern uint8_t g_travel_morning;
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + hold bookkeeping:
  * g_travel_weather_held counts consecutive days under the current
  * condition (drives the stay/decay fifths roll), g_travel_weather_shifts

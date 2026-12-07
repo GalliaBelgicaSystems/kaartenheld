@@ -161,17 +161,20 @@ NEED preview, saves. None of that moves.
 
 ## 11. Build order
 
-1. Tick clock + marker march + arrival camp (SLEEP only) +
+1. DONE — tick clock + marker march + arrival camp (SLEEP only) +
    forced rough sleep. No menus beyond SLEEP.
-2. Morning menu: HUNT / STUDY / SLEEP / MARCH with the tick
-   costs in §3–§4.
+2. DONE — morning menu: HUNT (+6 ticks, +3 progress, forage with
+   jackpot) / STUDY (+4 ticks, shortcut) / SLEEP (1 quiet tick) /
+   MARCH (or B). Ticks past the day portion fizzle into a forced
+   rough sleep. Tested via the `morning` verifier mode; full
+   `validate` gate green.
 3. Per-marker merchant data + PROV at trading-post camps.
-4. Delete ambient/study-carry/nightfall-choice/daylight
-   remnants from the old branch's files (they never land here —
-   this branch starts before them).
-5. Verifier rewrite (§9), then the full gate
-   (`validate`: memmap, lint, test-harness, test, verify-oam,
-   stack-budget, verify-music, verify-walkthrough).
+4. (N/A — this branch starts before the old branch's files; there
+   is no ambient/study-carry/nightfall-choice/daylight code here.)
+5. Verifier rewrite is ongoing per step (§9 + `morning` mode); the
+   full gate (`validate`: memmap, lint, test-harness, test,
+   verify-oam, stack-budget, verify-music, verify-walkthrough)
+   passes on every step.
 
 ## 12. Open questions
 

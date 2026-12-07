@@ -68,6 +68,7 @@ uint8_t g_travel_slow;       /* retired (mosquito slow is gone); kept so
 uint8_t g_travel_tick;       /* clock tick within the day (0-23) */
 uint8_t g_travel_mdist;      /* ticks of marching left to the marker */
 uint8_t g_travel_day;        /* days elapsed this journey (dawns) */
+uint8_t g_travel_morning;    /* 1 while the dawn menu holds the march */
 uint8_t g_travel_broken;     /* gear slots broken to 0% this trip
                               * (TRAVEL_BROKEN_* bits, set by tb_wear_step,
                               * consumed by the broke popup) */
@@ -86,6 +87,8 @@ uint8_t g_travel_strip_valid;
 
 static void travel_arrive(Game *g);
 static void travel_return_origin(Game *g);
+static void travel_do_sleep(Game *g, uint8_t rough);
+static void travel_reach_marker(Game *g);
 void travel_abandon(Game *g);
 static void travel_clear_state(void);
 static void travel_marker_done(void);
@@ -104,6 +107,11 @@ void travel_restore_dungeon_banked(void);
 void travel_cycle_choice_banked(void);
 void travel_dawn_banked(void);
 void travel_sleep_banked(void);
+/* Morning menu input + actions (bank 17): reads edges, cycles the
+ * 0..3 cursor, MARCHes inline, otherwise runs the chosen HUNT /
+ * STUDY / SLEEP body inline.  Out: g_bk_byte_a MORNINGUI_* outcome
+ * (MARCH handled inline, fixed acts on the rest), g_bk_byte_c SFX. */
+void travel_morning_update_banked(void);
 void travel_boots_shave_banked(void);
 void travel_faint_stage_banked(void);
 /* Bank-16 board update/paint and bank-17 preview/seed bodies are
@@ -225,13 +233,15 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     if (!g_travel_rng) g_travel_rng = 0xACE1;
     /* markers_gen seeds the weather stream (board continuity) and
      * schedules ruins + strip dots; dawn rolls day 1 (weather +
-     * marker distance) and starts marching. */
+     * marker distance).  The opening dawn marches straight off
+     * (no morning menu on day 1); every later dawn opens it. */
     g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_markers_gen_banked;
     g_bk_byte_a = from_board;
     banked_call_run();
     g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_dawn_banked;
+    g_bk_byte_a = 1;
     banked_call_run();
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_active = 1;
@@ -660,11 +670,31 @@ static void travel_reach_marker(Game *g)
  * the bank-17 body burns the day (safe full heal, rough half rounded
  * down) and dawns the next day, unless an unlit rough camp ambushes
  * (then the day burns on victory, matching the old camp ambushes). */
+/* Stage a road battle for a camp/morning ambush (the day burns on
+ * victory).  Returns true when a battle staged (fixed returns at
+ * once); false means the woods stayed quiet and the caller shows
+ * its fallback message instead. */
+static bool travel_stage_ambush(Game *g)
+{
+    uint8_t roll;
+    if (!g) return false;
+    roll = (uint8_t)rng_next();
+    g_bk_call_bank = 14;
+    g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
+    g_bk_byte_a = g_travel_method;
+    g_bk_byte_b = roll;
+    banked_call_run();
+    if (g_bk_byte_a != TRAVEL_EVENT_NONE) {
+        travel_stage_pick(g, g_bk_byte_a);
+        return true;
+    }
+    return false;
+}
+
 static void travel_do_sleep(Game *g, uint8_t rough)
 {
     uint8_t sfx;
     uint8_t res;
-    uint8_t roll;
     if (!g) return;
     g_bk_call_bank = 17;
     g_bk_call_target = (uint16_t)&travel_sleep_banked;
@@ -676,14 +706,7 @@ static void travel_do_sleep(Game *g, uint8_t rough)
         return;
     }
     if (res == TRAVEL_CAMP_RES_AMBUSH) {
-        roll = (uint8_t)rng_next();
-        g_bk_call_bank = 14;
-        g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
-        g_bk_byte_a = g_travel_method;
-        g_bk_byte_b = roll;
-        banked_call_run();
-        if (g_bk_byte_a != TRAVEL_EVENT_NONE) {
-            travel_stage_pick(g, g_bk_byte_a);
+        if (travel_stage_ambush(g)) {
             return;
         }
         g_travel_amount = 0;
@@ -952,7 +975,9 @@ void travel_update(Game *g)
             g_travel_event = TRAVEL_EVENT_NONE;
             g_travel_choice = 0;
             g_travel_failed = 0;
-            g_travel_marching = 1;
+            /* Dismissed results resume marching everywhere except the
+             * morning menu, which holds until MARCH/B walks. */
+            g_travel_marching = (uint8_t)(g_travel_morning == 0);
             g_travel_march_tick = 0;
             travel_show_msg(g, TRAVEL_MSG_NONE, SFX_CONFIRM);
         }
@@ -976,6 +1001,43 @@ void travel_update(Game *g)
             g_travel_march_tick = 0;
             travel_advance(g);
         }
+        return;
+    }
+    /* Morning menu (dawn HUNT/STUDY/SLEEP/MARCH): one bank-17 body
+     * reads the edges, cycles, and runs the chosen action inline.
+     * MARCH is handled bank-side (march resumes at once); MSG shows
+     * the banked result; AMBUSH stages a road battle; NIGHT sleeps
+     * rough (the action fizzles).  The menu persists through all of
+     * it until MARCH walks. */
+    if (g_travel_morning) {
+        uint8_t res;
+        uint8_t sfx;
+        g_bk_call_bank = 17;
+        g_bk_call_target = (uint16_t)&travel_morning_update_banked;
+        banked_call_run();
+        res = g_bk_byte_a;
+        sfx = g_bk_byte_c;
+        if (res == TRAVEL_MORNINGUI_MARCH || res == TRAVEL_MORNINGUI_NONE) {
+            return;
+        }
+        if (res == TRAVEL_MORNINGUI_NIGHT) {
+            travel_do_sleep(g, 1);
+            return;
+        }
+        if (res == TRAVEL_MORNINGUI_AMBUSH) {
+            if (travel_stage_ambush(g)) {
+                return;
+            }
+            g_travel_amount = 0;
+            g_travel_extra = 0;
+            travel_show_msg(g, TRAVEL_MSG_HUNT_HURT, SFX_BACK);
+            return;
+        }
+        if (travel_check_faint(g)) {
+            return;
+        }
+        audio_play_sfx(sfx);
+        g->render_cache.valid = false;
         return;
     }
     /* Marker camp (mandatory SLEEP): A, B, or START all sleep.

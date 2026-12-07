@@ -33,34 +33,6 @@ static uint8_t s_wx_off;
 /* Journey CRAM slots the scenery strips program (slots 4/6/7). */
 static const uint8_t s_strip_slots[3] = { 4, 6, 7 };
 
-/* Compact 2D chrome button layouts (TCHROME_* indices, 1 byte/cell). */
-static const uint8_t s_hunt_tiles[20] = {
-     0,  1,  1,  1,  2,
-     3,  4, 10,  4,  5,
-     3, 14, 15, 16,  5,
-     6,  7, CHROME_CURSOR_CELL, 7, 9
-};
-
-static const uint8_t s_rest_tiles[20] = {
-     0,  1,  1,  1,  2,
-     3,  4, 11,  4,  5,
-     3, 17, 18, 19,  5,
-     6,  7, CHROME_CURSOR_CELL, 7, 9
-};
-
-static const uint8_t s_study_tiles[24] = {
-     0,  1,  1,  1,  1,  2,
-     3,  4, 12, 13,  4,  5,
-     3, 20, 21, 22, 23,  5,
-     6,  7, CHROME_CURSOR_CELL, 7, 7, 9
-};
-
-static const uint8_t s_continue_tiles[24] = {
-     0,  1,  1,  1,  1,  1,  1,  2,
-     3, 24, 25, 26, 27, 28,  4,  5,
-     6,  7,  7,  7,  7,  7,  7,  9
-};
-
 /* Decimal, subtraction only (no / or % in banked bodies). */
 static uint8_t tp_u16(uint16_t v, char *dst)
 {
@@ -154,35 +126,6 @@ static void tp_blank_span(uint8_t x0, uint8_t x1, uint8_t y)
     }
 }
 
-/* Stamp a w x h grid of chrome indices (buffer mark 0x80+idx). */
-static void tp_chrome_box(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h,
-                          const uint8_t *tiles, uint8_t selected)
-{
-    uint8_t r;
-    uint8_t c;
-    uint8_t idx;
-    char mark;
-    for (r = 0; r < h; r++) {
-        g_tp_row_used[(uint8_t)(y0 + r)] = 1;
-        VBK_REG = 0;
-        g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)(y0 + r) << 5) + x0);
-        g_tp_buf = &g_ui_screen_buf[(uint8_t)(y0 + r)][x0];
-        for (c = 0; c < w; c++) {
-            idx = *tiles++;
-            if (idx == CHROME_CURSOR_CELL) {
-                idx = selected ? 8u : 7u;
-            }
-            mark = (char)(0x80u + idx);
-            if (*g_tp_buf != mark) {
-                tp_sync_write(g_tp_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
-                *g_tp_buf = mark;
-                tp_attr_write(g_tp_dst, tp_chrome_slot(idx));
-            }
-            g_tp_dst++;
-            g_tp_buf++;
-        }
-    }
-}
 
 /* Single chrome/label cell stamp (two VRAM windows: chrome 0-39 at
  * UI_TILE_TRAVEL_CHROME_BASE, label slices 40-49 at
@@ -387,7 +330,7 @@ static void tp_progress_hero(uint8_t view, uint8_t fresh)
     } else {
         end_px = 120u;
     }
-    if (view == TRAVEL_VIEW_CAMP) {
+    if (view == TRAVEL_VIEW_CAMP || view == TRAVEL_VIEW_MORNING) {
         s_hero_px = end_px;
         s_step_from_px = end_px;
         s_last_left = left;
@@ -816,6 +759,33 @@ static void tp_camp_menu(void)
     tp_clock(13);
 }
 
+/* Dawn menu (HUNT/STUDY/SLEEP/MARCH rows + clock line). */
+static void tp_morning_menu(void)
+{
+    tp_text(0, 9, "MORNING", 20);
+    g_tp_n = 0;
+    tp_putc((g_travel_choice == TRAVEL_MORNING_HUNT) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("HUNT");
+    tp_line_done(10);
+    g_tp_n = 0;
+    tp_putc((g_travel_choice == TRAVEL_MORNING_STUDY) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("STUDY MAP");
+    tp_line_done(11);
+    g_tp_n = 0;
+    tp_putc((g_travel_choice == TRAVEL_MORNING_SLEEP) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("SLEEP");
+    tp_line_done(12);
+    g_tp_n = 0;
+    tp_putc((g_travel_choice == TRAVEL_MORNING_MARCH) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("MARCH ON");
+    tp_line_done(13);
+    tp_clock(14);
+}
+
 static void tp_message_view(const TravelEvent *e)
 {
     const TravelOutcome *o;
@@ -937,8 +907,8 @@ static uint8_t tp_current_view(const TravelEvent *e)
     if (g_travel_supply) return TRAVEL_VIEW_SUPPLY;
     if (g_travel_msg != TRAVEL_MSG_NONE) return TRAVEL_VIEW_MSG;
     if (g_travel_event == TRAVEL_EVENT_NONE) {
-        return g_travel_marching ? TRAVEL_VIEW_MARCHING
-                                 : TRAVEL_VIEW_CAMP;
+        if (g_travel_marching) return TRAVEL_VIEW_MARCHING;
+        return g_travel_morning ? TRAVEL_VIEW_MORNING : TRAVEL_VIEW_CAMP;
     }
     if (e->kind == TRAVEL_EVENT_BATTLE) return TRAVEL_VIEW_AMBUSH;
     if (e->kind == TRAVEL_EVENT_RUINS) return TRAVEL_VIEW_RUINS;
@@ -975,7 +945,10 @@ void travel_paint_banked(void)
     tp_status_icons();
     tp_lastrow();
     tp_progress_hero(view, (uint8_t)!same_screen);
-    if (view == TRAVEL_VIEW_CAMP) {
+    if (view == TRAVEL_VIEW_MORNING) {
+        tp_morning_menu();
+        tp_cost_rate();
+    } else if (view == TRAVEL_VIEW_CAMP) {
         tp_camp_menu();
         tp_cost_rate();
     } else if (view == TRAVEL_VIEW_MARCHING) {

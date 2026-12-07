@@ -1178,14 +1178,17 @@ static void tb_add_ticks(uint8_t delay)
 
 /* Dawn: roll the forecasted day (one weather-stream draw per day, so
  * the board preview stays exact), reset the clock, count the day,
- * record it for the forecast strip, and resume marching.  A fresh
- * marker distance rolls only when the previous marker was reached
- * (mdist == 0: journey start or camp sleep); after a forced rough
- * sleep the remaining ticks carry over into the new day. */
+ * record it for the forecast strip, and roll the next marker if the
+ * previous one was reached (mdist == 0: journey start or camp
+ * sleep); after a forced rough sleep the remaining ticks carry over.
+ * In: g_bk_byte_a = march-through (1 starts marching at once, as on
+ * journey start; 0 opens the morning menu). */
 void travel_dawn_banked(void)
 {
     uint8_t roll;
     uint8_t shave;
+    uint8_t march;
+    march = g_bk_byte_a;
     tb_weather_roll();
     g_travel_tick = 0;
     if (g_travel_day < 255) g_travel_day++;
@@ -1203,8 +1206,17 @@ void travel_dawn_banked(void)
         if (roll < TRAVEL_MARKER_FLOOR) roll = TRAVEL_MARKER_FLOOR;
         g_travel_mdist = roll;
     }
-    g_travel_marching = 1;
+    g_travel_choice = 0;
+    if (march) {
+        g_travel_morning = 0;
+        g_travel_marching = 1;
+    } else {
+        g_travel_morning = 1;
+        g_travel_marching = 0;
+    }
     g_travel_march_tick = 0;
+    /* Dawn always repaints: new weather, new clock, new menu. */
+    g_game.render_cache.valid = false;
 }
 
 /* SLEEP (in: g_bk_byte_a = rough).  Safe sleeps heal full and never
@@ -1255,8 +1267,208 @@ void travel_sleep_banked(void)
     g_travel_extra = 0;
     tb_burn_days((g_travel_weather == TRAVEL_WEATHER_SNOW) ? 2 : 1, 2);
     if (g_game.state.party.members[0].hp == 0) return;
+    /* Every dawn opens the morning menu (march-through only happens
+     * on journey start, which dispatches dawn directly). */
+    g_bk_byte_a = 0;
     travel_dawn_banked();
     g_travel_msg = TRAVEL_MSG_RESTED;
+}
+
+/* Morning HUNT (bank 17): spend HUNT ticks, advance toward the marker,
+ * forage provisions (jackpot logic mirrors the old camp hunt, minus
+ * the day burn: ticks are the cost now).  Ticks past the day portion
+ * fizzle into a forced rough sleep; unlit hunts may ambush and hurt
+ * hunts injure, as before.  Out: MORNINGUI_MSG/AMBUSH, or
+ * MORNINGUI_NIGHT when the clock runs out (fixed sleeps rough). */
+void travel_morning_hunt_banked(void)
+{
+    uint8_t hungry;
+    uint8_t ambush_cut;
+    uint8_t hurt_cut;
+    uint8_t roll;
+    uint8_t found;
+    int16_t chance;
+    uint8_t dayticks;
+    g_bk_byte_b = TRAVEL_MORNINGUI_MSG;
+    g_bk_byte_c = SFX_CONFIRM;
+    tb_add_ticks(TRAVEL_MORNING_HUNT_TICKS);
+    dayticks = (g_travel_weather == TRAVEL_WEATHER_SNOW)
+        ? TRAVEL_SNOW_DAY_TICKS : TRAVEL_DAY_TICKS;
+    if (g_travel_tick > dayticks) {
+        g_bk_byte_b = TRAVEL_MORNINGUI_NIGHT;
+        return;
+    }
+    hungry = (uint8_t)(tb_get(VARIABLE_ID_PROVISIONS) <= 0);
+    ambush_cut = hungry ? 14 : 10;
+    hurt_cut = hungry ? 40 : 25;
+    roll = tb_roll(1, 100);
+    if (roll <= ambush_cut) {
+        g_bk_byte_b = TRAVEL_MORNINGUI_AMBUSH;
+        return;
+    }
+    if (roll <= hurt_cut) {
+        tb_apply_hp(0, 2);
+        if (g_game.state.party.members[0].hp == 0) return;
+        g_travel_amount = 2;
+        g_travel_extra = 0;
+        g_travel_msg = TRAVEL_MSG_HUNT_HURT;
+        g_bk_byte_c = SFX_BACK;
+        return;
+    }
+    chance = (int16_t)s_route.hunt_jackpot_chance;
+    if (g_travel_weather != TRAVEL_WEATHER_NONE) {
+        int8_t whunt;
+        uint8_t utier;
+        whunt = s_route.weather_hunt[g_travel_weather];
+        if (g_travel_weather == TRAVEL_WEATHER_RAIN &&
+            tb_gear_active(TRAVEL_SLOT_UMBRELLA)) {
+            utier = tb_gear_tier(TRAVEL_SLOT_UMBRELLA);
+            if (utier != TRAVEL_TIER_NONE &&
+                GEAR_UMBRELLA_HUNTMODE[(uint8_t)(utier - 1)] == 1 &&
+                whunt < 0) {
+                whunt = 0;
+            } else {
+                whunt = tb_halve_penalty(whunt);
+            }
+        }
+        if (g_travel_weather == TRAVEL_WEATHER_FOG &&
+            tb_gear_active(TRAVEL_SLOT_LANTERN)) {
+            whunt = tb_halve_penalty(whunt);
+        }
+        chance += (int16_t)whunt;
+    }
+    if (hungry) {
+        chance = (int16_t)(chance - 10);
+    }
+    if (chance < 0) chance = 0;
+    if (chance > 100) chance = 100;
+    if (tb_roll(1, 100) <= (uint8_t)chance) {
+        found = tb_roll(s_route.hunt_jackpot_min,
+                        s_route.hunt_jackpot_max);
+    } else {
+        found = tb_roll(s_route.hunt_prov_min,
+                        s_route.hunt_prov_max);
+    }
+    tb_add_prov((int8_t)found);
+    tb_add_prov((int8_t)(0 - (int8_t)TRAVEL_MORNING_HUNT_PROV_COST));
+    if (g_travel_mdist > TRAVEL_MORNING_HUNT_PROGRESS) {
+        g_travel_mdist =
+            (uint8_t)(g_travel_mdist - TRAVEL_MORNING_HUNT_PROGRESS);
+    } else {
+        g_travel_mdist = 0;
+    }
+    g_travel_amount = found;
+    g_travel_extra = 0;
+    g_travel_msg = TRAVEL_MSG_HUNTED;
+    g_bk_byte_c = SFX_CASH;
+}
+
+/* Morning STUDY (bank 17): spend STUDY ticks, roll the route's
+ * shortcut range off the remaining marker ticks (floored at zero;
+ * zeroing the marker resolves arrival/camp on the next march).
+ * Ticks past the day portion fizzle into a forced rough sleep.
+ * Out: MORNINGUI_MSG, or MORNINGUI_NIGHT. */
+void travel_morning_study_banked(void)
+{
+    uint8_t saved;
+    uint8_t dayticks;
+    g_bk_byte_b = TRAVEL_MORNINGUI_MSG;
+    g_bk_byte_c = SFX_CONFIRM;
+    tb_add_ticks(TRAVEL_MORNING_STUDY_TICKS);
+    dayticks = (g_travel_weather == TRAVEL_WEATHER_SNOW)
+        ? TRAVEL_SNOW_DAY_TICKS : TRAVEL_DAY_TICKS;
+    if (g_travel_tick > dayticks) {
+        g_bk_byte_b = TRAVEL_MORNINGUI_NIGHT;
+        return;
+    }
+    saved = tb_roll(s_route.study_save_min, s_route.study_save_max);
+    if (saved >= g_travel_mdist) {
+        g_travel_mdist = 0;
+    } else {
+        g_travel_mdist = (uint8_t)(g_travel_mdist - saved);
+    }
+    g_travel_amount = saved;
+    g_travel_extra = 0;
+    g_travel_msg = TRAVEL_MSG_STUDIED;
+}
+
+/* Morning SLEEP (bank 17): pass one tick, nothing else (placeholder
+ * for now).  Ticks past the day portion fizzle into a forced rough
+ * sleep.  Out: MORNINGUI_MSG (silent, menu persists), or
+ * MORNINGUI_NIGHT. */
+void travel_morning_sleep_banked(void)
+{
+    uint8_t dayticks;
+    g_bk_byte_b = TRAVEL_MORNINGUI_MSG;
+    g_bk_byte_c = SFX_CONFIRM;
+    g_travel_msg = TRAVEL_MSG_NONE;
+    tb_add_ticks(TRAVEL_MORNING_SLEEP_TICKS);
+    dayticks = (g_travel_weather == TRAVEL_WEATHER_SNOW)
+        ? TRAVEL_SNOW_DAY_TICKS : TRAVEL_DAY_TICKS;
+    if (g_travel_tick > dayticks) {
+        g_bk_byte_b = TRAVEL_MORNINGUI_NIGHT;
+    }
+}
+
+/* Morning menu input + action dispatch (bank 17).  Reads edges
+ * directly (same-bank, no trampoline): UP/DOWN cycles 0..3, B marches
+ * at once, A/START confirms (MARCH walks, otherwise the HUNT/STUDY/
+ * SLEEP body runs inline and its outcome is forwarded).  MARCH is
+ * handled inline (menu-flag clear, march resumes, SFX mailbox);
+ * fixed code acts on MSG/AMBUSH/NIGHT only.  Out: g_bk_byte_a
+ * MORNINGUI_*, g_bk_byte_c SFX. */
+void travel_morning_update_banked(void)
+{
+    uint8_t edges;
+    edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
+    g_bk_byte_a = TRAVEL_MORNINGUI_NONE;
+    if (edges & (uint8_t)((1u << INPUT_UP) | (1u << INPUT_LEFT))) {
+        g_travel_choice = (g_travel_choice == 0)
+            ? TRAVEL_MORNING_MAX : (uint8_t)(g_travel_choice - 1);
+        g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    if (edges & (uint8_t)((1u << INPUT_DOWN) | (1u << INPUT_RIGHT))) {
+        g_travel_choice = (g_travel_choice >= TRAVEL_MORNING_MAX)
+            ? 0 : (uint8_t)(g_travel_choice + 1);
+        g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_B)) {
+        g_travel_morning = 0;
+        g_travel_marching = 1;
+        g_travel_march_tick = 0;
+        g_travel_choice = 0;
+        g_bk_sfx_req = (uint8_t)(SFX_CONFIRM + 1);
+        g_game.render_cache.valid = false;
+        g_bk_byte_a = TRAVEL_MORNINGUI_MARCH;
+        return;
+    }
+    if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_START))) {
+        if (g_travel_choice == TRAVEL_MORNING_MARCH) {
+            g_travel_morning = 0;
+            g_travel_marching = 1;
+            g_travel_march_tick = 0;
+            g_travel_choice = 0;
+            g_bk_sfx_req = (uint8_t)(SFX_CONFIRM + 1);
+            g_game.render_cache.valid = false;
+            g_bk_byte_a = TRAVEL_MORNINGUI_MARCH;
+            return;
+        }
+        if (g_travel_choice == TRAVEL_MORNING_HUNT) {
+            travel_morning_hunt_banked();
+        } else if (g_travel_choice == TRAVEL_MORNING_STUDY) {
+            travel_morning_study_banked();
+        } else {
+            travel_morning_sleep_banked();
+        }
+        /* Inline actions report in g_bk_byte_b (camp-body convention);
+         * translate to the update body's g_bk_byte_a contract. */
+        g_bk_byte_a = g_bk_byte_b;
+        return;
+    }
 }
 
 /* Camp/event menu cursor cycle (SFX via same-frame mailbox, 52.28). */
