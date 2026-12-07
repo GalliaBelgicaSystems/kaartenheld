@@ -31,8 +31,11 @@ MARCH:  auto-march or B, 1 tick per micro-step, hero strides
         walks one pixel at a time across the tick's 16 frames, so
         every hour is visibly walked).
 MARKER: reached by day -> "You've reached a safe camp. You
-        sleep safely." -> A -> camp menu (SLEEP, + PROV if a
-        quartermaster is here) -> sleep -> dawn.
+        sleep safely." -> A -> camp decision menu: STAY the night
+        (day + night pass), HUNT around the fire (while tick + 6
+        fits before nightfall), STUDY the route (while tick + 4
+        fits; banks a shortcut off the next dawn roll), PROV buy
+        if a quartermaster is here -> sleep -> dawn.
 NIGHT:  clock passes the day ticks mid-leg -> "The sun is down.
         N more hours to reach camp. PRESS ON / MAKE CAMP":
         press on (march through, ~1/3 ambush per tick) or
@@ -66,6 +69,13 @@ identical-cost rule). The clock reads 24h time from the 06:00 dawn
 | HUNT | spends 6, advances 3, yields provisions, eats 1 |
 | STUDY | spends 4, may shortcut the remaining distance |
 | Morning SLEEP | spends 1, nothing else (placeholder) |
+| Camp HUNT | spends 6, forages like the morning hunt (same tables,
+  same 1-prov effort) but no marker progress (excursion
+  returns) and no ambush/injury; gated on tick + 6 fitting
+  the day |
+| Camp STUDY | spends 4, banks the route's study-save roll for the
+  next dawn (applied after the boots shave, floored at 0);
+  gated on tick + 4 fitting the day |
 
 A short marker (≤ day ticks left) usually finishes by day; a
 long marker (> day ticks) guarantees a night choice outdoors
@@ -80,16 +90,25 @@ weather strands you in the snow.
 ### Arrival camp (marker reached by day)
 
 "You've reached a safe camp. You sleep safely." A continues into
-the camp menu:
+the camp decision menu:
 
-- **SLEEP** — safe sleep: full heal, burn the day's rations at
+- **STAY** — safe sleep: full heal, burn the day's rations at
   today's rate, trip DAYS +1, next dawn ("You wake up, what are
   you going to do?" -> A -> morning menu).
+- **HUNT** — a 6-tick forage around the fire (same yield tables as
+  the morning hunt, same 1-provision effort), but the party comes
+  back: no marker progress, no roadside ambush or injury. Only
+  offered while tick + 6 still fits before nightfall; the menu
+  persists after, so STAY follows when the day is spent.
+- **STUDY** — 4 ticks poring over the route at the fire, banking
+  the route's study-save roll as a shortcut off the NEXT dawn's
+  marker roll (consumed there, floored at zero). Only offered
+  while tick + 4 fits before nightfall.
 - **PROV** — quartermaster quantity buy at the route price, but
   **only if this marker has one**. Merchant presence is per-marker
   route data: some camps are trading posts, some are just a fire
-  and bedrolls (SLEEP only). Closed at night is moot — arrival
-  camps only happen by day.
+  and bedrolls. Closed at night is moot — arrival camps only happen
+  by day.
 
 ### Morning (every dawn, safe or rough)
 
@@ -170,8 +189,12 @@ Verifier modes are rewritten for the tick model (deterministic
 seeds, runtime pool forcing as established):
 
 - tick clock: marching burns 1/16 day per step, B identical;
-- marker by day: 8 clean ticks reach camp, arrival text shows,
-  SLEEP tallies the trip day;
+- marker by day: clean ticks reach camp, arrival text shows,
+  STAY tallies the trip day;
+- camp decisions: STAY/HUNT/STUDY rows by day (PROV on traders);
+  HUNT forages (+6 ticks, no progress), STUDY banks a next-dawn
+  shortcut (+4 ticks), outings hide past their daylight budget,
+  dusk camps offer STAY only, the bank applies at the next dawn;
 - night choice: past tick 16 the march stops with THE SUN IS
   DOWN + N MORE HOURS; PRESS ON marches through (seeded ambush),
   MAKE CAMP sleeps rough (half heal, trip tally, carryover);
@@ -181,7 +204,7 @@ seeds, runtime pool forcing as established):
   wake text dismisses into the menu;
 - merchant sometimes: PROV present/absent per marker data
   (trader camps: cursor/quantity/bulk-buy/poor/full/sleep-then-dawn;
-  plain camps stay SLEEP-only);
+  plain camps show STAY/HUNT/STUDY only);
 - events: ambush / ruins / merchant stage from the pool, delays
   cost ticks, no flavour lines anywhere (grep the suite);
 - snow: 8-tick day, doubled tally, same night-choice rule;

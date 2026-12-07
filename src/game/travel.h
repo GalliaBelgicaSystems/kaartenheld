@@ -113,26 +113,32 @@
 #define TRAVEL_CAMP_RES_ARRIVE 1
 #define TRAVEL_CAMP_RES_AMBUSH 2
 
-/* Camp menu (CAMP view, g_travel_choice order).  SLEEP always;
- * PROV buys provisions at the route price, only on trading-post
- * camps (g_travel_merchant) and never at night (arrival camps only
- * happen by day).  The HUNT/REST/STUDY ids stay for the retired
- * checkpoint bodies (dead, never staged). */
+/* Camp decision menu (CAMP view, g_travel_choice order).  SLEEP stays
+ * the night (day + night pass); HUNT forages around the camp and
+ * STUDY banks a shortcut for the next dawn, both only while the
+ * clock still fits them before nightfall; PROV buys provisions at
+ * the route price on trading-post camps only (g_travel_merchant).
+ * B anywhere sleeps (mandatory stop).  Arrival camps only happen by
+ * day, so SLEEP is always a safe sleep. */
 #define TRAVEL_CAMP_SLEEP 0
-#define TRAVEL_CAMP_PROV 1
-#define TRAVEL_CAMP_HUNT 0
-#define TRAVEL_CAMP_REST 1
+#define TRAVEL_CAMP_HUNT 1
 #define TRAVEL_CAMP_STUDY 2
-/* Camp menu cursor max (SLEEP-only camps hold 0; trading posts add
- * the PROV row). */
-#define TRAVEL_CAMP_MAX_SLEEP 0
-#define TRAVEL_CAMP_MAX_PROV 1
+#define TRAVEL_CAMP_PROV 3
+/* Camp menu cursor max (rows cycle with wrap; unavailable rows are
+ * skipped by the input body and blanked by paint). */
+#define TRAVEL_CAMP_MAX 3
+/* Retired checkpoint action ids (travel_camp_banked, dead code, never
+ * staged): kept distinct from the menu ids above. */
+#define TRAVEL_CAMP_ACT_HUNT 0
+#define TRAVEL_CAMP_ACT_REST 1
+#define TRAVEL_CAMP_ACT_STUDY 2
 /* Camp menu outcomes (travel_camp_update_banked in g_bk_byte_a;
  * QTY direction rides in g_bk_byte_b, 1 = up). */
 #define TRAVEL_CAMPUI_NONE 0
 #define TRAVEL_CAMPUI_SLEEP 1
 #define TRAVEL_CAMPUI_QTY 2
 #define TRAVEL_CAMPUI_BUY 3
+#define TRAVEL_CAMPUI_MSG 4
 /* Full sleep run outcomes (travel_sleep_run_banked in g_bk_byte_a;
  * sfx rides in g_bk_byte_c).  In: g_bk_byte_a = rough. */
 #define TRAVEL_RUNUI_DONE 0
@@ -477,6 +483,13 @@ extern uint8_t g_travel_slow;       /* retired (mosquito slow is gone); kept so
 extern uint8_t g_travel_tick;
 extern uint8_t g_travel_mdist;
 extern uint8_t g_travel_day;
+/* Camp-study shortcut bank (ticks shaved off the NEXT dawn's marker
+ * roll; consumed by travel_dawn_banked, floored at zero). */
+extern uint8_t g_travel_study_bank;
+/* Frame-interpolated hero position (px along the strip, 0-120):
+ * advanced once per frame by the bank-17 stride update, read by
+ * bank-13 paint (that bank is at the brim). */
+extern uint8_t g_travel_hero_px;
 /* Trip day tally (every burned day, dawn or victory): counts UP all
  * trip and pays out against the global Convergence countdown once,
  * at arrival.  The board estimate stays indicative. */

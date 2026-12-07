@@ -64,6 +64,8 @@ uint8_t g_travel_slow;       /* retired (mosquito slow is gone); kept so
                               * the struct layout and old bodies compile */
 uint8_t g_travel_tick;       /* clock tick within the day (0-23) */
 uint8_t g_travel_mdist;      /* ticks of marching left to the marker */
+uint8_t g_travel_study_bank; /* camp-study shortcut for the next dawn */
+uint8_t g_travel_hero_px;    /* frame-interpolated hero strip px (0-120) */
 uint8_t g_travel_day;        /* dawns elapsed this journey (weather index) */
 uint8_t g_travel_trip_days;  /* every burned day (dawn or victory): counts up */
 uint8_t g_travel_night;      /* night state (NONE/OPEN/PRESS, travel.h) */
@@ -660,10 +662,10 @@ static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down)
 }
 
 /* Marker reached by day: the final marker arrives, earlier ones
- * stage the safe-camp text (A continues into the SLEEP/PROV camp
- * menu).  The camp index (0-based, in reach order) looks up the
- * route's quartermaster bitmask: trading posts gain the PROV row,
- * plain camps stay SLEEP-only. */
+ * stage the safe-camp text (A continues into the camp decision menu:
+ * STAY the night, HUNT or STUDY while the clock fits them, PROV on
+ * trading posts).  The camp index (0-based, in reach order) looks up
+ * the route's quartermaster bitmask. */
 static void travel_reach_marker(Game *g)
 {
     uint8_t idx;
@@ -687,6 +689,9 @@ static void travel_reach_marker(Game *g)
     if (idx < 16) {
         g_travel_merchant = (uint8_t)((s_route.camp_merchants & (uint16_t)(1u << idx)) != 0);
     }
+    /* Hero-dot exactness is snapped bank-17 side (unified camp-menu
+     * update): a B-mash on the final tick can cut the per-frame
+     * spread short, and the fixed bank has no room to spare. */
     travel_show_msg(g, TRAVEL_MSG_CAMPED, SFX_CURSOR);
 }
 
@@ -1007,8 +1012,12 @@ void travel_update(Game *g)
             g_travel_choice = 0;
             g_travel_failed = 0;
             /* Dismissed results resume marching everywhere except the
-             * morning menu, which holds until MARCH/B walks. */
-            g_travel_marching = (uint8_t)(g_travel_morning == 0);
+             * menus, which hold until MARCH/B walks: the morning menu
+             * (morning latch), and the marker-camp decision menu (its
+             * HUNT/STUDY results report while stopped). */
+            g_travel_marching = (uint8_t)(g_travel_morning == 0 &&
+                g_travel_msg != TRAVEL_MSG_HUNTED &&
+                g_travel_msg != TRAVEL_MSG_STUDIED);
             g_travel_march_tick = 0;
             travel_show_msg(g, TRAVEL_MSG_NONE, SFX_CONFIRM);
         }
@@ -1035,14 +1044,14 @@ void travel_update(Game *g)
         return;
     }
     /* Dawn, camp, and night menus (one shared fixed tail): the
-     * morning HUNT/STUDY/SLEEP/MARCH chrome buttons, the camp
-     * SLEEP/PROV rows, and the night PRESS ON / MAKE CAMP choice
-     * each run a bank-17 input body; sleeps (and PRESS) resolve
-     * fully inline bank-side (WAKE stages on a dawn).  Fixed side
-     * handles only the bank-16 quantity/buy bodies, AMBUSH staging,
-     * and the shared faint-check + sfx tail.  B anywhere confirms
-     * the safe choice (MARCH out of dawn, SLEEP at camp, CAMP at
-     * night). */
+     * morning HUNT/STUDY/SLEEP/MARCH chrome buttons, the camp STAY/
+     * HUNT/STUDY/PROV decision rows, and the night PRESS ON / MAKE
+     * CAMP choice each run a bank-17 input body; sleeps (and PRESS)
+     * resolve fully inline bank-side (WAKE stages on a dawn).  Fixed
+     * side handles only the bank-16 quantity/buy bodies, AMBUSH
+     * staging, and the shared faint-check + sfx tail.  B anywhere
+     * confirms the safe choice (MARCH out of dawn, SLEEP at camp,
+     * CAMP at night). */
     {
         uint8_t res;
         uint8_t aux;

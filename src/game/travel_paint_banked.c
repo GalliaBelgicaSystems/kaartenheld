@@ -353,95 +353,22 @@ static void tp_strip_cells(void)
     }
 }
 
-static uint8_t s_hero_px;
-static uint8_t s_last_mdist; /* marker countdown at the last hero stride:
- * a drop means ticks burned, a rise means a new leg rolled. */
-static uint8_t s_tick_step;  /* this tick's pixel share, walked 1px at a
- * time across the tick's 16 frames (recomputed on every tick). */
-static uint8_t s_frame_acc;  /* frame-fraction accumulator (px per 16). */
-
-/* Journey progress hero on OAM slot 38 over ground row 4: each burned
- * tick measures its pixel share (ceil of remaining px over remaining
- * ticks, pure add/subtract) and walks it one pixel at a time across
- * the tick's 16 frames — every hour is visibly walked, and a 10-tick
- * leg reads as 10 walked steps landing exactly on the dot.  Idle pose
- * at camps, dawn menus, night menus, ruins prompts, or events.
- * NOTE: this must stay inline in bank 13 — the banked-call
- * trampoline always restores home bank 1, so calling it from
- * banked code strands the return in the wrong bank. */
-static void tp_progress_hero(uint8_t view, uint8_t fresh)
+/* Journey hero OAM placement (OAM slot 38 over ground row 4): the
+ * bank-17 stride update advances g_travel_hero_px once per frame
+ * (the fixed wrapper runs it before every paint); frozen px under
+ * menus reads as standing still.  No stride math lives here: bank 13
+ * is at the brim. */
+static void tp_place_hero(uint8_t view)
 {
-    uint8_t total;
-    uint8_t left;
-    uint8_t done;
-    total = g_travel_total;
-    left = g_travel_left;
-    done = (left >= total || total == 0) ? 0 : (uint8_t)(total - left);
-    if (fresh && done == 0) {
-        s_hero_px = 0;
-        s_last_mdist = g_travel_mdist;
-    }
-    if (view == TRAVEL_VIEW_CAMP || view == TRAVEL_VIEW_MORNING ||
-        view == TRAVEL_VIEW_NIGHT) {
-        shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
-    } else if (view == TRAVEL_VIEW_MARCHING) {
-        uint8_t tick = g_travel_march_tick;
-        uint8_t target;
-        if (g_travel_camp < g_travel_mcount) {
-            target = (uint8_t)((uint8_t)(g_travel_mpos[g_travel_camp] - 2u) << 3);
-        } else {
-            target = 120u;
-        }
-        if (g_travel_mdist != s_last_mdist) {
-            /* A tick just burned (ticks burn 1:1 in travel_advance;
-             * a rise is a new dawn roll, a drop > 1 a hunt/study
-             * shortcut): measure this tick's pixel share — ceil of
-             * remaining px over remaining ticks.  The last tick snaps
-             * outright (its share would never get spread frames: the
-             * camp view opens the same tick).  Stale shares self-heal
-             * here (mdist always differs after a fresh journey). */
-            s_last_mdist = g_travel_mdist;
-            s_frame_acc = 0;
-            s_tick_step = 0;
-            if (target > s_hero_px && g_travel_mdist > 0) {
-                if (g_travel_mdist == 1) {
-                    s_hero_px = target;
-                } else {
-                    uint8_t rem = (uint8_t)(target - s_hero_px);
-                    uint8_t acc = 0;
-                    while (acc < rem) {
-                        acc = (uint8_t)(acc + g_travel_mdist);
-                        s_tick_step++;
-                    }
-                }
-            }
-        }
-        /* Walk this tick's share one pixel at a time (16 frames per
-         * tick): every hour is visibly walked, dot arrival exact. */
-        if (s_hero_px < target) {
-            s_frame_acc = (uint8_t)(s_frame_acc + s_tick_step);
-            while (s_frame_acc >= 16u && s_hero_px < target) {
-                s_frame_acc = (uint8_t)(s_frame_acc - 16u);
-                s_hero_px++;
-            }
-        }
+    shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
+    shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)(24u + g_travel_hero_px);
+    shadow_OAM[PLAYER_SPRITE_NUM].y = (uint8_t)(4u * 8u + 16u);
+    if (view == TRAVEL_VIEW_MARCHING) {
         shadow_OAM[PLAYER_SPRITE_NUM].tile =
-            (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((tick >> 2) & 1u));
+            (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((g_travel_march_tick >> 2) & 1u));
     } else {
         shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
     }
-    shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
-    shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)(24u + s_hero_px);
-    shadow_OAM[PLAYER_SPRITE_NUM].y = (uint8_t)(4u * 8u + 16u);
-}
-
-void travel_hero_step_banked(void)
-{
-    if (!g_travel_marching || g_travel_event != TRAVEL_EVENT_NONE ||
-        g_travel_msg != TRAVEL_MSG_NONE || g_travel_supply) {
-        return;
-    }
-    tp_progress_hero(TRAVEL_VIEW_MARCHING, 0);
 }
 
 /* Diff-skipping text row with space padding.  Only clears VBK=1 attr to 0
@@ -812,9 +739,35 @@ static void tp_clock(uint8_t y)
     tp_line_done(y);
 }
 
-/* Marker camp menu: SLEEP always; trading posts add the PROV row
- * (quantity via LEFT/RIGHT, bulk buy at the route price) plus a
- * price/message line.  Totals sum, never multiply (AGENTS.md 52.18). */
+/* Camp decision-menu day ticks (duplicates the bank-17 helper:
+ * banks cannot share code). */
+static uint8_t tp_camp_dayticks(void)
+{
+    if (g_travel_weather == TRAVEL_WEATHER_SNOW) {
+        return TRAVEL_SNOW_DAY_TICKS;
+    }
+    return TRAVEL_DAY_TICKS;
+}
+
+/* HUNT/STUDY row availability: the outing must fit before nightfall
+ * (tick + cost <= day ticks).  Mirrors the bank-17 input gate. */
+static uint8_t tp_camp_hunt_here(void)
+{
+    return (uint8_t)(((uint8_t)(g_travel_tick + TRAVEL_MORNING_HUNT_TICKS))
+                     <= tp_camp_dayticks());
+}
+
+static uint8_t tp_camp_study_here(void)
+{
+    return (uint8_t)(((uint8_t)(g_travel_tick + TRAVEL_MORNING_STUDY_TICKS))
+                     <= tp_camp_dayticks());
+}
+
+/* Marker camp decision menu: SLEEP (stay the night) always; HUNT and
+ * STUDY rows appear while the clock fits them before nightfall;
+ * trading posts add the PROV row (quantity via LEFT/RIGHT, bulk buy
+ * at the route price) plus a price/message line.  Totals sum, never
+ * multiply (AGENTS.md 52.18). */
 static void tp_camp_menu(void)
 {
     uint8_t qty;
@@ -830,10 +783,28 @@ static void tp_camp_menu(void)
     tp_putc(' ');
     tp_puts("SLEEP");
     tp_line_done(10);
-    if (!g_travel_merchant) {
+    if (tp_camp_hunt_here()) {
+        g_tp_n = 0;
+        tp_putc((g_travel_choice == TRAVEL_CAMP_HUNT) ? '>' : ' ');
+        tp_putc(' ');
+        tp_puts("HUNT");
+        tp_line_done(11);
+    } else {
         tp_text(0, 11, "", 20);
+    }
+    if (tp_camp_study_here()) {
+        g_tp_n = 0;
+        tp_putc((g_travel_choice == TRAVEL_CAMP_STUDY) ? '>' : ' ');
+        tp_putc(' ');
+        tp_puts("STUDY");
+        tp_line_done(12);
+    } else {
         tp_text(0, 12, "", 20);
-        tp_clock(13);
+    }
+    if (!g_travel_merchant) {
+        tp_text(0, 13, "", 20);
+        tp_text(0, 14, "", 20);
+        tp_clock(15);
         return;
     }
     qty = g_travel_qty;
@@ -851,20 +822,20 @@ static void tp_camp_menu(void)
     tp_putc(' ');
     tp_put_u16(total);
     tp_putc('G');
-    tp_line_done(11);
+    tp_line_done(13);
     if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
-        tp_text(0, 12, "BOUGHT!", 20);
+        tp_text(0, 14, "BOUGHT!", 20);
     } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_POOR) {
-        tp_text(0, 12, "NEED GOLD!", 20);
+        tp_text(0, 14, "NEED GOLD!", 20);
     } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
-        tp_text(0, 12, "FULL!", 20);
+        tp_text(0, 14, "FULL!", 20);
     } else {
         g_tp_n = 0;
         tp_put_u16((uint16_t)s_route.provisions_price);
         tp_puts("G EACH");
-        tp_line_done(12);
+        tp_line_done(14);
     }
-    tp_clock(13);
+    tp_clock(15);
 }
 
 /* Night choice: the sun went down mid-leg.  Row 10 carries the
@@ -1050,7 +1021,7 @@ void travel_paint_banked(void)
     tp_markers();
     tp_status_icons();
     tp_lastrow();
-    tp_progress_hero(view, (uint8_t)!same_screen);
+    tp_place_hero(view);
     if (view == TRAVEL_VIEW_MORNING) {
         tp_morning_menu();
         tp_cost_rate();

@@ -648,7 +648,7 @@ void travel_camp_banked(void)
     action = g_bk_byte_a;
     g_bk_byte_b = TRAVEL_CAMP_RES_MSG;
     g_bk_byte_c = SFX_CONFIRM;
-    if (action == TRAVEL_CAMP_HUNT) {
+    if (action == TRAVEL_CAMP_ACT_HUNT) {
         uint8_t hungry;
         uint8_t ambush_cut;
         uint8_t hurt_cut;
@@ -725,7 +725,7 @@ void travel_camp_banked(void)
         g_bk_byte_c = SFX_CASH;
         return;
     }
-    if (action == TRAVEL_CAMP_REST) {
+    if (action == TRAVEL_CAMP_ACT_REST) {
         /* Snapshot the camp's protection BEFORE the burn: the weather
          * roll inside tb_burn_days advances the day, but the rest
          * happens under the weather the player saw when choosing, and
@@ -1029,6 +1029,54 @@ void travel_wx_peek_banked(void)
     g_travel_wrate = (uint8_t)(rate > 9 ? 9 : rate);
 }
 
+/* ── Journey hero stride (frame-interpolated, bank 17) ──────────
+ * (Moved out of bank-13 paint: that bank is at the brim, and paint
+ * only needs to READ the cached g_travel_hero_px.)  Runs once per
+ * frame from the fixed wrapper while marching in a clean view;
+ * strides freeze under menus.  Each burned tick measures its pixel
+ * share (ceil of remaining px over remaining ticks, pure
+ * add/subtract); the share walks one pixel per frame across the
+ * tick's 16 frames, so every hour is visibly walked and a 10-tick
+ * leg reads as 10 walked steps landing exactly on the dot the same
+ * tick the camp opens — no teleports anywhere. */
+static uint8_t s_hero_last; /* marker countdown at the last stride */
+static uint8_t s_hero_step; /* this tick's pixel share */
+static uint8_t s_hero_acc;  /* frame-fraction accumulator (px per 16) */
+
+void travel_hero_step_banked(void)
+{
+    uint8_t target;
+    if (!g_travel_marching || g_travel_event != TRAVEL_EVENT_NONE ||
+        g_travel_msg != TRAVEL_MSG_NONE || g_travel_supply) {
+        return;
+    }
+    if (g_travel_camp < g_travel_mcount) {
+        target = (uint8_t)((uint8_t)(g_travel_mpos[g_travel_camp] - 2u) << 3);
+    } else {
+        target = 120u;
+    }
+    if (g_travel_mdist != s_hero_last) {
+        s_hero_last = g_travel_mdist;
+        s_hero_acc = 0;
+        s_hero_step = 0;
+        if (target > g_travel_hero_px && g_travel_mdist > 0) {
+            uint8_t rem = (uint8_t)(target - g_travel_hero_px);
+            uint8_t acc = 0;
+            while (acc < rem) {
+                acc = (uint8_t)(acc + g_travel_mdist);
+                s_hero_step++;
+            }
+        }
+    }
+    if (g_travel_hero_px < target) {
+        s_hero_acc = (uint8_t)(s_hero_acc + s_hero_step);
+        while (s_hero_acc >= 16u && g_travel_hero_px < target) {
+            s_hero_acc = (uint8_t)(s_hero_acc - 16u);
+            g_travel_hero_px++;
+        }
+    }
+}
+
 /* Journey state reset (checkpoints zero with the rest). */
 void travel_clear_state_banked(void)
 {
@@ -1067,6 +1115,11 @@ void travel_clear_state_banked(void)
     g_travel_morning = 0;
     g_travel_merchant = 0;
     g_travel_camp = 0;
+    g_travel_study_bank = 0;
+    g_travel_hero_px = 0;
+    s_hero_last = 0;
+    s_hero_step = 0;
+    s_hero_acc = 0;
     for (i = 0; i < TRAVEL_DOT_MAX; i++) {
         g_travel_mpos[i] = 0;
     }
@@ -1150,6 +1203,17 @@ void travel_dawn_banked(void)
             roll = (uint8_t)(roll - shave);
         }
         if (roll < TRAVEL_MARKER_FLOOR) roll = TRAVEL_MARKER_FLOOR;
+        /* Camp-study shortcut banked the previous evening: shave it
+         * off the fresh roll (floored at zero, like the morning
+         * study; the route was scouted, not the boots). */
+        if (g_travel_study_bank != 0) {
+            if (g_travel_study_bank >= roll) {
+                roll = 0;
+            } else {
+                roll = (uint8_t)(roll - g_travel_study_bank);
+            }
+            g_travel_study_bank = 0;
+        }
         g_travel_mdist = roll;
     }
     g_travel_choice = 0;
@@ -1440,49 +1504,159 @@ void travel_morning_update_banked(void)
     }
 }
 
-/* Camp menu input + action dispatch (bank 17).  SLEEP-only camps
- * sleep on any confirm (B too); trading posts cycle SLEEP/PROV with
- * UP/DOWN, adjust the PROV quantity with LEFT/RIGHT, and buy on
- * confirm.  B anywhere sleeps (mandatory stop).  Fixed code sleeps
- * or dispatches the board's bank-16 quantity/buy bodies.  Out:
+/* Camp decision-menu clock (bank 17): day ticks under the current
+ * weather (snow days are short).  Paint's row blanking duplicates
+ * this 3-liner: banks cannot share code. */
+static uint8_t tb_camp_dayticks(void)
+{
+    if (g_travel_weather == TRAVEL_WEATHER_SNOW) {
+        return TRAVEL_SNOW_DAY_TICKS;
+    }
+    return TRAVEL_DAY_TICKS;
+}
+
+/* Camp HUNT excursion (bank 17): a 6-tick forage around a safe camp.
+ * Same jackpot/yield tables and 1-provision effort cost as the morning
+ * hunt, but no marker progress (the party comes back to the fire)
+ * and no roadside ambush or injury (home ground).  The input body
+ * gates availability (tick + 6 fits the day), so no night fizzle is
+ * possible.  Out: CAMPUI_MSG + SFX. */
+static void travel_camp_hunt_banked(void)
+{
+    uint8_t hungry;
+    uint8_t found;
+    int16_t chance;
+    uint8_t dayticks;
+    g_bk_byte_b = TRAVEL_CAMPUI_MSG;
+    g_bk_byte_c = SFX_CASH;
+    hungry = (uint8_t)(tb_get(VARIABLE_ID_PROVISIONS) <= 0);
+    tb_add_ticks(TRAVEL_MORNING_HUNT_TICKS);
+    chance = (int16_t)s_route.hunt_jackpot_chance;
+    if (g_travel_weather != TRAVEL_WEATHER_NONE) {
+        int8_t whunt;
+        uint8_t utier;
+        whunt = s_route.weather_hunt[g_travel_weather];
+        if (g_travel_weather == TRAVEL_WEATHER_RAIN &&
+            tb_gear_active(TRAVEL_SLOT_UMBRELLA)) {
+            utier = tb_gear_tier(TRAVEL_SLOT_UMBRELLA);
+            if (utier != TRAVEL_TIER_NONE &&
+                GEAR_UMBRELLA_HUNTMODE[(uint8_t)(utier - 1)] == 1 &&
+                whunt < 0) {
+                whunt = 0;
+            } else {
+                whunt = tb_halve_penalty(whunt);
+            }
+        }
+        if (g_travel_weather == TRAVEL_WEATHER_FOG &&
+            tb_gear_active(TRAVEL_SLOT_LANTERN)) {
+            whunt = tb_halve_penalty(whunt);
+        }
+        chance += (int16_t)whunt;
+    }
+    if (hungry) {
+        chance = (int16_t)(chance - 10);
+    }
+    if (chance < 0) chance = 0;
+    if (chance > 100) chance = 100;
+    if (tb_roll(1, 100) <= (uint8_t)chance) {
+        found = tb_roll(s_route.hunt_jackpot_min,
+                        s_route.hunt_jackpot_max);
+    } else {
+        found = tb_roll(s_route.hunt_prov_min,
+                        s_route.hunt_prov_max);
+    }
+    tb_add_prov((int8_t)found);
+    tb_add_prov((int8_t)(0 - (int8_t)TRAVEL_MORNING_HUNT_PROV_COST));
+    g_travel_amount = found;
+    g_travel_extra = 0;
+    g_travel_msg = TRAVEL_MSG_HUNTED;
+    /* The outing may have priced its own row out of the day: park
+     * back on SLEEP so the cursor never sits on a hidden row. */
+    dayticks = tb_camp_dayticks();
+    if ((uint8_t)(g_travel_tick + TRAVEL_MORNING_HUNT_TICKS) > dayticks) {
+        g_travel_choice = TRAVEL_CAMP_SLEEP;
+    }
+}
+
+/* Camp STUDY (bank 17): 4 ticks poring over the route at the fire,
+ * banking a shortcut off the NEXT dawn's marker roll (consumed in
+ * travel_dawn_banked, floored at zero).  Gated like HUNT.  Out:
+ * CAMPUI_MSG + SFX. */
+static void travel_camp_study_banked(void)
+{
+    uint8_t saved;
+    uint8_t dayticks;
+    g_bk_byte_b = TRAVEL_CAMPUI_MSG;
+    g_bk_byte_c = SFX_CONFIRM;
+    tb_add_ticks(TRAVEL_MORNING_STUDY_TICKS);
+    saved = tb_roll(s_route.study_save_min, s_route.study_save_max);
+    g_travel_study_bank = (uint8_t)(g_travel_study_bank + saved);
+    g_travel_amount = saved;
+    g_travel_extra = 0;
+    g_travel_msg = TRAVEL_MSG_STUDIED;
+    dayticks = tb_camp_dayticks();
+    if ((uint8_t)(g_travel_tick + TRAVEL_MORNING_STUDY_TICKS) > dayticks) {
+        g_travel_choice = TRAVEL_CAMP_SLEEP;
+    }
+}
+
+/* Camp cursor cycle (bank 17): step to the next available decision
+ * row with wrap (SLEEP always; HUNT/STUDY while tick + cost fits the
+ * day; PROV on trading posts).  Down/right move forward. */
+static void travel_camp_cycle_banked(uint8_t down, uint8_t dayticks)
+{
+    uint8_t i;
+    for (i = 0; i < 4; i++) {
+        if (down) {
+            g_travel_choice = (g_travel_choice >= TRAVEL_CAMP_MAX)
+                ? 0 : (uint8_t)(g_travel_choice + 1);
+        } else {
+            g_travel_choice = (g_travel_choice == 0)
+                ? TRAVEL_CAMP_MAX : (uint8_t)(g_travel_choice - 1);
+        }
+        if (g_travel_choice == TRAVEL_CAMP_SLEEP) break;
+        if (g_travel_choice == TRAVEL_CAMP_HUNT) {
+            if ((uint8_t)(g_travel_tick + TRAVEL_MORNING_HUNT_TICKS) <= dayticks) break;
+            continue;
+        }
+        if (g_travel_choice == TRAVEL_CAMP_STUDY) {
+            if ((uint8_t)(g_travel_tick + TRAVEL_MORNING_STUDY_TICKS) <= dayticks) break;
+            continue;
+        }
+        if (g_travel_merchant) break;
+    }
+    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    g_game.render_cache.valid = false;
+}
+
+/* Camp decision menu input + action dispatch (bank 17): UP/DOWN (or
+ * LEFT/RIGHT off the PROV row) cycle the available rows; LEFT/RIGHT
+ * on PROV adjusts the buy quantity; B sleeps (mandatory stop);
+ * A/START runs the row (SLEEP sleeps, HUNT/STUDY forage/bank then
+ * report, PROV buys).  Fixed side sleeps, runs the bank-16
+ * quantity/buy bodies, or shows the result message.  Out:
  * g_bk_byte_a CAMPUI_*, g_bk_byte_b QTY direction (1 = up). */
 void travel_camp_update_banked(void)
 {
     uint8_t edges;
-    uint8_t max;
+    uint8_t dayticks;
     edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
     g_bk_byte_a = TRAVEL_CAMPUI_NONE;
     g_bk_byte_b = 0;
-    if (!g_travel_merchant) {
-        if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_B) |
-                              (1u << INPUT_START))) {
-            g_bk_byte_a = TRAVEL_CAMPUI_SLEEP;
-            return;
-        }
-        if (edges) {
-            g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
-            g_game.render_cache.valid = false;
-        }
-        return;
-    }
-    max = TRAVEL_CAMP_MAX_PROV;
-    if (edges & (uint8_t)((1u << INPUT_UP) | (1u << INPUT_DOWN))) {
-        g_bk_byte_a = max;
-        g_bk_byte_b = (uint8_t)((edges & (uint8_t)(1u << INPUT_DOWN)) != 0);
-        travel_cycle_choice_banked();
-        g_bk_byte_a = TRAVEL_CAMPUI_NONE;
-        return;
-    }
+    dayticks = tb_camp_dayticks();
     if (edges & (uint8_t)((1u << INPUT_LEFT) | (1u << INPUT_RIGHT))) {
         if (g_travel_choice == TRAVEL_CAMP_PROV) {
             g_bk_byte_b = (uint8_t)((edges & (uint8_t)(1u << INPUT_RIGHT)) != 0);
             g_bk_byte_a = TRAVEL_CAMPUI_QTY;
         } else {
-            g_bk_byte_a = max;
-            g_bk_byte_b = (uint8_t)((edges & (uint8_t)(1u << INPUT_RIGHT)) != 0);
-            travel_cycle_choice_banked();
+            travel_camp_cycle_banked((uint8_t)((edges & (uint8_t)(1u << INPUT_RIGHT)) != 0), dayticks);
             g_bk_byte_a = TRAVEL_CAMPUI_NONE;
         }
+        return;
+    }
+    if (edges & (uint8_t)((1u << INPUT_UP) | (1u << INPUT_DOWN))) {
+        travel_camp_cycle_banked((uint8_t)((edges & (uint8_t)(1u << INPUT_DOWN)) != 0), dayticks);
+        g_bk_byte_a = TRAVEL_CAMPUI_NONE;
         return;
     }
     if (edges & (uint8_t)(1u << INPUT_B)) {
@@ -1490,7 +1664,13 @@ void travel_camp_update_banked(void)
         return;
     }
     if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_START))) {
-        if (g_travel_choice == TRAVEL_CAMP_PROV) {
+        if (g_travel_choice == TRAVEL_CAMP_HUNT) {
+            travel_camp_hunt_banked();
+            g_bk_byte_a = g_bk_byte_b;
+        } else if (g_travel_choice == TRAVEL_CAMP_STUDY) {
+            travel_camp_study_banked();
+            g_bk_byte_a = g_bk_byte_b;
+        } else if (g_travel_choice == TRAVEL_CAMP_PROV) {
             g_bk_byte_a = TRAVEL_CAMPUI_BUY;
         } else {
             g_bk_byte_a = TRAVEL_CAMPUI_SLEEP;
@@ -1598,8 +1778,8 @@ void travel_sleep_run_banked(void)
 }
 
 /* Unified menu input (bank 17): morning HUNT/STUDY/SLEEP/MARCH,
- * camp SLEEP/PROV by state.  Cursor moves and MARCH resume inline
- * in the sub-bodies; SLEEP rows run the full sleep inline here
+ * camp STAY/HUNT/STUDY/PROV by state.  Cursor moves and MARCH resume
+ * inline in the sub-bodies; SLEEP rows run the full sleep inline here
  * (safe camp = rough 0, morning fizzle = rough 1).  Fixed side
  * handles only QTY/BUY (bank-16 bodies), AMBUSH staging, and the
  * shared faint-check + sfx tail.  Out: g_bk_byte_a MENUUI_*,
@@ -1636,6 +1816,13 @@ void travel_menu_update_banked(void)
         g_bk_byte_a = TRAVEL_MENUUI_NONE;
         return;
     }
+    /* Snap the hero onto the reached dot: the per-frame spread lands
+     * exactly on its own, but a B-mash on the final tick can cut it
+     * short (B advances instantly).  Paint reads the exact spot from
+     * the first menu frame on. */
+    if (g_travel_camp > 0 && g_travel_camp <= g_travel_mcount) {
+        g_travel_hero_px = (uint8_t)((uint8_t)(g_travel_mpos[(uint8_t)(g_travel_camp - 1u)] - 2u) << 3);
+    }
     travel_camp_update_banked();
     res = g_bk_byte_a;
     if (res == TRAVEL_CAMPUI_SLEEP) {
@@ -1655,6 +1842,10 @@ void travel_menu_update_banked(void)
     }
     if (res == TRAVEL_CAMPUI_BUY) {
         g_bk_byte_a = TRAVEL_MENUUI_BUY;
+        return;
+    }
+    if (res == TRAVEL_CAMPUI_MSG) {
+        g_bk_byte_a = TRAVEL_MENUUI_MSG;
         return;
     }
     g_bk_byte_a = TRAVEL_MENUUI_NONE;
