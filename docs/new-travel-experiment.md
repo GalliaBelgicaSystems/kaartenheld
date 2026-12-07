@@ -148,7 +148,9 @@ seeds, runtime pool forcing as established):
 - morning menu: hunt (ticks pass, small progress, net food),
   study (ticks pass, shortcut shrinks distance), sleep (1 tick),
   march resumes;
-- merchant sometimes: PROV present/absent per marker data;
+- merchant sometimes: PROV present/absent per marker data
+  (trader camps: cursor/quantity/bulk-buy/poor/full/sleep-then-dawn;
+  plain camps stay SLEEP-only);
 - events: ambush / ruins / merchant stage from the pool, delays
   cost ticks, no flavour lines anywhere (grep the suite);
 - snow: 8-tick day, doubled burn, same forced-sleep rule.
@@ -168,18 +170,31 @@ NEED preview, saves. None of that moves.
    MARCH (or B). Ticks past the day portion fizzle into a forced
    rough sleep. Tested via the `morning` verifier mode; full
    `validate` gate green.
-3. Per-marker merchant data + PROV at trading-post camps.
+3. DONE — per-marker quartermasters: route JSON `camps` lists
+   trader camp indices (compiled into the `camp_merchants` bitmask,
+   last field of TravelRoute so no offset moves); trader camps gain
+   the PROV row (LEFT/RIGHT quantity, A bulk-buys at the route
+   price reusing the board's bank-16 buy body, BOUGHT!/NEED
+   GOLD!/FULL! feedback), plain camps stay SLEEP-only. Camp input
+   runs bank-side (TRAVEL_CAMPUI_*) to protect the fixed-bank
+   budget. Every 5th camp trades (route-authored lists, §12
+   answered: explicit per-route data, not a pattern rule).
+   Tested via the `merchant` verifier mode; full `validate` gate
+   green.
 4. (N/A — this branch starts before the old branch's files; there
    is no ambient/study-carry/nightfall-choice/daylight code here.)
-5. Verifier rewrite is ongoing per step (§9 + `morning` mode); the
+5. Verifier rewrite is ongoing per step (§9 + `morning` and
+   `merchant` modes); the
    full gate (`validate`: memmap, lint, test-harness, test,
    verify-oam, stack-budget, verify-music, verify-walkthrough)
    passes on every step.
 
 ## 12. Open questions
 
-- Marker merchant pattern default (every Nth? route-authored?).
 - Hunt/study/boot numbers (§3 is a first guess).
 - Clock display format (row layout, icons).
 - Whether any current pool event depends on flavour/ambient
   staging and needs reweighting once ambient is gone.
+
+(Answered: merchant placement is route-authored `camps` data —
+shipped routes trade every 5th camp, act-1 mid-trip.)

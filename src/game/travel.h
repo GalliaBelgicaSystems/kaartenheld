@@ -110,13 +110,26 @@
 #define TRAVEL_CAMP_RES_ARRIVE 1
 #define TRAVEL_CAMP_RES_AMBUSH 2
 
-/* Camp menu (CAMP view, g_travel_choice order).  The marker camp is
- * SLEEP only.  The HUNT/REST/STUDY ids stay for the retired
+/* Camp menu (CAMP view, g_travel_choice order).  SLEEP always;
+ * PROV buys provisions at the route price, only on trading-post
+ * camps (g_travel_merchant) and never at night (arrival camps only
+ * happen by day).  The HUNT/REST/STUDY ids stay for the retired
  * checkpoint bodies (dead, never staged). */
 #define TRAVEL_CAMP_SLEEP 0
+#define TRAVEL_CAMP_PROV 1
 #define TRAVEL_CAMP_HUNT 0
 #define TRAVEL_CAMP_REST 1
 #define TRAVEL_CAMP_STUDY 2
+/* Camp menu cursor max (SLEEP-only camps hold 0; trading posts add
+ * the PROV row). */
+#define TRAVEL_CAMP_MAX_SLEEP 0
+#define TRAVEL_CAMP_MAX_PROV 1
+/* Camp menu outcomes (travel_camp_update_banked in g_bk_byte_a;
+ * QTY direction rides in g_bk_byte_b, 1 = up). */
+#define TRAVEL_CAMPUI_NONE 0
+#define TRAVEL_CAMPUI_SLEEP 1
+#define TRAVEL_CAMPUI_QTY 2
+#define TRAVEL_CAMPUI_BUY 3
 
 /* Morning menu (MORNING view, g_travel_choice order).  Every dawn
  * opens it: HUNT and STUDY cost ticks, SLEEP passes one tick, MARCH
@@ -316,6 +329,11 @@ typedef struct {
      * and the compiler emitter move with it (pins fail loudly). */
     uint8_t gear_tier;
     TravelMethod methods[TRAVEL_METHODS_MAX];
+    /* Per-marker quartermaster bitmask (bit i = camp i has a PROV
+     * trader; compiled from the route JSON "camps" list, capped at
+     * 16 markers).  Lives last so no existing offset moves and the
+     * verifier's hardcoded weather-block reads keep working. */
+    uint16_t camp_merchants;
 } TravelRoute;
 
 /* One choice outcome branch (shared by success and failure paths). */
@@ -442,6 +460,11 @@ extern uint8_t g_travel_day;
 /* Morning menu latch (1 while the dawn HUNT/STUDY/SLEEP/MARCH menu
  * holds the march; 0 everywhere else, including marker camps). */
 extern uint8_t g_travel_morning;
+extern uint8_t g_travel_merchant; /* 1 while the open camp is a trading
+ * post (its camp_merchants bit): the camp menu gains the PROV row */
+extern uint8_t g_travel_camp;     /* camps opened this trip (0-based reach
+ * order for the quartermaster bitmask; event delays inflate
+ * g_travel_left, so the index cannot derive from it) */
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + hold bookkeeping:
  * g_travel_weather_held counts consecutive days under the current
  * condition (drives the stay/decay fifths roll), g_travel_weather_shifts

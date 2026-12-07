@@ -69,6 +69,8 @@ uint8_t g_travel_tick;       /* clock tick within the day (0-23) */
 uint8_t g_travel_mdist;      /* ticks of marching left to the marker */
 uint8_t g_travel_day;        /* days elapsed this journey (dawns) */
 uint8_t g_travel_morning;    /* 1 while the dawn menu holds the march */
+uint8_t g_travel_merchant;   /* 1 while the open camp is a trading post */
+uint8_t g_travel_camp;       /* camps opened this trip (reach order) */
 uint8_t g_travel_broken;     /* gear slots broken to 0% this trip
                               * (TRAVEL_BROKEN_* bits, set by tb_wear_step,
                               * consumed by the broke popup) */
@@ -112,6 +114,7 @@ void travel_sleep_banked(void);
  * STUDY / SLEEP body inline.  Out: g_bk_byte_a MORNINGUI_* outcome
  * (MARCH handled inline, fixed acts on the rest), g_bk_byte_c SFX. */
 void travel_morning_update_banked(void);
+void travel_camp_update_banked(void);
 void travel_boots_shave_banked(void);
 void travel_faint_stage_banked(void);
 /* Bank-16 board update/paint and bank-17 preview/seed bodies are
@@ -134,8 +137,9 @@ static const TravelMethod *travel_method_ptr(uint8_t idx)
 static void travel_load_route(uint8_t route)
 {
     /* Constant method indices avoid variable-stride multiplies in fixed bank.
-     * TravelRoute is 505 B (> 255 B uint8_t limit of banked_copy), so stage
-     * header + each method slot separately (all checked <= 255 above).
+     * TravelRoute is 508 B (> 255 B uint8_t limit of banked_copy), so stage
+     * header + each method slot + the trailing quartermaster bitmask
+     * separately (all checked <= 255 above).
      * Strip staging also lives here (not in the bank-14 chrome loader):
      * bank 14 is table-full, and the fixed bank has room.  Stride and
      * offsets come from the struct (sizeof/offsetof), never magic
@@ -149,6 +153,11 @@ static void travel_load_route(uint8_t route)
     banked_copy(14, (uint8_t *)&s_route.methods[1],
                 (const uint8_t *)&g_travel_routes[route].methods[1],
                 (uint8_t)sizeof(TravelMethod));
+    /* Quartermaster bitmask lives past the methods array: stage it
+     * on its own (2 bytes, no offset shift for anything else). */
+    banked_copy(14, (uint8_t *)&s_route.camp_merchants,
+                (const uint8_t *)&g_travel_routes[route].camp_merchants,
+                (uint8_t)sizeof(s_route.camp_merchants));
     /* Stage the active route's strip cells/pals/ramps in bank 14. */
     g_bk_call_bank = 14;
     g_bk_call_target = (uint16_t)&travel_stage_strip_banked;
@@ -650,9 +659,12 @@ static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down)
 }
 
 /* Marker reached: the final marker arrives, earlier ones open the
- * SLEEP camp menu (mandatory stop). */
+ * camp menu (mandatory stop).  The camp index (0-based, in reach
+ * order) looks up the route's quartermaster bitmask: trading posts
+ * gain the PROV row, plain camps stay SLEEP-only. */
 static void travel_reach_marker(Game *g)
 {
+    uint8_t idx;
     if (!g) return;
     if (g_travel_left <= 1) {
         travel_arrive(g);
@@ -662,6 +674,16 @@ static void travel_reach_marker(Game *g)
     g_travel_marching = 0;
     g_travel_march_tick = 0;
     g_travel_choice = TRAVEL_CAMP_SLEEP;
+    g_travel_qty = 1;
+    g_travel_shop_msg = TRAVEL_SHOP_MSG_NONE;
+    g_travel_merchant = 0;
+    /* Camp index (0-based, in reach order): event delays inflate
+     * g_travel_left past the total, so count camps explicitly. */
+    idx = g_travel_camp;
+    if (g_travel_camp < 255) g_travel_camp++;
+    if (idx < 16) {
+        g_travel_merchant = (uint8_t)((s_route.camp_merchants & (uint16_t)(1u << idx)) != 0);
+    }
     audio_play_sfx(SFX_CURSOR);
     g->render_cache.valid = false;
 }
@@ -1040,17 +1062,36 @@ void travel_update(Game *g)
         g->render_cache.valid = false;
         return;
     }
-    /* Marker camp (mandatory SLEEP): A, B, or START all sleep.
-     * Cursor keys blip without moving (single-row menu). */
-    if (input_pressed(INPUT_A) || input_pressed(INPUT_B) ||
-        input_pressed(INPUT_START)) {
-        travel_do_sleep(g, 0);
-        return;
-    }
-    if (input_pressed(INPUT_UP) || input_pressed(INPUT_LEFT) ||
-        input_pressed(INPUT_DOWN) || input_pressed(INPUT_RIGHT)) {
-        audio_play_sfx(SFX_CURSOR);
-        g->render_cache.valid = false;
+    /* Marker camp (mandatory stop): one bank-17 body reads the
+     * edges, cycles SLEEP/PROV on trading posts, and stages the
+     * chosen action; the fixed side only sleeps or dispatches the
+     * board's bank-16 quantity/buy bodies.  B anywhere sleeps:
+     * there is no backing out of a camp. */
+    {
+        uint8_t res;
+        uint8_t dir;
+        g_bk_call_bank = 17;
+        g_bk_call_target = (uint16_t)&travel_camp_update_banked;
+        banked_call_run();
+        res = g_bk_byte_a;
+        dir = g_bk_byte_b;
+        if (res == TRAVEL_CAMPUI_SLEEP) {
+            travel_do_sleep(g, 0);
+            return;
+        }
+        if (res == TRAVEL_CAMPUI_QTY) {
+            g_bk_call_bank = 16;
+            g_bk_call_target = (uint16_t)&travel_supply_qty_banked;
+            g_bk_byte_a = dir;
+            banked_call_run();
+            return;
+        }
+        if (res == TRAVEL_CAMPUI_BUY) {
+            g_bk_call_bank = 16;
+            g_bk_call_target = (uint16_t)&travel_supply_buy_banked;
+            banked_call_run();
+            return;
+        }
         return;
     }
 }

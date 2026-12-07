@@ -748,14 +748,58 @@ static void tp_clock(uint8_t y)
     tp_line_done(y);
 }
 
-/* Marker camp menu (step 1: SLEEP only; the morning menu grows this
- * view in step 2 with HUNT/STUDY/SLEEP/MARCH rows). */
+/* Marker camp menu: SLEEP always; trading posts add the PROV row
+ * (quantity via LEFT/RIGHT, bulk buy at the route price) plus a
+ * price/message line.  Totals sum, never multiply (AGENTS.md 52.18). */
 static void tp_camp_menu(void)
 {
-    tp_text(0, 9, "CAMP", 20);
-    tp_text(0, 10, "> SLEEP", 20);
-    tp_text(0, 11, "", 20);
-    tp_text(0, 12, "", 20);
+    uint8_t qty;
+    uint8_t i;
+    uint16_t total;
+    if (g_travel_merchant) {
+        tp_text(0, 9, "CAMP - TRADER", 20);
+    } else {
+        tp_text(0, 9, "CAMP", 20);
+    }
+    g_tp_n = 0;
+    tp_putc((g_travel_choice == TRAVEL_CAMP_SLEEP) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("SLEEP");
+    tp_line_done(10);
+    if (!g_travel_merchant) {
+        tp_text(0, 11, "", 20);
+        tp_text(0, 12, "", 20);
+        tp_clock(13);
+        return;
+    }
+    qty = g_travel_qty;
+    if (qty < 1) qty = 1;
+    if (qty > 99) qty = 99;
+    total = 0;
+    for (i = 0; i < qty; i++) {
+        total = (uint16_t)(total + (uint16_t)s_route.provisions_price);
+    }
+    g_tp_n = 0;
+    tp_putc((g_travel_choice == TRAVEL_CAMP_PROV) ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts("PROV x");
+    tp_put_u16((uint16_t)qty);
+    tp_putc(' ');
+    tp_put_u16(total);
+    tp_putc('G');
+    tp_line_done(11);
+    if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
+        tp_text(0, 12, "BOUGHT!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_POOR) {
+        tp_text(0, 12, "NEED GOLD!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
+        tp_text(0, 12, "FULL!", 20);
+    } else {
+        g_tp_n = 0;
+        tp_put_u16((uint16_t)s_route.provisions_price);
+        tp_puts("G EACH");
+        tp_line_done(12);
+    }
     tp_clock(13);
 }
 

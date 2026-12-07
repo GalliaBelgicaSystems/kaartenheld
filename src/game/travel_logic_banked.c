@@ -597,6 +597,10 @@ void travel_burn_banked(void)
     tb_burn_days(g_bk_byte_a, g_bk_byte_b);
 }
 
+/* Cursor cycle lives below (same bank, direct call); forward declare
+ * so camp/morning update bodies above it compile warning-free. */
+void travel_cycle_choice_banked(void);
+
 /* Banked checkpoint-action body (bank 11).  Action id arrives in
  * g_bk_byte_a (0 hunt, 1 rest, 2 study); outcomes can be positive or
  * negative (injury, ambush, mosquito slowdown, getting lost).
@@ -1120,6 +1124,9 @@ void travel_clear_state_banked(void)
     g_travel_tick = 0;
     g_travel_mdist = 0;
     g_travel_day = 0;
+    g_travel_morning = 0;
+    g_travel_merchant = 0;
+    g_travel_camp = 0;
     for (i = 0; i < TRAVEL_MARKERS_MAX; i++) {
         g_travel_mpos[i] = 0;
         g_travel_mthr[i] = 0;
@@ -1467,6 +1474,65 @@ void travel_morning_update_banked(void)
         /* Inline actions report in g_bk_byte_b (camp-body convention);
          * translate to the update body's g_bk_byte_a contract. */
         g_bk_byte_a = g_bk_byte_b;
+        return;
+    }
+}
+
+/* Camp menu input + action dispatch (bank 17).  SLEEP-only camps
+ * sleep on any confirm (B too); trading posts cycle SLEEP/PROV with
+ * UP/DOWN, adjust the PROV quantity with LEFT/RIGHT, and buy on
+ * confirm.  B anywhere sleeps (mandatory stop).  Fixed code sleeps
+ * or dispatches the board's bank-16 quantity/buy bodies.  Out:
+ * g_bk_byte_a CAMPUI_*, g_bk_byte_b QTY direction (1 = up). */
+void travel_camp_update_banked(void)
+{
+    uint8_t edges;
+    uint8_t max;
+    edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
+    g_bk_byte_a = TRAVEL_CAMPUI_NONE;
+    g_bk_byte_b = 0;
+    if (!g_travel_merchant) {
+        if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_B) |
+                              (1u << INPUT_START))) {
+            g_bk_byte_a = TRAVEL_CAMPUI_SLEEP;
+            return;
+        }
+        if (edges) {
+            g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+            g_game.render_cache.valid = false;
+        }
+        return;
+    }
+    max = TRAVEL_CAMP_MAX_PROV;
+    if (edges & (uint8_t)((1u << INPUT_UP) | (1u << INPUT_DOWN))) {
+        g_bk_byte_a = max;
+        g_bk_byte_b = (uint8_t)((edges & (uint8_t)(1u << INPUT_DOWN)) != 0);
+        travel_cycle_choice_banked();
+        g_bk_byte_a = TRAVEL_CAMPUI_NONE;
+        return;
+    }
+    if (edges & (uint8_t)((1u << INPUT_LEFT) | (1u << INPUT_RIGHT))) {
+        if (g_travel_choice == TRAVEL_CAMP_PROV) {
+            g_bk_byte_b = (uint8_t)((edges & (uint8_t)(1u << INPUT_RIGHT)) != 0);
+            g_bk_byte_a = TRAVEL_CAMPUI_QTY;
+        } else {
+            g_bk_byte_a = max;
+            g_bk_byte_b = (uint8_t)((edges & (uint8_t)(1u << INPUT_RIGHT)) != 0);
+            travel_cycle_choice_banked();
+            g_bk_byte_a = TRAVEL_CAMPUI_NONE;
+        }
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_B)) {
+        g_bk_byte_a = TRAVEL_CAMPUI_SLEEP;
+        return;
+    }
+    if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_START))) {
+        if (g_travel_choice == TRAVEL_CAMP_PROV) {
+            g_bk_byte_a = TRAVEL_CAMPUI_BUY;
+        } else {
+            g_bk_byte_a = TRAVEL_CAMPUI_SLEEP;
+        }
         return;
     }
 }

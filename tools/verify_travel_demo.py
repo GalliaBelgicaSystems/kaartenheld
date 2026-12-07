@@ -419,7 +419,7 @@ def tbyte(d, name):
 
 
 def travel_choice(d):
-    """Camp-menu cursor (always SLEEP=0 in step 1)."""
+    """Camp/morning menu cursor (camp: SLEEP=0, PROV=1 on trader camps)."""
     return tbyte(d, "g_travel_choice")
 
 
@@ -3271,6 +3271,106 @@ def test_morning():
         print("morning OK: past-daylight action fizzles into rough sleep")
     finally:
         d.close()
+def test_merchant():
+    """Trading-post camps (camp_merchants bit): the camp menu gains the
+    PROV row (SLEEP/PROV cursor, LEFT/RIGHT quantity, A bulk-buys at
+    the route price with BOUGHT!/NEED GOLD!/FULL! feedback); plain
+    camps stay SLEEP-only."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        select_foot(d)
+        _poke_provisions(d, 50)
+        d.poke_gold(100)
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _fq0, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq0] = 0  # silence the road: deterministic camps
+        d.poke_php(d.r.hero()["max_hp"])
+        s_base = d.r.sym.wram("s_route")
+        price = d.pb.memory[s_base + _SROUTE["provisions_price"]]
+        assert 1 <= price <= 99, price
+        # select_foot already rests at camp 0 (opened before any pokes):
+        # sleep out, then make every later camp a trader for this run.
+        assert camp_sleep(d) == "dawned", d.rows()
+        d.pb.memory[s_base + _SROUTE["camp_merchants"]] = 0xFF
+        d.pb.memory[s_base + _SROUTE["camp_merchants"] + 1] = 0xFF
+        assert _march_to_camp(d), d.rows()
+        assert tbyte(d, "g_travel_merchant") == 1, d.rows()
+        # The menu paints over several frames: retry until the rows
+        # land (mid-paint samples read half-old VRAM).
+        assert d.wait_for(lambda: d.text_has("CAMP - TRADER"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("PROV x1"), ticks=300), d.rows()
+        assert travel_choice(d) == 0, travel_choice(d)
+        # Cursor cycles SLEEP/PROV with wrap.
+        d.press("down", settle=12)
+        assert d.wait_for(lambda: travel_choice(d) == 1, ticks=120), d.rows()
+        assert d.text_has("> PROV"), d.rows()
+        d.press("down", settle=12)
+        assert d.wait_for(lambda: travel_choice(d) == 0, ticks=120), d.rows()
+        menu_goto(d, 1)
+        print("merchant OK: trader camp shows SLEEP/PROV with wrap")
+        # Quantity: RIGHT x2 -> x3 with the summed price on the row.
+        d.press("right", settle=12)
+        assert d.wait_for(lambda: d.text_has("PROV x2"), ticks=120), d.rows()
+        d.press("right", settle=12)
+        assert d.wait_for(lambda: d.text_has("PROV x3"), ticks=120), d.rows()
+        assert d.text_has("PROV x3 %dG" % (3 * price)), d.rows()
+        print("merchant OK: quantity adjusts with summed price")
+        # Buy x3: provisions +3, gold -3*price, BOUGHT!.
+        f0 = d.prov()
+        g0 = d.gold()
+        d.press("a", settle=30)
+        d.tick(20)  # blind settle: polling rows() disturbs the paint window
+        assert d.text_has("BOUGHT!"), d.rows()
+        assert d.prov() == f0 + 3, (f0, d.prov())
+        assert d.gold() == g0 - 3 * price, (g0, d.gold())
+        print("merchant OK: bulk buy +3 prov for %dG" % (3 * price))
+        # Poor: a short purse bloops NEED GOLD! and charges nothing.
+        d.poke_gold(price - 1)
+        d.press("left", settle=12)  # qty 3 -> 2 (still unaffordable)
+        d.press("left", settle=12)  # qty 2 -> 1
+        assert d.wait_for(lambda: d.text_has("PROV x1"), ticks=120), d.rows()
+        f0 = d.prov()
+        d.press("a", settle=30)
+        d.tick(20)
+        assert d.text_has("NEED GOLD!"), d.rows()
+        assert d.prov() == f0, d.prov()
+        assert d.gold() == price - 1, d.gold()
+        print("merchant OK: short purse refuses, charges nothing")
+        # Full: a full pack bloops FULL! and charges nothing.
+        d.poke_gold(100)
+        _poke_provisions(d, 99)
+        d.press("a", settle=30)
+        d.tick(20)
+        assert d.text_has("FULL!"), d.rows()
+        assert d.gold() == 100, d.gold()
+        print("merchant OK: full pack refuses, charges nothing")
+        # SLEEP at the trader camp: heals, burns, dawns to morning.
+        _poke_provisions(d, 50)
+        d.poke_php(5)
+        menu_goto(d, 0)  # SLEEP row
+        d.press("a", settle=30)  # SLEEP
+        assert d.wait_for(lambda: d.text_has("YOU REST"), ticks=300), d.rows()
+        d.press("a", settle=12)  # dismiss into the morning menu
+        assert d.wait_for(lambda: d.text_has("MORNING"), ticks=300), d.rows()
+        march_out(d)
+        print("merchant OK: trader-camp sleep heals and dawns")
+        # Next camp is plain (all bits clear): SLEEP-only, no PROV row.
+        # (Already marching out of the dawn menu from the sleep above.)
+        d.pb.memory[s_base + _SROUTE["camp_merchants"]] = 0
+        d.pb.memory[s_base + _SROUTE["camp_merchants"] + 1] = 0
+        assert _march_to_camp(d), d.rows()
+        assert tbyte(d, "g_travel_merchant") == 0, d.rows()
+        assert d.text_has("CAMP"), d.rows()
+        assert not d.text_has("PROV"), d.rows()
+        d.press("down", settle=12)  # cursor blip, stays on SLEEP
+        d.tick(10)
+        assert travel_choice(d) == 0, travel_choice(d)
+        d.press("a", settle=30)  # SLEEP
+        assert d.wait_for(lambda: d.text_has("YOU REST"), ticks=300), d.rows()
+        print("merchant OK: plain camp stays SLEEP-only")
+    finally:
+        d.close()
 def test_camp():
     """Marker camp (shipped tuning): the camp holds the march (never
     auto-advances, clock frozen); SLEEP is the only row (cursor 0);
@@ -4231,6 +4331,8 @@ if __name__ == "__main__":
         test_risk()
     elif mode == "camp":
         test_camp()
+    elif mode == "merchant":
+        test_merchant()
     elif mode == "morning":
         test_morning()
     elif mode == "tick":

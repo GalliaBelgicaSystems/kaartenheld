@@ -38,6 +38,9 @@
       "provisions": 6
     }
   },
+  "camps": [
+    3
+  ],
   "weather": {
     "clear": {
       "weight": 135,
