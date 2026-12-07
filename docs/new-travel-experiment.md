@@ -30,7 +30,9 @@ NIGHT:  clock passes the day ticks mid-leg -> forced rough sleep
 
 One micro-step always costs exactly 1 tick, auto or B (B keeps its
 identical-cost rule). Event delays/detours cost extra ticks; that is
-the entire reason anyone ever sleeps outside.
+the entire reason anyone ever sleeps outside. The hero sprite
+strides 1px per burned tick (auto or B alike), so he visibly walks
+the strip between camps instead of teleporting.
 
 ## 3. Numbers (starting tuning, retune by playtesting)
 
@@ -69,7 +71,9 @@ same marker that was safe in clear weather strands you in the snow.
 
 ### Morning (every dawn, safe or rough)
 
-HUNT / STUDY / SLEEP / MARCH, in that order:
+HUNT / STUDY / SLEEP / MARCH as chrome tile buttons (left to
+right, in that order), cursor-highlighted; the clock shares row 16
+with the forecast pointer (`DAY2 T6 SUN M8` + pointer cells):
 
 - **HUNT** — spend 6 ticks, advance 3 toward the marker, gain
   provisions (forage yield from the route's `hunt` tuning,

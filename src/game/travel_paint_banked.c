@@ -33,6 +33,37 @@ static uint8_t s_wx_off;
 /* Journey CRAM slots the scenery strips program (slots 4/6/7). */
 static const uint8_t s_strip_slots[3] = { 4, 6, 7 };
 
+/* Compact 2D chrome button layouts (TCHROME_* indices, 1 byte/cell).
+ * The morning menu stamps HUNT / STUDY / SLEEP (bed = the old REST
+ * art) plus the wide MARCH button; the cursor cell highlights the
+ * selected row's button (tile 8) and rests as border (tile 7). */
+static const uint8_t s_hunt_tiles[20] = {
+     0,  1,  1,  1,  2,
+     3,  4, 10,  4,  5,
+     3, 14, 15, 16,  5,
+     6,  7, CHROME_CURSOR_CELL, 7, 9
+};
+
+static const uint8_t s_rest_tiles[20] = {
+     0,  1,  1,  1,  2,
+     3,  4, 11,  4,  5,
+     3, 17, 18, 19,  5,
+     6,  7, CHROME_CURSOR_CELL, 7, 9
+};
+
+static const uint8_t s_study_tiles[24] = {
+     0,  1,  1,  1,  1,  2,
+     3,  4, 12, 13,  4,  5,
+     3, 20, 21, 22, 23,  5,
+     6,  7, CHROME_CURSOR_CELL, 7, 7, 9
+};
+
+static const uint8_t s_continue_tiles[24] = {
+     0,  1,  1,  1,  1,  1,  1,  2,
+     3, 24, 25, 26, 27, 28,  4,  5,
+     6,  7,  7, CHROME_CURSOR_CELL,  7,  7,  7,  9
+};
+
 /* Decimal, subtraction only (no / or % in banked bodies). */
 static uint8_t tp_u16(uint16_t v, char *dst)
 {
@@ -126,6 +157,27 @@ static void tp_blank_span(uint8_t x0, uint8_t x1, uint8_t y)
     }
 }
 
+
+/* Stamp a w x h grid of chrome indices via tp_cell (same marks,
+ * attrs, and diff-skip; the cursor cell highlights when selected). */
+static void tp_cell(uint8_t x, uint8_t y, uint8_t idx);
+static void tp_clock(uint8_t y);
+static void tp_chrome_box(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h,
+                          const uint8_t *tiles, uint8_t selected)
+{
+    uint8_t r;
+    uint8_t c;
+    uint8_t idx;
+    for (r = 0; r < h; r++) {
+        for (c = 0; c < w; c++) {
+            idx = *tiles++;
+            if (idx == CHROME_CURSOR_CELL) {
+                idx = selected ? 8u : 7u;
+            }
+            tp_cell((uint8_t)(x0 + c), (uint8_t)(y0 + r), idx);
+        }
+    }
+}
 
 /* Single chrome/label cell stamp (two VRAM windows: chrome 0-39 at
  * UI_TILE_TRAVEL_CHROME_BASE, label slices 40-49 at
@@ -303,85 +355,47 @@ static void tp_strip_cells(void)
 }
 
 static uint8_t s_hero_px;
-static uint8_t s_step_from_px;
-static uint8_t s_last_left;
-static uint8_t s_last_mdone;
+static uint8_t s_last_mdist; /* marker countdown at the last hero stride:
+ * a drop means ticks burned (stride 1px each), a rise means a new
+ * leg rolled (resync, no stride) */
 
-/* Journey progress hero on OAM slot 38 over ground row 4: continuous
- * pixel-by-pixel walk toward each checkpoint (or flag) while marching,
- * idle pose whenever paused at a checkpoint, ruins prompt, or event. */
+/* Journey progress hero on OAM slot 38 over ground row 4: strides
+ * 1px per burned tick (auto-march or B alike), clamped to the strip,
+ * idle pose at camps, dawn menus, ruins prompts, or events.  The old
+ * checkpoint chase (target = next white dot) froze the hero after
+ * the first camp: the dot index only moves on event resolution
+ * while ticks burn every micro-step, so the target sat behind him
+ * forever.  Stride keys off the marker countdown instead, which
+ * moves exactly when the hero should. */
 static void tp_progress_hero(uint8_t view, uint8_t fresh)
 {
     uint8_t total;
     uint8_t left;
     uint8_t done;
-    uint8_t end_px;
     total = g_travel_total;
     left = g_travel_left;
     done = (left >= total || total == 0) ? 0 : (uint8_t)(total - left);
     if (fresh && done == 0) {
         s_hero_px = 0;
-        s_step_from_px = 0;
-        s_last_left = left;
-        s_last_mdone = g_travel_mdone;
-    }
-    if (g_travel_mdone < g_travel_mcount) {
-        end_px = (uint8_t)((uint8_t)(g_travel_mpos[g_travel_mdone] - 2u) << 3);
-    } else {
-        end_px = 120u;
+        s_last_mdist = g_travel_mdist;
     }
     if (view == TRAVEL_VIEW_CAMP || view == TRAVEL_VIEW_MORNING) {
-        s_hero_px = end_px;
-        s_step_from_px = end_px;
-        s_last_left = left;
-        s_last_mdone = g_travel_mdone;
         shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
     } else if (view == TRAVEL_VIEW_MARCHING) {
-        uint8_t steps_rem;
-        uint8_t step_target;
-        uint8_t dx;
         uint8_t tick = g_travel_march_tick;
-        uint8_t shift = g_travel_slow ? 5u : 4u;
-        uint16_t acc = 0;
-        uint8_t i;
-        if (fresh || left != s_last_left || g_travel_mdone != s_last_mdone ||
-            tick == 0) {
-            s_step_from_px = s_hero_px;
-            s_last_left = left;
-            s_last_mdone = g_travel_mdone;
+        if (g_travel_mdist < s_last_mdist) {
+            uint8_t burned = (uint8_t)(s_last_mdist - g_travel_mdist);
+            uint8_t room = (s_hero_px >= 120u) ? 0u
+                                              : (uint8_t)(120u - s_hero_px);
+            if (burned > room) burned = room;
+            s_hero_px = (uint8_t)(s_hero_px + burned);
+            s_last_mdist = g_travel_mdist;
+        } else if (g_travel_mdist > s_last_mdist) {
+            s_last_mdist = g_travel_mdist;
         }
-        if (g_travel_mdone < g_travel_mcount) {
-            uint8_t thr = g_travel_mthr[g_travel_mdone];
-            steps_rem = (thr > done) ? (uint8_t)(thr - done) : 1u;
-        } else {
-            steps_rem = (left > 0) ? left : 1u;
-        }
-        if (end_px <= s_step_from_px) {
-            step_target = end_px;
-        } else {
-            uint8_t rem_px = (uint8_t)(end_px - s_step_from_px);
-            uint8_t step_px = 0;
-            while (rem_px >= steps_rem) {
-                rem_px = (uint8_t)(rem_px - steps_rem);
-                step_px++;
-            }
-            if (step_px == 0) step_px = 1u;
-            step_target = (uint8_t)(s_step_from_px + step_px);
-            if (step_target > end_px) step_target = end_px;
-        }
-        dx = (step_target > s_step_from_px)
-                 ? (uint8_t)(step_target - s_step_from_px)
-                 : 0u;
-        for (i = 0; i < dx; i++) {
-            acc = (uint16_t)(acc + tick);
-        }
-        s_hero_px = (uint8_t)(s_step_from_px + (uint8_t)(acc >> shift));
         shadow_OAM[PLAYER_SPRITE_NUM].tile =
             (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((tick >> 2) & 1u));
     } else {
-        s_step_from_px = s_hero_px;
-        s_last_left = left;
-        s_last_mdone = g_travel_mdone;
         shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
     }
     shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
@@ -632,7 +646,14 @@ static void tp_wx_pointer(void)
         tp_text(0, 16, "", 20);
         return;
     }
-    tp_blank_span(0, 15, 16);
+    if (g_travel_morning) {
+        /* Dawn menu owns row 16: full clock ("DAY 2 T6 SUN M8" ends
+         * at col 14) with the forecast pointer cells 15-19 stamped
+         * over the padding by the loop below, as everywhere else. */
+        tp_clock(16);
+    } else {
+        tp_blank_span(0, 15, 16);
+    }
     for (k = 0; k < 5; k++) {
         if (k == 0) {
             tp_cell((uint8_t)(15 + k), 16, TCHROME_WEATHER_POINTER);
@@ -803,31 +824,29 @@ static void tp_camp_menu(void)
     tp_clock(13);
 }
 
-/* Dawn menu (HUNT/STUDY/SLEEP/MARCH rows + clock line). */
+/* Dawn menu: HUNT / STUDY / SLEEP chrome buttons (rows 9-12) plus
+ * the wide MARCH button (rows 13-15); the cursor cell highlights
+ * the selected button.  Cursor order left-to-right matches the
+ * menu order; the clock lives on row 16 (tp_wx_pointer). */
 static void tp_morning_menu(void)
 {
-    tp_text(0, 9, "MORNING", 20);
-    g_tp_n = 0;
-    tp_putc((g_travel_choice == TRAVEL_MORNING_HUNT) ? '>' : ' ');
-    tp_putc(' ');
-    tp_puts("HUNT");
-    tp_line_done(10);
-    g_tp_n = 0;
-    tp_putc((g_travel_choice == TRAVEL_MORNING_STUDY) ? '>' : ' ');
-    tp_putc(' ');
-    tp_puts("STUDY MAP");
-    tp_line_done(11);
-    g_tp_n = 0;
-    tp_putc((g_travel_choice == TRAVEL_MORNING_SLEEP) ? '>' : ' ');
-    tp_putc(' ');
-    tp_puts("SLEEP");
-    tp_line_done(12);
-    g_tp_n = 0;
-    tp_putc((g_travel_choice == TRAVEL_MORNING_MARCH) ? '>' : ' ');
-    tp_putc(' ');
-    tp_puts("MARCH ON");
-    tp_line_done(13);
-    tp_clock(14);
+    uint8_t y;
+    for (y = 9; y <= 12; y++) {
+        tp_blank_span(0, 2, y);
+        tp_blank_span(18, 20, y);
+    }
+    tp_chrome_box(2, 9, 5, 4, s_hunt_tiles,
+                  (uint8_t)(g_travel_choice == TRAVEL_MORNING_HUNT));
+    tp_chrome_box(7, 9, 6, 4, s_study_tiles,
+                  (uint8_t)(g_travel_choice == TRAVEL_MORNING_STUDY));
+    tp_chrome_box(13, 9, 5, 4, s_rest_tiles,
+                  (uint8_t)(g_travel_choice == TRAVEL_MORNING_SLEEP));
+    for (y = 13; y <= 15; y++) {
+        tp_blank_span(0, 6, y);
+        tp_blank_span(14, 20, y);
+    }
+    tp_chrome_box(6, 13, 8, 3, s_continue_tiles,
+                  (uint8_t)(g_travel_choice == TRAVEL_MORNING_MARCH));
 }
 
 static void tp_message_view(const TravelEvent *e)
