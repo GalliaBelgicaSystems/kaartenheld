@@ -356,16 +356,19 @@ static void tp_strip_cells(void)
 static uint8_t s_hero_px;
 static uint8_t s_last_mdist; /* marker countdown at the last hero stride:
  * a drop means ticks burned, a rise means a new leg rolled. */
+static uint8_t s_tick_step;  /* this tick's pixel share, walked 1px at a
+ * time across the tick's 16 frames (recomputed on every tick). */
+static uint8_t s_frame_acc;  /* frame-fraction accumulator (px per 16). */
 
-/* Journey progress hero on OAM slot 38 over ground row 4: strides
- * toward the upcoming camp dot at a CONSTANT per-tick rate
- * (ceil of remaining px over remaining ticks, pure add/subtract):
- * one step per burned tick, so the last tick lands exactly on the
- * dot and the map shows steady progress.  Idle pose at camps,
- * dawn menus, night menus, ruins prompts, or events.  NOTE: this
- * must stay inline in bank 13 — the banked-call trampoline always
- * restores home bank 1, so calling it from banked code strands
- * the return in the wrong bank. */
+/* Journey progress hero on OAM slot 38 over ground row 4: each burned
+ * tick measures its pixel share (ceil of remaining px over remaining
+ * ticks, pure add/subtract) and walks it one pixel at a time across
+ * the tick's 16 frames — every hour is visibly walked, and a 10-tick
+ * leg reads as 10 walked steps landing exactly on the dot.  Idle pose
+ * at camps, dawn menus, night menus, ruins prompts, or events.
+ * NOTE: this must stay inline in bank 13 — the banked-call
+ * trampoline always restores home bank 1, so calling it from
+ * banked code strands the return in the wrong bank. */
 static void tp_progress_hero(uint8_t view, uint8_t fresh)
 {
     uint8_t total;
@@ -390,26 +393,37 @@ static void tp_progress_hero(uint8_t view, uint8_t fresh)
             target = 120u;
         }
         if (g_travel_mdist != s_last_mdist) {
-            /* Exactly one paint step per burned tick (ticks burn
-             * 1:1 in travel_advance): ceil(remaining px / remaining
-             * ticks) keeps the rate constant and lands exactly on
-             * the dot.  New legs (rise), shortcut jumps (drop > 1)
-             * and plain ticks all re-derive from what remains. */
+            /* A tick just burned (ticks burn 1:1 in travel_advance;
+             * a rise is a new dawn roll, a drop > 1 a hunt/study
+             * shortcut): measure this tick's pixel share — ceil of
+             * remaining px over remaining ticks.  The last tick snaps
+             * outright (its share would never get spread frames: the
+             * camp view opens the same tick).  Stale shares self-heal
+             * here (mdist always differs after a fresh journey). */
+            s_last_mdist = g_travel_mdist;
+            s_frame_acc = 0;
+            s_tick_step = 0;
             if (target > s_hero_px && g_travel_mdist > 0) {
-                uint8_t rem = (uint8_t)(target - s_hero_px);
-                uint8_t step = 0;
-                uint8_t acc = 0;
-                while (acc < rem) {
-                    acc = (uint8_t)(acc + g_travel_mdist);
-                    step++;
-                }
-                if ((uint8_t)(s_hero_px + step) >= target) {
+                if (g_travel_mdist == 1) {
                     s_hero_px = target;
                 } else {
-                    s_hero_px = (uint8_t)(s_hero_px + step);
+                    uint8_t rem = (uint8_t)(target - s_hero_px);
+                    uint8_t acc = 0;
+                    while (acc < rem) {
+                        acc = (uint8_t)(acc + g_travel_mdist);
+                        s_tick_step++;
+                    }
                 }
             }
-            s_last_mdist = g_travel_mdist;
+        }
+        /* Walk this tick's share one pixel at a time (16 frames per
+         * tick): every hour is visibly walked, dot arrival exact. */
+        if (s_hero_px < target) {
+            s_frame_acc = (uint8_t)(s_frame_acc + s_tick_step);
+            while (s_frame_acc >= 16u && s_hero_px < target) {
+                s_frame_acc = (uint8_t)(s_frame_acc - 16u);
+                s_hero_px++;
+            }
         }
         shadow_OAM[PLAYER_SPRITE_NUM].tile =
             (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((tick >> 2) & 1u));

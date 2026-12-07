@@ -27,7 +27,9 @@ DAWN:   "You wake up, what are you going to do?" -> A ->
         (random per leg, §3).
 MARCH:  auto-march or B, 1 tick per micro-step, hero strides
         dot to dot (geometric: covers the remaining distance
-        over the remaining ticks, lands exactly).
+        over the remaining ticks, lands exactly; each tick's share
+        walks one pixel at a time across the tick's 16 frames, so
+        every hour is visibly walked).
 MARKER: reached by day -> "You've reached a safe camp. You
         sleep safely." -> A -> camp menu (SLEEP, + PROV if a
         quartermaster is here) -> sleep -> dawn.
