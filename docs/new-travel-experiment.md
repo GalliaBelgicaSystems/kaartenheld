@@ -60,8 +60,12 @@ identical-cost rule). The clock reads 24h time from the 06:00 dawn
 | Road estimate | route-authored `days` (indicative; board shows
   DAYS ~N and NEED ~rate×N) |
 | Marker distance | **random per leg**, rolled at dawn from the
-  per-route range (field road 8–12: always camps by day;
-  desolate road 12–20: long legs strand the march outdoors) |
+  per-route range (field road 10–18 in 2 legs: usually camps by
+  day, sometimes strands; desolate road 12–20 in 2 legs: long
+  legs strand the march outdoors) |
+| Rations | hero starts with **4** provisions; every road burns
+  **3/day** (snow doubles); the board refuses below 4, the
+  quartermaster and the signpost both sell at **5G** |
 | Snow day | day portion **8** instead of 16 |
 | Boots shave | the existing proportional shift tables apply to
   the roll (better boots shave more; bare/worn feet shave

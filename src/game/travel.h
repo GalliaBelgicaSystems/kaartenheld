@@ -90,8 +90,10 @@
 #define TRAVEL_FAINT_BAD_HP 5u
 #define TRAVEL_FAINT_ROB_COUNT 3u
 /* Walking the road with fewer provisions refuses to start (the
- * signpost turns the hero away with a dialogue box). */
-#define TRAVEL_MIN_PROVISIONS 5u
+ * signpost turns the hero away with a dialogue box).  The demo
+ * starts on 4, so the gate sits at 4: an empty pack cannot walk,
+ * a near-empty one walks hungry. */
+#define TRAVEL_MIN_PROVISIONS 4u
 
 /* Pending faint outcome (g_travel_faint, NONE when no faint waits).
  * BSS boots 0 (SAFE), never NONE: only read when

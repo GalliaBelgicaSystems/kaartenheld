@@ -87,8 +87,8 @@ const TravelRoute g_travel_routes[] = {
         24, /* dest_scene (act2_field) */
         2, /* act (road act) */
         5, 7, /* dest_x, dest_y */
-        1, /* provisions_price */
-        2, /* provisions_per_day */
+        5, /* provisions_price */
+        3, /* provisions_per_day */
         3, /* hunt_prov_min */
         10, /* hunt_prov_max */
         20, /* hunt_jackpot_min */
@@ -149,7 +149,7 @@ const TravelRoute g_travel_routes[] = {
         25, /* dest_scene (act2_town) */
         2, /* act (road act) */
         2, 7, /* dest_x, dest_y */
-        2, /* provisions_price */
+        5, /* provisions_price */
         3, /* provisions_per_day */
         2, /* hunt_prov_min */
         8, /* hunt_prov_max */
@@ -211,7 +211,7 @@ const TravelRoute g_travel_routes[] = {
         25, /* dest_scene (act2_town) */
         1, /* act (road act) */
         2, 7, /* dest_x, dest_y */
-        2, /* provisions_price */
+        5, /* provisions_price */
         3, /* provisions_per_day */
         2, /* hunt_prov_min */
         8, /* hunt_prov_max */
@@ -253,7 +253,7 @@ const TravelRoute g_travel_routes[] = {
             { /* foot */
                 "WALK", /* name */
                 0, /* cost_gold */
-                3, /* steps (0 = instant) */
+                2, /* steps (0 = instant) */
                 8, /* frequency (surprise rolls) */
                 35, /* pool_count (markers) */
                 { 0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 13, 17, 18, 20, 23, 24, 25, 26, 27, 30, 33, 34, 35, 37, 38, 40, 41, 42, 43, 44, 47, 48, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
@@ -263,18 +263,18 @@ const TravelRoute g_travel_routes[] = {
                 { 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
-        0x0002, /* camp_merchants bitmask */
+        0x0001, /* camp_merchants bitmask */
         2, /* est_days (indicative board estimate) */
-        8, /* marker_min (dawn roll range) */
-        12, /* marker_max (dawn roll range) */
+        10, /* marker_min (dawn roll range) */
+        18, /* marker_max (dawn roll range) */
     },
     { /* town_to_desolate */
         "DESOLATE ROAD", /* name */
         29, /* dest_scene (act2_desolate_field) */
         2, /* act (road act) */
         5, 17, /* dest_x, dest_y */
-        1, /* provisions_price */
-        2, /* provisions_per_day */
+        5, /* provisions_price */
+        3, /* provisions_per_day */
         3, /* hunt_prov_min */
         10, /* hunt_prov_max */
         20, /* hunt_jackpot_min */
@@ -315,7 +315,7 @@ const TravelRoute g_travel_routes[] = {
             { /* foot */
                 "WALK", /* name */
                 0, /* cost_gold */
-                3, /* steps (0 = instant) */
+                2, /* steps (0 = instant) */
                 8, /* frequency (surprise rolls) */
                 33, /* pool_count (markers) */
                 { 0, 2, 3, 4, 6, 12, 15, 16, 17, 18, 19, 21, 22, 25, 26, 28, 29, 30, 32, 33, 34, 38, 39, 40, 41, 42, 43, 45, 46, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */

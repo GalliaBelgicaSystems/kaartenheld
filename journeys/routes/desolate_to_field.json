@@ -8,8 +8,8 @@
   "dest_x": 5,
   "dest_y": 7,
   "supply": {
-    "provisions_price": 1,
-    "provisions_per_day": 2,
+    "provisions_price": 5,
+    "provisions_per_day": 3,
     "gear_tier": 3
   },
   "camp": {
