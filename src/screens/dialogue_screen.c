@@ -157,14 +157,12 @@ void dialogue_screen_update(Game *g)
 #endif
 #ifdef TRAVEL_DEMO
         } else if (g_bk_byte_a == 13) {
-            /* Signpost picker confirmed (destination + CARRIAGE/WALK
-             * chosen on the dialogue's last row): close the dialogue
-             * and open the journey with the staged route + method --
-             * no full-screen method view.  travel_start_method owns
-             * the fare deduction (the picker already blocked an
-             * unaffordable carriage). */
+            /* Signpost picker confirmed (destination chosen on the
+             * dialogue's last row): close the dialogue and open the
+             * voyage board with the staged route -- the board owns
+             * method choice, provisioning, and GO. */
             dialogue_end(&g->dialogue);
-            travel_start_method(g_bk_byte_b, g_bk_byte_c);
+            travel_open_supply(g_bk_byte_b, 0);
             return;
 #endif
         } else if (g_bk_byte_a == 6) {

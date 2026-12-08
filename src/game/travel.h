@@ -2,12 +2,14 @@
 #define TRAVEL_H
 
 /* Travel-demo journey slice (travel-demo ROM only, TRAVEL_SRCS).
- * Data-driven random road events over a fixed-step route: each
- * [B] press advances one step and may roll a pool event
- * (ambush battle or help/ignore choice).  Helping pays gold but
- * adds a detour step; ignoring keeps the schedule.  The camp menu
- * (HUNT/REST/STUDY) holds the once-a-day camp actions; walking on
- * is never a menu pick.
+ * Tick-based road travel (docs/new-travel-experiment.md): each 24h
+ * cycle is 24 ticks (16 day + 8 night, 8 day ticks on snow); every
+ * marched micro-step (auto or B, identical cost) burns 1 tick toward
+ * a randomly-rolled step marker. Reach it by day for the camp menu;
+ * pass the day ticks mid-leg and the night choice opens (PRESS ON
+ * through the dark or MAKE CAMP rough on the spot).
+ * Random pool events stage per micro-step (ambush, ruins, NPC
+ * meetings); their delays cost ticks, which is what causes nights.
  *
  * Engine vs game layer: everything here is game content + game-owned
  * runtime.  The engine only reaches it through the hooks declared in
@@ -49,13 +51,15 @@
 #define TRAVEL_EVENT_NONE 0xFF
 
 /* Journey screen views (travel_paint_banked.c render switch). */
-#define TRAVEL_VIEW_CHECKPOINT 0
+#define TRAVEL_VIEW_CAMP 0
 #define TRAVEL_VIEW_AMBUSH 1
 #define TRAVEL_VIEW_HELP 2
 #define TRAVEL_VIEW_MSG 3
 #define TRAVEL_VIEW_SUPPLY 4
 #define TRAVEL_VIEW_RUINS 5
 #define TRAVEL_VIEW_MARCHING 6
+#define TRAVEL_VIEW_MORNING 7
+#define TRAVEL_VIEW_NIGHT 8
 
 /* Result message ids (g_travel_msg). */
 #define TRAVEL_MSG_NONE 0
@@ -63,13 +67,12 @@
 #define TRAVEL_MSG_IGNORED 2
 #define TRAVEL_MSG_WON 3
 #define TRAVEL_MSG_HUNTED 5
-#define TRAVEL_MSG_RESTED 6
 #define TRAVEL_MSG_STUDIED 7
-#define TRAVEL_MSG_LOST 8
 #define TRAVEL_MSG_HUNT_HURT 9
-#define TRAVEL_MSG_REST_SLOW 10
 #define TRAVEL_MSG_FAINTED 11
 #define TRAVEL_MSG_BROKE 12
+#define TRAVEL_MSG_CAMPED 13
+#define TRAVEL_MSG_WAKE 14
 
 /* Faint (the road never kills: 0 provisions for starve_prov_every
  * consecutive turns, or HP hitting zero from any road cause, faints
@@ -85,8 +88,10 @@
 #define TRAVEL_FAINT_BAD_HP 5u
 #define TRAVEL_FAINT_ROB_COUNT 3u
 /* Walking the road with fewer provisions refuses to start (the
- * signpost turns the hero away with a dialogue box). */
-#define TRAVEL_MIN_PROVISIONS 5u
+ * signpost turns the hero away with a dialogue box).  The demo
+ * starts on 4, so the gate sits at 4: an empty pack cannot walk,
+ * a near-empty one walks hungry. */
+#define TRAVEL_MIN_PROVISIONS 4u
 
 /* Pending faint outcome (g_travel_faint, NONE when no faint waits).
  * BSS boots 0 (SAFE), never NONE: only read when
@@ -100,19 +105,50 @@
 /* Outcome codes returned by travel_resolve_help_banked() in g_bk_byte_a. */
 #define TRAVEL_RES_MSG 0
 #define TRAVEL_RES_FAINT 1
-#define TRAVEL_RES_ARRIVE 2
 #define TRAVEL_RES_BATTLE 3
 
-/* Outcome codes returned by travel_camp_banked() in g_bk_byte_b. */
-#define TRAVEL_CAMP_RES_MSG 0
-#define TRAVEL_CAMP_RES_ARRIVE 1
-#define TRAVEL_CAMP_RES_AMBUSH 2
-
-/* Camp menu options (CHECKPOINT view, g_travel_choice order).
- * B (CONTINUE) leaves the checkpoint and marches to the next marker. */
-#define TRAVEL_CAMP_HUNT 0
-#define TRAVEL_CAMP_REST 1
+/* Camp decision menu (CAMP view, g_travel_choice order).  SLEEP stays
+ * the night (day + night pass); HUNT forages around the camp and
+ * STUDY banks a shortcut for the next dawn, both only while the
+ * clock still fits them before nightfall; PROV buys provisions at
+ * the route price on trading-post camps only (g_travel_merchant);
+ * CONTINUE marches on at once (rolls the next leg, burns nothing).
+ * B anywhere sleeps (mandatory stop).  Arrival camps only happen by
+ * day, so SLEEP is always a safe sleep. */
+#define TRAVEL_CAMP_SLEEP 0
+#define TRAVEL_CAMP_HUNT 1
 #define TRAVEL_CAMP_STUDY 2
+#define TRAVEL_CAMP_PROV 3
+#define TRAVEL_CAMP_CONTINUE 4
+/* Camp menu cursor max (rows cycle with wrap; unavailable rows are
+ * skipped by the input body and blanked by paint). */
+#define TRAVEL_CAMP_MAX 4
+
+/* Unified menu/wrap outcomes (bank-17 menu/sleep/wrap bodies in
+ * g_bk_byte_a; QTY direction rides in g_bk_byte_b, sfx in g_bk_byte_c). */
+#define TRAVEL_MENUUI_NONE 0
+#define TRAVEL_MENUUI_MARCH 1
+#define TRAVEL_MENUUI_MSG 2
+#define TRAVEL_MENUUI_AMBUSH 3
+#define TRAVEL_MENUUI_SLEEP_AMBUSH 4
+#define TRAVEL_MENUUI_QTY 5
+#define TRAVEL_MENUUI_BUY 6
+#define TRAVEL_MENUUI_FAINT 7
+
+/* Morning menu (MORNING view, g_travel_choice order).  Every dawn
+ * opens it: HUNT and STUDY cost ticks, SLEEP passes one tick, MARCH
+ * (or B anywhere in the menu) resumes walking. */
+#define TRAVEL_MORNING_HUNT 0
+#define TRAVEL_MORNING_STUDY 1
+#define TRAVEL_MORNING_SLEEP 2
+#define TRAVEL_MORNING_MARCH 3
+#define TRAVEL_MORNING_MAX 3
+/* Morning action tick costs (docs/new-travel-experiment.md §3). */
+#define TRAVEL_MORNING_HUNT_TICKS 6u
+#define TRAVEL_MORNING_HUNT_PROGRESS 3u
+#define TRAVEL_MORNING_HUNT_PROV_COST 1
+#define TRAVEL_MORNING_STUDY_TICKS 4u
+#define TRAVEL_MORNING_SLEEP_TICKS 1u
 
 /* ── Supply-shop travel gear (travel-demo merchant) ──────────────
  * Ownership is one GameState variable bitmask (VARIABLE_ID_TRAVEL_GEAR,
@@ -173,35 +209,57 @@
 #define TRAVEL_LANTERN_KEEPMASK 0xE7u
 #define TRAVEL_LANTERN_PACK(keep, t, d) ((int16_t)(((int16_t)((uint8_t)(keep) & TRAVEL_LANTERN_KEEPMASK)) | ((int16_t)((uint8_t)(((uint8_t)(t) & TRAVEL_GEAR_LANTERN_TIER_MASK) << TRAVEL_GEAR_LANTERN_TIER_SHIFT))) | ((int16_t)(((uint16_t)(d)) << 8))))
 
-/* Supply-shop rows (g_travel_choice order). */
-#define TRAVEL_SUPPLY_PROV     0
-#define TRAVEL_SUPPLY_BOOTS    1
-#define TRAVEL_SUPPLY_UMBRELLA 2
-#define TRAVEL_SUPPLY_LANTERN  3
-#define TRAVEL_SUPPLY_LEAVE    4
-#define TRAVEL_SUPPLY_MAX      4
+/* Voyage-plan board rows (g_travel_choice order).  The signpost
+ * opens the overview: rows 0/1 pick the voyage method (carriage
+ * instant, walk slog -- carriage stays a peer row), the detail
+ * block previews it, row 6 leaves.  The roadside merchant opens the
+ * same screen in shop mode (g_travel_shop): the voyage rows hide and
+ * the cursor cycles rows 2..6 (PROV/BOOTS/UMBRELLA/LANTERN/LEAVE).
+ * The detail block follows g_travel_method (the previewed method),
+ * set whenever the cursor sits on a voyage row. */
+#define TRAVEL_PLAN_CARRIAGE 0
+#define TRAVEL_PLAN_WALK     1
+#define TRAVEL_PLAN_PROV     2
+#define TRAVEL_PLAN_BOOTS    3
+#define TRAVEL_PLAN_UMBRELLA 4
+#define TRAVEL_PLAN_LANTERN  5
+#define TRAVEL_PLAN_LEAVE    6
+#define TRAVEL_PLAN_MAX      6
 
-/* Supply-shop message (g_travel_shop_msg, row 17 like the main shop). */
-#define TRAVEL_SHOP_MSG_NONE   0
-#define TRAVEL_SHOP_MSG_BOUGHT 1
-#define TRAVEL_SHOP_MSG_POOR   2
-#define TRAVEL_SHOP_MSG_OWNED  3
-#define TRAVEL_SHOP_MSG_FULL   4
+/* Voyage-shop message (g_travel_shop_msg, row 17 like the main shop). */
+#define TRAVEL_SHOP_MSG_NONE    0
+#define TRAVEL_SHOP_MSG_BOUGHT  1
+#define TRAVEL_SHOP_MSG_POOR    2
+#define TRAVEL_SHOP_MSG_OWNED   3
+#define TRAVEL_SHOP_MSG_FULL    4
+#define TRAVEL_SHOP_MSG_NEEDPROV 5
 
-/* Auto-march cadence between checkpoints (frames per step/day) and
- * contextual open-road roll odds (out of 256 per open-road step). */
+/* Auto-march cadence (frames per micro-step) and contextual
+ * open-road roll odds (out of 256 per micro-step tick). */
 #define TRAVEL_MARCH_FRAMES 16u
-#define TRAVEL_MARCH_SLOW_FRAMES 32u
 #define TRAVEL_STARVE_AMBUSH_CHANCE 14u
 #define TRAVEL_MERCHANT_LOW_PROV 6
 #define TRAVEL_MERCHANT_CHANCE 24u
 
+/* 24h tick cycle (docs/new-travel-experiment.md): 16 day ticks + 8
+ * night ticks per day; snow days run 8 day ticks.  One marched
+ * micro-step (auto or B) costs exactly 1 tick.  Marker distance is
+ * rolled per leg in ticks (boots shave the roll, floored). */
+#define TRAVEL_DAY_TICKS 16u
+#define TRAVEL_NIGHT_TICKS 8u
+#define TRAVEL_SNOW_DAY_TICKS 8u
+/* Marker distance floor (ticks): boots shave the rolled range,
+ * but never below this. */
+#define TRAVEL_MARKER_FLOOR 3u
+/* Unlit rough-sleep night ambush (1/5, matching the old REST risk). */
+#define TRAVEL_CAMP_ROUGH_AMBUSH_CHANCE 20u
+
 /* One way to travel a route: paid instant (steps 0, no events) or a
- * slow foot slog. Two pools: pool_* is the MARKER pool (3-6 dots per
- * journey pin one weighted event each); surprise_* + frequency is the
- * rare roadside roll (ambushes + treasure finds only). Fixed-size rows
- * (bank 14, read via banked_copy; no pointers). Costs/steps/pools
- * validated by journey_compile.py. */
+ * slow foot slog. Two pools: pool_* is the open-road event pool
+ * (sampled per micro-step at frequency); surprise_* is the ambush /
+ * rare-find pool (sampled for starve / night-press / rough-sleep
+ * ambushes). Fixed-size rows (bank 14, read via banked_copy; no
+ * pointers). Costs/steps/pools validated by journey_compile.py. */
 typedef struct {
     char name[TRAVEL_NAME_LEN + 1];
     int16_t cost_gold;
@@ -270,6 +328,21 @@ typedef struct {
      * and the compiler emitter move with it (pins fail loudly). */
     uint8_t gear_tier;
     TravelMethod methods[TRAVEL_METHODS_MAX];
+    /* Per-marker quartermaster bitmask (bit i = camp i has a PROV
+     * trader; compiled from the route JSON "camps" list, capped at
+     * 16 markers).  Lives last so no existing offset moves and the
+     * verifier's hardcoded weather-block reads keep working. */
+    uint16_t camp_merchants;
+    /* Indicative trip length in days (route JSON "days"): the board
+     * estimate only.  Shortcuts and delays change the actual count,
+     * which the journey tallies up and settles at arrival. */
+    uint8_t est_days;
+    /* Per-leg marker distance range in ticks (route JSON
+     * "marker_min"/"marker_max", default 5..12): the dawn roll for
+     * this road.  Short ranges sleep every night; long ranges
+     * strand the march outdoors. */
+    uint8_t marker_min;
+    uint8_t marker_max;
 } TravelRoute;
 
 /* One choice outcome branch (shared by success and failure paths). */
@@ -331,12 +404,26 @@ extern const TravelEventFail g_travel_event_fails[];
 extern const TravelWxMod g_travel_wxmods[];
 extern const uint8_t g_travel_wxmod_count;
 
+/* Journey phase (g_travel_phase, BSS zero = TRAVEL_PHASE_BOARD).
+ * One explicit state replaces the overlapping supply/shop/marching/
+ * morning/night booleans; g_travel_event and g_travel_msg sit on top
+ * as modal overlays returning to the active phase on dismiss. */
+typedef enum {
+    TRAVEL_PHASE_BOARD = 0,        /* signpost voyage overview */
+    TRAVEL_PHASE_SHOP = 1,         /* roadside merchant shop */
+    TRAVEL_PHASE_MARCHING = 2,     /* auto-marching by day */
+    TRAVEL_PHASE_MORNING = 3,      /* dawn HUNT/STUDY/SLEEP/MARCH menu */
+    TRAVEL_PHASE_CAMP = 4,         /* marker-camp decision menu */
+    TRAVEL_PHASE_NIGHT_CHOICE = 5, /* mid-leg nightfall PRESS ON / MAKE CAMP */
+    TRAVEL_PHASE_NIGHT_PRESS = 6   /* pressing on through the dark */
+} TravelPhase;
+
 /* Transient travel state (WRAM BSS, travel.c).  Zero at boot covers
  * inactive (AGENTS.md 52.27: no nonzero initializer). */
 extern uint8_t g_travel_active;
+extern uint8_t g_travel_phase; /* TravelPhase */
 extern uint8_t g_travel_route;
 extern uint8_t g_travel_method;
-extern uint8_t g_travel_supply; /* supply merchant open (pre-travel shop) */
 extern uint8_t g_travel_total;
 extern uint8_t g_travel_left;
 extern uint8_t g_travel_event;
@@ -345,14 +432,12 @@ extern uint8_t g_travel_qty;   /* supply-shop quantity selector (1..99) */
 extern uint8_t g_travel_shop_msg; /* supply-shop message (TRAVEL_SHOP_MSG_*) */
 extern uint8_t g_travel_msg;
 extern uint8_t g_travel_wrate; /* effective provisions/day, baked by the
-                                * forecast peek every frame (bank 11) for
+                                * forecast peek every frame (bank 17) for
                                 * the journey HUD row -- one source of
                                 * truth with the burn path. */
-extern uint8_t g_travel_seen;    /* an event rolled this journey (guarantee) */
 extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=boss alive, 2=boss dead) */
 extern uint8_t g_travel_ruins_step; /* step (g_travel_left) to offer ruins, or 0 */
 extern uint8_t g_travel_amount;  /* camp result size (provisions/heal/steps saved) */
-extern uint8_t g_travel_extra;   /* camp detour size (extra steps added) */
 extern uint8_t g_travel_noprov;  /* consecutive zero-provision days (faint at 2) */
 extern uint8_t g_travel_faint;   /* pending faint outcome (TRAVEL_FAINT_* or NONE) */
 extern uint8_t g_travel_origin_scene; /* journey start (faints may send you back) */
@@ -369,24 +454,48 @@ extern uint8_t g_travel_broken;  /* gear slots broken to 0% this trip
                                   * (TRAVEL_BROKEN_* bits): tb_wear_step
                                   * latches them as items are removed;
                                   * the broke popup consumes them. */
-/* Random white checkpoints (travel-tileset.csv "step marker"):
- * 4-6 per journey at distinct track cols 4-15.  The hero marches
- * automatically between checkpoints (rare random road events may
- * interrupt the open road) and stops at each white dot so the player
- * chooses HUNT / REST / STUDY MAP or CONTINUE (B). */
-#define TRAVEL_MARKERS_MIN 4
-#define TRAVEL_MARKERS_MAX 6
-#define TRAVEL_MARKER_COL_MIN 4
-#define TRAVEL_MARKER_COL_MAX 15
-extern uint8_t g_travel_mpos[TRAVEL_MARKERS_MAX]; /* checkpoint track cols */
-extern uint8_t g_travel_mthr[TRAVEL_MARKERS_MAX]; /* reach thresholds */
-extern uint8_t g_travel_mcount; /* checkpoints placed this journey */
-extern uint8_t g_travel_mdone;  /* checkpoints consumed (ordered prefix) */
-extern uint8_t g_travel_mpending; /* active checkpoint index, or NONE */
+/* White step-marker dots: one per trip marker, evenly spaced on
+ * the strip; reaching a dot IS the camp (safe sleep).  Dots past the
+ * camps opened so far stay lit; opened ones go dark. */
+#define TRAVEL_DOT_MAX 16
+extern uint8_t g_travel_mpos[TRAVEL_DOT_MAX]; /* camp dot track cols */
+extern uint8_t g_travel_mcount; /* camp dots placed this journey */
 extern uint8_t g_travel_warn;       /* starving-blink repaint request, paint-armed */
-extern uint8_t g_travel_marching;   /* 1 = auto-marching to next checkpoint */
-extern uint8_t g_travel_march_tick; /* frame counter between march steps */
-extern uint8_t g_travel_slow;       /* 1 = slowed until next checkpoint */
+extern uint8_t g_travel_march_tick; /* frame counter between march micro-steps */
+/* Tick clock (docs/new-travel-experiment.md): ticks within the day
+ * (0-23, dawn is 06:00), ticks of marching left to the marker,
+ * dawns elapsed. */
+extern uint8_t g_travel_tick;
+extern uint8_t g_travel_mdist;
+extern uint8_t g_travel_day;
+/* Camp-study shortcut bank (ticks shaved off the NEXT dawn's marker
+ * roll; consumed by travel_dawn_banked, floored at zero). */
+extern uint8_t g_travel_study_bank;
+/* Frame-interpolated hero position (px along the strip, 0-120):
+ * advanced once per frame by the bank-17 stride update (which also
+ * writes shadow_OAM). */
+extern uint8_t g_travel_hero_px;
+/* Trip day tally (every burned day, dawn or victory): counts UP all
+ * trip and pays out against the global Convergence countdown once,
+ * at arrival.  The board estimate stays indicative. */
+extern uint8_t g_travel_trip_days;
+/* Dawn hour (06:00): tick 0 of every day.  Clock hour = (dawn + tick)
+ * mod 24, computed with a subtract loop (no % anywhere). */
+#define TRAVEL_DAWN_HOUR 6u
+/* Night menu (NIGHT view, g_travel_choice order). */
+#define TRAVEL_NIGHTOPT_PRESS 0
+#define TRAVEL_NIGHTOPT_CAMP 1
+#define TRAVEL_NIGHT_MAX 1
+/* Press-on night ambush odds (out of 256 per micro-step tick). */
+#define TRAVEL_NIGHT_PRESS_AMBUSH_CHANCE 85u
+/* 1 while a rough-sleep ambush battle is staged so winning settles
+ * the night and opens dawn instead of re-opening nightfall. */
+extern uint8_t g_travel_sleep_pending;
+extern uint8_t g_travel_merchant; /* 1 while the open camp is a trading
+ * post (its camp_merchants bit): the camp menu gains the PROV row */
+extern uint8_t g_travel_camp;     /* camps opened this trip (0-based reach
+ * order for the quartermaster bitmask; event delays inflate
+ * g_travel_left, so the index cannot derive from it) */
 /* Active ambient weather (TRAVEL_WEATHER_* or NONE) + hold bookkeeping:
  * g_travel_weather_held counts consecutive days under the current
  * condition (drives the stay/decay fifths roll), g_travel_weather_shifts
@@ -397,11 +506,10 @@ extern uint8_t g_travel_weather;
 extern uint8_t g_travel_weather_held;
 extern uint8_t g_travel_weather_shifts;
 /* Forecast-strip history + peek (rows 16-17): the last four observed
- * step weathers (ring indexed step & 3, written by travel_advance) and
+ * day weathers (ring indexed by day, written by travel_dawn) and
  * the next four predicted weathers (written by the bank-11 peek body
  * from a cloned RNG/state, so looks never consume the live stream).
- * History is immutable (trip extensions append, shortcuts drop the
- * tail); the strip re-derives from live state every paint, so no
+ * The strip re-derives from live state every paint, so no
  * explicit recompute runs on length changes. */
 extern uint8_t g_travel_wx_hist[4];
 extern uint8_t g_travel_wx_future[4];
@@ -420,26 +528,46 @@ extern TravelEventFail s_event_fail;
 void travel_wx_apply_banked(void);
 void travel_pool_pick_banked(void);
 void travel_starve_battle_banked(void);
-/* Forecast peek (bank 11): clones the weather stream + latch, rolls
+/* Forecast peek (bank 17): clones the weather stream + latch, rolls
  * four days ahead with the same stay/decay/latch walk and parks them
  * in g_travel_wx_future, then restores the live state.  Also bakes the
  * effective ration rate for the HUD row.  Called from fixed code before
  * paint; the paint never rolls. */
 void travel_wx_peek_banked(void);
-/* Supply-shop bodies (bank 8, src/game/travel_supply_banked.c): the
- * fixed screen dispatches here for the supply view.  One declaration
- * each, here -- never duplicated per-TU. */
+/* Supply-shop bodies (bank 16, src/game/travel_supply_banked.c): the
+ * provisions/gear buy bodies shared with the voyage board.  One
+ * declaration each, here -- never duplicated per-TU. */
 void travel_supply_qty_banked(void);
 void travel_supply_buy_banked(void);
 void travel_supply_gear_banked(void);
-void travel_supply_paint_banked(void);
+/* Voyage-board paint (bank 16, same file). */
+void travel_plan_paint_banked(void);
+/* Plan update (bank 16, same file): handles all board input; reports
+ * TRAVEL_PLAN_RES_* in g_bk_byte_a (method in g_bk_byte_b for START).
+ * The fixed wrapper acts on START/EXIT; buys run inline same-bank. */
+void travel_plan_update_banked(void);
+/* Plan preview (bank 17, src/game/travel_logic_banked.c): stages the
+ * previewed method's DAYS into g_travel_total, dynamic PROV NEED into
+ * g_travel_left, the 4-day forecast into g_travel_wx_future, and the
+ * first-day burn rate into g_travel_wrate.  Idempotent (clones and
+ * restores the weather stream); runs every plan frame before paint. */
+void travel_plan_preview_banked(void);
+/* Deterministic board weather seed (bank 17, same file): seeds
+ * g_travel_wxrng from origin scene, route, and Convergence day without
+ * touching the shared RNG or g_travel_rng. */
+void travel_board_seed_banked(void);
+
+/* Plan update outcome codes (g_bk_byte_a; method in g_bk_byte_b for START). */
+#define TRAVEL_PLAN_RES_NONE  0
+#define TRAVEL_PLAN_RES_START 3
+#define TRAVEL_PLAN_RES_EXIT  4
 
 /* Shared paint scratch (WRAM BSS, defined once in travel.c).  The
- * journey paint (bank 13) and the supply-shop paint (bank 8) never run
- * in the same frame (fixed-dispatch if/else), so they share one set
- * instead of paying for two (follows the item screens' s_ic_* pattern).
- * Helpers stay duplicated per bank (AGENTS.md 52.11.1 forbids
- * cross-bank calls); only the data is shared. */
+ * journey paint (bank 13) and the voyage-board paint (bank 16) never
+ * run in the same frame (fixed-dispatch if/else), so they share one
+ * set instead of paying for two (follows the item screens' s_ic_*
+ * pattern).  Helpers stay duplicated per bank (AGENTS.md 52.11.1
+ * forbids cross-bank calls); only the data is shared. */
 extern char g_tp_line[21];
 extern uint8_t g_tp_row_used[18];
 extern uint8_t g_tp_n;

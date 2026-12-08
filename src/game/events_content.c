@@ -44,55 +44,85 @@
 const EventDefinition g_events[] = {
 #ifdef TRAVEL_DEMO
     {
-        /* Travel-demo supply merchants: ANY merchant opens the
-         * provisions shop instead of talking, priced by the road
-         * ahead (the supply block of journeys routes JSON).  One row per
-         * merchant map because routes price differently (the desert
-         * road's packs are cheaper than the green roads'); first-match
-         * wins, so these precede the dialogue fallthrough (which the
-         * consume-guard also skips after a screen change). */
+        /* Travel-demo supply merchants: the roadside shop.  One row
+         * per merchant map (first-match wins) priced and tiered by
+         * the road ahead; the field road walks its act-1 variant
+         * while CHAPTER is 1.  a1 1 selects the merchant shop view
+         * (the signpost rows below pass a1 0 for the voyage
+         * overview); the ANY fallback stocks the field road rather
+         * than staying silent. */
         EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_FIELD,
+        1,
+        {{ EVENT_COND_VARIABLE, VARIABLE_ID_CHAPTER, 1, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE_ACT1, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_TOWN,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_TOWN_TO_DESOLATE, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_DESOLATE_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_DESOLATE_TO_FIELD, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, EVENT_MAP_ANY,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 1, 0 }}
+    },
+    /* Signpost journeys (travel demo): the signpost opens the voyage
+     * board at once, no descriptive dialogue first.  One row per
+     * travel signpost (first-match wins); the field road walks its
+     * act-1 variant while CHAPTER is 1.  Deliberately no ANY-map
+     * fallback: any other signpost (ruins exit, main-game boards)
+     * keeps its own dialogue. */
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_FIELD,
+        1,
+        {{ EVENT_COND_VARIABLE, VARIABLE_ID_CHAPTER, 1, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE_ACT1, 0, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_FIELD,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         1,
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 0, 0 }}
     },
     {
-        /* Town supply merchant: stocks the desolate road ahead. */
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_TOWN,
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_TOWN,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         1,
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_TOWN_TO_DESOLATE, 0, 0 }}
     },
     {
-        /* Desolate supply merchant: stocks the field road home. */
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_DESOLATE_FIELD,
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_DESOLATE_FIELD,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         1,
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_DESOLATE_TO_FIELD, 0, 0 }}
     },
-    {
-        /* Legacy fallback: any other merchant map (today only the
-         * unwired act-1 village) keeps the old field-road pricing
-         * instead of silently losing its shop.  Specific rows above
-         * win by first-match order. */
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, EVENT_MAP_ANY,
-        0,
-        {{ EVENT_COND_NONE, 0, 0, false, false }},
-        1,
-        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 0, 0 }}
-    },
-    /* Signpost journeys (travel demo): NO event rows.  Interacting
-     * with a signpost falls through to its actor dialogue
-     * (field/village/desolate_signpost, choice kind SIGNPOST): the
-     * last row picks the destination, then CARRIAGE/WALK, and the
-     * picker confirm (code 13) opens the journey with the staged
-     * route + method -- no full-screen method view.  The chapter
-     * filter for the field road's act lives in the picker
-     * (signpost_nav_banked.c), and the road mapping in the dialogue
-     * ids, so one dialogue per signpost covers every act. */
+    /* Signpost picker (travel demo): the SIGNPOST-kind dialogues stay
+     * compiled but no travel signpost reaches them anymore (the rows
+     * above open the board first).  The chapter filter for the field
+     * road's act lives in the event rows now, not the picker. */
     {
         /* Sunken-ruins AP chest (travel demo, one-shot via its own
          * flag): the relic raises the pool by 1 and warns the road

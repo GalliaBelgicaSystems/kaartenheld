@@ -169,8 +169,9 @@ static void event_execute_actions(Game *g, const EventDefinition *def,
             /* Travel-demo route start (game layer, travel.c). */
             travel_start((uint8_t)a0);
         } else if (t == EVENT_ACTION_TRAVEL_SUPPLY) {
-            /* Travel-demo supply merchant (game layer, travel.c). */
-            travel_open_supply((uint8_t)a0);
+            /* Travel-demo supply view (game layer, travel.c): signpost
+             * voyage overview (a1 == 0) or roadside merchant shop (a1 == 1). */
+            travel_open_supply((uint8_t)a0, (uint8_t)a1);
 #endif
         }
     }
