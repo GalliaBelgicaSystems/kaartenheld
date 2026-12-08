@@ -8,8 +8,8 @@
   "dest_x": 5,
   "dest_y": 17,
   "supply": {
-    "provisions_price": 10,
-    "provisions_per_day": 5,
+    "provisions_price": 8,
+    "provisions_per_day": 4,
     "gear_tier": 2
   },
   "camp": {
@@ -118,7 +118,7 @@
       "name": "WALK",
       "cost_gold": 0,
       "steps": 2,
-      "frequency": 24,
+      "frequency": 16,
       "pool": [
         {
           "event": "abandoned_camp",

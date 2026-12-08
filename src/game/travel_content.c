@@ -118,7 +118,7 @@ const TravelRoute g_travel_routes[] = {
                 "CARRIAGE", /* name */
                 250, /* cost_gold */
                 0, /* steps (0 = instant) */
-                0, /* frequency (surprise rolls) */
+                0, /* frequency (open-road event rolls) */
                 0, /* pool_count (markers) */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
@@ -130,7 +130,7 @@ const TravelRoute g_travel_routes[] = {
                 "WALK", /* name */
                 0, /* cost_gold */
                 4, /* steps (0 = instant) */
-                8, /* frequency (surprise rolls) */
+                16, /* frequency (open-road event rolls) */
                 37, /* pool_count (markers) */
                 { 0, 2, 3, 4, 6, 12, 15, 16, 17, 18, 19, 21, 22, 25, 26, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 47, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 3, 12, 3, 3, 3, 3, 6, 3, 3, 3, 3, 6, 3, 3, 4, 8, 8, 3, 3, 8, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 8, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
@@ -180,7 +180,7 @@ const TravelRoute g_travel_routes[] = {
                 "CARRIAGE", /* name */
                 250, /* cost_gold */
                 0, /* steps (0 = instant) */
-                0, /* frequency (surprise rolls) */
+                0, /* frequency (open-road event rolls) */
                 0, /* pool_count (markers) */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
@@ -192,7 +192,7 @@ const TravelRoute g_travel_routes[] = {
                 "WALK", /* name */
                 0, /* cost_gold */
                 10, /* steps (0 = instant) */
-                8, /* frequency (surprise rolls) */
+                16, /* frequency (open-road event rolls) */
                 37, /* pool_count (markers) */
                 { 0, 2, 3, 4, 6, 15, 16, 17, 18, 21, 22, 23, 25, 26, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 3, 12, 3, 3, 3, 6, 3, 3, 3, 6, 3, 3, 3, 4, 8, 8, 3, 3, 8, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 8, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
@@ -242,7 +242,7 @@ const TravelRoute g_travel_routes[] = {
                 "CARRIAGE", /* name */
                 250, /* cost_gold */
                 0, /* steps (0 = instant) */
-                0, /* frequency (surprise rolls) */
+                0, /* frequency (open-road event rolls) */
                 0, /* pool_count (markers) */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
@@ -254,7 +254,7 @@ const TravelRoute g_travel_routes[] = {
                 "WALK", /* name */
                 0, /* cost_gold */
                 2, /* steps (0 = instant) */
-                8, /* frequency (surprise rolls) */
+                16, /* frequency (open-road event rolls) */
                 35, /* pool_count (markers) */
                 { 0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 13, 17, 18, 20, 23, 24, 25, 26, 27, 30, 33, 34, 35, 37, 38, 40, 41, 42, 43, 44, 47, 48, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
@@ -273,8 +273,8 @@ const TravelRoute g_travel_routes[] = {
         29, /* dest_scene (act2_desolate_field) */
         2, /* act (road act) */
         5, 17, /* dest_x, dest_y */
-        10, /* provisions_price */
-        5, /* provisions_per_day */
+        8, /* provisions_price */
+        4, /* provisions_per_day */
         3, /* hunt_prov_min */
         4, /* hunt_prov_max */
         8, /* hunt_jackpot_min */
@@ -304,7 +304,7 @@ const TravelRoute g_travel_routes[] = {
                 "CARRIAGE", /* name */
                 250, /* cost_gold */
                 0, /* steps (0 = instant) */
-                0, /* frequency (surprise rolls) */
+                0, /* frequency (open-road event rolls) */
                 0, /* pool_count (markers) */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
@@ -316,7 +316,7 @@ const TravelRoute g_travel_routes[] = {
                 "WALK", /* name */
                 0, /* cost_gold */
                 2, /* steps (0 = instant) */
-                8, /* frequency (surprise rolls) */
+                16, /* frequency (open-road event rolls) */
                 33, /* pool_count (markers) */
                 { 0, 2, 3, 4, 6, 12, 15, 16, 17, 18, 19, 21, 22, 25, 26, 28, 29, 30, 32, 33, 34, 38, 39, 40, 41, 42, 43, 45, 46, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
                 { 3, 18, 3, 3, 3, 3, 9, 3, 3, 3, 3, 9, 3, 3, 4, 12, 12, 3, 12, 3, 3, 3, 3, 3, 3, 3, 3, 3, 12, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */

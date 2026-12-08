@@ -264,7 +264,7 @@ typedef struct {
     char name[TRAVEL_NAME_LEN + 1];
     int16_t cost_gold;
     uint8_t steps;     /* 0 = instantaneous, no events */
-    uint8_t frequency; /* surprise-roll frequency (per step, vs rng low byte) */
+    uint8_t frequency; /* open-road event roll odds (per step, out of 256 vs rng low byte) */
     uint8_t pool_count;     /* marker pool (pinned dots) */
     uint8_t pool_event[TRAVEL_POOL_MAX];
     uint8_t pool_weight[TRAVEL_POOL_MAX];

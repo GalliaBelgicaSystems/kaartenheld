@@ -906,8 +906,8 @@ def emit(routes, events, scenes, battle_ids):
             lines.append("                %d, /* cost_gold */" % m["cost_gold"])
             lines.append("                %d, /* steps (0 = instant) */"
                          % m["steps"])
-            lines.append("                %d, /* frequency (surprise rolls) */"
-                         % m["surprise_frequency"])
+            lines.append("                %d, /* frequency (open-road event rolls) */"
+                         % m["frequency"])
             lines.append("                %d, /* pool_count (markers) */" % len(pool))
             lines.append("                { %s }, /* pool_event */" % ev)
             lines.append("                { %s }, /* pool_weight */" % wt)
