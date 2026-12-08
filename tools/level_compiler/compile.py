@@ -156,7 +156,11 @@ TILESET_KIND_MAP = {
     "desolate": "WORLD_TILESET_DESOLATE",
     "castle": "WORLD_TILESET_CASTLE",
     "underground": "WORLD_TILESET_UNDERGROUND",
+    "cryos_dungeon": "WORLD_TILESET_DUNGEON",
 }
+
+def rom_tile_const(gb_const, t_info):
+    return map_base_tile_const(gb_const, t_info)
 
 # player.spawn facing spellings (schema allows compass aliases) to the
 # engine Direction enum.  The spawn is compiled into SceneDefinition so the
@@ -183,6 +187,14 @@ def neighbor_enums(lvl, registry=None):
         t = targets[d]
         if not t:
             names.append("MAP_NONE")
+            continue
+        # Travel-demo-only gate: the Eagle dungeon entry (act2_field west
+        # into dungeon_eagle_room_1) compiles to a plain wall (MAP_NONE)
+        # in the main ROM via ACT2_FIELD_WEST_LINK (emitted with the file
+        # header below).  The main ROM spawns in act 1 and must never
+        # reach the dungeon; the travel-demo ROM spawns in act2_field.
+        if lvl.get("id") == "act2_field" and d == "west" and t == "dungeon_eagle_room_1":
+            names.append("ACT2_FIELD_WEST_LINK")
             continue
         try:
             names.append(map_enum[t])
@@ -224,7 +236,7 @@ def optimize_terrain(level_data, tileset):
         for b in terrain:
             t_id = b.get("tile", "").split(".")[-1]
             t_info = tile_dict.get(t_id, {})
-            gb_const = map_base_tile_const(t_info.get("gb_constant", "TILE_WALL"), t_info)
+            gb_const = rom_tile_const(t_info.get("gb_constant", "TILE_WALL"), t_info)
             if is_redundant(gb_const, b["x"], b["y"], b["width"], b["height"]):
                 continue
             blocks_out.append({
@@ -247,7 +259,7 @@ def optimize_terrain(level_data, tileset):
                     continue
                 t_id = terrain[y][x].split(".")[-1]
                 t_info = tile_dict.get(t_id, {})
-                gb_const = map_base_tile_const(t_info.get("gb_constant", "TILE_FLOOR"), t_info)
+                gb_const = rom_tile_const(t_info.get("gb_constant", "TILE_FLOOR"), t_info)
 
                 # Default ground needs no row (ROM pre-fill); the perimeter
                 # pre-fills to TILE_WALL, so border defaults stay explicit.
@@ -260,7 +272,7 @@ def optimize_terrain(level_data, tileset):
                 while x + bw < width and not visited[y][x + bw]:
                     next_tid = terrain[y][x + bw].split(".")[-1]
                     next_info = tile_dict.get(next_tid, {})
-                    next_const = map_base_tile_const(next_info.get("gb_constant", "TILE_FLOOR"), next_info)
+                    next_const = rom_tile_const(next_info.get("gb_constant", "TILE_FLOOR"), next_info)
                     if next_const != gb_const:
                         break
                     bw += 1
@@ -275,7 +287,7 @@ def optimize_terrain(level_data, tileset):
                             break
                         row_tid = terrain[y + bh][cx].split(".")[-1]
                         row_info = tile_dict.get(row_tid, {})
-                        row_const = map_base_tile_const(row_info.get("gb_constant", "TILE_FLOOR"), row_info)
+                        row_const = rom_tile_const(row_info.get("gb_constant", "TILE_FLOOR"), row_info)
                         if row_const != gb_const:
                             row_ok = False
                             break
@@ -305,7 +317,7 @@ def level_default_const(lvl, tileset):
     tile_dict = resolve_tiles(lvl, tileset)
     default_tile = level_default_tile(lvl, {lvl["map"]["tileset"]: tileset})
     default_info = tile_dict.get(default_tile.split(".")[-1], {})
-    return map_base_tile_const(
+    return rom_tile_const(
         default_info.get("gb_constant", "TILE_FLOOR"), default_info)
 
 
@@ -464,9 +476,73 @@ OVERFLOW_TERRAIN_BANK = {
     "grassy_forest": 9,
     "mountain_pass": 9,
     "south_ridge": 9,
-    # Finale backdrop (teleport-only, never walked): its 24x18 scattered
-    # floor is ~930 B of terrain blocks, which bank 5 cannot hold.
-    "end_wake_scene": 9,
+    # Act 2 wake opener (teleport-only, never walked): its 24x18 scattered
+    # floor is ~930 B of terrain blocks, which bank 5 cannot hold.  Bank 9
+    # overflowed in the merge (repaint growth + the finale wake scene),
+    # so the whole wake network rides the bank-12 release spill bank,
+    # whose stamp body already exists (no scene.c dispatch change needed).
+    "act2_wake_start": 12,
+    # Act-2 wake network side rooms (hall + cache): small square boxes,
+    # same overflow bank as the wake opener.
+    "act2_wake_hall": 12,
+    "act2_wake_cache": 12,
+    # Travel-demo field copy (same 24x18 footprint as field, ~1325 B):
+    # bank 12 is the release spill bank with room to spare, and its
+    # stamp body already exists (no scene.c dispatch change needed).
+    "act2_field": 12,
+    # Travel-demo town copy (same 20x18 footprint as town, ~950 B):
+    # alongside village_area in bank 11 for the same reason.
+    "act2_town": 11,
+    # Travel-demo desolate copy (same 26x20 footprint as desolate_field,
+    # ~690 B): bank 6 (with desolate_field) overflowed, so it rides the
+    # bank-12 release spill bank, whose stamp body already exists (no
+    # scene.c dispatch change needed).
+    "act2_desolate_field": 12,
+    # Finale wake scene (teleport-only like the Act 2 opener): bank 9
+    # overflowed in the merge (act-2 rooms + repaint growth), and the
+    # travel-demo ROM's bank 12 is tight (travel event table), so it
+    # rides bank 11, whose stamp body already exists.
+    "end_wake_scene": 11,
+    # South field (24x20, ~1.1 KB of terrain): bank 5 overflowed after the
+    # Eagle dungeon scenes landed (~500 B over in release). Bank 11 has
+    # room and its stamp body already exists (no scene.c dispatch change).
+    "south_field": 11,
+    # Eagle dungeon rooms 1-17 (placeholder-dungeon branch): 16x12 rooms
+    # with varied border/interior art (~1.9 KB of terrain blocks), which
+    # bank 5 cannot hold (release overflows by ~500 B with them). Bank 8
+    # fits in all three ROMs (release/travel ~3.3 KB free; debug excludes
+    # world terrain); its stamp body is auto-emitted per overflow file,
+    # plus a scene.c dispatch branch (release-only, like b6/b9/b11/b12).
+    # Bank 12 was tried first but the travel-demo ROM's bank 12 is tight
+    # (travel event table) and overflowed.
+    "dungeon_eagle_room_1": 8,
+    "dungeon_eagle_room_2": 8,
+    "dungeon_eagle_room_3": 8,
+    "dungeon_eagle_room_4": 8,
+    "dungeon_eagle_room_5": 8,
+    "dungeon_eagle_room_6": 8,
+    "dungeon_eagle_room_7": 8,
+    "dungeon_eagle_room_8": 8,
+    "dungeon_eagle_room_9": 8,
+    "dungeon_eagle_room_10": 8,
+    "dungeon_eagle_room_11": 8,
+    "dungeon_eagle_room_12": 8,
+    "dungeon_eagle_room_13": 8,
+    "dungeon_eagle_room_14": 8,
+    "dungeon_eagle_room_15": 8,
+    "dungeon_eagle_room_16": 8,
+    "dungeon_eagle_room_17": 8,
+    # Travel-mode arena side maps (arena_*): small 20x18 single-screen
+    # rooms (~100 B of terrain blocks each).  Banks 4/5 are at the brim
+    # (40/119 B free), so even their rows alone overflow; bank 8 fits in
+    # all three ROMs and its stamp body is auto-emitted per overflow file,
+    # so no scene.c dispatch change is needed.
+    "arena_meadow": 8,
+    "arena_thicket": 8,
+    "arena_ruins": 8,
+    "arena_ashfield": 8,
+    "arena_crag": 8,
+    "arena_depths": 8,
 }
 
 
@@ -489,6 +565,17 @@ def emit_c_code(levels_by_id, tilesets, bank=5, registry=None):
     output.append("/* Generated by tools/level_compiler/compile.py -- DO NOT EDIT DIRECTLY */")
     output.append("#pragma bank %d\n" % bank)
     output.append('#include "scene.h"\n')
+    output.append("/* Eagle dungeon entry gate (placeholder-dungeon): the")
+    output.append(" * act2_field west edge into dungeon_eagle_room_1 exists ONLY")
+    output.append(" * in the travel-demo ROM.  Rows/exits ship in every ROM so")
+    output.append(" * scene ids stay stable; only this link value differs.")
+    output.append(" * The JSON keeps the link (validate.py still checks the")
+    output.append(" * pairing); the main ROM just compiles it to a wall. */")
+    output.append("#ifdef TRAVEL_DEMO")
+    output.append("#define ACT2_FIELD_WEST_LINK MAP_DUNGEON_EAGLE_ROOM_1")
+    output.append("#else")
+    output.append("#define ACT2_FIELD_WEST_LINK MAP_NONE")
+    output.append("#endif\n")
 
     # 1. Emit Exits Table
     exits_code, exit_offsets = emit_exits(levels_by_id, registry)
@@ -849,6 +936,15 @@ background, chests, NPC tiles, ASCII).  The old per-tileset kobold/bat
 substring branches are gone: every hostile resolves through its enemy
 type to one shared transparent sprite."""
 def resolve_sprite_kind(obj, entity_types=None):
+    # Per-object override (e.g. a signpost in a tileset with no signpost
+    # art keeps its "?" readable via the ASCII glyph stamp instead of
+    # the invisible TILE kind).  Checked before the entity-type
+    # fallback so one object can differ from its type default.
+    sk_prop = (obj.get("properties") or {}).get("sprite_kind")
+    if sk_prop == "ascii":
+        return "SPRITE_KIND_ASCII"
+    if sk_prop == "tile":
+        return "SPRITE_KIND_TILE"
     frames = obj.get("animation_frames") or []
     names = " ".join(str(f) for f in frames) + " " + str(obj.get("overworld_sprite") or "")
     for token, kind in (("boss", "SPRITE_KIND_BOSS"),
@@ -1037,6 +1133,12 @@ def emit_actor_row(obj, enemy_ids, entity_types):
     cur = props.get("reward_currency", "0")
     svar = props.get("quest_var", "0")
     sval = props.get("quest_val", 0)
+    sflag = props.get("spawn_flag", "0")
+    if sflag and sflag != "0":
+        sflags, _ = load_game_ids()
+        if sflag not in sflags:
+            raise ValueError(
+                f"actor '{obj.get('id')}': unknown spawn_flag '{sflag}'")
     spk = resolve_sprite_kind(obj, entity_types)
     ow_idx = resolve_enemy_ow(obj, enemy_ids)
     if ow_idx is not None:
@@ -1058,7 +1160,7 @@ def emit_actor_row(obj, enemy_ids, entity_types):
     line2 = f"        {flag_expr},"
     line3 = (f"        {visual}, {name}, {inter}, {shop}, {dlg}, {battle}, {ai}, "
              f"{hp}, {max_hp}, {gold}, {cur},")
-    line4 = f"        {svar}, {sval},"
+    line4 = f"        {svar}, {sval}, {sflag},"
     line5 = f"         {spk}, {ow}, {solo}"
     return "    {\n" + "\n".join([line1, line2, line3, line4, line5]) + "\n    },"
 

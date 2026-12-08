@@ -80,7 +80,19 @@ typedef enum {
     /* Stage an autosave: the game_update flush writes the active slot
      * once, on canonical state.  Content-owned (game rows name it);
      * the engine only stages the request (AGENTS.md §55.1). */
-    EVENT_ACTION_AUTOSAVE = 11
+    EVENT_ACTION_AUTOSAVE = 11,
+#ifdef TRAVEL_DEMO
+    /* Open the route's voyage board (arg1 == 0) or supply merchant
+     * (arg1 == 1) (travel-demo ROM): arg0 = route index.  Game layer. */
+    EVENT_ACTION_TRAVEL_SUPPLY = 13,
+#endif
+    /* Remove the engaged static actor from the live static table
+     * (in-session despawn; arg0 unused).  The loader's spawn_flag /
+     * defeat gates own cross-session absence; this owns the moment
+     * the player watches it vanish (unlocked doors).  No-op when the
+     * event was not triggered by a static (MAP_ENTER, ACTOR_DEFEATED).
+     * Explicit value: identical in every ROM build. */
+    EVENT_ACTION_DESPAWN_ACTOR = 14
 } EventActionType;
 
 typedef struct {

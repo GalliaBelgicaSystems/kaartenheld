@@ -1,4 +1,4 @@
-#pragma bank 15
+#pragma bank 12
 
 #include "world.h"
 #include "banked.h"

@@ -74,10 +74,10 @@ typedef struct EnemyTypeDef {
 } EnemyTypeDef;
 
 /* WRAM cache for the active battle screen's HUD layout.
- * Staged from the bank-4 BattleScreenDef by game_battle_hud_load()
+ * Staged from the bank-13 BattleScreenDef by game_battle_hud_load()
  * at every battle entry; read by the bank-3 renderer.
  * All fields are uint8_t.  Field names AND order mirror BattleScreenDef
- * from enemy_positions onward on purpose: the bank-4 loader copies
+ * from enemy_positions onward on purpose: the bank-13 loader copies
  * field-by-field with identical names, so a reorder/insert on either
  * side is a review-visible mismatch, not a silent shift.  Keep the two
  * structs in sync (the file-scope asserts in battle_hud_load_banked.c
@@ -117,7 +117,7 @@ typedef struct BattleHudCache {
 } BattleHudCache;
 
 /* WRAM cache for the active battle screen's HUD layout.
- * Staged from the bank-4 BattleScreenDef by game_battle_hud_load()
+ * Staged from the bank-13 BattleScreenDef by game_battle_hud_load()
  * at every battle entry; read by the bank-3 renderer. */
 extern BattleHudCache g_battle_hud;
 
@@ -125,7 +125,7 @@ extern BattleHudCache g_battle_hud;
  * per battle-card-type weapon icon tile + CGB palette, and the card box
  * geometry.  Element riders are OAM sprites now (rider_tiles_generated.h),
  * not skin tiles.  The generated const
- * lives in bank 4 (battle_types.c); battle_hud_load_banked() stages it
+ * lives in bank 13 (card_skin.c); battle_hud_load_banked() stages it
  * into this WRAM mirror at battle entry, and the bank-3 renderer reads
  * only the mirror (banked code must not call across banks). */
 typedef struct CardSkinDef {
@@ -141,13 +141,13 @@ typedef struct CardSkinDef {
                                  their real power digit) */
 } CardSkinDef;
 
-extern const CardSkinDef g_card_skin;   /* generated (bank 4) */
+extern const CardSkinDef g_card_skin;   /* generated (bank 13) */
 extern CardSkinDef g_card_skin_wram;    /* staged mirror (WRAM) */
 
 /* Battle HUD skin (screens/battle_hud.json via battle_compile.py):
  * hero-HP / AP / deck icon tiles + CGB palettes, and the turn-timer bar
  * geometry (segment tiles, color, row, width).  Same staging contract as
- * the card skin: generated const in bank 4 (hud_skin.c), mirrored into
+ * the card skin: generated const in bank 13 (hud_skin.c), mirrored into
  * WRAM by battle_hud_load_banked() at battle entry; the fixed-bank timer
  * draw and the bank-3 renderer read only the mirror. */
 typedef struct HudSkinDef {

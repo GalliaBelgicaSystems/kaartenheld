@@ -1874,7 +1874,10 @@ while iterating on act 2:
 * Levels (`levels/*.json`): `"act": 1` on every current level.  New act-2
   levels use `"act": 2` with an `act2_` id prefix and an `Act 2 — ...`
   display name, so the editor's filter box isolates them with zero
-  tooling.
+  tooling.  Generic cross-act levels (travel-mode arenas) use an
+  `arena_` id prefix with no act claim in the name and may live in any
+  act (currently 2, matching the travel roads' zone so arena visits
+  don't wipe the road defeat mask).
 * Scenarios (`tools/scenarios/tests/*.json`): `"act": 1` (proves
   act-1-specific content — Carl/mayor/guard/dog/merchant/shopkeys/
   heal-mage/skeleton/gamble/wizard, act-1 map boots/gates/chests,
@@ -2985,6 +2988,34 @@ long before any rename.  Rules:
   `g_game`/`g_scen_load` before trusting host-tool results -- a wrong
   `.sym` makes healthy ROMs look broken and broken ROMs look healthy.
 
+## 52.31 Never stage-call-run: no calls between staging and dispatch (Nov 2026)
+
+`banked_call_run()` reads its arguments from the `g_bk_call_*`/`g_bk_byte_*`
+staging globals at call time.  A fixed-bank sequence that stages a dispatch,
+calls a function, then runs is broken whenever the called function stages
+its own dispatch: the staging is clobbered and `banked_call_run()` executes
+the WRONG body.  There is no crash, no link error, no hang -- the intended
+body silently never runs while the game continues normally around it.
+
+Instance: `travel_screen_render` staged the bank-13 paint dispatch, called
+`travel_view()` (itself a bank-11 dispatch wrapper) to fill `g_bk_byte_b`,
+then ran -- executing the view body a second time instead of the paint.
+Symptom: the journey screen showed stale dialogue tilemap (frame init,
+strips, buttons, last row and hero OAM never painted) while steps,
+events and battles all worked.  Bisecting the paint, the state setup and
+the marker bodies was a dead end in every direction because the defect
+was in the 5-line dispatch sequence, not in any body.
+
+Rules:
+
+* Compute everything a dispatch needs BEFORE staging it: call helpers
+  first, stage bank/target/args with no calls in between, then run
+  immediately.  Audit every `banked_call_run` call site for an
+  interleaved call when a dispatch silently does nothing.
+* A newly silent paint/logic path with a working update path is the
+  signature: the update ran (steps/events worked) while the render's
+  dispatch executed the wrong body every frame.
+
 ---
 
 # 53. State Ownership
@@ -3378,6 +3409,17 @@ for new banks: code that reads banked tables directly must share the tables'
 bank (§52.11.1); prefer data-driven placement (compiler-emitted sections)
 over hand-split files; the fixed bank can never grow, so it is not a spill
 target for anything.
+
+Tight-budget watchlist (travel-demo ROM, `make memmap`): bank 14 sits near
+its ceiling (journey tables + chrome tiles + strip art share it; the chrome
+sheet's 10 blank cells are trimmed out of the linked array by the gfx rule
+with a fail-loud guard), and the fixed bank (`_CODE`/`_HOME`) is down to a
+few bytes of headroom (broke-popup gate + HERO gear overlay dispatch spent
+it) -- new fixed-bank code must be matched by a move-out elsewhere.  Bank 13
+holds the item-cluster bodies plus the journey paint (the supply-shop paint
+lives in bank 8 for exactly this reason); travel-demo bank 11 is thin again
+after the breakage path (~370 B free -- the skeleton swap moved to bank 9
+to make room).
 
 ## 55.6 VRAM / palette ownership across screens
 

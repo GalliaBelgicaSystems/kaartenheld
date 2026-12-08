@@ -9,6 +9,7 @@ import intrepidJson from '../../tilesets/intrepid.json';
 import menusJson from '../../tilesets/menus.json';
 import villageJson from '../../tilesets/village.json';
 import undergroundJson from '../../tilesets/underground.json';
+import cryosDungeonJson from '../../tilesets/cryos_dungeon.json';
 
 export interface TileDefinition {
   id: string;
@@ -70,6 +71,7 @@ export const BUILTIN_TILESETS: Record<string, TilesetDefinition> = {
   menus: parseTilesetJson(menusJson),
   village: parseTilesetJson(villageJson),
   underground: parseTilesetJson(undergroundJson),
+  cryos_dungeon: parseTilesetJson(cryosDungeonJson),
 };
 
 export const TILESET_CASTLE = BUILTIN_TILESETS.castle;
@@ -83,6 +85,7 @@ export const TILESET_INTREPID = BUILTIN_TILESETS.intrepid;
 export const TILESET_MENUS = BUILTIN_TILESETS.menus;
 export const TILESET_VILLAGE = BUILTIN_TILESETS.village;
 export const TILESET_UNDERGROUND = BUILTIN_TILESETS.underground;
+export const TILESET_CRYOS_DUNGEON = BUILTIN_TILESETS.cryos_dungeon;
 
 export function getTileset(id: string): TilesetDefinition {
   if (!BUILTIN_TILESETS[id]) {

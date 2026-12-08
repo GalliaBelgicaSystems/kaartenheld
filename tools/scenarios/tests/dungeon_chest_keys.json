@@ -1,0 +1,54 @@
+{
+ "act": 1,
+ "name": "dungeon_chest_keys",
+ "test": true,
+ "description": "Interacting with the Eagle-dungeon key chest grants 3 SMALL KEYs and sets its opened flag (one-shot chest loot through the real event path)",
+ "actions": [
+  {
+   "type": "interact",
+   "actor": "DUNGEON_CHEST"
+  }
+ ],
+ "assertions": [
+  {
+   "type": "screen",
+   "expected": "DIALOGUE"
+  },
+  {
+   "type": "dialogue_id",
+   "expected": "DUNGEON_KEY_FOUND"
+  },
+  {
+   "type": "inventory",
+   "item": "SMALL_KEY",
+   "expected": 1
+  },
+  {
+   "type": "flag",
+   "flag": "DUNGEON_KEY_WEST",
+   "expected": true
+  },
+  {
+   "type": "event_occurred",
+   "event": "SCRIPT_TRIGGERED"
+  },
+  {
+   "type": "event_arg",
+   "event": "DIALOGUE_STARTED",
+   "index": 0,
+   "value": "DUNGEON_KEY_FOUND"
+  }
+ ],
+ "initial_state": {
+  "scene": "TEST_DUNGEON_DOOR",
+  "player": {
+   "x": 4,
+   "y": 8,
+   "facing": "RIGHT"
+  },
+  "seed": 6101,
+  "flags": {
+   "DUNGEON_KEY_WEST": false
+  }
+ }
+}

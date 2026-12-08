@@ -145,6 +145,30 @@
     "desolate_landscape:2"
    ]
   },
+  "dungeon1": {
+   "colors": [
+    "#30c1db",
+    "#0993c2",
+    "#13628c",
+    "#011e2b"
+   ],
+   "refs": [
+    "DUNGEON/dungeon_light",
+    "DUNGEON/dungeon_cyan",
+    "DUNGEON/dungeon_deep",
+    "DUNGEON/dungeon_navy"
+   ],
+   "slots": [
+    "dungeon:0",
+    "dungeon:1",
+    "dungeon:2",
+    "dungeon:3",
+    "dungeon:4",
+    "dungeon:5",
+    "dungeon:6",
+    "dungeon:7"
+   ]
+  },
   "field1": {
    "colors": [
     "#7bb660",
@@ -263,7 +287,8 @@
    ],
    "slots": [
     "base:0",
-    "menu:0"
+    "menu:0",
+    "travel:0"
    ]
   },
   "fight2": {
@@ -317,7 +342,8 @@
    ],
    "slots": [
     "base:1",
-    "menu:1"
+    "menu:1",
+    "travel:5"
    ]
   },
   "fight5": {
@@ -935,6 +961,60 @@
     "village:7"
    ]
   },
+  "travel1": {
+   "colors": [
+    "#ffffff",
+    "#755930",
+    "#dfbd8d",
+    "#dfbd8d"
+   ],
+   "refs": [
+    "TRAVEL/background",
+    "TRAVEL/outlines",
+    "TRAVEL/cards_bg",
+    "TRAVEL/cards_bg"
+   ],
+   "slots": [
+    "travel:1",
+    "travel:6",
+    "travel:7"
+   ]
+  },
+  "travel2": {
+   "colors": [
+    "#a98655",
+    "#906e3f",
+    "#906e3f",
+    "#906e3f"
+   ],
+   "refs": [
+    "TRAVEL/dirt_ground",
+    "TRAVEL/dirt_rubble",
+    "TRAVEL/dirt_rubble",
+    "TRAVEL/dirt_rubble"
+   ],
+   "slots": [
+    "travel:2"
+   ]
+  },
+  "travel3": {
+   "colors": [
+    "#ffffff",
+    "#be0000",
+    "#000000",
+    "#000000"
+   ],
+   "refs": [
+    "TRAVEL/background",
+    "TRAVEL/flag",
+    "TRAVEL/black",
+    "TRAVEL/black"
+   ],
+   "slots": [
+    "travel:3",
+    "travel:4"
+   ]
+  },
   "underground1": {
    "colors": [
     "#000000",
@@ -1024,6 +1104,16 @@
    "6": "desolate1",
    "7": "desolate1"
   },
+  "dungeon": {
+   "0": "dungeon1",
+   "1": "dungeon1",
+   "2": "dungeon1",
+   "3": "dungeon1",
+   "4": "dungeon1",
+   "5": "dungeon1",
+   "6": "dungeon1",
+   "7": "dungeon1"
+  },
   "forest": {
    "0": "field1",
    "1": "field6",
@@ -1057,6 +1147,16 @@
   "title": {
    "0": "title",
    "1": "title_logo"
+  },
+  "travel": {
+   "0": "fight1",
+   "1": "travel1",
+   "2": "travel2",
+   "3": "travel3",
+   "4": "travel3",
+   "5": "fight4",
+   "6": "travel1",
+   "7": "travel1"
   },
   "underground": {
    "0": "underground1",

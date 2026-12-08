@@ -177,7 +177,7 @@ WorldMoveResult world_try_begin_move(World *w, int8_t dx, int8_t dy,
             scene_exit_check(w, def, target_x, target_y);
         }
     } else if (!scene_exit_check(w, def, target_x, target_y)) {
-        g_bk_call_bank = 15;
+        g_bk_call_bank = 12;
         g_bk_call_target = (uint16_t)&world_gate_check_banked;
         g_bk_ptr_a = (void *)w;
         g_bk_ptr_b = def ? (void *)&def->neighbor_n : (void *)0;

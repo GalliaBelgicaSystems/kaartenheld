@@ -29,7 +29,6 @@
 set -u
 
 cd "$(dirname "$0")/.." || exit 2
-
 : "${CC:=lcc}"
 if [ -z "${INCLUDES:-}" ]; then
     echo "banked-abi: INCLUDES must be set (invoke via make lint)" >&2
@@ -87,6 +86,43 @@ for f in $(grep -rl "^#pragma bank" src --include='*.c' | LC_ALL=C sort); do
         printf '%s\n' "$hits" | sed 's/^/    /'
         fail=1
     fi
+done
+if [ "${CHECK_TRAVEL:-0}" = "1" ]; then
+    for f in src/game/travel_paint_banked.c src/game/travel_supply_banked.c src/game/travel_logic_banked.c src/game/travel_content.c src/game/travel_chrome_content.c src/game/travel_gear_status_banked.c src/game/events_content.c src/game/slime_trio_spawn_banked.c; do
+        count=$((count + 1))
+        if ! $CC -S -DTRAVEL_DEMO $INCLUDES -o "$tmp/out.asm" "$f" \
+                2>"$tmp/err.txt"; then
+            echo "banked-abi: cannot compile $f (with flags: -DTRAVEL_DEMO):"
+            sed 's/^/    /' "$tmp/err.txt" >&2
+            fail=1
+            continue
+        fi
+        hits=$(grep -nE '___memcpy|___sdcc_banked_call|___sdcc_call_hl' \
+            "$tmp/out.asm" || true)
+        if [ -n "$hits" ]; then
+            echo "banked-abi: FAIL $f (-DTRAVEL_DEMO) lowers to RAM-resident helpers:"
+            printf '%s\n' "$hits" | sed 's/^/    /'
+            fail=1
+        fi
+    done
+fi
+# HERO helper mirror check: the bank-15 travel gear overlay duplicates
+# three bank-13 status helpers (tg_ vs st_ prefix) because banked bodies
+# cannot call across banks (AGENTS.md 52.11.1).  The two copies must
+# stay byte-identical modulo the prefix, or a fix in one silently
+# misses the other.  Compares the three function bodies only.
+for pair in "tg_draw_text_fast:st_draw_text_fast" "tg_format_uint:st_format_uint" "tg_draw_rjust:st_draw_rjust"; do
+    new_fn=${pair%%:*}; old_fn=${pair##*:}
+    new_body=$(sed -n "/^static.* $new_fn(/,/^}/p" src/game/travel_gear_status_banked.c | sed "s/$new_fn/FN/;s/[Tt][Gg]_/P_/g;s/s_ic_/S_/g")
+    old_body=$(sed -n "/^static.* $old_fn(/,/^}/p" src/screens/item_status_banked.c | sed "s/$old_fn/FN/;s/[Ss][Tt]_/P_/g;s/s_ic_/S_/g")
+    if [ -z "$new_body" ] || [ -z "$old_body" ]; then
+        echo "banked-abi: FAIL empty body extracting $new_fn / $old_fn" >&2
+        fail=1
+    elif [ "$new_body" != "$old_body" ]; then
+        echo "banked-abi: FAIL $new_fn drifted from $old_fn (mirror the fix in both)" >&2
+        fail=1
+    fi
+    count=$((count + 1))
 done
 if [ "$fail" = 0 ]; then
     echo "banked-abi: clean ($count banked units, no RAM-resident lowerings)"

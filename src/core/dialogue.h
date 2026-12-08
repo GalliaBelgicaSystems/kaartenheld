@@ -30,8 +30,7 @@ typedef struct {
     uint8_t choice;
 } DialogueDefinition;
 
-/* Choice prompt kinds.  Only YES/NO exists today; generalize when a second
- * need appears (roadmap YAGNI). */
+/* Choice prompt kinds.  YES/NO is the two-option cursor toggle. */
 #define DIALOGUE_CHOICE_NONE   0
 #define DIALOGUE_CHOICE_YES_NO 1
 

@@ -45,6 +45,12 @@ under_lightshade1: #b68e50
 under_lightshade2: #dbaf6c
 under_bones: #ffffff
 
+DUNGEON
+dungeon_light: #30C1DB
+dungeon_cyan: #0993C2
+dungeon_deep: #13628C
+dungeon_navy: #011E2B
+
 TOWN
 ground: #b6a27e
 puddle_stone: #b6b6b6
@@ -125,6 +131,16 @@ galliabelgica_red: #b84444
 galliabelgica_black: #000000
 
 
+TRAVEL
+background: #ffffff
+outlines: #755930
+cards_bg: #dfbd8d
+black: #000000
+flag: #be0000
+dirt_ground: #a98655
+dirt_rubble: #906e3f
+
+
 field1: FOREST/grass, FOREST/tree_leaves_terrain_outline_big_grass, FOREST/tree_ladder_and_dirt, FOREST/void_holes
 field2: FOREST/grass, FOREST/tree_leaves_terrain_outline_big_grass, FOREST/dark_tree_leaves, FOREST/tree_ladder_and_dirt
 field3: FOREST/grass, FOREST/tree_stump_light, FOREST/tree_stump_dark, FOREST/tree_ladder_and_dirt
@@ -142,6 +158,7 @@ castle3: CASTLE/ground, CASTLE/gold, CASTLE/curtain_light, CASTLE/curtain_dark
 castle4: CASTLE/ground, CASTLE/wall_light, CASTLE/wall_dark, CASTLE/window_frame
 underground1: UNDERGROUND/under_void, UNDERGROUND/under_ground, UNDERGROUND/under_border, UNDERGROUND/under_bones
 underground2: UNDERGROUND/under_lightshade2, UNDERGROUND/under_lightshade1, UNDERGROUND/under_ground, UNDERGROUND/under_border
+dungeon1: DUNGEON/dungeon_light, DUNGEON/dungeon_cyan, DUNGEON/dungeon_deep, DUNGEON/dungeon_navy
 town1: TOWN/ground, TOWN/barrel_wood_fence, TOWN/fence_light, TOWN/wood_outlines_rubble
 town2: TOWN/ground, TOWN/house_wall, TOWN/house_roof_shade, TOWN/wood_outlines_rubble
 town3: TOWN/ground, TOWN/fire_light, TOWN/fire_dark, TOWN/fire_base
@@ -183,3 +200,6 @@ inventory2: COMBAT/background, COMBAT/iron_light, COMBAT/iron_dark, UNUSED
 inventory3: COMBAT/background, COMBAT/mithril_light, COMBAT/mithril_dark, UNUSED
 inventory4: COMBAT/background, COMBAT/wood_light, COMBAT/wood_mid, COMBAT/wood_dark
 inventory5: COMBAT/background, COMBAT/steel_light, COMBAT/steel_dark, UNUSED
+travel1: TRAVEL/background, TRAVEL/outlines, TRAVEL/cards_bg, UNUSED
+travel2: TRAVEL/dirt_ground, TRAVEL/dirt_rubble, UNUSED, UNUSED
+travel3: TRAVEL/background, TRAVEL/flag, TRAVEL/black, UNUSED

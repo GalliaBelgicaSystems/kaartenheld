@@ -7,33 +7,27 @@
 #include "ui.h"
 #include "banked.h"
 #include "game_ids.h"
+#include "item_scratch.h"
 
 /* ── HERO-tab content, bank-13 body ────────────────────────────────
  * The hero/wallet summary + hero-status portrait moved out of
  * bank 2 (item_content_banked.c), which sits hard against 16 KB in the
  * debug build (AGENTS.md 52.18/55.5).  It reads no banked tables -- only
  * the staged Game*, always-mapped WRAM and UI tile ids -- so any bank
- * with room works; bank 13 (fresh for the QUEST/GEMS cluster) has it.
+ * with room works; bank 13 (home of the GEMS cluster) has it.
  * The bank-2 header/dispatch it left behind keeps DECK only.
  *
- * ABI: the fixed dispatch in item_screen.c sends TAB_DECK to bank 2 and
+ * ABI: the fixed dispatch sends TAB_DECK to bank 2 and
  * everything else to bank 13's item_gem_render_banked, which forwards
- * TAB_HERO here in-bank (same pattern as the QUEST forward).  Reads the
- * staged Game* (g_bk_ptr_a) and always-mapped WRAM; calls no
- * fixed-bank functions. */
+ * TAB_HERO here in-bank (same pattern as the QUEST forward).  In
+ * travel-demo ROMs the bank-15 gear overlay
+ * (travel_gear_status_banked.c, rows 11-14) paints right after this
+ * body returns.  Reads the staged Game* (g_bk_ptr_a) and always-mapped
+ * WRAM; calls no fixed-bank functions. */
 
-/* Shared draw scratch owned by item_content_banked.c (same note as the
- * QUEST/GEMS bodies): the trampoline is non-reentrant and only one tab
- * renders at a time. */
+/* Shared draw scratch lives in item_scratch.h (owned by item_content_banked.c). */
 extern char g_ui_screen_buf[18][21];
 extern uint8_t ui_font_tile_base;
-extern volatile uint8_t *s_ic_dst;
-extern char *s_ic_buf;
-extern uint8_t s_ic_txt_i;
-extern uint8_t s_ic_arg_x;
-extern uint8_t s_ic_arg_y;
-extern uint8_t s_ic_arg_len;
-extern const char *s_ic_arg_text;
 #ifdef DEBUG_BUILD
 extern uint8_t g_tilemap_mirror[32 * 32];
 #endif
@@ -245,8 +239,19 @@ void item_status_render_banked(void)
         ST_DRAW_TEXT(10, 7, NULL, 10);
     }
 
-    for (hy = 8; hy <= 14; hy++)
+    for (hy = 8; hy <= 10; hy++)
         ST_DRAW_TEXT(0, hy, NULL, 20);
+
+#ifdef TRAVEL_DEMO
+    /* Rows 11-14 (road-gear material + durability) are painted by the
+     * bank-15 travel gear body (travel_gear_status_banked.c), run
+     * sequentially after this one by the fixed HERO dispatch: bank 13
+     * could not hold the material names.  Main ROMs keep the blank
+     * loop below. */
+#else
+    for (hy = 11; hy <= 14; hy++)
+        ST_DRAW_TEXT(0, hy, NULL, 20);
+#endif
 
     for (hx = 0; hx < 20; hx++)
         menu_stamp_chrome(15, hx, UI_TILE_MENUS_BOTTOM_BORDER);

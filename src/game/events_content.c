@@ -3,7 +3,7 @@
 #include "audio.h"
 
 /* ── Event table (game content, banked ROM) ────────────────────────
- * Compiled into MBC5 ROM bank GAME_EVENT_BANK (the `#pragma bank 10`
+ * Compiled into MBC5 ROM bank GAME_EVENT_BANK (the `#pragma bank 11`
  * below) so the fixed bank 0 / _HOME area stays small.  The engine never
  * reads this table directly: core/event.c copies each row into a WRAM
  * scratch copy via banked_copy() before matching, so the banked layout is
@@ -36,9 +36,151 @@
  *                    MONSTERS_DEFEATED counter (no quest gating), so kills
  *                    before the quest starts still count.
  */
-#pragma bank 10
+#pragma bank 11
+#ifdef TRAVEL_DEMO
+#include "travel_routes_generated.h"
+#endif
 
 const EventDefinition g_events[] = {
+#ifdef TRAVEL_DEMO
+    {
+        /* Travel-demo supply merchants: the roadside shop.  One row
+         * per merchant map (first-match wins) priced and tiered by
+         * the road ahead; the field road walks its act-1 variant
+         * while CHAPTER is 1.  a1 1 selects the merchant shop view
+         * (the signpost rows below pass a1 0 for the voyage
+         * overview); the ANY fallback stocks the field road rather
+         * than staying silent. */
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_FIELD,
+        1,
+        {{ EVENT_COND_VARIABLE, VARIABLE_ID_CHAPTER, 1, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE_ACT1, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_TOWN,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_TOWN_TO_DESOLATE, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_DESOLATE_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_DESOLATE_TO_FIELD, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, EVENT_MAP_ANY,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 1, 0 }}
+    },
+    /* Signpost journeys (travel demo): the signpost opens the voyage
+     * board at once, no descriptive dialogue first.  One row per
+     * travel signpost (first-match wins); the field road walks its
+     * act-1 variant while CHAPTER is 1.  Deliberately no ANY-map
+     * fallback: any other signpost (ruins exit, main-game boards)
+     * keeps its own dialogue. */
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_FIELD,
+        1,
+        {{ EVENT_COND_VARIABLE, VARIABLE_ID_CHAPTER, 1, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE_ACT1, 0, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 0, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_TOWN,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_TOWN_TO_DESOLATE, 0, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_DESOLATE_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_DESOLATE_TO_FIELD, 0, 0 }}
+    },
+    /* Signpost picker (travel demo): the SIGNPOST-kind dialogues stay
+     * compiled but no travel signpost reaches them anymore (the rows
+     * above open the board first).  The chapter filter for the field
+     * road's act lives in the event rows now, not the picker. */
+    {
+        /* Sunken-ruins AP chest (travel demo, one-shot via its own
+         * flag): the relic raises the pool by 1 and warns the road
+         * will cost one more day (burned on the way out).  No
+         * autosave here: journey state is transient WRAM, so saving
+         * inside the detour map would trap CONTINUE in ruins. */
+        EVENT_ID_RUINS_CHEST, EVENT_TRIGGER_INTERACT, ENTITY_ID_CHEST, MAP_ACT2_RUINS,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_RUINS_CHEST, 0, false, false }},
+        3,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_CHEST_AP, 0, 0 },
+            { EVENT_ACTION_ADD_VARIABLE, VARIABLE_ID_ENERGY_POOL, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_RUINS_CHEST, 0, 0 }
+        }
+    },
+    {
+        /* Sunken-ruins exit (travel demo): the first-room signpost
+         * asks LEAVE RUINS? (YES/NO); YES resumes the journey
+         * through choice code 12, NO closes plainly. */
+        EVENT_ID_RUINS_EXIT, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_RUINS,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_LEAVE, 0, 0 }}
+    },
+    {
+        /* Opened ruins chest (travel demo): the relic is gone, so
+         * repeats report empty here instead of falling through to
+         * the any-map CHEST_LOCKED row (which demands the dog's
+         * Old Key and would misreport a looted chest as locked). */
+        EVENT_ID_RUINS_CHEST_EMPTY, EVENT_TRIGGER_INTERACT, ENTITY_ID_CHEST, MAP_ACT2_RUINS,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_RUINS_CHEST, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_CHEST_EMPTY, 0, 0 }}
+    },
+#endif
+    {
+        /* Act-2 wake-cache AP chest (map-scoped, first-match: precedes the
+         * generic CHEST_LOCKED / FIELD_CHEST fallbacks below).  One +1 AP
+         * pool grant (uniform ADD 1, like the tutorial/chest/Monster Hunt
+         * milestones), announced by its own dialogue.  One-shot via
+         * STORY_FLAG_ID_WAKE_CHEST; repeats fall through to no
+         * interaction.  The chest is an OAM sprite: setting the flag
+         * flips it to the open frame (and it stays open), no floor-paint
+         * stamp. */
+        EVENT_ID_WAKE_CHEST, EVENT_TRIGGER_INTERACT, ENTITY_ID_CHEST, MAP_ACT2_WAKE_CACHE,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_WAKE_CHEST, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_ACT2_WAKE_CHEST, 0, 0 },
+            { EVENT_ACTION_ADD_VARIABLE, VARIABLE_ID_ENERGY_POOL, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_WAKE_CHEST, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
     {
         EVENT_ID_TOWN_ARRIVAL, EVENT_TRIGGER_MAP_ENTER, ENTITY_ID_NONE, MAP_TOWN,
         1,
@@ -135,6 +277,17 @@ const EventDefinition g_events[] = {
             { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
         }
     },
+#ifdef TRAVEL_DEMO
+    {
+        EVENT_ID_EAGLE_BOSS_DEFEATED, EVENT_TRIGGER_ACTOR_DEFEATED, ENTITY_ID_MIMIC, MAP_DUNGEON_EAGLE_ROOM_16,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_EAGLE_BOSS_DEFEATED, 0, 0 }
+        }
+    },
+#endif
     {
         EVENT_ID_MONSTER_DEFEATED, EVENT_TRIGGER_ACTOR_DEFEATED, ENTITY_ID_NONE, EVENT_MAP_ANY,
         0,
@@ -516,6 +669,218 @@ const EventDefinition g_events[] = {
         {{ EVENT_COND_FLAG, STORY_FLAG_ID_HEAL_MAGE_USED, 0, false, false }},
         1,
         {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_HEAL_MAGE_ASK, 0, 0 }}
+    },
+    /* ── Eagle-dungeon small keys + locked doors ───────────────────
+     * The dungeon holds six locked doors (Zelda's full set) and six
+     * one-use small keys in two chests (rooms 2 and 3, 3 keys each).
+     * Doors are blocking door-actors (one per door, forward side only:
+     * the far side is unreachable until its door opens, so a single
+     * actor gates each door); each door is its own entity type so the
+     * shared table can tell the six instances apart without map
+     * scoping -- every row below is EVENT_MAP_ANY, which keeps the
+     * whole mechanic harness-testable on fixtures.  An opened door
+     * despawns at once (EVENT_ACTION_DESPAWN_ACTOR) and stays gone
+     * via its spawn_flag (actor_load_banked skips flagged actors,
+     * zone-independent so leaving/re-entering the dungeon never
+     * re-locks a spent door).  Keyless bumps match the LOCKED
+     * row; keyed bumps match their door's UNLOCK row (first-match:
+     * the two sets are exclusive on the key count).
+     * Chests use the dedicated DUNGEON_CHEST entity (same chest OAM
+     * art), so these rows never shadow -- or get shadowed by -- the
+     * field-cache MAP_ANY chest rows. */
+    /* Map-specific key chests precede the EVENT_MAP_ANY fallback (room 2 +
+     * TEST_DUNGEON_DOOR).  Each of the 6 key rooms grants 1 SMALL KEY. */
+    {
+        EVENT_ID_DUNGEON_KEY_EAST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_3,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_EAST, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_EAST, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_KEY_R5, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_5,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R5, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R5, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_KEY_R10, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_10,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R10, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R10, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_KEY_R11, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_11,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R11, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R11, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_KEY_R15, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_15,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R15, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R15, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_KEY_WEST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_KEY_WEST, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_KEY_FOUND, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_WEST, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_LOCKED, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_1, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_LOCKED, 0, 0 }}
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_LOCKED, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_2, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_LOCKED, 0, 0 }}
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_LOCKED, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_3, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_LOCKED, 0, 0 }}
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_LOCKED, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_4, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_LOCKED, 0, 0 }}
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_LOCKED, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_5, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_LOCKED, 0, 0 }}
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_LOCKED, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_6, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_LOCKED, 0, 0 }}
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_1_UNLOCK, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_1, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 1, false, true }},
+        5,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_UNLOCKED, 0, 0 },
+            { EVENT_ACTION_REMOVE_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_DOOR_1, 0, 0 },
+            { EVENT_ACTION_DESPAWN_ACTOR, 0, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_2_UNLOCK, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_2, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 1, false, true }},
+        5,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_UNLOCKED, 0, 0 },
+            { EVENT_ACTION_REMOVE_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_DOOR_2, 0, 0 },
+            { EVENT_ACTION_DESPAWN_ACTOR, 0, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_3_UNLOCK, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_3, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 1, false, true }},
+        5,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_UNLOCKED, 0, 0 },
+            { EVENT_ACTION_REMOVE_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_DOOR_3, 0, 0 },
+            { EVENT_ACTION_DESPAWN_ACTOR, 0, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_4_UNLOCK, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_4, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 1, false, true }},
+        5,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_UNLOCKED, 0, 0 },
+            { EVENT_ACTION_REMOVE_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_DOOR_4, 0, 0 },
+            { EVENT_ACTION_DESPAWN_ACTOR, 0, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_5_UNLOCK, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_5, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 1, false, true }},
+        5,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_UNLOCKED, 0, 0 },
+            { EVENT_ACTION_REMOVE_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_DOOR_5, 0, 0 },
+            { EVENT_ACTION_DESPAWN_ACTOR, 0, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_DOOR_6_UNLOCK, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_DOOR_6, EVENT_MAP_ANY,
+        1,
+        {{ EVENT_COND_ITEM_COUNT, CARD_SMALL_KEY, 1, false, true }},
+        5,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_DOOR_UNLOCKED, 0, 0 },
+            { EVENT_ACTION_REMOVE_ITEM, CARD_SMALL_KEY, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_DOOR_6, 0, 0 },
+            { EVENT_ACTION_DESPAWN_ACTOR, 0, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
     }
 };
 

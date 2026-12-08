@@ -139,7 +139,7 @@ void ui_init(void)
 
     /* Battle UI tiles (card frames, timer-bar segments, HUD hp/ap/deck
      * icons, light/dark select arrows, weapon icons, gold-coin tile) stream
-     * from Bank 5
+     * from Bank 13
      * (generated card_frame_tiles.h in ui_card_tiles_banked.c, make gfx)
      * through the banked loader
      * -- the fixed bank stays lean (AGENTS.md 52.18).  VRAM (signed BG
@@ -149,7 +149,7 @@ void ui_init(void)
      * (sheet tile 15), weapons overwrite the atlas data at 104-108
      * (sheet tiles 16-20), spare blank at 97.  Runs with
      * the LCD still off. */
-    g_bk_call_bank = 5;
+    g_bk_call_bank = 13;
     g_bk_call_target = (uint16_t)&ui_card_tiles_load_banked;
     banked_call_run();
 
@@ -459,10 +459,17 @@ void ui_draw_dialogue_line(uint8_t x, uint8_t y, const char *text,
 
 void ui_load_tileset(uint8_t tileset)
 {
+    uint8_t need_dungeon = (uint8_t)(tileset == WORLD_TILESET_DUNGEON &&
+                                     g_loaded_tileset != (int8_t)tileset);
     g_bk_call_bank = 5;
     g_bk_call_target = (uint16_t)&ui_load_tileset_banked;
     g_bk_byte_a = tileset;
     banked_call_run();
+    if (need_dungeon) {
+        g_bk_call_bank = 10;
+        g_bk_call_target = (uint16_t)&ui_load_dungeon_tileset_banked;
+        banked_call_run();
+    }
     /* Game-owned post-load art (skeleton no-bone swap): engine-to-game
      * hook, same inversion as game_new_game (AGENTS.md §55.1).  Covers
      * gate crossings, battle VRAM restores, and fresh save loads. */
@@ -555,20 +562,9 @@ static const uint8_t s_castle_ext_slot[16] = {
  * WRAM trampoline may switch banks, and a per-cell trampoline call is
  * too slow.  The table lives here instead; the fixed bank has room
  * again after the refill move (see below). */
-static const uint8_t s_ug_slot[47] = {
-    20, 22, 23, 24,                 /* 208..211 floors */
-    25, 26, 27, 28,                 /* 212..215 interior corners */
-    29,                             /* 216 (unused; void) */
-    29, 29, 29,                     /* 217..219 (unused; void) */
-    28,                             /* 220 interior corner */
-    32,                             /* 221 void (slot-32 black art) */
-    29, 29, 29, 29, 29,             /* 222..225 void + 226 floor (slot-29 art) */
-    21,                             /* 227 stairs exit */
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
-    29, 29, 29,                     /* 248..250 (unused; void) */
-    29, 29, 29,                     /* 251..253 (castle values; void) */
-    30,                             /* 254 skeleton bone art */
-};
+/* Shared WRAM slot-lookup buffer populated by ui_load_tileset_banked (UG, 47 B)
+ * or ui_load_dungeon_tileset_banked (DUNGEON, 124 B) so _CODE stays under 32 KB. */
+uint8_t g_tile_slot_wram[124];
 
 /* Commit one resolved cell to the tilemap ring, the CGB attribute ring,
  * the DEBUG mirrors, and the semantic screen buffer.  Shared tail of the
@@ -680,16 +676,17 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + v_idx);
         } else if (world->tileset_kind == WORLD_TILESET_UNDERGROUND &&
                    (uint8_t)(t - TILE_UNDERGROUND_20) <= 46) {
-            /* Single kind gate + one range check: every UG value lives
-             * in the aliased run 208..250 plus the skeleton's own value
-             * 254 (see world.h), mapped through the fixed-bank slot
-             * table above (slots for floors, corners, void, stairs,
-             * walls, bone art; dead values map to void).  Values
-             * outside the run (the TILE_WALL border pre-fill and anything
-             * invalid) fall through to the generic lookup below, whose
-             * slots 0..3 hold UG wall art while this tileset is loaded
-             * -- the same quality as the castle border fallback. */
-            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + s_ug_slot[(uint8_t)(t - TILE_UNDERGROUND_20)]);
+            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + g_tile_slot_wram[(uint8_t)(t - TILE_UNDERGROUND_20)]);
+        } else if (world->tileset_kind == WORLD_TILESET_DUNGEON) {
+            uint8_t slot = 37;
+            if ((uint8_t)(t - TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT) <= 123) {
+                slot = g_tile_slot_wram[(uint8_t)(t - TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT)];
+            } else if (t == TILE_CRYOS_DUNGEON_CHEST_OPEN_RIGHT) {
+                slot = 23;
+            } else if (t == TILE_CRYOS_DUNGEON_STONE_FLOOR_TOP_RIGHT) {
+                slot = 46;
+            }
+            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + slot);
         } else {
             uint8_t lookup_id = rpg_lookup_tile_id(world->tileset_kind, glyph);
             tile_idx = lookup_id ? lookup_id : (uint8_t)(ui_font_tile_base + (uint8_t)(glyph - ' '));

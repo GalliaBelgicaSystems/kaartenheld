@@ -49,7 +49,9 @@ typedef char g_cram_keep_kind_ok[((int)WORLD_TILESET_FOREST < 0x80 &&
                                   (int)WORLD_TILESET_VILLAGE < 0x80 &&
                                   (int)WORLD_TILESET_DESOLATE < 0x80 &&
                                   (int)WORLD_TILESET_CASTLE < 0x80 &&
-                                  (int)WORLD_TILESET_UNDERGROUND < 0x80) ? 1 : -1];
+                                  (int)WORLD_TILESET_TRAVEL < 0x80 &&
+                                  (int)WORLD_TILESET_UNDERGROUND < 0x80 &&
+                                  (int)WORLD_TILESET_DUNGEON < 0x80) ? 1 : -1];
 
 void ui_load_cram_banked(void)
 {
@@ -75,12 +77,18 @@ void ui_load_cram_banked(void)
         case WORLD_TILESET_UNDERGROUND:
             pal_data = (const uint8_t *)cgb_bg_palettes_underground;
             break;
+        case WORLD_TILESET_DUNGEON:
+            pal_data = (const uint8_t *)cgb_bg_palettes_dungeon;
+            break;
         case WORLD_TILESET_VILLAGE:
             pal_data = (const uint8_t *)cgb_bg_palettes_village;
             break;
         case WORLD_TILESET_FOREST:
         case 1: /* Legacy overworld mode */
             pal_data = (const uint8_t *)cgb_bg_palettes_forest;
+            break;
+        case WORLD_TILESET_TRAVEL: /* Journey chrome (travel-demo ROM only) */
+            pal_data = (const uint8_t *)cgb_bg_palettes_travel;
             break;
         case 0: /* Battle / UI mode */
         default:
@@ -195,6 +203,22 @@ void ui_load_tileset_banked(void)
                 src = g_tileset_underground;
                 pal_src = g_tile_pal_underground;
                 tile_count = 36;
+                {
+                    static const uint8_t s_ug_slot_b5[47] = {
+                        20, 22, 23, 24, 25, 26, 27, 28,
+                        29, 29, 29, 29, 28, 32, 29, 29,
+                        29, 29, 29, 21,  0,  1,  2,  3,
+                         4,  5,  6,  7,  8,  9, 10, 11,
+                        12, 13, 14, 15, 16, 17, 18, 19,
+                        29, 29, 29, 29, 29, 29, 30
+                    };
+                    for (i = 0; i < 47; i++) g_tile_slot_wram[i] = s_ug_slot_b5[i];
+                }
+                break;
+            case WORLD_TILESET_DUNGEON:
+                src = 0; /* streamed from bank 10 by ui_load_dungeon_tileset_banked */
+                pal_src = g_tile_pal_dungeon;
+                tile_count = 64;
                 break;
             default:
                 src = g_tileset_forest;
@@ -203,16 +227,18 @@ void ui_load_tileset_banked(void)
                 break;
         }
 
-        VBK_REG = 0;
-        dst = (volatile uint8_t *)(0x8000u + ((uint16_t)RPG_TILE_BASE_WORLD << 4));
-        n = (uint16_t)tile_count << 4;
-        while (n--) {
-            /* Same LCD-on hazard as the CRAM loop above: one-shot tile
-             * bitmap load, so a Mode-3-eclipsed byte corrupts the tile for
-             * the entire map stay. */
-            val = *src++;
-            BANKED_VRAM_WRITE(dst, val);
-            dst++;
+        if (src) {
+            VBK_REG = 0;
+            dst = (volatile uint8_t *)(0x8000u + ((uint16_t)RPG_TILE_BASE_WORLD << 4));
+            n = (uint16_t)tile_count << 4;
+            while (n--) {
+                /* Same LCD-on hazard as the CRAM loop above: one-shot tile
+                 * bitmap load, so a Mode-3-eclipsed byte corrupts the tile for
+                 * the entire map stay. */
+                val = *src++;
+                BANKED_VRAM_WRITE(dst, val);
+                dst++;
+            }
         }
         for (i = 0; i < 80; i++) {
             /* Nibble-pack into g_active_tile_palette (two 0-7 indices per

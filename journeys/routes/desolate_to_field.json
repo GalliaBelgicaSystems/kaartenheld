@@ -1,0 +1,335 @@
+{
+  "id": "desolate_to_field",
+  "name": "FIELD ROAD",
+  "start": "act2_desolate_field",
+  "destination": "act2_field",
+  "origin_biome": "desolate",
+  "destination_biome": "forest",
+  "dest_x": 5,
+  "dest_y": 7,
+  "supply": {
+    "provisions_price": 8,
+    "provisions_per_day": 4,
+    "gear_tier": 3
+  },
+  "camp": {
+    "hunt": {
+      "delay_min": 0,
+      "delay_max": 1,
+      "provisions_min": 3,
+      "provisions_max": 6,
+      "jackpot_min": 10,
+      "jackpot_max": 15,
+      "jackpot_chance": 15
+    },
+    "rest": {
+      "heal": 5,
+      "delay": 1
+    },
+    "starve": {
+      "provisions_hp": 5,
+      "provisions_every": 2
+    },
+    "study": {
+      "save_min": 0,
+      "save_max": 2,
+      "lost_min": 0,
+      "lost_max": 2,
+      "provisions": 6
+    }
+  },
+  "camps": [
+    1
+  ],
+  "days": 4,
+  "marker_min": 10,
+  "marker_max": 18,
+  "weather": {
+    "clear": {
+      "weight": 95,
+      "provisions": 0,
+      "hunt": 10,
+      "stay": 4,
+      "decay": 0
+    },
+    "rain": {
+      "weight": 30,
+      "provisions": 1,
+      "hunt": -10,
+      "stay": 4,
+      "decay": 1
+    },
+    "storm": {
+      "weight": 20,
+      "provisions": 1,
+      "hunt": -20,
+      "stay": 3,
+      "decay": 1
+    },
+    "heat": {
+      "weight": 35,
+      "provisions": 1,
+      "hunt": -10,
+      "stay": 4,
+      "decay": 1
+    },
+    "cold": {
+      "weight": 15,
+      "provisions": 1,
+      "hunt": -10,
+      "stay": 3,
+      "decay": 1
+    },
+    "wind": {
+      "weight": 35,
+      "provisions": 1,
+      "hunt": -5,
+      "stay": 3,
+      "decay": 0
+    },
+    "snow": {
+      "weight": 0,
+      "provisions": 2,
+      "hunt": -15,
+      "stay": 4,
+      "decay": 1
+    },
+    "fog": {
+      "weight": 25,
+      "provisions": 1,
+      "hunt": -5,
+      "stay": 3,
+      "decay": 1
+    }
+  },
+  "methods": [
+    {
+      "id": "carriage",
+      "name": "CARRIAGE",
+      "cost_gold": 250,
+      "steps": 0,
+      "frequency": 0,
+      "pool": [],
+      "surprise_pool": [],
+      "surprise_frequency": 0
+    },
+    {
+      "id": "foot",
+      "name": "WALK",
+      "cost_gold": 0,
+      "steps": 4,
+      "frequency": 16,
+      "pool": [
+        {
+          "event": "abandoned_camp",
+          "weight": 3
+        },
+        {
+          "event": "ambush_slimes",
+          "weight": 12
+        },
+        {
+          "event": "battle_signs",
+          "weight": 3
+        },
+        {
+          "event": "convergence_talk",
+          "weight": 3
+        },
+        {
+          "event": "dangerous_shortcut",
+          "weight": 3
+        },
+        {
+          "event": "landslide",
+          "weight": 3
+        },
+        {
+          "event": "night_stalker",
+          "weight": 6
+        },
+        {
+          "event": "occupied_camp",
+          "weight": 3
+        },
+        {
+          "event": "old_shrine",
+          "weight": 3
+        },
+        {
+          "event": "pack_breaks",
+          "weight": 3
+        },
+        {
+          "event": "passage_guard",
+          "weight": 3
+        },
+        {
+          "event": "powerful_enemy",
+          "weight": 6
+        },
+        {
+          "event": "protect_caravan",
+          "weight": 3
+        },
+        {
+          "event": "ruined_monument",
+          "weight": 3
+        },
+        {
+          "event": "ruins_sight",
+          "weight": 4
+        },
+        {
+          "event": "skirmish_bats",
+          "weight": 8
+        },
+        {
+          "event": "skirmish_spiders",
+          "weight": 8
+        },
+        {
+          "event": "slime_letter",
+          "weight": 3
+        },
+        {
+          "event": "slime_tree",
+          "weight": 3
+        },
+        {
+          "event": "slime_trio",
+          "weight": 8
+        },
+        {
+          "event": "spoiled_food",
+          "weight": 3
+        },
+        {
+          "event": "storm_shelter",
+          "weight": 3
+        },
+        {
+          "event": "strange_animals",
+          "weight": 3
+        },
+        {
+          "event": "strange_fog",
+          "weight": 3
+        },
+        {
+          "event": "strange_light",
+          "weight": 3
+        },
+        {
+          "event": "strange_noises",
+          "weight": 3
+        },
+        {
+          "event": "supply_cache",
+          "weight": 3
+        },
+        {
+          "event": "supply_merchant",
+          "weight": 3
+        },
+        {
+          "event": "traveler_help",
+          "weight": 3
+        },
+        {
+          "event": "watched",
+          "weight": 3
+        },
+        {
+          "event": "waystone",
+          "weight": 3
+        },
+        {
+          "event": "weak_beast",
+          "weight": 8
+        },
+        {
+          "event": "wild_berries",
+          "weight": 3
+        },
+        {
+          "event": "wounded_monster",
+          "weight": 3
+        },
+        {
+          "event": "wrong_sign",
+          "weight": 3
+        },
+        {
+          "event": "muddy_trail",
+          "weight": 3
+        },
+        {
+          "event": "heat_haze",
+          "weight": 3
+        }
+      ],
+      "surprise_pool": [
+        {
+          "event": "ambush_slimes",
+          "weight": 6
+        },
+        {
+          "event": "skirmish_bats",
+          "weight": 6
+        },
+        {
+          "event": "skirmish_spiders",
+          "weight": 6
+        },
+        {
+          "event": "slime_trio",
+          "weight": 6
+        },
+        {
+          "event": "weak_beast",
+          "weight": 6
+        },
+        {
+          "event": "supply_cache",
+          "weight": 1
+        },
+        {
+          "event": "wild_berries",
+          "weight": 1
+        },
+        {
+          "event": "old_shrine",
+          "weight": 1
+        },
+        {
+          "event": "battle_signs",
+          "weight": 1
+        },
+        {
+          "event": "strange_light",
+          "weight": 1
+        },
+        {
+          "event": "abandoned_camp",
+          "weight": 1
+        },
+        {
+          "event": "waystone",
+          "weight": 1
+        },
+        {
+          "event": "slime_tree",
+          "weight": 1
+        },
+        {
+          "event": "strange_animals",
+          "weight": 1
+        }
+      ],
+      "surprise_frequency": 8
+    }
+  ],
+  "act": 2,
+  "weather_max_shifts": 1
+}

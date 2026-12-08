@@ -56,6 +56,17 @@
    "7": "underground1",
    "_why": "0/2-7 stone-ground=underground1 (28 tiles: walls, corners, debris, void); 1 light=underground2 (2 tiles: stairs, lit floor); 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it (enforced by tools/verify_palette_manifest.py); it holds underground1 as an inert placeholder"
   },
+  "dungeon": {
+   "0": "dungeon1",
+   "1": "dungeon1",
+   "2": "dungeon1",
+   "3": "dungeon1",
+   "4": "dungeon1",
+   "5": "dungeon1",
+   "6": "dungeon1",
+   "7": "dungeon1",
+   "_why": "Eagle-dungeon placeholder set (cryos_dungeon tiles recolored to the 4-blue DUNGEON ramp): single ramp on all slots until the dungeon gets light/shade variants; 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it; it holds dungeon1 as an inert placeholder"
+  },
   "base": {
    "0": "fight1",
    "1": "fight4",
@@ -93,6 +104,17 @@
    "0": "title",
    "1": "title_logo",
    "_why": "Title logo encodes with title_logo; the title screen programs the ramp directly (title_content.c). Slot 1 matches the logo image palette."
+  },
+  "travel": {
+   "0": "fight1",
+   "1": "travel1",
+   "2": "travel2",
+   "3": "travel3",
+   "4": "travel3",
+   "5": "fight4",
+   "6": "travel1",
+   "7": "travel1",
+   "_why": "Journey screen (travel-demo ROM only): 0 text=fight1 (same brown-on-white menu ink: font bytes encode black, fight1 maps index 3 to brown); 1 chrome=travel1 (white bg, brown outline, tan fill: box, icons, labels); 2 floors=travel2 (dirt tan + rubble); 3 brown/black markers=travel3 (white glyphs, flag red, black; both halves share it since the grey tops were dropped); 5 HUD heart=fight4 (white bg, exact combat red at index 3: the boot-loaded heart encodes red there, travel3 would show it black); 6-7 unused travel1 duplicates (nothing stamps them). No dialogue on this screen, so slot 4 needs no PAPER reservation."
   }
  },
  "aliases": {

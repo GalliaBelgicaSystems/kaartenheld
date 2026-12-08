@@ -5,11 +5,18 @@
 #include "rpg/deck.h"
 #include "rpg/currency.h"
 #include "banked.h"
+#ifdef TRAVEL_DEMO
+#include "content.h"
+#endif
 
 /* Game-layer slime-trio spawn body (src/game/slime_trio_spawn_banked.c,
- * ROM bank 10 = GAME_EVENT_BANK).  Declared here so the fixed-bank
+ * ROM bank 11 = GAME_EVENT_BANK.  Declared here so the fixed-bank
  * executor can take its address for the trampoline. */
 void game_slime_trio_spawn_banked(void);
+/* In-session static removal (same file/bank: the engaged static's
+ * pointer arrives via g_bk_ptr_a).  Companion to the spawn body:
+ * doors vanish the moment they unlock. */
+void game_static_despawn_banked(void);
 
 /* ── Event engine ──────────────────────────────────────────────────
  * The engine matches events against a table registered by the game layer
@@ -70,7 +77,10 @@ static bool event_conds_met(const GameState *state, const EventDefinition *def)
     return true;
 }
 
+/* actor is the engaged static (or NULL for MAP_ENTER/ACTOR_DEFEATED
+ * triggers); DESPAWN_ACTOR removes exactly that static. */
 static void event_execute_actions(Game *g, const EventDefinition *def,
+                                  const StaticActorDefinition *actor,
                                   bool *dialogue_started)
 {
     uint8_t i;
@@ -126,19 +136,40 @@ static void event_execute_actions(Game *g, const EventDefinition *def,
             (void)ok;
 #endif
         } else if (t == EVENT_ACTION_SPAWN_SLIME_TRIO) {
-            /* Slime-knight armor split (game content, bank 10): the
+            /* Slime-knight armor split (game content): the
              * felled knight's runtime slot becomes a slime-trio
              * encounter in place.  Thin dispatch only -- the body
              * lives in the event-table bank so its row scan is an
-             * in-bank read.  Keeps engine files free of game ids
-             * (AGENTS.md §55.1). */
-            g_bk_call_bank = 10;
+             * in-bank read (all builds share bank 11 now; the old
+             * travel bank-12 split is gone).  Keeps engine files free
+             * of game ids (AGENTS.md §55.1). */
+            g_bk_call_bank = g_event_bank;
             g_bk_call_target = (uint16_t)&game_slime_trio_spawn_banked;
             banked_call_run();
+        } else if (t == EVENT_ACTION_DESPAWN_ACTOR) {
+            /* In-session removal of the engaged static (the loader's
+             * spawn_flag/defeat gates own cross-session absence; this
+             * owns the moment it vanishes).  The struct-copy loop does
+             * not fit the travel fixed bank (bank 1 overflow), so the
+             * body runs banked like SPAWN_SLIME_TRIO: stage the engaged
+             * static's pointer, trampoline to the event-table bank. */
+            if (actor != NULL) {
+                g_bk_call_bank = g_event_bank;
+                g_bk_call_target = (uint16_t)&game_static_despawn_banked;
+                g_bk_ptr_a = (void *)actor;
+                banked_call_run();
+            }
+            (void)a0; (void)a1;
         } else if (t == EVENT_ACTION_AUTOSAVE) {
             /* Stage an autosave (game_update flushes once, on canonical
              * state).  Generic mechanism; the game rows decide when. */
             g_autosave_pending = 1;
+#ifdef TRAVEL_DEMO
+        } else if (t == EVENT_ACTION_TRAVEL_SUPPLY) {
+            /* Travel-demo supply view (game layer, travel.c): signpost
+             * voyage overview (a1 == 0) or roadside merchant shop (a1 == 1). */
+            travel_open_supply((uint8_t)a0, (uint8_t)a1);
+#endif
         }
     }
 }
@@ -181,7 +212,7 @@ ActorEngageResult event_engage_actor(Game *g, const StaticActorDefinition *actor
     def = event_first_match(g, EVENT_TRIGGER_INTERACT, actor->id, map);
     if (def) {
         telemetry_emit(EVENT_SCRIPT_TRIGGERED, (uint8_t)def->id, 0, 0, 0);
-        event_execute_actions(g, def, &dialogue_started);
+        event_execute_actions(g, def, actor, &dialogue_started);
         return dialogue_started ? ENGAGE_DIALOGUE : ENGAGE_NONE;
     }
     return ENGAGE_NONE;
@@ -204,7 +235,7 @@ void event_resolve_map_enter(Game *g, MapId to_map)
     def = event_first_match(g, EVENT_TRIGGER_MAP_ENTER, ENTITY_ID_NONE, to_map);
     if (def) {
         telemetry_emit(EVENT_SCRIPT_TRIGGERED, (uint8_t)def->id, 0, 0, 0);
-        event_execute_actions(g, def, &dialogue_started);
+        event_execute_actions(g, def, NULL, &dialogue_started);
     }
 }
 
@@ -228,6 +259,6 @@ void event_resolve_actor_defeated(Game *g, ActorId actor_id, EntityId entity_id)
         if (!event_conds_met(&g->state, def)) continue;
 
         telemetry_emit(EVENT_SCRIPT_TRIGGERED, (uint8_t)def->id, 0, 0, 0);
-        event_execute_actions(g, def, &dialogue_started);
+        event_execute_actions(g, def, NULL, &dialogue_started);
     }
 }

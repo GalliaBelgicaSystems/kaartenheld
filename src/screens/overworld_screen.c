@@ -107,6 +107,9 @@ void overworld_screen_update(Game *g)
      * battle start) because the *_RESULT_* blocks below would never run. */
     if (move_res == MOVE_RESULT_MAP_CHANGED) {
         g->world.map_changed = false;
+        if (game_on_map_changed(g)) {
+            return;
+        }
         scene_update_from_map(g);
         event_resolve_map_enter(g, g->world.map_id);
         /* Town/castle entries checkpoint the active slot (the bank-12

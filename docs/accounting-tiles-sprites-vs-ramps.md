@@ -16,6 +16,8 @@
 | castle | castle4 | castle3 | castle1 | castle4 | castle1 | castle2 | castle3 | castle4 |
 | village | town4 | town3 | town5 | town6 | town4 | town1 | town2 | town7 |
 | underground | underground1 | underground2 | underground1 | underground1 | underground1 | underground1 | underground1 | underground1 |
+| dungeon | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
+| travel | fight1 | travel1 | travel2 | travel3 | travel3 | fight4 | travel1 | travel1 |
 | base | fight1 | fight4 | fight6 | fight3 | fight5 | fight2 | fightspider | fightboss |
 | obj | sprites | sprites5 | sprites12 | sprites11 | sprites2 | sprites7 | sprites9 | sprites8 |
 | title | title | title_logo | – | – | – | – | – | – |
@@ -69,6 +71,12 @@
 |---|---|
 | underground1 (0) | underground_black_emptyness_1, underground_bottom_left_corner_wall, underground_bottom_left_interior_corner, underground_bottom_right_corner_wall, underground_bottom_right_interior_corner, underground_bottom_wall_1, underground_bottom_wall_2, underground_bottom_wall_3, underground_bottom_wall_4, underground_floor, underground_floor_with_debris_1, underground_floor_with_debris_2, underground_floor_with_debris_3, underground_left_wall_1, underground_left_wall_2, underground_left_wall_3, underground_left_wall_4, underground_right_wall_1, underground_right_wall_2, underground_right_wall_3, underground_right_wall_4, underground_skeleton_no_bone, underground_skeleton_with_bone, underground_top_left_corner_wall, underground_top_left_interior_corner, underground_top_right_corner_wall, underground_top_right_interior_corner, underground_top_wall_1, underground_top_wall_2, underground_top_wall_3, underground_top_wall_4 |
 | underground2 (1) | underground_floor_with_light, underground_stairs |
+
+### cryos_dungeon (set `dungeon`)
+
+| ramp (slot) | tiles |
+|---|---|
+| dungeon1 (0) | cryos_dungeon_alcove_bottom_left, cryos_dungeon_alcove_top_left, cryos_dungeon_alcove_top_right, cryos_dungeon_black_emptyness_1, cryos_dungeon_black_emptyness_2, cryos_dungeon_black_emptyness_3, cryos_dungeon_black_emptyness_4, cryos_dungeon_black_emptyness_5, cryos_dungeon_black_emptyness_6, cryos_dungeon_black_emptyness_7, cryos_dungeon_checker_floor_tile, cryos_dungeon_chest_closed_left, cryos_dungeon_chest_closed_right, cryos_dungeon_chest_open_left, cryos_dungeon_chest_open_right, cryos_dungeon_dark_floor_square, cryos_dungeon_dark_niche_bottom, cryos_dungeon_dark_niche_top, cryos_dungeon_dark_pit_corner, cryos_dungeon_dark_pit_framed, cryos_dungeon_dark_void_1, cryos_dungeon_dark_void_2, cryos_dungeon_dark_void_left, cryos_dungeon_dark_void_right, cryos_dungeon_dirt_floor, cryos_dungeon_floor_panel_bottom, cryos_dungeon_floor_panel_bottom_left, cryos_dungeon_floor_panel_bottom_right, cryos_dungeon_floor_panel_left, cryos_dungeon_floor_panel_orange_center, cryos_dungeon_floor_panel_right, cryos_dungeon_floor_panel_top, cryos_dungeon_floor_panel_top_left, cryos_dungeon_floor_panel_top_right, cryos_dungeon_glowing_plate_bottom_left, cryos_dungeon_glowing_plate_bottom_right, cryos_dungeon_glowing_plate_top_left, cryos_dungeon_glowing_plate_top_right, cryos_dungeon_metal_grate_door, cryos_dungeon_orange_block_frame, cryos_dungeon_orange_floor_circle, cryos_dungeon_pillar_base, cryos_dungeon_pillar_middle, cryos_dungeon_pillar_top, cryos_dungeon_red_gem_band_bottom_left, cryos_dungeon_red_gem_band_bottom_right, cryos_dungeon_red_gem_band_top_left, cryos_dungeon_red_gem_band_top_right, cryos_dungeon_rubble_floor_edge, cryos_dungeon_rune_floor_tile, cryos_dungeon_small_chest_closed, cryos_dungeon_small_chest_open, cryos_dungeon_stone_floor_top_left, cryos_dungeon_stone_floor_top_right, cryos_dungeon_wall_ledge_left, cryos_dungeon_wall_ledge_middle, cryos_dungeon_wall_ledge_right, cryos_dungeon_wall_light_glow, cryos_dungeon_wood_frame_corner, cryos_dungeon_wood_frame_left, cryos_dungeon_wooden_plank_left, cryos_dungeon_wooden_plank_middle_1, cryos_dungeon_wooden_plank_middle_2, cryos_dungeon_wooden_plank_right |
 
 ## Battle sprites (display ramp + draw path)
 
