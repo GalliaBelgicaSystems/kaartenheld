@@ -4,7 +4,6 @@
 #include <gb/gb.h>
 #include <gb/cgb.h>
 #include "game.h"
-#include "travel.h"
 #include "ui.h"
 #include "banked.h"
 #include "game_ids.h"

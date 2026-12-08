@@ -3515,7 +3515,7 @@ static uint8_t travel_pool_sum(uint8_t method, uint8_t wbit, uint8_t strict)
     uint8_t wmask;
     const TravelMethod *m;
     if (method >= s_route.method_count) return 0;
-    m = &s_route.methods[method];
+    m = (method == 0) ? &s_route.methods[0] : &s_route.methods[1];
     sum = 0;
     for (i = 0; i < m->pool_count; i++) {
         ev = m->pool_event[i];
@@ -3541,7 +3541,7 @@ static void travel_pool_select(uint8_t method, uint8_t r,
     uint8_t cum;
     uint8_t wmask;
     const TravelMethod *m;
-    m = &s_route.methods[method];
+    m = (method == 0) ? &s_route.methods[0] : &s_route.methods[1];
     cum = 0;
     for (i = 0; i < m->pool_count; i++) {
         ev = m->pool_event[i];
@@ -3586,7 +3586,7 @@ static uint8_t travel_surprise_count(uint8_t method,
     uint8_t wmask;
     const TravelMethod *m;
     if (method >= s_route.method_count) return 0;
-    m = &s_route.methods[method];
+    m = (method == 0) ? &s_route.methods[0] : &s_route.methods[1];
     count = 0;
     for (i = 0; i < m->surprise_count; i++) {
         ev = m->surprise_event[i];
@@ -3611,7 +3611,7 @@ static void travel_surprise_select(uint8_t method, uint8_t pick,
     uint8_t ev;
     uint8_t wmask;
     const TravelMethod *m;
-    m = &s_route.methods[method];
+    m = (method == 0) ? &s_route.methods[0] : &s_route.methods[1];
     for (i = 0; i < m->surprise_count; i++) {
         ev = m->surprise_event[i];
         if (ev >= g_travel_event_count) continue;

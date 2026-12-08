@@ -1146,7 +1146,7 @@ static uint8_t travel_pool_sum(uint8_t method, uint8_t wbit, uint8_t strict)
     uint8_t wmask;
     const TravelMethod *m;
     if (method >= s_route.method_count) return 0;
-    m = &s_route.methods[method];
+    m = (method == 0) ? &s_route.methods[0] : &s_route.methods[1];
     sum = 0;
     for (i = 0; i < m->pool_count; i++) {
         ev = m->pool_event[i];
@@ -1172,7 +1172,7 @@ static void travel_pool_select(uint8_t method, uint8_t r,
     uint8_t cum;
     uint8_t wmask;
     const TravelMethod *m;
-    m = &s_route.methods[method];
+    m = (method == 0) ? &s_route.methods[0] : &s_route.methods[1];
     cum = 0;
     for (i = 0; i < m->pool_count; i++) {
         ev = m->pool_event[i];
@@ -1217,7 +1217,7 @@ static uint8_t travel_surprise_count(uint8_t method,
     uint8_t wmask;
     const TravelMethod *m;
     if (method >= s_route.method_count) return 0;
-    m = &s_route.methods[method];
+    m = (method == 0) ? &s_route.methods[0] : &s_route.methods[1];
     count = 0;
     for (i = 0; i < m->surprise_count; i++) {
         ev = m->surprise_event[i];
@@ -1242,7 +1242,7 @@ static void travel_surprise_select(uint8_t method, uint8_t pick,
     uint8_t ev;
     uint8_t wmask;
     const TravelMethod *m;
-    m = &s_route.methods[method];
+    m = (method == 0) ? &s_route.methods[0] : &s_route.methods[1];
     for (i = 0; i < m->surprise_count; i++) {
         ev = m->surprise_event[i];
         if (ev >= g_travel_event_count) continue;
@@ -1386,32 +1386,6 @@ def emit_layout(routes):
                       indent=2) + "\n"
 
 
-def check_signpost_fare():
-    # The signpost picker hardcodes the carriage fare (bank 11 has no
-    # room to read the route table for a label): every instant paid
-    # method in every route must agree with SIGNPOST_CARRIAGE_COST, or
-    # the picker advertises a fare the gate doesn't charge.
-    nav = REPO_ROOT / "src" / "game" / "signpost_nav_banked.c"
-    m = re.search(r"#define SIGNPOST_CARRIAGE_COST (\d+)",
-                  nav.read_text(encoding="utf-8"))
-    if not m:
-        fail("signpost_nav_banked.c: SIGNPOST_CARRIAGE_COST macro not found")
-    macro = int(m.group(1))
-    fares = set()
-    for path in sorted(ROUTES_DIR.glob("*.json")):
-        doc = json.loads(path.read_text(encoding="utf-8"))
-        for meth in doc.get("methods", []):
-            if meth.get("steps", -1) == 0 and meth.get("cost_gold", 0) > 0:
-                fares.add(meth["cost_gold"])
-    if not fares:
-        return  # foot-only fixture sets (self-test) carry no fare
-    if len(fares) != 1:
-        fail("carriage fares disagree across routes: %s" % sorted(fares))
-    if macro != next(iter(fares)):
-        fail("SIGNPOST_CARRIAGE_COST %d != route carriage fare %d"
-             % (macro, next(iter(fares))))
-
-
 def compile_all(out_path):
     battle_ids = load_battle_ids()
     scenes = load_registry()
@@ -1434,7 +1408,6 @@ def compile_all(out_path):
                          {e["id"]: e["acts"] for e in events},
                          {e["id"]: e["weather_mask"] for e in events},
                          {e["id"]: e["kind"] for e in events})
-    check_signpost_fare()
     for r in routes:
         for m in r["methods"]:
             for entry in m["pool"]:

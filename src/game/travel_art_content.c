@@ -25,18 +25,9 @@
  */
 
 #include "scene.h"
+#include "travel.h"
 
 #pragma bank 14
-
-typedef struct {
-    uint8_t origin_tileset;
-    uint8_t dest_tileset;
-    uint8_t cells[32];
-    uint8_t pals[32];
-    uint8_t ramps[24];
-    uint8_t floor_o[3];
-    uint8_t floor_d[3];
-} TravelArtStrip;
 
 const uint8_t travel_art_tiles[] = {
     0x00, 0x00, 0x00, 0x02, 0x00, 0x09, 0x00, 0x15, 0x00, 0x2C, 0x00, 0x12, 0x00, 0x2D, 0x00, 0x43, /* pool 0: desolate_landscape tile 12 */

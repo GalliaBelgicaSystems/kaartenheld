@@ -1131,7 +1131,7 @@ def write_accounting():
     L.append("| set | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |")
     L.append("|---|---|---|---|---|---|---|---|---|")
     for setname in ("forest", "desolate_landscape", "castle", "village",
-                    "underground", "dungeon", "base", "obj", "title"):
+                    "underground", "dungeon", "travel", "base", "obj", "title"):
         row = [setname] + [slotmap[setname].get(i, "–") for i in range(8)]
         L.append("| " + " | ".join(row) + " |")
     L.append("")

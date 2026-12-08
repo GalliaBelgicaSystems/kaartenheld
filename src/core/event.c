@@ -165,9 +165,6 @@ static void event_execute_actions(Game *g, const EventDefinition *def,
              * state).  Generic mechanism; the game rows decide when. */
             g_autosave_pending = 1;
 #ifdef TRAVEL_DEMO
-        } else if (t == EVENT_ACTION_JOURNEY_START) {
-            /* Travel-demo route start (game layer, travel.c). */
-            travel_start((uint8_t)a0);
         } else if (t == EVENT_ACTION_TRAVEL_SUPPLY) {
             /* Travel-demo supply view (game layer, travel.c): signpost
              * voyage overview (a1 == 0) or roadside merchant shop (a1 == 1). */

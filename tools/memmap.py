@@ -475,7 +475,6 @@ def main():
         "_travel_wx_apply_banked": "travel-demo weather mod applicator (bank 14)",
         "_travel_starve_battle_banked": "travel-demo starving ambush picker (bank 14)",
         "_travel_pool_pick_banked": "travel-demo weather-aware pool picker (bank 14)",
-        "_signpost_nav_banked": "travel-demo signpost picker (bank 11)",
     }
     for sym, desc in optional_banked_targets.items():
         if sym in symbols:
