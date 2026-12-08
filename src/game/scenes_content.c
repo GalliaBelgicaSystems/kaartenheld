@@ -638,6 +638,12 @@ extern const SceneTerrainBlock s_dungeon_eagle_room_14_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_15_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_16_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_17_terrain[];
+extern const SceneTerrainBlock s_arena_meadow_terrain[];
+extern const SceneTerrainBlock s_arena_thicket_terrain[];
+extern const SceneTerrainBlock s_arena_ruins_terrain[];
+extern const SceneTerrainBlock s_arena_ashfield_terrain[];
+extern const SceneTerrainBlock s_arena_crag_terrain[];
+extern const SceneTerrainBlock s_arena_depths_terrain[];
 extern const SceneTerrainBlock s_field_terrain[];
 extern const SceneTerrainBlock s_forest_terrain[];
 extern const SceneTerrainBlock s_mountain_pass_terrain[];
@@ -705,5 +711,11 @@ const SceneDefinition g_scenes[] = {
     { MAP_DUNGEON_EAGLE_ROOM_14, MUSIC_UNDERGROUND, 16, 12, &g_all_exits[43],    3, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_14_terrain, 7, 9, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_DUNGEON_EAGLE_ROOM_15, MUSIC_UNDERGROUND, 16, 12, &g_all_exits[46],    2, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_15_terrain, 7, 9, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_DUNGEON_EAGLE_ROOM_16, MUSIC_UNDERGROUND, 16, 12, &g_all_exits[48],    2, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_16_terrain, 7, 9, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_17, MUSIC_UNDERGROUND, 16, 12, &g_all_exits[50],    1, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_17_terrain, 7, 9, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
+    { MAP_DUNGEON_EAGLE_ROOM_17, MUSIC_UNDERGROUND, 16, 12, &g_all_exits[50],    1, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_17_terrain, 7, 9, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ARENA_MEADOW,    MUSIC_OVERWORLD,   20, 18, 0,                   0, WORLD_TILESET_FOREST,    s_arena_meadow_terrain, 10, 15, DIRECTION_UP,    TILE_FOREST_62, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ARENA_THICKET,   MUSIC_FOREST,      20, 18, 0,                   0, WORLD_TILESET_FOREST,    s_arena_thicket_terrain, 10, 15, DIRECTION_UP,    TILE_FOREST_62, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ARENA_RUINS,     MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_VILLAGE,   s_arena_ruins_terrain, 10, 15, DIRECTION_UP,    TILE_VILLAGE_06, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ARENA_ASHFIELD,  MUSIC_DESOLATE,    20, 18, 0,                   0, WORLD_TILESET_DESOLATE,  s_arena_ashfield_terrain, 10, 15, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ARENA_CRAG,      MUSIC_DESOLATE,    20, 18, 0,                   0, WORLD_TILESET_DESOLATE,  s_arena_crag_terrain, 10, 15, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ARENA_DEPTHS,    MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_arena_depths_terrain, 10, 15, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
 };

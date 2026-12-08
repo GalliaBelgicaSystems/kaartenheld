@@ -1874,7 +1874,10 @@ while iterating on act 2:
 * Levels (`levels/*.json`): `"act": 1` on every current level.  New act-2
   levels use `"act": 2` with an `act2_` id prefix and an `Act 2 — ...`
   display name, so the editor's filter box isolates them with zero
-  tooling.
+  tooling.  Generic cross-act levels (travel-mode arenas) use an
+  `arena_` id prefix with no act claim in the name and may live in any
+  act (currently 2, matching the travel roads' zone so arena visits
+  don't wipe the road defeat mask).
 * Scenarios (`tools/scenarios/tests/*.json`): `"act": 1` (proves
   act-1-specific content — Carl/mayor/guard/dog/merchant/shopkeys/
   heal-mage/skeleton/gamble/wizard, act-1 map boots/gates/chests,
