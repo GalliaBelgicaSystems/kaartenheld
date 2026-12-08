@@ -383,11 +383,10 @@ static void sp_detail(void)
     sp_puts("/D");
     sp_line_done(7);
     /* NEXT forecast: "NEXT " label plus up to 4 peeked days as journey
-     * chrome icons (slots past g_travel_total stay blank, matching the
-     * travel screen's strip). */
+     * chrome icons (slots past the route's est_days stay blank). */
     sp_text(0, 8, "NEXT ", 5);
     for (i = 0; i < 4; i++) {
-        icon = (i < g_travel_total) ? sp_wx_icon(g_travel_wx_future[i]) : 0xFF;
+        icon = (i < s_route.est_days) ? sp_wx_icon(g_travel_wx_future[i]) : 0xFF;
         if (icon == 0xFF) {
             sp_blank_cell((uint8_t)(5 + i), 8);
         } else {
@@ -489,8 +488,8 @@ static void sp_strip_preview(void)
             i++;
         }
     }
-    /* Marker dots row (col 2 start, per-marker white dots, col 17
-     * end flag); empty cells stay blank. */
+    /* Marker dots row (col 2 start, per-marker white dots for foot
+     * methods, col 17 end flag); empty cells stay blank. */
     for (x = 2; x < 18; x++) {
         if (x == 2) {
             sp_cell(x, 12, TCHROME_START_MARKER_BROWN_TOP);
@@ -498,9 +497,11 @@ static void sp_strip_preview(void)
             sp_cell(x, 12, TCHROME_ENDING_FLAG_MARKER_BROWN_TOP);
         } else {
             dot = 0;
-            for (k = 0; k < g_travel_mcount; k++) {
-                if (g_travel_mpos[k] == x) {
-                    dot = 1;
+            if (sp_preview_steps() > 0) {
+                for (k = 0; k < g_travel_mcount; k++) {
+                    if (g_travel_mpos[k] == x) {
+                        dot = 1;
+                    }
                 }
             }
             if (dot) {
@@ -512,10 +513,8 @@ static void sp_strip_preview(void)
     }
 }
 
-/* Voyage board (MenuFrame-style, no map behind it): destination title,
- * voyage rows, forecast detail, inline provisions/gear stocking,
- * leave row, message row.  The journey map painters never run for
- * this view, so nothing can ghost through. */
+/* Voyage board / merchant shop message row (row 17).  Hero OAM parking
+ * is handled per-frame by travel_hero_step_banked() in bank 17. */
 static void sp_plan_msg(void)
 {
     if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
@@ -531,22 +530,16 @@ static void sp_plan_msg(void)
     } else {
         sp_text(0, 17, "", 20);
     }
-    /* Journey hero parks offscreen: neither board view shows a map.
-     * The overworld and journey paints reposition OAM on exit. */
-    shadow_OAM[PLAYER_SPRITE_NUM].x = 0;
-    shadow_OAM[PLAYER_SPRITE_NUM].y = 0;
 }
 
-/* Signpost voyage overview: destination, GO rows, forecast detail
- * (DAYS/NEED/HAVE/BURN/NEXT/DANGER), the route strip preview with
- * its marker dots, and LEAVE.  No shopping here. */
-static void sp_plan_voyage(void)
+/* Shared board/shop header: centered title, road name, 20-dash rule, GOLD. */
+static void sp_plan_header(const char *title, uint8_t maxlen)
 {
     int16_t gold;
     uint8_t i;
     gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
     if (gold < 0) gold = 0;
-    sp_centered(0, "DESTINATION:", 12);
+    sp_centered(0, title, maxlen);
     sp_centered(1, s_route.name, TRAVEL_TEXT_LEN);
     /* Separator drawn, not a 20-byte literal (keeps bank 16 lean). */
     g_tp_n = 0;
@@ -558,6 +551,14 @@ static void sp_plan_voyage(void)
     sp_puts("  GOLD: ");
     sp_put_u16((uint16_t)gold);
     sp_line_done(3);
+}
+
+/* Signpost voyage overview: destination, GO rows, forecast detail
+ * (DAYS/NEED/HAVE/BURN/NEXT/DANGER), the route strip preview with
+ * its marker dots, and LEAVE.  No shopping here. */
+static void sp_plan_voyage(void)
+{
+    sp_plan_header("DESTINATION:", 12);
     sp_voyage(TRAVEL_PLAN_CARRIAGE, 4, 0);
     sp_voyage(TRAVEL_PLAN_WALK, 5, 1);
     sp_detail();
@@ -572,24 +573,10 @@ static void sp_plan_voyage(void)
  * shared. */
 static void sp_plan_shop(void)
 {
-    int16_t gold;
     int16_t have;
-    uint8_t i;
-    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
-    if (gold < 0) gold = 0;
     have = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
     if (have < 0) have = 0;
-    sp_centered(0, "SUPPLY", 6);
-    sp_centered(1, s_route.name, TRAVEL_TEXT_LEN);
-    g_tp_n = 0;
-    for (i = 0; i < 20; i++) {
-        sp_putc('-');
-    }
-    sp_line_done(2);
-    g_tp_n = 0;
-    sp_puts("  GOLD: ");
-    sp_put_u16((uint16_t)gold);
-    sp_line_done(3);
+    sp_plan_header("SUPPLY", 6);
     g_tp_n = 0;
     sp_puts("  HAVE: ");
     sp_put_u16((uint16_t)have);
@@ -603,7 +590,7 @@ static void sp_plan_shop(void)
 
 static void sp_plan_board(void)
 {
-    if (g_travel_shop) {
+    if (g_travel_phase == TRAVEL_PHASE_SHOP) {
         sp_plan_shop();
     } else {
         sp_plan_voyage();
@@ -626,7 +613,7 @@ void travel_plan_paint_banked(void)
         /* Board overview entry: program the strip palette ramps (LCD
          * off here) so the preview matches the journey.  The shop
          * view has no strip rows. */
-        if (!g_travel_shop) {
+        if (g_travel_phase == TRAVEL_PHASE_BOARD) {
             sp_strip_ramps();
         }
     }
@@ -979,7 +966,7 @@ static void sp_plan_cycle(uint8_t down)
             g_travel_choice = (g_travel_choice == 0)
                 ? TRAVEL_PLAN_MAX : (uint8_t)(g_travel_choice - 1);
         }
-        if (!g_travel_shop) {
+        if (g_travel_phase == TRAVEL_PHASE_BOARD) {
             /* Voyage overview: GO rows + LEAVE only. */
             if (g_travel_choice <= TRAVEL_PLAN_WALK ||
                 g_travel_choice == TRAVEL_PLAN_LEAVE) break;
@@ -1015,7 +1002,7 @@ void travel_plan_update_banked(void)
      * GO rows + LEAVE, the merchant shop the stock rows + LEAVE.
      * (The event executor opens one or the other; nothing else
      * writes the choice.) */
-    if (!g_travel_shop) {
+    if (g_travel_phase == TRAVEL_PHASE_BOARD) {
         if (g_travel_choice != TRAVEL_PLAN_CARRIAGE &&
             g_travel_choice != TRAVEL_PLAN_WALK &&
             g_travel_choice != TRAVEL_PLAN_LEAVE) {

@@ -329,14 +329,6 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
-        DIALOGUE_ID_MERCHANT_TRAVEL_TIPS,
-        "MERCHANT",
-        8,
-        {"ASK THE SIGNPOST", "TO TRAVEL. WALK", "NEEDS PROV. RAIN", "AND HEAT EAT MORE.", "HUNT WHEN LOW.", "REST HEALS. STUDY", "SAVES STEPS. GEAR", "HELPS. GO READY."},
-        0,
-        0
-    },
-    {
         DIALOGUE_ID_MIMIC_REWARD,
         "",
         2,

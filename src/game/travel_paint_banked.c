@@ -27,8 +27,6 @@
 
 /* Shared paint scratch lives in travel.c (g_tp_*, one set for both
  * paint banks).  File-static below: only this TU's tables. */
-/* Forecast-strip window (rows 16-17): window offset (= done count). */
-static uint8_t s_wx_off;
 
 /* Journey CRAM slots the scenery strips program (slots 4/6/7). */
 static const uint8_t s_strip_slots[3] = { 4, 6, 7 };
@@ -353,24 +351,6 @@ static void tp_strip_cells(void)
     }
 }
 
-/* Journey hero OAM placement (OAM slot 38 over ground row 4): the
- * bank-17 stride update advances g_travel_hero_px once per frame
- * (the fixed wrapper runs it before every paint); frozen px under
- * menus reads as standing still.  No stride math lives here: bank 13
- * is at the brim. */
-static void tp_place_hero(uint8_t view)
-{
-    shadow_OAM[PLAYER_SPRITE_NUM].prop = 0;
-    shadow_OAM[PLAYER_SPRITE_NUM].x = (uint8_t)(24u + g_travel_hero_px);
-    shadow_OAM[PLAYER_SPRITE_NUM].y = (uint8_t)(4u * 8u + 16u);
-    if (view == TRAVEL_VIEW_MARCHING) {
-        shadow_OAM[PLAYER_SPRITE_NUM].tile =
-            (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((g_travel_march_tick >> 2) & 1u));
-    } else {
-        shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
-    }
-}
-
 /* Diff-skipping text row with space padding.  Only clears VBK=1 attr to 0
  * when overwriting a non-ASCII chrome/strip tile (>=0x80), keeping text-on-
  * text updates single-write fast while fixing palette bleed on view switch. */
@@ -439,26 +419,6 @@ static void tp_frame_init(const char *title)
     tp_text((uint8_t)((20 - len) >> 1), 0, title, 20);
 }
 
-/* Shared strip geometry: 5-day window over [0, len).  The pointer is
- * fixed on slot 0 (col 15): the strip always shows today plus the next
- * four forecast days, so icons scroll left each step and fall off the
- * left edge while fresh forecast enters from the right.  Slots past
- * the goal stay blank.  Trip extensions append future, shortcuts drop
- * the tail; the history ring is record-only and never displayed. */
-static void tp_wx_window(void)
-{
-    uint8_t len;
-    uint8_t d;
-    len = g_travel_total;
-    if (g_travel_left >= len) {
-        d = 0;
-    } else {
-        d = (uint8_t)(len - g_travel_left);
-        if (len > 0 && d >= len) d = (uint8_t)(len - 1);
-    }
-    s_wx_off = d;
-}
-
 /* Two-icon weather map (the sheet holds sun + rain only): CLEAR/HEAT
  * read as sun, everything else as rain, NONE as blank.  A new tile
  * batch (storm/heat/cold/wind/snow/fog) upgrades this table only. */
@@ -471,28 +431,19 @@ static uint8_t tp_wx_icon(uint8_t w)
     return TCHROME_WEATHER_RAIN;
 }
 
-/* 5-day forecast strip (last-row cols 15-19): today + peeked future.
- * Fixed pointer on slot 0, icons scroll left and drop off. */
+/* 5-day forecast strip (last-row cols 15-19): today + 4 peeked days.
+ * Fixed pointer on slot 0; always shows all 5 slots while travelling. */
 static void tp_wx_strip(void)
 {
     uint8_t k;
-    uint8_t s;
     uint8_t w;
     uint8_t icon;
     if (g_travel_total == 0) {
         tp_blank_span(15, 20, 17);
         return;
     }
-    tp_wx_window();
     for (k = 0; k < 5; k++) {
-        s = (uint8_t)(s_wx_off + k);
-        if (s >= g_travel_total) {
-            w = TRAVEL_WEATHER_NONE;
-        } else if (k == 0) {
-            w = g_travel_weather;
-        } else {
-            w = g_travel_wx_future[(uint8_t)(k - 1)];
-        }
+        w = (k == 0) ? g_travel_weather : g_travel_wx_future[(uint8_t)(k - 1)];
         icon = tp_wx_icon(w);
         if (icon == 0xFF) {
             tp_blank_span((uint8_t)(15 + k), (uint8_t)(16 + k), 17);
@@ -593,9 +544,24 @@ static void tp_cost_rate(void)
     tp_blank_span(12, 20, 8);
 }
 
+/* Format 24h time + marker hours ("HH:00 MNN") into g_tp_line. */
+static void tp_put_time(void)
+{
+    uint8_t dist;
+    uint8_t h;
+    dist = g_travel_mdist;
+    if (dist > 99) dist = 99;
+    h = (uint8_t)(TRAVEL_DAWN_HOUR + g_travel_tick);
+    while (h >= 24) h = (uint8_t)(h - 24);
+    if (h < 10) tp_putc('0');
+    tp_put_u16((uint16_t)h);
+    tp_puts(":00 M");
+    tp_put_u16((uint16_t)dist);
+}
+
 /* Forecast pointer (row 16): fixed on slot 0 (col 15) under today;
  * blank row before the trip starts (total == 0). */
-static void tp_wx_pointer(void)
+static void tp_wx_pointer(uint8_t view)
 {
     uint8_t k;
     g_tp_row_used[16] = 1;
@@ -603,23 +569,13 @@ static void tp_wx_pointer(void)
         tp_text(0, 16, "", 20);
         return;
     }
-    if (g_travel_morning) {
+    if (view == TRAVEL_VIEW_MORNING) {
         /* Dawn menu owns row 16's left half: compact clock
-         * ("TIME 06:00 M8", 13 cells max) with the forecast pointer
-         * cells 15-19 as everywhere else.  Day rides the HUD row;
-         * mdist caps at 99 like every other count. */
-        uint8_t dist;
-        uint8_t h;
-        dist = g_travel_mdist;
-        if (dist > 99) dist = 99;
-        h = (uint8_t)(TRAVEL_DAWN_HOUR + g_travel_tick);
-        while (h >= 24) h = (uint8_t)(h - 24);
+         * ("TIME 06:00 M8", 14 cells max) with the forecast pointer
+         * on cells 15-19. */
         g_tp_n = 0;
         tp_puts("TIME ");
-        if (h < 10) tp_putc('0');
-        tp_put_u16((uint16_t)h);
-        tp_puts(":00 M");
-        tp_put_u16((uint16_t)dist);
+        tp_put_time();
         g_tp_line[g_tp_n] = '\0';
         tp_text(0, 16, g_tp_line, 14);
         tp_blank_span(14, 15, 16);
@@ -684,7 +640,7 @@ static void tp_outcome(const TravelOutcome *o)
         tp_delta_part(hp, 'H');
         tp_putc('P');
     }
-    tp_delta_unit(steps, " STEP");
+    tp_delta_unit(steps, " HOUR");
     tp_delta_unit(o->days, " DAY");
     tp_line_done(11);
 }
@@ -717,25 +673,15 @@ static void tp_loot(const TravelEvent *e)
     tp_line_done(9);
 }
 
-/* Clock line (row y): DAY d, tick within the day, SUN/NITE, and
- * ticks left to the marker.  Text-only (tiles later); the verifier
- * reads WRAM, this row is for humans. */
 /* Journey clock (row y): trip DAYS elapsed, 24h time from the
- * 06:00 dawn (tick = hour), marker ticks left.  No SUN/NITE word:
- * the hour says it (night past 22:00, 14:00 on snow). */
+ * 06:00 dawn, marker ticks left ("DAY NN HH:00 MNN", <= 17 cols). */
 static void tp_clock(uint8_t y)
 {
-    uint8_t h;
     g_tp_n = 0;
     tp_puts("DAY ");
     tp_put_u16((uint16_t)g_travel_trip_days);
-    tp_puts(" TIME ");
-    h = (uint8_t)(TRAVEL_DAWN_HOUR + g_travel_tick);
-    while (h >= 24) h = (uint8_t)(h - 24);
-    if (h < 10) tp_putc('0');
-    tp_put_u16((uint16_t)h);
-    tp_puts(":00 M");
-    tp_put_u16((uint16_t)g_travel_mdist);
+    tp_putc(' ');
+    tp_put_time();
     tp_line_done(y);
 }
 
@@ -749,18 +695,22 @@ static uint8_t tp_camp_dayticks(void)
     return TRAVEL_DAY_TICKS;
 }
 
-/* HUNT/STUDY row availability: the outing must fit before nightfall
- * (tick + cost <= day ticks).  Mirrors the bank-17 input gate. */
-static uint8_t tp_camp_hunt_here(void)
+/* Outing availability: tick + cost fits before nightfall (wrap-safe). */
+static uint8_t tp_camp_fits(uint8_t cost)
 {
-    return (uint8_t)(((uint8_t)(g_travel_tick + TRAVEL_MORNING_HUNT_TICKS))
-                     <= tp_camp_dayticks());
+    uint8_t dt;
+    dt = tp_camp_dayticks();
+    return (uint8_t)(g_travel_tick <= dt &&
+                     (uint8_t)(dt - g_travel_tick) >= cost);
 }
 
-static uint8_t tp_camp_study_here(void)
+static void tp_menu_row(uint8_t y, uint8_t selected, const char *label)
 {
-    return (uint8_t)(((uint8_t)(g_travel_tick + TRAVEL_MORNING_STUDY_TICKS))
-                     <= tp_camp_dayticks());
+    g_tp_n = 0;
+    tp_putc(selected ? '>' : ' ');
+    tp_putc(' ');
+    tp_puts(label);
+    tp_line_done(y);
 }
 
 /* Marker camp decision menu: SLEEP (stay the night) always; HUNT and
@@ -775,31 +725,15 @@ static void tp_camp_menu(void)
     uint8_t qty;
     uint8_t i;
     uint16_t total;
-    if (g_travel_merchant) {
-        tp_text(0, 9, "CAMP - TRADER", 20);
-    } else {
-        tp_text(0, 9, "CAMP", 20);
-    }
-    g_tp_n = 0;
-    tp_putc((g_travel_choice == TRAVEL_CAMP_SLEEP) ? '>' : ' ');
-    tp_putc(' ');
-    tp_puts("SLEEP");
-    tp_line_done(10);
-    if (tp_camp_hunt_here()) {
-        g_tp_n = 0;
-        tp_putc((g_travel_choice == TRAVEL_CAMP_HUNT) ? '>' : ' ');
-        tp_putc(' ');
-        tp_puts("HUNT");
-        tp_line_done(11);
+    tp_text(0, 9, g_travel_merchant ? "CAMP - TRADER" : "CAMP", 20);
+    tp_menu_row(10, (uint8_t)(g_travel_choice == TRAVEL_CAMP_SLEEP), "SLEEP");
+    if (tp_camp_fits(TRAVEL_MORNING_HUNT_TICKS)) {
+        tp_menu_row(11, (uint8_t)(g_travel_choice == TRAVEL_CAMP_HUNT), "HUNT");
     } else {
         tp_text(0, 11, "", 20);
     }
-    if (tp_camp_study_here()) {
-        g_tp_n = 0;
-        tp_putc((g_travel_choice == TRAVEL_CAMP_STUDY) ? '>' : ' ');
-        tp_putc(' ');
-        tp_puts("STUDY");
-        tp_line_done(12);
+    if (tp_camp_fits(TRAVEL_MORNING_STUDY_TICKS)) {
+        tp_menu_row(12, (uint8_t)(g_travel_choice == TRAVEL_CAMP_STUDY), "STUDY");
     } else {
         tp_text(0, 12, "", 20);
     }
@@ -823,11 +757,7 @@ static void tp_camp_menu(void)
     } else {
         tp_text(0, 13, "", 20);
     }
-    g_tp_n = 0;
-    tp_putc((g_travel_choice == TRAVEL_CAMP_CONTINUE) ? '>' : ' ');
-    tp_putc(' ');
-    tp_puts("CONTINUE");
-    tp_line_done(14);
+    tp_menu_row(14, (uint8_t)(g_travel_choice == TRAVEL_CAMP_CONTINUE), "CONTINUE");
     /* Row 15 is the full clock; trader messages share row 16's left
      * half (cols 0-12, clear of the forecast pointer at 15+).  The
      * wx pointer paints row 16 first, so the message stamps after
@@ -860,7 +790,7 @@ static void tp_night_menu(void)
     tp_text(0, 9, "THE SUN IS DOWN.", 20);
     g_tp_n = 0;
     tp_put_u16((uint16_t)g_travel_mdist);
-    tp_puts(" MORE HOURS.");
+    tp_puts((g_travel_mdist == 1) ? " MORE HOUR." : " MORE HOURS.");
     tp_line_done(10);
     g_tp_n = 0;
     tp_putc((g_travel_choice == TRAVEL_NIGHTOPT_PRESS) ? '>' : ' ');
@@ -923,11 +853,6 @@ static void tp_message_view(const TravelEvent *e)
         tp_put_u16(g_travel_amount);
         tp_puts(" PROV");
         tp_line_done(11);
-        if (g_travel_extra > 0) {
-            g_tp_n = 0;
-            tp_delta_unit((int16_t)g_travel_extra, " STEP");
-            tp_line_done(12);
-        }
     } else if (g_travel_msg == TRAVEL_MSG_HUNT_HURT) {
         tp_text(0, 9, "INJURED WITH KNIFE!", 20);
         if (g_travel_amount > 0) {
@@ -939,7 +864,7 @@ static void tp_message_view(const TravelEvent *e)
         }
     } else if (g_travel_msg == TRAVEL_MSG_CAMPED) {
         tp_text(0, 9, "YOU REACHED A SAFE", 20);
-        tp_text(0, 10, "CAMP. SLEEP SAFELY.", 20);
+        tp_text(0, 10, "CAMP.", 20);
     } else if (g_travel_msg == TRAVEL_MSG_WAKE) {
         tp_text(0, 9, "YOU WAKE UP.", 20);
         tp_text(0, 10, "WHAT WILL YOU DO?", 20);
@@ -963,7 +888,7 @@ static void tp_message_view(const TravelEvent *e)
             tp_text(0, 11, "NO SHORTCUT.", 20);
         } else {
             g_tp_n = 0;
-            tp_delta_unit((int16_t)(0 - (int16_t)g_travel_amount), " STEP");
+            tp_delta_unit((int16_t)(0 - (int16_t)g_travel_amount), " HOUR");
             tp_line_done(11);
         }
     } else if (g_travel_msg == TRAVEL_MSG_BROKE) {
@@ -994,12 +919,16 @@ static void tp_message_view(const TravelEvent *e)
 
 static uint8_t tp_current_view(const TravelEvent *e)
 {
-    if (g_travel_supply) return TRAVEL_VIEW_SUPPLY;
+    if (g_travel_phase <= TRAVEL_PHASE_SHOP) return TRAVEL_VIEW_SUPPLY;
     if (g_travel_msg != TRAVEL_MSG_NONE) return TRAVEL_VIEW_MSG;
     if (g_travel_event == TRAVEL_EVENT_NONE) {
-        if (g_travel_marching) return TRAVEL_VIEW_MARCHING;
-        if (g_travel_night == TRAVEL_NIGHT_OPEN) return TRAVEL_VIEW_NIGHT;
-        return g_travel_morning ? TRAVEL_VIEW_MORNING : TRAVEL_VIEW_CAMP;
+        if (g_travel_phase == TRAVEL_PHASE_MARCHING ||
+            g_travel_phase == TRAVEL_PHASE_NIGHT_PRESS) {
+            return TRAVEL_VIEW_MARCHING;
+        }
+        if (g_travel_phase == TRAVEL_PHASE_NIGHT_CHOICE) return TRAVEL_VIEW_NIGHT;
+        if (g_travel_phase == TRAVEL_PHASE_MORNING) return TRAVEL_VIEW_MORNING;
+        return TRAVEL_VIEW_CAMP;
     }
     if (e->kind == TRAVEL_EVENT_BATTLE) return TRAVEL_VIEW_AMBUSH;
     if (e->kind == TRAVEL_EVENT_RUINS) return TRAVEL_VIEW_RUINS;
@@ -1027,48 +956,39 @@ void travel_paint_banked(void)
         g_tp_row_used[0] = 1;
         g_tp_row_used[1] = 1;
     }
-    /* The supply shop paints from bank 8 (this bank is at the brim):
-     * the fixed wrapper dispatches there when g_travel_supply is set,
-     * so this body never sees the supply view. */
+    /* The supply shop paints from bank 16: the fixed wrapper dispatches
+     * there when g_travel_phase <= TRAVEL_PHASE_SHOP. */
     tp_strip_cells();
     tp_wash_ground();
     tp_markers();
     tp_status_icons();
     tp_lastrow();
-    tp_place_hero(view);
     /* Pointer row first: the camp message shares row 16's left half
      * (cols 0-12, clear of the pointer at 15+) and must stamp after
      * the row-16 blank.  All other views use disjoint rows. */
-    tp_wx_pointer();
+    tp_wx_pointer(view);
+    tp_cost_rate();
     if (view == TRAVEL_VIEW_MORNING) {
         tp_morning_menu();
-        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_NIGHT) {
         tp_night_menu();
-        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_CAMP) {
         tp_camp_menu();
-        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_MARCHING) {
         tp_clock(9);
-        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_AMBUSH) {
         tp_text(0, 9, e->text, 20);
         tp_text(0, 11, "[A] FIGHT", 20);
-        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_HELP) {
         tp_text(0, 9, e->text, 20);
         tp_options(e);
-        tp_cost_rate();
     } else if (view == TRAVEL_VIEW_RUINS) {
         tp_text(0, 9,  "You spot ruins in", 20);
         tp_text(0, 10, "the distance...", 20);
         tp_text(0, 11, "explore them?", 20);
         tp_text(0, 12, (g_travel_choice == 0) ? ">EXPLORE IGNORE" : " EXPLORE>IGNORE", 20);
-        tp_cost_rate();
     } else {
         tp_message_view(e);
-        tp_cost_rate();
     }
     if (same_screen) {
         for (y = 2; y < 18; y++) {

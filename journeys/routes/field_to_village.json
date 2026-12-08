@@ -42,6 +42,8 @@
     4
   ],
   "days": 5,
+  "marker_min": 5,
+  "marker_max": 12,
   "weather": {
     "clear": {
       "weight": 115,

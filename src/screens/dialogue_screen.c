@@ -162,7 +162,7 @@ void dialogue_screen_update(Game *g)
              * voyage board with the staged route -- the board owns
              * method choice, provisioning, and GO. */
             dialogue_end(&g->dialogue);
-            travel_open_supply(g_bk_byte_b);
+            travel_open_supply(g_bk_byte_b, 0);
             return;
 #endif
         } else if (g_bk_byte_a == 6) {

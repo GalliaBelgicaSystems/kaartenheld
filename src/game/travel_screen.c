@@ -45,14 +45,15 @@ void travel_screen_render(Game *g)
         /* Restore hero OAM frames (96-99) clobbered by battle AP/rider tiles. */
         ui_restore_ow_oam();
     }
-    /* Voyage-board rows live in bank 16: the board shows the route
-     * forecast and burn preview but no map, so it runs the plan
-     * preview (bank 17) before the board paint reads it.  Sequential
-     * dispatches, never nested. */
-    if (g_travel_supply) {
-        g_bk_call_bank = 17;
-        g_bk_call_target = (uint16_t)&travel_plan_preview_banked;
-        banked_call_run();
+    /* Voyage-board rows live in bank 16: the overview shows the route
+     * forecast and burn preview (bank 17), while the merchant shop skips
+     * the preview.  Sequential dispatches, never nested. */
+    if (g_travel_phase <= TRAVEL_PHASE_SHOP) {
+        if (g_travel_phase == TRAVEL_PHASE_BOARD) {
+            g_bk_call_bank = 17;
+            g_bk_call_target = (uint16_t)&travel_plan_preview_banked;
+            banked_call_run();
+        }
         g_bk_call_bank = 16;
         g_bk_call_target = (uint16_t)&travel_plan_paint_banked;
         g_bk_byte_a = same_screen;

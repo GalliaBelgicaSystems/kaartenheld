@@ -236,7 +236,8 @@ NEED preview, saves. None of that moves.
    jackpot) / STUDY (+4 ticks, shortcut) / SLEEP (1 quiet tick) /
    MARCH (or B). Tested via the `morning` verifier mode; full
    `validate` gate green. (Later reworked: chrome buttons in §4,
-   fizzle replaced by the night choice.)
+   mid-leg nightfall fizzle replaced by the night choice; morning
+   actions past dusk still sleep rough.)
 3. DONE — per-marker quartermasters (see §4). Tested via the
    `merchant` verifier mode; full `validate` gate green.
 4. DONE — the §1–§2 redesign: dots ARE camps (one dot per

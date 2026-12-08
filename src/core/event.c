@@ -7,7 +7,6 @@
 #include "banked.h"
 #ifdef TRAVEL_DEMO
 #include "content.h"
-#include "travel.h"
 #endif
 
 /* Game-layer slime-trio spawn body (src/game/slime_trio_spawn_banked.c,
@@ -171,11 +170,8 @@ static void event_execute_actions(Game *g, const EventDefinition *def,
             travel_start((uint8_t)a0);
         } else if (t == EVENT_ACTION_TRAVEL_SUPPLY) {
             /* Travel-demo supply view (game layer, travel.c): signpost
-             * voyage overview (a1 0) or roadside merchant shop (a1 1).
-             * Same route tables and buy bodies; the view branches.
-             * Rows pass only 0/1, so the byte copies directly. */
-            g_travel_shop = (uint8_t)a1;
-            travel_open_supply((uint8_t)a0);
+             * voyage overview (a1 == 0) or roadside merchant shop (a1 == 1). */
+            travel_open_supply((uint8_t)a0, (uint8_t)a1);
 #endif
         }
     }

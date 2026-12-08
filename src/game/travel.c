@@ -18,10 +18,9 @@
  * Demo-scoped WRAM (see travel.h): the journey never touches
  * GameState, saves, or snapshots.  All bytes BSS-zero at boot. */
 uint8_t g_travel_active;
+uint8_t g_travel_phase;      /* TravelPhase (BSS zero = TRAVEL_PHASE_BOARD) */
 uint8_t g_travel_route;
 uint8_t g_travel_method;
-uint8_t g_travel_supply;
-uint8_t g_travel_shop; /* merchant-shop vs signpost-overview (BSS zero) */
 uint8_t g_travel_total;
 uint8_t g_travel_left;
 uint8_t g_travel_event;
@@ -38,11 +37,9 @@ uint8_t g_tp_row_used[18];
 uint8_t g_tp_n;
 volatile uint8_t *g_tp_dst;
 char *g_tp_buf;
-uint8_t g_travel_seen;
 uint8_t g_travel_in_ruins;
 uint8_t g_travel_ruins_step;
 uint8_t g_travel_amount;
-uint8_t g_travel_extra;
 uint8_t g_travel_noprov;
 uint8_t g_travel_faint;
 uint8_t g_travel_origin_scene;
@@ -59,18 +56,14 @@ uint8_t g_travel_wx_future[4];
 uint8_t g_travel_mpos[TRAVEL_DOT_MAX];
 uint8_t g_travel_mcount;
 uint8_t g_travel_warn;       /* starving-blink repaint request (paint-armed) */
-uint8_t g_travel_marching;   /* 1 = auto-marching toward the marker */
 uint8_t g_travel_march_tick; /* frame counter between march micro-steps */
-uint8_t g_travel_slow;       /* retired (mosquito slow is gone); kept so
-                              * the struct layout and old bodies compile */
 uint8_t g_travel_tick;       /* clock tick within the day (0-23) */
 uint8_t g_travel_mdist;      /* ticks of marching left to the marker */
-uint8_t g_travel_study_bank; /* camp-study shortcut for the next dawn */
+uint8_t g_travel_study_bank; /* camp-study shortcut for the next leg */
 uint8_t g_travel_hero_px;    /* frame-interpolated hero strip px (0-120) */
 uint8_t g_travel_day;        /* dawns elapsed this journey (weather index) */
 uint8_t g_travel_trip_days;  /* every burned day (dawn or victory): counts up */
-uint8_t g_travel_night;      /* night state (NONE/OPEN/PRESS, travel.h) */
-uint8_t g_travel_morning;    /* 1 while the dawn menu holds the march */
+uint8_t g_travel_sleep_pending; /* 1 while a rough-sleep ambush is staged */
 uint8_t g_travel_merchant;   /* 1 while the open camp is a trading post */
 uint8_t g_travel_camp;       /* camps opened this trip (reach order) */
 uint8_t g_travel_broken;     /* gear slots broken to 0% this trip
@@ -111,6 +104,8 @@ void travel_night_update_banked(void);
 void travel_press_tick_banked(void);
 void travel_resolve_help_banked(void);
 void travel_restore_dungeon_banked(void);
+void travel_sleep_after_ambush_banked(void);
+void travel_sleep_complete_banked(void);
 void travel_wrap_dawn_banked(void);
 /* Bank-16 board update/paint and bank-17 preview/seed bodies are
  * declared in travel.h; no local duplicates (one declaration per body). */
@@ -123,6 +118,13 @@ typedef char travel_event_fits_banked_copy[sizeof(TravelEvent) <= 255 ? 1 : -1];
 typedef char travel_event_fail_fits_banked_copy[sizeof(TravelEventFail) <= 255 ? 1 : -1];
 typedef char travel_route_head_fits_banked_copy[offsetof(TravelRoute, methods) <= 255 ? 1 : -1];
 typedef char travel_wxmod_fits_banked_copy[sizeof(TravelWxMod) <= 255 ? 1 : -1];
+
+static void travel_call17(uint16_t fn)
+{
+    g_bk_call_bank = 17;
+    g_bk_call_target = fn;
+    banked_call_run();
+}
 
 static const TravelMethod *travel_method_ptr(uint8_t idx)
 {
@@ -206,20 +208,18 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
                      (int16_t)(0 - m->cost_gold));
     }
     audio_play_sfx(SFX_CONFIRM);
-    /* Board GO (supply still set) preserves the board's weather stream
+    /* Board GO (TRAVEL_PHASE_BOARD) preserves the board's weather stream
      * across travel_clear_state() so the marched days match NEXT 1:1. */
-    from_board = g_travel_supply;
+    from_board = (uint8_t)(g_travel_phase == TRAVEL_PHASE_BOARD && g_travel_active);
     saved_wx = g_travel_wxrng;
-    g_travel_route = route;
-    g_travel_method = method;
-    g_travel_choice = 0;
-    g_travel_supply = 0;
     /* Faints may send the hero back here (origin return / capture
      * escape), so pin the start before the counters reset. */
     g_travel_origin_scene = g->state.scene.scene_id;
     g_travel_origin_x = g->state.scene.player_x;
     g_travel_origin_y = g->state.scene.player_y;
     travel_clear_state();
+    g_travel_route = route;
+    g_travel_method = method;
     if (from_board) {
         g_travel_wxrng = saved_wx;
     }
@@ -243,14 +243,10 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
      * schedules ruins + strip dots; dawn rolls day 1 (weather +
      * marker distance).  The opening dawn marches straight off
      * (no morning menu on day 1); every later dawn opens it. */
-    g_bk_call_bank = 17;
-    g_bk_call_target = (uint16_t)&travel_markers_gen_banked;
     g_bk_byte_a = from_board;
-    banked_call_run();
-    g_bk_call_bank = 17;
-    g_bk_call_target = (uint16_t)&travel_dawn_banked;
+    travel_call17((uint16_t)&travel_markers_gen_banked);
     g_bk_byte_a = 1;
-    banked_call_run();
+    travel_call17((uint16_t)&travel_dawn_banked);
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_active = 1;
     screen_change(g, SCREEN_JOURNEY);
@@ -287,38 +283,33 @@ bool game_travel_active(void)
     return g_travel_active != 0;
 }
 
-static void travel_burn(Game *g, uint8_t n, uint8_t step_mode)
+static void travel_burn(Game *g, uint8_t n)
 {
-    if (!g || (n == 0 && !step_mode)) return;
-    g_bk_call_bank = 17;
-    g_bk_call_target = (uint16_t)&travel_burn_banked;
+    if (!g || n == 0) return;
     g_bk_byte_a = n;
-    g_bk_byte_b = step_mode;
-    banked_call_run();
+    travel_call17((uint16_t)&travel_burn_banked);
 }
 
-/* Open the voyage board for a route (event-executor hook, content.h).
- * Stages the route, defaults the preview to WALK, seeds the weather
- * stream deterministically in bank 17, and switches to SCREEN_JOURNEY.
- * The board owns provisioning/gear/GO; the merchant NPC only talks. */
-void travel_open_supply(uint8_t route)
+/* Open the voyage board (shop == 0) or roadside merchant shop
+ * (shop == 1) for a route (event-executor / dialogue hook, content.h). */
+void travel_open_supply(uint8_t route, uint8_t shop)
 {
     uint8_t count;
     banked_copy(14, &count, &g_travel_route_count, 1);
     if (route >= count) return;
     travel_load_route(route);
+    travel_clear_state();
     g_travel_route = route;
     g_travel_method = 1;
     if (g_travel_method >= s_route.method_count) g_travel_method = 0;
-    g_travel_supply = 1;
-    travel_clear_state();
-    g_travel_choice = g_travel_method;
+    g_travel_phase = shop ? TRAVEL_PHASE_SHOP : TRAVEL_PHASE_BOARD;
+    g_travel_choice = shop ? TRAVEL_PLAN_PROV : g_travel_method;
     /* Deterministic board weather seed (bank 17, no shared-RNG draw):
      * the previewed forecast replays identically until the hero moves
      * or a day burns, and GO continues g_travel_wxrng 1:1. */
-    g_bk_call_bank = 17;
-    g_bk_call_target = (uint16_t)&travel_board_seed_banked;
-    banked_call_run();
+    if (!shop) {
+        travel_call17((uint16_t)&travel_board_seed_banked);
+    }
     g_travel_active = 1;
     screen_change(&g_game, SCREEN_JOURNEY);
 }
@@ -349,7 +340,8 @@ static void travel_update_plan(Game *g)
     }
 }
 
-/* Shared journey landing: drop travel state, switch to OVERWORLD BEFORE
+/* Shared journey landing: settle any elapsed trip days against the
+ * Convergence clock, drop travel state, switch to OVERWORLD BEFORE
  * scene_load (so instant arrival from signpost dialogue preserves
  * rc->prev_map_id and forces a full transition + tileset reload), load
  * destination scene, and start its music. */
@@ -357,6 +349,7 @@ static void travel_land(Game *g, uint8_t scene, uint8_t x, uint8_t y,
                         uint8_t fallback_music)
 {
     const SceneDefinition *def;
+    travel_call17((uint16_t)&travel_arrive_settle_banked);
     travel_abandon(g);
     screen_change(g, SCREEN_OVERWORLD);
     scene_load(g, scene, x, y);
@@ -373,13 +366,10 @@ static void travel_land(Game *g, uint8_t scene, uint8_t x, uint8_t y,
 static void travel_arrive(Game *g)
 {
     if (!g) return;
-    /* Trip tally settles once, at the destination: the counted days
-     * come off the global Convergence countdown (floored at zero;
-     * hitting zero arms the Lord's arrival). */
-    g_bk_call_bank = 17;
-    g_bk_call_target = (uint16_t)&travel_arrive_settle_banked;
-    banked_call_run();
     if (g_travel_broken != 0) {
+        /* Settle before checking g_travel_broken so the Convergence clock
+         * updates even while the broke popup waits for [A]. */
+        travel_call17((uint16_t)&travel_arrive_settle_banked);
         /* The trip is over (shortcut arrivals land here with steps
          * left): zero the counter so dismissing the popup resumes
          * into an immediate arrival, then stage the message. */
@@ -397,7 +387,6 @@ void travel_abandon(Game *g)
     (void)g;
     g_travel_active = 0;
     g_travel_method = 0xFF;
-    g_travel_supply = 0;
     travel_clear_state();
 }
 
@@ -536,10 +525,8 @@ void travel_do_faint(Game *g)
     uint8_t r;
     if (!g) return;
     r = (uint8_t)rng_next();
-    g_bk_call_bank = 17;
-    g_bk_call_target = (uint16_t)&travel_faint_stage_banked;
     g_bk_byte_a = r;
-    banked_call_run();
+    travel_call17((uint16_t)&travel_faint_stage_banked);
     if (g_travel_faint == TRAVEL_FAINT_ROBBED) {
         travel_rob_cards(g);
     }
@@ -599,7 +586,7 @@ static void travel_open_ambush(Game *g)
     screen_change(g, SCREEN_BATTLE);
 }
 
-/* Resolve the staged choice (thin fixed-bank wrapper over bank-11 body). */
+/* Resolve the staged choice (thin fixed-bank wrapper over bank-17 body). */
 static void travel_resolve_help(Game *g)
 {
     uint8_t roll;
@@ -607,19 +594,13 @@ static void travel_resolve_help(Game *g)
     uint8_t sfx;
     if (!g) return;
     roll = (uint8_t)rng_next();
-    g_bk_call_bank = 17;
-    g_bk_call_target = (uint16_t)&travel_resolve_help_banked;
     g_bk_byte_a = roll;
-    banked_call_run();
+    travel_call17((uint16_t)&travel_resolve_help_banked);
     res = g_bk_byte_a;
     sfx = g_bk_byte_c;
     if (res == TRAVEL_RES_FAINT) {
         /* Road hurt / day tolls faint (never a game over). */
         travel_do_faint(g);
-        return;
-    }
-    if (res == TRAVEL_RES_ARRIVE) {
-        travel_arrive(g);
         return;
     }
     if (res == TRAVEL_RES_BATTLE) {
@@ -638,9 +619,7 @@ static void travel_resolve_help(Game *g)
 /* Clear transient journey counters (banked body: frees fixed-bank ROM). */
 static void travel_clear_state(void)
 {
-    g_bk_call_bank = 17;
-    g_bk_call_target = (uint16_t)&travel_clear_state_banked;
-    banked_call_run();
+    travel_call17((uint16_t)&travel_clear_state_banked);
 }
 
 /* Show a result line: stage the message, blip, repaint. */
@@ -655,18 +634,16 @@ static void travel_show_msg(Game *g, uint8_t msg, uint8_t sfx)
 static void travel_cycle_choice(Game *g, uint8_t max, uint8_t down)
 {
     (void)g;
-    g_bk_call_bank = 17;
-    g_bk_call_target = (uint16_t)&travel_cycle_choice_banked;
     g_bk_byte_a = max;
     g_bk_byte_b = down;
-    banked_call_run();
+    travel_call17((uint16_t)&travel_cycle_choice_banked);
 }
 
 /* Marker reached by day: the final marker arrives, earlier ones
  * stage the safe-camp text (A continues into the camp decision menu:
- * STAY the night, HUNT or STUDY while the clock fits them, PROV on
- * trading posts).  The camp index (0-based, in reach order) looks up
- * the route's quartermaster bitmask. */
+ * SLEEP, HUNT/STUDY while the clock fits them, PROV on trading posts,
+ * CONTINUE).  The camp index (0-based, in reach order) looks up the
+ * route's quartermaster bitmask. */
 static void travel_reach_marker(Game *g)
 {
     uint8_t idx;
@@ -676,9 +653,8 @@ static void travel_reach_marker(Game *g)
         return;
     }
     g_travel_left--;
-    g_travel_marching = 0;
+    g_travel_phase = TRAVEL_PHASE_CAMP;
     g_travel_march_tick = 0;
-    g_travel_night = TRAVEL_NIGHT_NONE;
     g_travel_choice = TRAVEL_CAMP_SLEEP;
     g_travel_qty = 1;
     g_travel_shop_msg = TRAVEL_SHOP_MSG_NONE;
@@ -690,29 +666,14 @@ static void travel_reach_marker(Game *g)
     if (idx < 16) {
         g_travel_merchant = (uint8_t)((s_route.camp_merchants & (uint16_t)(1u << idx)) != 0);
     }
-    /* Hero-dot exactness is snapped bank-17 side (unified camp-menu
-     * update): a B-mash on the final tick can cut the per-frame
-     * spread short, and the fixed bank has no room to spare. */
     travel_show_msg(g, TRAVEL_MSG_CAMPED, SFX_CURSOR);
 }
 
-/* Nightfall past the day portion with no marker reached: stop the
- * march and open the night choice (press on through the dark at
- * high ambush risk, or make camp rough on the spot).  Never fires
- * while already pressing on (the night march owns ticks 17-23). */
-/* SLEEP (safe at a marker camp, rough when night catches the march):
- * the bank-17 body burns the day (safe full heal, rough half rounded
- * down) and dawns the next day, unless an unlit rough camp ambushes
- * (then the day burns on victory, matching the old camp ambushes). */
-/* Stage a road battle for a camp/morning ambush (the day burns on
- * victory).  Returns true when a battle staged (fixed returns at
- * once); false means the woods stayed quiet and the caller shows
- * its fallback message instead. */
-static bool travel_stage_ambush(Game *g)
+/* Stage an act-appropriate battle from the surprise pool using `roll`.
+ * Returns true when a battle staged; false when the pool is empty. */
+static bool travel_stage_starve_battle(Game *g, uint8_t roll)
 {
-    uint8_t roll;
     if (!g) return false;
-    roll = (uint8_t)rng_next();
     g_bk_call_bank = 14;
     g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
     g_bk_byte_a = g_travel_method;
@@ -723,6 +684,11 @@ static bool travel_stage_ambush(Game *g)
         return true;
     }
     return false;
+}
+
+static bool travel_stage_ambush(Game *g)
+{
+    return travel_stage_starve_battle(g, (uint8_t)rng_next());
 }
 
 /* Bake the active weather's interaction deltas into the staged event (bank 14). */
@@ -766,14 +732,11 @@ static void travel_stage_pick(Game *g, uint8_t force)
     travel_load_event(ev);
     travel_apply_weather();
     g_travel_choice = 0;
-    g_travel_seen = 1;
     g_travel_msg = TRAVEL_MSG_NONE;
     audio_play_sfx(SFX_ALERT);
     g->render_cache.valid = false;
 }
 
-/* Consume the active white checkpoint once the player chooses an action
- * or continues past it. */
 /* Advance one micro-step (1 clock tick): a shortcut-zeroed marker
  * resolves first; then the tick burns and the marker closes in.
  * Marker reached by day camps (or arrives); nightfall mid-leg opens
@@ -800,22 +763,17 @@ static void travel_advance(Game *g)
     if (g_travel_tick >= 24) {
         /* Marched the whole clock round (pressing on through the
          * night): the wrap body burns the night, dawns, and reports. */
-        g_bk_call_bank = 17;
-        g_bk_call_target = (uint16_t)&travel_wrap_dawn_banked;
-        banked_call_run();
-        if (g_bk_byte_a == TRAVEL_WRAPUI_FAINT) {
-            travel_check_faint(g);
+        travel_call17((uint16_t)&travel_wrap_dawn_banked);
+        if (travel_check_faint(g)) {
             return;
         }
         travel_show_msg(g, TRAVEL_MSG_WAKE, SFX_CONFIRM);
         return;
     }
-    if (g_travel_night == TRAVEL_NIGHT_PRESS) {
+    if (g_travel_phase == TRAVEL_PHASE_NIGHT_PRESS) {
         /* Pressing on: a banked high ambush roll per night tick; a
          * hit stages a road battle, quiet woods fall through. */
-        g_bk_call_bank = 17;
-        g_bk_call_target = (uint16_t)&travel_press_tick_banked;
-        banked_call_run();
+        travel_call17((uint16_t)&travel_press_tick_banked);
         if (g_bk_byte_a != 0 && travel_stage_ambush(g)) {
             return;
         }
@@ -825,8 +783,7 @@ static void travel_advance(Game *g)
         dayticks = (g_travel_weather == TRAVEL_WEATHER_SNOW)
             ? TRAVEL_SNOW_DAY_TICKS : TRAVEL_DAY_TICKS;
         if (g_travel_tick > dayticks) {
-            g_travel_night = TRAVEL_NIGHT_OPEN;
-            g_travel_marching = 0;
+            g_travel_phase = TRAVEL_PHASE_NIGHT_CHOICE;
             g_travel_march_tick = 0;
             g_travel_choice = TRAVEL_NIGHTOPT_PRESS;
             audio_play_sfx(SFX_ALERT);
@@ -860,16 +817,9 @@ static void travel_advance(Game *g)
     {
         int16_t prov = game_variable_get(&g->state, VARIABLE_ID_PROVISIONS);
         uint8_t hi = (uint8_t)(roll >> 8);
-        if (prov <= 0 && hi < TRAVEL_STARVE_AMBUSH_CHANCE) {
-            g_bk_call_bank = 14;
-            g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
-            g_bk_byte_a = g_travel_method;
-            g_bk_byte_b = (uint8_t)roll;
-            banked_call_run();
-            if (g_bk_byte_a != TRAVEL_EVENT_NONE) {
-                travel_stage_pick(g, g_bk_byte_a);
-                return;
-            }
+        if (prov <= 0 && hi < TRAVEL_STARVE_AMBUSH_CHANCE &&
+            travel_stage_starve_battle(g, (uint8_t)roll)) {
+            return;
         }
         if (prov <= TRAVEL_MERCHANT_LOW_PROV &&
             TRAVEL_EVENT_SUPPLY_MERCHANT != TRAVEL_EVENT_NONE &&
@@ -917,18 +867,16 @@ void travel_resume_from_ruins(Game *g)
         return;
     }
     if (game_flag_is_set(&g->state, (FlagId)STORY_FLAG_ID_EAGLE_BOSS_DEFEATED)) {
-        travel_burn(g, 1, 0);
+        travel_burn(g, 1);
         fainted = travel_check_faint(g);
     } else {
-        g_bk_call_bank = 17;
-        g_bk_call_target = (uint16_t)&travel_restore_dungeon_banked;
-        banked_call_run();
+        travel_call17((uint16_t)&travel_restore_dungeon_banked);
     }
     g_travel_in_ruins = 0;
     g_travel_event = TRAVEL_EVENT_NONE;
     g_travel_choice = 0;
     g_travel_failed = 0;
-    g_travel_marching = 1;
+    g_travel_phase = TRAVEL_PHASE_MARCHING;
     g_travel_march_tick = 0;
     if (!fainted) {
         g_travel_msg = TRAVEL_MSG_NONE;
@@ -971,7 +919,6 @@ static void travel_update_event(Game *g)
 
 void travel_update(Game *g)
 {
-    uint8_t step_frames;
     if (!g) return;
     if (!g_travel_active) {
         screen_change(g, SCREEN_OVERWORLD);
@@ -979,11 +926,12 @@ void travel_update(Game *g)
     }
     /* Starving warning blink: repaint only when the 16-frame blink phase
      * actually toggles (avoids redundant 60 Hz full repaints while starving). */
-    if (!g_travel_supply && g_travel_warn && (((uint8_t)g->frame & 15u) == 0)) {
+    if (g_travel_phase > TRAVEL_PHASE_SHOP && g_travel_warn &&
+        (((uint8_t)g->frame & 15u) == 0)) {
         g_travel_warn = 0;
         g->render_cache.valid = false;
     }
-    if (g_travel_supply) {
+    if (g_travel_phase <= TRAVEL_PHASE_SHOP) {
         travel_update_plan(g);
         return;
     }
@@ -998,29 +946,34 @@ void travel_update(Game *g)
                 travel_arrive(g);
                 return;
             }
-            if (g_travel_msg == TRAVEL_MSG_CAMPED) {
-                /* Safe camp reached: the SLEEP/PROV camp menu is
-                 * already staged (reach set it up); just clear. */
-                g_travel_event = TRAVEL_EVENT_NONE;
-                g_travel_choice = TRAVEL_CAMP_SLEEP;
-                g_travel_failed = 0;
-                travel_show_msg(g, TRAVEL_MSG_NONE, SFX_CONFIRM);
-                return;
-            }
-            /* WAKE dismisses through the generic path below (dawn
-             * opened the morning menu, which holds the march). */
             g_travel_event = TRAVEL_EVENT_NONE;
             g_travel_choice = 0;
             g_travel_failed = 0;
-            /* Dismissed results resume marching everywhere except the
-             * menus, which hold until MARCH/B walks: the morning menu
-             * (morning latch), and the marker-camp decision menu (its
-             * HUNT/STUDY results report while stopped). */
-            g_travel_marching = (uint8_t)(g_travel_morning == 0 &&
-                g_travel_msg != TRAVEL_MSG_HUNTED &&
-                g_travel_msg != TRAVEL_MSG_STUDIED);
+            if (g_travel_msg == TRAVEL_MSG_WON && g_travel_sleep_pending) {
+                g_travel_sleep_pending = 0;
+                g_travel_msg = TRAVEL_MSG_NONE;
+                travel_call17((uint16_t)&travel_sleep_after_ambush_banked);
+                if (travel_check_faint(g)) {
+                    return;
+                }
+                audio_play_sfx(SFX_CONFIRM);
+                g->render_cache.valid = false;
+                return;
+            }
+            if (g_travel_msg == TRAVEL_MSG_CAMPED) {
+                /* Safe camp reached: CAMP phase + TRAVEL_CAMP_SLEEP (0) already staged. */
+                travel_show_msg(g, TRAVEL_MSG_NONE, SFX_CONFIRM);
+                return;
+            }
+            /* Generic dismiss returns cleanly to g_travel_phase (MORNING,
+             * CAMP, MARCHING, or NIGHT_PRESS). */
             g_travel_march_tick = 0;
             travel_show_msg(g, TRAVEL_MSG_NONE, SFX_CONFIRM);
+            if ((g_travel_phase == TRAVEL_PHASE_MARCHING ||
+                 g_travel_phase == TRAVEL_PHASE_NIGHT_PRESS) &&
+                g_travel_mdist == 0) {
+                travel_reach_marker(g);
+            }
         }
         return;
     }
@@ -1031,43 +984,41 @@ void travel_update(Game *g)
     /* Auto-marching toward the marker: hero walks automatically at
      * TRAVEL_MARCH_FRAMES per micro-step (1 tick each).  B nudges
      * immediately without waiting out the frame cadence. */
-    if (g_travel_marching) {
+    if (g_travel_phase == TRAVEL_PHASE_MARCHING ||
+        g_travel_phase == TRAVEL_PHASE_NIGHT_PRESS) {
+        if (g_travel_mdist == 0) {
+            travel_reach_marker(g);
+            return;
+        }
         if (input_pressed(INPUT_B)) {
             g_travel_march_tick = 0;
             travel_advance(g);
             return;
         }
-        step_frames = TRAVEL_MARCH_FRAMES;
-        if (++g_travel_march_tick >= step_frames) {
+        if (++g_travel_march_tick >= TRAVEL_MARCH_FRAMES) {
             g_travel_march_tick = 0;
             travel_advance(g);
         }
         return;
     }
-    /* Dawn, camp, and night menus (one shared fixed tail): the
-     * morning HUNT/STUDY/SLEEP/MARCH chrome buttons, the camp STAY/
-     * HUNT/STUDY/PROV decision rows, and the night PRESS ON / MAKE
-     * CAMP choice each run a bank-17 input body; sleeps (and PRESS)
-     * resolve fully inline bank-side (WAKE stages on a dawn).  Fixed
-     * side handles only the bank-16 quantity/buy bodies, AMBUSH
-     * staging, and the shared faint-check + sfx tail.  B anywhere
-     * confirms the safe choice (MARCH out of dawn, SLEEP at camp,
-     * CAMP at night). */
+    /* Dawn, camp, and night menus (one shared fixed tail). */
     {
         uint8_t res;
         uint8_t aux;
         uint8_t sfx;
-        g_bk_call_bank = 17;
-        if (g_travel_night == TRAVEL_NIGHT_OPEN) {
-            g_bk_call_target = (uint16_t)&travel_night_update_banked;
-        } else {
-            g_bk_call_target = (uint16_t)&travel_menu_update_banked;
-        }
-        banked_call_run();
+        travel_call17((g_travel_phase == TRAVEL_PHASE_NIGHT_CHOICE)
+                          ? (uint16_t)&travel_night_update_banked
+                          : (uint16_t)&travel_menu_update_banked);
         res = g_bk_byte_a;
         aux = g_bk_byte_b;
         sfx = g_bk_byte_c;
-        if (res == TRAVEL_MENUUI_NONE || res == TRAVEL_MENUUI_MARCH) {
+        if (res == TRAVEL_MENUUI_NONE) {
+            return;
+        }
+        if (res == TRAVEL_MENUUI_MARCH) {
+            if (g_travel_mdist == 0) {
+                travel_reach_marker(g);
+            }
             return;
         }
         if (res == TRAVEL_MENUUI_QTY) {
@@ -1088,7 +1039,6 @@ void travel_update(Game *g)
                 return;
             }
             g_travel_amount = 0;
-            g_travel_extra = 0;
             travel_show_msg(g, TRAVEL_MSG_HUNT_HURT, SFX_BACK);
             return;
         }
@@ -1096,12 +1046,21 @@ void travel_update(Game *g)
             if (travel_stage_ambush(g)) {
                 return;
             }
-            g_travel_amount = 0;
-            g_travel_extra = 0;
-            travel_show_msg(g, TRAVEL_MSG_WAKE, SFX_BACK);
+            /* Empty battle pool: complete the quiet rough sleep. */
+            g_travel_sleep_pending = 0;
+            g_bk_byte_a = 1;
+            travel_call17((uint16_t)&travel_sleep_complete_banked);
+            if (travel_check_faint(g)) {
+                return;
+            }
+            audio_play_sfx(g_bk_byte_c);
+            g->render_cache.valid = false;
             return;
         }
-        if (travel_check_faint(g)) {
+        if (res == TRAVEL_MENUUI_FAINT || travel_check_faint(g)) {
+            if (res == TRAVEL_MENUUI_FAINT) {
+                travel_check_faint(g);
+            }
             return;
         }
         audio_play_sfx(sfx);
@@ -1122,7 +1081,7 @@ void travel_on_victory(void)
         game_variable_add(&g_game.state, VARIABLE_ID_PROVISIONS,
                           (int16_t)s_event.victory_provisions);
     }
-    travel_burn(&g_game, s_event.victory_days, 0);
+    travel_burn(&g_game, s_event.victory_days);
     if (travel_check_faint(&g_game)) {
         return;
     }
