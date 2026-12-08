@@ -774,8 +774,9 @@ src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard a
 $(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/travel_routes_generated.h
 $(BUILD_DIR)/travel/game/events_content.o: src/game/travel_routes_generated.h
 $(BUILD_DIR)/travel/game/travel_chrome_content.o: $(GFX_OUT_DIR)/travel_chrome_tiles.inc
-$(BUILD_DIR)/travel/game/travel_supply_banked.o: src/game/gear_shop_generated.h src/game/gear_tiers_generated.h
-$(BUILD_DIR)/travel/game/travel_logic_banked.o: src/game/gear_logic_generated.h src/game/gear_tiers_generated.h
+$(BUILD_DIR)/travel/game/travel_supply_banked.o: src/game/gear_shop_generated.h src/game/gear_tiers_generated.h src/game/travel_paint_b16.h
+$(BUILD_DIR)/travel/game/travel_paint_banked.o: src/game/travel_paint_b16.h
+$(BUILD_DIR)/travel/game/travel_logic_banked.o: src/game/gear_logic_generated.h src/game/gear_shop_generated.h src/game/gear_tiers_generated.h
 $(BUILD_DIR)/travel/game/travel_gear_status_banked.o: src/game/gear_names_generated.h src/game/gear_tiers_generated.h
 $(BUILD_DIR)/travel/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	@mkdir -p $(dir $@)

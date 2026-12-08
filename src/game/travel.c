@@ -126,13 +126,6 @@ static void travel_call14(uint16_t fn)
     banked_call_run();
 }
 
-static void travel_call16(uint16_t fn)
-{
-    g_bk_call_bank = 16;
-    g_bk_call_target = fn;
-    banked_call_run();
-}
-
 static void travel_call17(uint16_t fn)
 {
     g_bk_call_bank = 17;
@@ -323,7 +316,7 @@ static void travel_exit_to_overworld(Game *g)
 static void travel_update_plan(Game *g)
 {
     if (!g) return;
-    travel_call16((uint16_t)&travel_plan_update_banked);
+    travel_call17((uint16_t)&travel_plan_update_banked);
     if (g_bk_byte_a == TRAVEL_PLAN_RES_START) {
         travel_start_loaded(g_travel_route, g_bk_byte_b);
     } else if (g_bk_byte_a == TRAVEL_PLAN_RES_EXIT) {
@@ -1002,11 +995,11 @@ void travel_update(Game *g)
         }
         if (res == TRAVEL_MENUUI_QTY) {
             g_bk_byte_a = aux;
-            travel_call16((uint16_t)&travel_supply_qty_banked);
+            travel_call17((uint16_t)&travel_supply_qty_banked);
             return;
         }
         if (res == TRAVEL_MENUUI_BUY) {
-            travel_call16((uint16_t)&travel_supply_buy_banked);
+            travel_call17((uint16_t)&travel_supply_buy_banked);
             return;
         }
         if (res == TRAVEL_MENUUI_AMBUSH) {

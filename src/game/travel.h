@@ -169,8 +169,8 @@
  * Tuning (tier names, prices, wear rates, per-tier effect params)
  * lives in the gear JSON files, compiled by tools/screen_compiler/
  * gear_compile.py into gear_tiers_generated.h (counts),
- * gear_shop_generated.h (bank-8 shop), gear_logic_generated.h
- * (bank-11 logic), and gear_names_generated.h (bank-15 HERO names).
+ * gear_shop_generated.h (bank-16/17 shop prices), gear_logic_generated.h
+ * (bank-17 logic), and gear_names_generated.h (bank-15 HERO names).
  * Nothing here names a tier, price, or wear rate: this header carries
  * only structure (slots, bits, packing). */
 #define TRAVEL_GEAR_BOOTS          0x01u
@@ -534,18 +534,13 @@ void travel_starve_battle_banked(void);
  * effective ration rate for the HUD row.  Called from fixed code before
  * paint; the paint never rolls. */
 void travel_wx_peek_banked(void);
-/* Supply-shop bodies (bank 16, src/game/travel_supply_banked.c): the
- * provisions/gear buy bodies shared with the voyage board.  One
- * declaration each, here -- never duplicated per-TU. */
+/* Supply-shop buy & update bodies (bank 17, src/game/travel_logic_banked.c). */
 void travel_supply_qty_banked(void);
 void travel_supply_buy_banked(void);
 void travel_supply_gear_banked(void);
-/* Voyage-board paint (bank 16, same file). */
-void travel_plan_paint_banked(void);
-/* Plan update (bank 16, same file): handles all board input; reports
- * TRAVEL_PLAN_RES_* in g_bk_byte_a (method in g_bk_byte_b for START).
- * The fixed wrapper acts on START/EXIT; buys run inline same-bank. */
 void travel_plan_update_banked(void);
+/* Voyage-board & shop paint (bank 16, src/game/travel_supply_banked.c). */
+void travel_plan_paint_banked(void);
 /* Plan preview (bank 17, src/game/travel_logic_banked.c): stages the
  * previewed method's DAYS into g_travel_total, dynamic PROV NEED into
  * g_travel_left, the 4-day forecast into g_travel_wx_future, and the
@@ -562,12 +557,10 @@ void travel_board_seed_banked(void);
 #define TRAVEL_PLAN_RES_START 3
 #define TRAVEL_PLAN_RES_EXIT  4
 
-/* Shared paint scratch (WRAM BSS, defined once in travel.c).  The
- * journey paint (bank 13) and the voyage-board paint (bank 16) never
- * run in the same frame (fixed-dispatch if/else), so they share one
- * set instead of paying for two (follows the item screens' s_ic_*
- * pattern).  Helpers stay duplicated per bank (AGENTS.md 52.11.1
- * forbids cross-bank calls); only the data is shared. */
+/* Shared paint scratch (WRAM BSS, defined once in travel.c).  Both
+ * journey paint (travel_paint_banked.c) and voyage-board/shop paint
+ * (travel_supply_banked.c) live in bank 16 and share one copy of the
+ * tp_* paint primitives via travel_paint_b16.h. */
 extern char g_tp_line[21];
 extern uint8_t g_tp_row_used[18];
 extern uint8_t g_tp_n;
@@ -577,7 +570,7 @@ extern char *g_tp_buf;
 /* Per-frame input/logic for the journey screen. */
 void travel_update(struct Game *g);
 
-/* No-arg banked paint body (travel_paint_banked.c, ROM bank 13). */
+/* No-arg banked paint body (travel_paint_banked.c, ROM bank 16). */
 void travel_paint_banked(void);
 void travel_hero_step_banked(void);
 

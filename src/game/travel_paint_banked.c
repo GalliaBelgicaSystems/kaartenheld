@@ -1,4 +1,5 @@
 #include "travel.h"
+#include "travel_paint_b16.h"
 #include "game.h"
 #include "screen.h"
 #include "banked.h"
@@ -6,11 +7,13 @@
 #include "rpg/state.h"
 #include "game_ids.h"
 
-/* ── Travel-demo journey paint (travel-demo ROM only, bank 13) ─────
+/* ── Travel-demo journey paint (travel-demo ROM only, bank 16) ─────
  * Owns the whole journey paint behind the thin wrapper in
- * travel_screen.c.  Bank discipline (AGENTS.md 52.11.1/52.11.3):
- * self-contained -- WRAM reads + same-bank art tables, raw VRAM writes
- * via BANKED_VRAM_WRITE.  No fixed-bank calls, no di/ei, no * / %.
+ * travel_screen.c, sharing its bank-16 paint primitives with
+ * travel_supply_banked.c (voyage board / roadside shop).  Bank
+ * discipline (AGENTS.md 52.11.1/52.11.3): self-contained -- WRAM reads
+ * + same-bank art tables, raw VRAM writes via BANKED_VRAM_WRITE.  No
+ * fixed-bank calls, no di/ei, no * / %.
  * First entry (same_screen == 0, LCD off) clears VRAM + g_ui_screen_buf;
  * same-screen updates (same_screen == 1, LCD on) diff-skip against
  * g_ui_screen_buf so cursor moves and view switches have zero flash.
@@ -20,16 +23,16 @@
  * only touch VBK=1 when clearing a non-ASCII chrome/strip mark (>=0x80).
  */
 
-#pragma bank 13
+#pragma bank 16
 
 #define CHROME_CURSOR_CELL 0xFEu
 #define TP_HEART_MARK      ((char)0xBFu)
 
 /* Shared paint scratch lives in travel.c (g_tp_*, one set for both
- * paint banks).  File-static below: only this TU's tables. */
+ * bank-16 paint TUs). */
 
 /* Journey CRAM slots the scenery strips program (slots 4/6/7). */
-static const uint8_t s_strip_slots[3] = { 4, 6, 7 };
+const uint8_t g_tp_strip_slots[3] = { 4, 6, 7 };
 
 /* Compact 2D chrome button layouts (TCHROME_* indices, 1 byte/cell).
  * The morning menu stamps HUNT / STUDY / SLEEP (bed = the old REST
@@ -87,12 +90,12 @@ static uint8_t tp_u16(uint16_t v, char *dst)
     return n;
 }
 
-static void tp_putc(char ch)
+void tp_putc(char ch)
 {
     if (g_tp_n < 20) g_tp_line[g_tp_n++] = ch;
 }
 
-static void tp_puts(const char *s)
+void tp_puts(const char *s)
 {
     if (!s) return;
     while (*s != '\0' && g_tp_n < 20) {
@@ -100,21 +103,21 @@ static void tp_puts(const char *s)
     }
 }
 
-static void tp_put_u16(uint16_t v)
+void tp_put_u16(uint16_t v)
 {
     char num[6];
     tp_u16(v, num);
     tp_puts(num);
 }
 
-static void tp_sync_write(volatile uint8_t *dst, uint8_t tile)
+void tp_sync_write(volatile uint8_t *dst, uint8_t tile)
 {
     BANKED_VRAM_WRITE(dst, tile);
 }
 
 /* CGB-only VRAM bank-1 attribute write (on DMG VBK_REG is ignored and
  * writing to 0x9800+ would overwrite the tilemap itself). */
-static void tp_attr_write(volatile uint8_t *dst, uint8_t attr)
+void tp_attr_write(volatile uint8_t *dst, uint8_t attr)
 {
     if (!g_is_cgb) return;
     VBK_REG = 1;
@@ -133,7 +136,7 @@ static uint8_t tp_chrome_slot(uint8_t idx)
     return 1;
 }
 
-static void tp_blank_span(uint8_t x0, uint8_t x1, uint8_t y)
+void tp_blank_span(uint8_t x0, uint8_t x1, uint8_t y)
 {
     uint8_t x;
     uint8_t old;
@@ -158,7 +161,6 @@ static void tp_blank_span(uint8_t x0, uint8_t x1, uint8_t y)
 
 /* Stamp a w x h grid of chrome indices via tp_cell (same marks,
  * attrs, and diff-skip; the cursor cell highlights when selected). */
-static void tp_cell(uint8_t x, uint8_t y, uint8_t idx);
 static void tp_chrome_box(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h,
                           const uint8_t *tiles, uint8_t selected)
 {
@@ -180,7 +182,7 @@ static void tp_chrome_box(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h,
  * UI_TILE_TRAVEL_CHROME_BASE, label slices 40-49 at
  * UI_TILE_TRAVEL_LABEL_BASE).  Mark 0x80+idx keeps diff-skip unique
  * per tile. */
-static void tp_cell(uint8_t x, uint8_t y, uint8_t idx)
+void tp_cell(uint8_t x, uint8_t y, uint8_t idx)
 {
     uint8_t tile;
     char mark;
@@ -304,13 +306,13 @@ static void tp_markers(void)
 /* Route CRAM ramps from WRAM staging (first entry / battle return).
  * The shared tile pool is streamed by the bank-14 chrome loader
  * (same bank as the tables); only the active route's ramps live here. */
-static void tp_strip_load(void)
+void tp_strip_load(void)
 {
     uint8_t i;
     uint8_t c;
     if (!g_travel_strip_valid) return;
     for (i = 0; i < 3; i++) {
-        BCPS_REG = (uint8_t)(0x80 | (s_strip_slots[i] << 3));
+        BCPS_REG = (uint8_t)(0x80 | (g_tp_strip_slots[i] << 3));
         for (c = 0; c < 8; c++) {
             tp_sync_write(&BCPD_REG, g_travel_strip_ramps[(uint8_t)((uint8_t)(i << 3) + c)]);
         }
@@ -341,7 +343,7 @@ static void tp_strip_cells(void)
                 if (*g_tp_buf != mark) {
                     tp_sync_write(g_tp_dst, (uint8_t)(TP_STRIP_VRAM_BASE + tile));
                     *g_tp_buf = mark;
-                    tp_attr_write(g_tp_dst, s_strip_slots[pal]);
+                    tp_attr_write(g_tp_dst, g_tp_strip_slots[pal]);
                 }
             }
             g_tp_dst++;
@@ -354,7 +356,7 @@ static void tp_strip_cells(void)
 /* Diff-skipping text row with space padding.  Only clears VBK=1 attr to 0
  * when overwriting a non-ASCII chrome/strip tile (>=0x80), keeping text-on-
  * text updates single-write fast while fixing palette bleed on view switch. */
-static void tp_text(uint8_t x, uint8_t y, const char *text, uint8_t max_chars)
+void tp_text(uint8_t x, uint8_t y, const char *text, uint8_t max_chars)
 {
     uint8_t i;
     char ch;
@@ -390,18 +392,17 @@ static void tp_text(uint8_t x, uint8_t y, const char *text, uint8_t max_chars)
     }
 }
 
-static void tp_line_done(uint8_t y)
+void tp_line_done(uint8_t y)
 {
     g_tp_line[g_tp_n] = '\0';
     tp_text(0, y, g_tp_line, 20);
 }
 
-/* First-entry full clear + centered title (LCD off). */
-static void tp_frame_init(const char *title)
+/* First-entry full clear (LCD off). */
+void tp_frame_clear(void)
 {
     uint8_t x;
     uint8_t y;
-    uint8_t len;
     volatile uint8_t *v;
     VBK_REG = 0;
     for (y = 0; y < 18; y++) {
@@ -412,6 +413,13 @@ static void tp_frame_init(const char *title)
         }
         g_ui_screen_buf[y][20] = '\0';
     }
+}
+
+/* First-entry full clear + centered title (LCD off). */
+static void tp_frame_init(const char *title)
+{
+    uint8_t len;
+    tp_frame_clear();
     len = 0;
     if (title) {
         while (title[len] != '\0' && len < 20) len++;
@@ -422,7 +430,7 @@ static void tp_frame_init(const char *title)
 /* Two-icon weather map (the sheet holds sun + rain only): CLEAR/HEAT
  * read as sun, everything else as rain, NONE as blank.  A new tile
  * batch (storm/heat/cold/wind/snow/fog) upgrades this table only. */
-static uint8_t tp_wx_icon(uint8_t w)
+uint8_t tp_wx_icon(uint8_t w)
 {
     if (w == TRAVEL_WEATHER_NONE || w >= TRAVEL_WEATHER_COUNT) return 0xFF;
     if (w == TRAVEL_WEATHER_CLEAR || w == TRAVEL_WEATHER_HEAT) {
