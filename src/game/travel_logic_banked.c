@@ -6,6 +6,7 @@
 #include "travel.h"
 #include "ui.h"
 #include "gear_logic_generated.h"
+#include "gear_shop_generated.h"
 
 /* ── Travel simulation & camp logic (travel-demo ROM only, bank 17) ─
  * Keeps pure WRAM travel math out of the fixed bank (AGENTS.md 52.18):
@@ -174,19 +175,17 @@ static void tb_wear_step(void)
             /* Broke: clear the tier (the shared store below zeroes the
              * slot) and the ownership bit, and latch the trip bit for
              * the arrival popup, so the next merchant visit re-buys
-             * rather than FIXes.  Immediate AND-masks on the shared
-             * TRAVEL_GEAR low byte (the int16 read-modify-write does
-             * not fit bank 11); lantern clears tier bits too (0xE3
-             * keeps bits 0,1,5,6,7). */
+             * rather than FIXes. */
+            int16_t gear = tb_get(VARIABLE_ID_TRAVEL_GEAR);
             tier = 0;
             if (slot == TRAVEL_SLOT_LANTERN) {
-                *(uint8_t *)&g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &= 0xE3u;
+                tb_set(VARIABLE_ID_TRAVEL_GEAR, (int16_t)(gear & (int16_t)~TRAVEL_GEAR_LANTERN));
                 g_travel_broken = (uint8_t)(g_travel_broken | TRAVEL_BROKEN_LANTERN);
             } else if (slot == TRAVEL_SLOT_BOOTS) {
-                *(uint8_t *)&g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &= 0xFEu;
+                tb_set(VARIABLE_ID_TRAVEL_GEAR, (int16_t)(gear & (int16_t)~TRAVEL_GEAR_BOOTS));
                 g_travel_broken = (uint8_t)(g_travel_broken | TRAVEL_BROKEN_BOOTS);
             } else {
-                *(uint8_t *)&g_game.state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1] &= 0xFDu;
+                tb_set(VARIABLE_ID_TRAVEL_GEAR, (int16_t)(gear & (int16_t)~TRAVEL_GEAR_UMBRELLA));
                 g_travel_broken = (uint8_t)(g_travel_broken | TRAVEL_BROKEN_UMBRELLA);
             }
         }
@@ -231,19 +230,24 @@ static uint8_t tb_apply_hp(int8_t heal, int8_t hurt)
     return (uint8_t)hp;
 }
 
-/* Inline xorshift step on the travel stream (seeded once per journey by
- * the fixed wrapper; nonzero seeds can never hit the zero fixed point). */
+/* Inline xorshift step on a 16-bit stream (nonzero seeds never hit 0). */
+static void tb_xorshift(uint16_t *s)
+{
+    uint16_t v = *s;
+    v ^= (uint16_t)(v << 7);
+    v ^= (uint16_t)(v >> 9);
+    v ^= (uint16_t)(v << 8);
+    *s = v;
+}
+
 static void tb_rng_step(void)
 {
-    g_travel_rng ^= (uint16_t)(g_travel_rng << 7);
-    g_travel_rng ^= (uint16_t)(g_travel_rng >> 9);
-    g_travel_rng ^= (uint16_t)(g_travel_rng << 8);
+    tb_xorshift(&g_travel_rng);
 }
 
 /* Uniform range roll without % or /: masked rejection-sample under span.
- * span == 0 means a full 256-value range (lo == 0, hi == 255): any byte
- * goes, so step once and return the low byte. */
-static uint8_t tb_roll(uint8_t lo, uint8_t hi)
+ * span == 0 means a full 256-value range (lo == 0, hi == 255). */
+static uint8_t tb_roll_stream(uint16_t *s, uint8_t lo, uint8_t hi)
 {
     uint8_t span;
     uint8_t mask;
@@ -251,8 +255,8 @@ static uint8_t tb_roll(uint8_t lo, uint8_t hi)
     if (hi <= lo) return lo;
     span = (uint8_t)(hi - lo + 1);
     if (span == 0) {
-        tb_rng_step();
-        r = (uint8_t)g_travel_rng;
+        tb_xorshift(s);
+        r = (uint8_t)(*s);
         return (uint8_t)(lo + r);
     }
     mask = 1;
@@ -260,10 +264,15 @@ static uint8_t tb_roll(uint8_t lo, uint8_t hi)
         mask = (uint8_t)((mask << 1) | 1);
     }
     do {
-        tb_rng_step();
-        r = (uint8_t)((uint8_t)g_travel_rng & mask);
+        tb_xorshift(s);
+        r = (uint8_t)((uint8_t)(*s) & mask);
     } while (r >= span);
     return (uint8_t)(lo + r);
+}
+
+static uint8_t tb_roll(uint8_t lo, uint8_t hi)
+{
+    return tb_roll_stream(&g_travel_rng, lo, hi);
 }
 
 /* Tick delay (event detour), defined beside the sleep/dawn bodies. */
@@ -360,67 +369,13 @@ static uint8_t tb_stay_chance(uint8_t w, uint8_t held)
  * Camp actions, event picks and surprise rolls keep consuming the
  * travel stream, so forecasting (peek) and player actions can never
  * reshuffle the weather -- the peeked strip stays exact. */
-
-/* Inline xorshift step on the weather stream. */
-static void tb_wx_step(void)
-{
-    g_travel_wxrng ^= (uint16_t)(g_travel_wxrng << 7);
-    g_travel_wxrng ^= (uint16_t)(g_travel_wxrng >> 9);
-    g_travel_wxrng ^= (uint16_t)(g_travel_wxrng << 8);
-}
-
-/* Uniform range roll without % or /: masked rejection-sample under span.
- * span == 0 means a full 256-value range (lo == 0, hi == 255): any byte
- * goes, so step once and return the low byte (mirrors tb_roll --
- * keep in sync: the weather rolls must behave identically). */
 static uint8_t tb_wx_roll(uint8_t lo, uint8_t hi)
 {
-    uint8_t span;
-    uint8_t mask;
-    uint8_t r;
-    if (hi <= lo) return lo;
-    span = (uint8_t)(hi - lo + 1);
-    if (span == 0) {
-        tb_wx_step();
-        r = (uint8_t)g_travel_wxrng;
-        return (uint8_t)(lo + r);
-    }
-    mask = 1;
-    while (mask < (uint8_t)(span - 1)) {
-        mask = (uint8_t)((mask << 1) | 1);
-    }
-    do {
-        tb_wx_step();
-        r = (uint8_t)((uint8_t)g_travel_wxrng & mask);
-    } while (r >= span);
-    return (uint8_t)(lo + r);
-}
-
-/* Weighted index pick over uint8_t weights (compiler enforces sum <= 255).
- * Returns 0xFF when all weights are zero. */
-static uint8_t tb_wx_pick_weighted(const uint8_t *weights, uint8_t count)
-{
-    uint8_t i;
-    uint8_t sum;
-    uint8_t r;
-    uint8_t cum;
-    sum = 0;
-    for (i = 0; i < count; i++) {
-        sum = (uint8_t)(sum + weights[i]);
-    }
-    if (sum == 0) return 0xFF;
-    r = tb_wx_roll(0, (uint8_t)(sum - 1));
-    cum = 0;
-    for (i = 0; i < count; i++) {
-        cum = (uint8_t)(cum + weights[i]);
-        if (r < cum) return i;
-    }
-    return 0;
+    return tb_roll_stream(&g_travel_wxrng, lo, hi);
 }
 
 /* Weighted index pick over uint8_t weights, skipping `except`
- * (the incumbent weather when re-rolling after a change).
- * Returns 0xFF when every other weight is zero. */
+ * (0xFF skips nothing).  Returns 0xFF when all eligible weights are zero. */
 static uint8_t tb_wx_pick_weighted_except(const uint8_t *weights, uint8_t count,
                                           uint8_t except)
 {
@@ -442,6 +397,11 @@ static uint8_t tb_wx_pick_weighted_except(const uint8_t *weights, uint8_t count,
         if (r < cum) return i;
     }
     return 0;
+}
+
+static uint8_t tb_wx_pick_weighted(const uint8_t *weights, uint8_t count)
+{
+    return tb_wx_pick_weighted_except(weights, count, 0xFF);
 }
 
 /* Roll the ambient weather for a new day (weather stream).  The first
@@ -1250,6 +1210,20 @@ static void tb_begin_march(uint8_t phase)
     g_bk_byte_a = TRAVEL_MENUUI_MARCH;
 }
 
+/* Camp/event/morning/night menu cursor cycle (SFX via mailbox, 52.28). */
+static void tb_cycle_choice(uint8_t max, uint8_t down)
+{
+    if (down) {
+        g_travel_choice = (g_travel_choice >= max)
+            ? 0 : (uint8_t)(g_travel_choice + 1);
+    } else {
+        g_travel_choice = (g_travel_choice == 0)
+            ? max : (uint8_t)(g_travel_choice - 1);
+    }
+    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    g_game.render_cache.valid = false;
+}
+
 /* Morning menu input + action dispatch (bank 17).  Out: MENUUI_*, sfx. */
 static void tb_morning_update(void)
 {
@@ -1257,17 +1231,11 @@ static void tb_morning_update(void)
     edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
     g_bk_byte_a = TRAVEL_MENUUI_NONE;
     if (edges & (uint8_t)((1u << INPUT_UP) | (1u << INPUT_LEFT))) {
-        g_travel_choice = (g_travel_choice == 0)
-            ? TRAVEL_MORNING_MAX : (uint8_t)(g_travel_choice - 1);
-        g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
-        g_game.render_cache.valid = false;
+        tb_cycle_choice(TRAVEL_MORNING_MAX, 0);
         return;
     }
     if (edges & (uint8_t)((1u << INPUT_DOWN) | (1u << INPUT_RIGHT))) {
-        g_travel_choice = (g_travel_choice >= TRAVEL_MORNING_MAX)
-            ? 0 : (uint8_t)(g_travel_choice + 1);
-        g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
-        g_game.render_cache.valid = false;
+        tb_cycle_choice(TRAVEL_MORNING_MAX, 1);
         return;
     }
     if ((edges & (uint8_t)(1u << INPUT_B)) ||
@@ -1415,18 +1383,12 @@ void travel_night_update_banked(void)
     uint8_t edges;
     edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
     g_bk_byte_a = TRAVEL_MENUUI_NONE;
-    if (edges & (uint8_t)((1u << INPUT_UP) | (1u << INPUT_DOWN))) {
-        g_bk_byte_a = TRAVEL_NIGHT_MAX;
-        g_bk_byte_b = (uint8_t)((edges & (uint8_t)(1u << INPUT_DOWN)) != 0);
-        travel_cycle_choice_banked();
-        g_bk_byte_a = TRAVEL_MENUUI_NONE;
+    if (edges & (uint8_t)((1u << INPUT_UP) | (1u << INPUT_LEFT))) {
+        tb_cycle_choice(TRAVEL_NIGHT_MAX, 0);
         return;
     }
-    if (edges & (uint8_t)((1u << INPUT_LEFT) | (1u << INPUT_RIGHT))) {
-        g_bk_byte_a = TRAVEL_NIGHT_MAX;
-        g_bk_byte_b = (uint8_t)((edges & (uint8_t)(1u << INPUT_RIGHT)) != 0);
-        travel_cycle_choice_banked();
-        g_bk_byte_a = TRAVEL_MENUUI_NONE;
+    if (edges & (uint8_t)((1u << INPUT_DOWN) | (1u << INPUT_RIGHT))) {
+        tb_cycle_choice(TRAVEL_NIGHT_MAX, 1);
         return;
     }
     if ((edges & (uint8_t)(1u << INPUT_B)) ||
@@ -1467,19 +1429,7 @@ void travel_menu_update_banked(void)
 /* Camp/event menu cursor cycle (SFX via same-frame mailbox, 52.28). */
 void travel_cycle_choice_banked(void)
 {
-    uint8_t max;
-    uint8_t down;
-    max = g_bk_byte_a;
-    down = g_bk_byte_b;
-    if (down) {
-        g_travel_choice = (g_travel_choice >= max)
-            ? 0 : (uint8_t)(g_travel_choice + 1);
-    } else {
-        g_travel_choice = (g_travel_choice == 0)
-            ? max : (uint8_t)(g_travel_choice - 1);
-    }
-    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
-    g_game.render_cache.valid = false;
+    tb_cycle_choice(g_bk_byte_a, g_bk_byte_b);
 }
 
 /* Stage faint outcome + hero HP (in: g_bk_byte_a = RNG byte).  Fixed-bank
@@ -1629,6 +1579,334 @@ void travel_plan_preview_banked(void)
     if (days != 0 && g_travel_mcount == 0) {
         g_bk_byte_a = 1;
         travel_markers_gen_banked();
+    }
+}
+
+/* ── Voyage-board & roadside-shop buy/input logic (bank 17) ───────
+ * Shares tb_get/tb_set/tb_add_prov/tb_add_gold and tb_gear_* directly
+ * with the journey simulation above (zero cross-bank duplication). */
+
+static uint8_t tb_gear_max(uint8_t slot)
+{
+    if (slot == TRAVEL_SLOT_LANTERN) return GEAR_LANTERN_TIERS;
+    if (slot == TRAVEL_SLOT_UMBRELLA) return GEAR_UMBRELLA_TIERS;
+    return GEAR_BOOTS_TIERS;
+}
+
+static uint8_t tb_gear_price(uint8_t slot, uint8_t tier)
+{
+    uint8_t max;
+    uint8_t i;
+    max = tb_gear_max(slot);
+    if (tier < 1) tier = 1;
+    if (tier > max) tier = max;
+    i = (uint8_t)(tier - 1);
+    if (slot == TRAVEL_SLOT_BOOTS) return GEAR_BOOTS_PRICE[i];
+    if (slot == TRAVEL_SLOT_UMBRELLA) return GEAR_UMBRELLA_PRICE[i];
+    return GEAR_LANTERN_PRICE[i];
+}
+
+static uint8_t tb_gear_fix_price(uint8_t slot, uint8_t tier, uint8_t dur)
+{
+    uint8_t full;
+    full = tb_gear_price(slot, tier);
+    if (dur >= 50) {
+        uint8_t half;
+        half = (uint8_t)(full >> 1);
+        return half ? half : 1;
+    }
+    return full;
+}
+
+static uint8_t tb_supply_max(void)
+{
+    uint8_t price;
+    int16_t gold;
+    int16_t rest;
+    uint8_t afford;
+    uint8_t room;
+    uint8_t max;
+    price = s_route.provisions_price;
+    if (price == 0) {
+        return 99;
+    }
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    rest = gold;
+    afford = 0;
+    while (rest >= (int16_t)price && afford < 99) {
+        rest = (int16_t)(rest - (int16_t)price);
+        afford++;
+    }
+    room = 99;
+    {
+        int16_t count;
+        count = tb_get(VARIABLE_ID_PROVISIONS);
+        if (count >= 0 && count < 99) {
+            room = (uint8_t)(99 - count);
+        } else if (count >= 99) {
+            room = 0;
+        }
+    }
+    max = (afford < room) ? afford : room;
+    if (max == 0) max = 1;
+    return max;
+}
+
+void travel_supply_qty_banked(void)
+{
+    uint8_t inc;
+    uint8_t max;
+    uint8_t q;
+    inc = g_bk_byte_a;
+    max = tb_supply_max();
+    q = g_travel_qty;
+    if (q < 1) q = 1;
+    if (q > 99) q = 99;
+    if (inc) {
+        q = (q >= max) ? max : (uint8_t)(q + 1);
+    } else {
+        q = (q <= 1) ? 1 : (uint8_t)(q - 1);
+    }
+    g_travel_qty = q;
+    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    g_game.render_cache.valid = false;
+}
+
+static void tb_reclamp_qty(void)
+{
+    uint8_t max;
+    max = tb_supply_max();
+    if (g_travel_qty > max) {
+        g_travel_qty = max;
+    }
+}
+
+void travel_supply_buy_banked(void)
+{
+    uint8_t price;
+    uint8_t q;
+    uint8_t i;
+    uint8_t eff;
+    uint16_t total;
+    int16_t gold;
+    int16_t room;
+    price = s_route.provisions_price;
+    q = g_travel_qty;
+    if (q < 1) q = 1;
+    if (q > 99) q = 99;
+    room = (int16_t)(99 - tb_get(VARIABLE_ID_PROVISIONS));
+    if (room <= 0) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_FULL;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    eff = (q <= (uint8_t)room) ? q : (uint8_t)room;
+    total = 0;
+    for (i = 0; i < eff; i++) {
+        total = (uint16_t)(total + (uint16_t)price);
+    }
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (gold < (int16_t)total) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_POOR;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    if (total > 0) {
+        tb_add_gold((int16_t)(0 - (int16_t)total));
+    }
+    tb_add_prov((int8_t)eff);
+    tb_reclamp_qty();
+    g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
+    g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
+    g_game.render_cache.valid = false;
+}
+
+void travel_supply_gear_banked(void)
+{
+    uint8_t choice;
+    uint8_t slot;
+    uint8_t tier;
+    uint8_t dur;
+    uint8_t max;
+    uint8_t stock;
+    uint8_t price;
+    uint8_t bit;
+    int16_t gold;
+    choice = g_bk_byte_a;
+    if (choice == TRAVEL_PLAN_BOOTS) {
+        slot = TRAVEL_SLOT_BOOTS;
+        bit = TRAVEL_GEAR_BOOTS;
+    } else if (choice == TRAVEL_PLAN_UMBRELLA) {
+        slot = TRAVEL_SLOT_UMBRELLA;
+        bit = TRAVEL_GEAR_UMBRELLA;
+    } else if (choice == TRAVEL_PLAN_LANTERN) {
+        slot = TRAVEL_SLOT_LANTERN;
+        bit = TRAVEL_GEAR_LANTERN;
+    } else {
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        return;
+    }
+    tier = tb_gear_tier(slot);
+    dur = tb_gear_dur(slot);
+    max = tb_gear_max(slot);
+    stock = s_route.gear_tier;
+    if (stock < 1) stock = 1;
+    if (stock > max) stock = max;
+    if (tier > stock || (tier == stock && dur >= 100)) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_OWNED;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    if (tier == stock) {
+        price = tb_gear_fix_price(slot, stock, dur);
+    } else {
+        price = tb_gear_price(slot, stock);
+    }
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (gold < (int16_t)price) {
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_POOR;
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        g_game.render_cache.valid = false;
+        return;
+    }
+    tb_add_gold((int16_t)(0 - (int16_t)price));
+    tb_set(VARIABLE_ID_TRAVEL_GEAR,
+           (int16_t)(tb_get(VARIABLE_ID_TRAVEL_GEAR) | (int16_t)bit));
+    tb_gear_store(slot, stock, 100);
+    tb_reclamp_qty();
+    g_travel_shop_msg = TRAVEL_SHOP_MSG_BOUGHT;
+    g_bk_sfx_req = (uint8_t)(SFX_CASH + 1);
+    g_game.render_cache.valid = false;
+}
+
+static void tb_plan_cycle(uint8_t down)
+{
+    uint8_t i;
+    for (i = 0; i < 7; i++) {
+        if (down) {
+            g_travel_choice = (g_travel_choice >= TRAVEL_PLAN_MAX)
+                ? 0 : (uint8_t)(g_travel_choice + 1);
+        } else {
+            g_travel_choice = (g_travel_choice == 0)
+                ? TRAVEL_PLAN_MAX : (uint8_t)(g_travel_choice - 1);
+        }
+        if (g_travel_phase == TRAVEL_PHASE_BOARD) {
+            if (g_travel_choice <= TRAVEL_PLAN_WALK ||
+                g_travel_choice == TRAVEL_PLAN_LEAVE) break;
+        } else {
+            if (g_travel_choice >= TRAVEL_PLAN_PROV) break;
+        }
+    }
+    if (g_travel_choice <= TRAVEL_PLAN_WALK) {
+        g_travel_method = g_travel_choice;
+    }
+    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    g_game.render_cache.valid = false;
+}
+
+static void tb_plan_note(uint8_t msg)
+{
+    g_travel_shop_msg = msg;
+    g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+    g_game.render_cache.valid = false;
+}
+
+void travel_plan_update_banked(void)
+{
+    uint8_t edges;
+    uint8_t m;
+    int16_t cost;
+    uint8_t steps;
+    int16_t gold;
+    int16_t prov;
+    if (g_travel_phase == TRAVEL_PHASE_BOARD) {
+        if (g_travel_choice != TRAVEL_PLAN_CARRIAGE &&
+            g_travel_choice != TRAVEL_PLAN_WALK &&
+            g_travel_choice != TRAVEL_PLAN_LEAVE) {
+            g_travel_choice = TRAVEL_PLAN_WALK;
+            g_game.render_cache.valid = false;
+        }
+    } else if (g_travel_choice < TRAVEL_PLAN_PROV) {
+        g_travel_choice = TRAVEL_PLAN_PROV;
+        g_game.render_cache.valid = false;
+    }
+    edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
+    g_bk_byte_a = TRAVEL_PLAN_RES_NONE;
+    if (edges & (uint8_t)(1u << INPUT_UP)) {
+        tb_plan_cycle(0);
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_DOWN)) {
+        tb_plan_cycle(1);
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_LEFT)) {
+        if (g_travel_choice == TRAVEL_PLAN_PROV) {
+            g_bk_byte_a = 0;
+            travel_supply_qty_banked();
+            g_bk_byte_a = TRAVEL_PLAN_RES_NONE;
+        } else {
+            tb_plan_cycle(0);
+        }
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_RIGHT)) {
+        if (g_travel_choice == TRAVEL_PLAN_PROV) {
+            g_bk_byte_a = 1;
+            travel_supply_qty_banked();
+            g_bk_byte_a = TRAVEL_PLAN_RES_NONE;
+        } else {
+            tb_plan_cycle(1);
+        }
+        return;
+    }
+    if (edges & (uint8_t)(1u << INPUT_B)) {
+        g_bk_byte_a = TRAVEL_PLAN_RES_EXIT;
+        return;
+    }
+    if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_START))) {
+        m = g_travel_choice;
+        if (m <= TRAVEL_PLAN_WALK) {
+            if (m == 0) {
+                cost = s_route.methods[0].cost_gold;
+                steps = s_route.methods[0].steps;
+            } else {
+                cost = s_route.methods[1].cost_gold;
+                steps = s_route.methods[1].steps;
+            }
+            if (cost > 0) {
+                gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+                if (gold < cost) {
+                    tb_plan_note(TRAVEL_SHOP_MSG_POOR);
+                    return;
+                }
+            }
+            if (steps > 0) {
+                prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
+                if (prov < (int16_t)TRAVEL_MIN_PROVISIONS) {
+                    tb_plan_note(TRAVEL_SHOP_MSG_NEEDPROV);
+                    return;
+                }
+            }
+            g_travel_method = m;
+            g_bk_byte_a = TRAVEL_PLAN_RES_START;
+            g_bk_byte_b = m;
+            return;
+        }
+        if (m == TRAVEL_PLAN_LEAVE) {
+            g_bk_byte_a = TRAVEL_PLAN_RES_EXIT;
+            return;
+        }
+        if (m == TRAVEL_PLAN_PROV) {
+            travel_supply_buy_banked();
+            return;
+        }
+        g_bk_byte_a = m;
+        travel_supply_gear_banked();
+        g_bk_byte_a = TRAVEL_PLAN_RES_NONE;
     }
 }
 

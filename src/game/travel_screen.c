@@ -26,28 +26,29 @@ void travel_screen_render(Game *g)
     uint8_t same_screen;
     if (!g) return;
     rc = &g->render_cache;
-    /* Stride runs before every paint (bank 17 has room; bank 13 is at
-     * the brim): one frame-fraction of the current tick's pixel share,
-     * frozen under menus.  Sequential dispatches, never nested. */
-    g_bk_call_bank = 17;
-    g_bk_call_target = (uint16_t)&travel_hero_step_banked;
-    banked_call_run();
-    if (rc->valid && rc->prev_screen == SCREEN_JOURNEY) {
+    same_screen = (uint8_t)(rc->prev_screen == SCREEN_JOURNEY);
+    /* Stride runs every frame while travelling (bank 17), and once on
+     * board/shop entry to park the hero sprite offscreen. */
+    if (!same_screen || g_travel_phase > TRAVEL_PHASE_SHOP) {
+        g_bk_call_bank = 17;
+        g_bk_call_target = (uint16_t)&travel_hero_step_banked;
+        banked_call_run();
+    }
+    if (rc->valid && same_screen) {
         return;
     }
-    same_screen = (uint8_t)(rc->prev_screen == SCREEN_JOURNEY);
     if (!same_screen) {
         ui_set_cram_palette(WORLD_TILESET_TRAVEL);
-        /* Stream chrome tiles (bank 14) before bank-13 paint stamps them. */
+        /* Stream chrome tiles (bank 14) before bank-16 paint stamps them. */
         g_bk_call_bank = 14;
         g_bk_call_target = (uint16_t)&travel_chrome_load_banked;
         banked_call_run();
         /* Restore hero OAM frames (96-99) clobbered by battle AP/rider tiles. */
         ui_restore_ow_oam();
     }
-    /* Voyage-board rows live in bank 16: the overview shows the route
-     * forecast and burn preview (bank 17), while the merchant shop skips
-     * the preview.  Sequential dispatches, never nested. */
+    /* Both voyage-board/shop paint and journey paint live in bank 16
+     * (sharing one copy of the tp_* primitives); preview/peek run first
+     * in bank 17 (sequential dispatches, never nested). */
     if (g_travel_phase <= TRAVEL_PHASE_SHOP) {
         if (g_travel_phase == TRAVEL_PHASE_BOARD) {
             g_bk_call_bank = 17;
@@ -59,12 +60,12 @@ void travel_screen_render(Game *g)
         g_bk_byte_a = same_screen;
         banked_call_run();
     } else {
-        /* Peek the 4-day weather forecast (bank 17) before the bank-13
+        /* Peek the 4-day weather forecast (bank 17) before the bank-16
          * paint reads it (sequential dispatches, never nested). */
         g_bk_call_bank = 17;
         g_bk_call_target = (uint16_t)&travel_wx_peek_banked;
         banked_call_run();
-        g_bk_call_bank = 13;
+        g_bk_call_bank = 16;
         g_bk_call_target = (uint16_t)&travel_paint_banked;
         g_bk_byte_a = same_screen;
         banked_call_run();

@@ -444,12 +444,12 @@ def main():
         "_terrain_stamp_b11_banked": "overflow terrain stamp (bank 11)",
         "_terrain_stamp_b9_banked": "overflow terrain stamp (bank 9)",
         "_terrain_stamp_b12_banked": "overflow terrain stamp (bank 12)",
-        "_travel_paint_banked": "travel-demo journey paint (bank 13)",
+        "_travel_paint_banked": "travel-demo journey paint (bank 16)",
         "_travel_plan_paint_banked": "travel-demo voyage-board paint (bank 16)",
-        "_travel_plan_update_banked": "travel-demo voyage-board update (bank 16)",
-        "_travel_supply_qty_banked": "travel-demo supply qty adjust (bank 16)",
-        "_travel_supply_buy_banked": "travel-demo supply provisions buy (bank 16)",
-        "_travel_supply_gear_banked": "travel-demo supply gear buy (bank 16)",
+        "_travel_plan_update_banked": "travel-demo voyage-board update (bank 17)",
+        "_travel_supply_qty_banked": "travel-demo supply qty adjust (bank 17)",
+        "_travel_supply_buy_banked": "travel-demo supply provisions buy (bank 17)",
+        "_travel_supply_gear_banked": "travel-demo supply gear buy (bank 17)",
         "_travel_plan_preview_banked": "travel-demo voyage-board preview (bank 17)",
         "_travel_board_seed_banked": "travel-demo voyage-board seed (bank 17)",
         "_travel_burn_banked": "travel-demo day burn (bank 17)",
@@ -475,7 +475,6 @@ def main():
         "_travel_wx_apply_banked": "travel-demo weather mod applicator (bank 14)",
         "_travel_starve_battle_banked": "travel-demo starving ambush picker (bank 14)",
         "_travel_pool_pick_banked": "travel-demo weather-aware pool picker (bank 14)",
-        "_signpost_nav_banked": "travel-demo signpost picker (bank 11)",
     }
     for sym, desc in optional_banked_targets.items():
         if sym in symbols:

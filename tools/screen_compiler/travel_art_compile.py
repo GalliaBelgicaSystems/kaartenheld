@@ -413,18 +413,9 @@ def emit_c(routes, strips, pool, blob_hex):
     L.append(" */")
     L.append("")
     L.append('#include "scene.h"')
+    L.append('#include "travel.h"')
     L.append("")
     L.append("#pragma bank 14")
-    L.append("")
-    L.append("typedef struct {")
-    L.append("    uint8_t origin_tileset;")
-    L.append("    uint8_t dest_tileset;")
-    L.append("    uint8_t cells[32];")
-    L.append("    uint8_t pals[32];")
-    L.append("    uint8_t ramps[24];")
-    L.append("    uint8_t floor_o[3];")
-    L.append("    uint8_t floor_d[3];")
-    L.append("} TravelArtStrip;")
     L.append("")
     L.append("const uint8_t travel_art_tiles[] = {")
     for i, (ts, idx) in enumerate(pool):
@@ -513,7 +504,6 @@ def main():
         d = r["destination_biome"]
         lo = layouts[o]
         ld = layouts[d]
-        cells = []
         grove, vista = lo["grove"], ld["vista"]
         # Validate grid shapes (rectangular 3x8 each).
         if not (isinstance(grove, list) and len(grove) == 3

@@ -173,6 +173,7 @@ void actor_load_scene_banked(void)
              * Zone-independent (flags survive zone wipes), so one-shot
              * presence like unlocked dungeon doors never comes back. */
             if (def->spawn_flag != 0 &&
+                def->spawn_flag <= MAX_STATE_FLAGS &&
                 state->flags.bytes[(uint8_t)(def->spawn_flag - 1) >> 3] &
                     (uint8_t)(1u << ((uint8_t)(def->spawn_flag - 1) & 7))) {
                 continue;

@@ -4,10 +4,10 @@
 #include <gb/gb.h>
 #include <gb/cgb.h>
 #include "game.h"
-#include "travel.h"
 #include "ui.h"
 #include "banked.h"
 #include "game_ids.h"
+#include "item_scratch.h"
 
 /* ── HERO-tab content, bank-13 body ────────────────────────────────
  * The hero/wallet summary + hero-status portrait moved out of
@@ -25,18 +25,9 @@
  * body returns.  Reads the staged Game* (g_bk_ptr_a) and always-mapped
  * WRAM; calls no fixed-bank functions. */
 
-/* Shared draw scratch owned by item_content_banked.c (same note as the
- * QUEST/GEMS bodies): the trampoline is non-reentrant and only one tab
- * renders at a time. */
+/* Shared draw scratch lives in item_scratch.h (owned by item_content_banked.c). */
 extern char g_ui_screen_buf[18][21];
 extern uint8_t ui_font_tile_base;
-extern volatile uint8_t *s_ic_dst;
-extern char *s_ic_buf;
-extern uint8_t s_ic_txt_i;
-extern uint8_t s_ic_arg_x;
-extern uint8_t s_ic_arg_y;
-extern uint8_t s_ic_arg_len;
-extern const char *s_ic_arg_text;
 #ifdef DEBUG_BUILD
 extern uint8_t g_tilemap_mirror[32 * 32];
 #endif

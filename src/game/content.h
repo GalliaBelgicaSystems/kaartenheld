@@ -106,11 +106,10 @@ const char *game_battle_enemy_type_id(uint8_t battle_id);
 #ifdef TRAVEL_DEMO
 /* Travel-demo journey hooks (src/game/travel.c, travel-demo ROM only).
  * The engine reaches travel state only through these: the event
- * executor (travel_start / travel_open_supply), the journey screen
- * (travel_update), and the battle/save exit paths (active/ruins probes,
- * victory/flee hooks, abandon on defeat/load/new-game).
+ * executor (travel_open_supply), the journey screen (travel_update),
+ * and the battle/save exit paths (active/ruins probes, victory/capture
+ * hooks, abandon on load/new-game).
  * All state is transient WRAM -- GameState is untouched. */
-void travel_start(uint8_t route);
 /* Open the voyage board (shop == 0) or roadside merchant shop (shop == 1)
  * for a route: stages the route and switches to SCREEN_JOURNEY. */
 void travel_open_supply(uint8_t route, uint8_t shop);
@@ -118,18 +117,17 @@ bool game_travel_active(void);
 void travel_on_victory(void);
 void travel_resume_from_ruins(struct Game *g);
 bool game_travel_in_ruins(void);
-/* Faint (the road never kills): 2 turns at zero provisions, or HP
- * hitting zero from any road cause, rolls the 5/45/35/15 outcome
- * (safe/robbed at the destination, back at the origin in bad shape,
- * or captured by kobolds).  travel_capture also serves road-battle
- * defeat (always captured, never a game over). */
-void travel_do_faint(struct Game *g);
+/* Captured by kobolds (road-battle defeat, never a game over). */
 void travel_capture(struct Game *g);
 /* Drop the whole journey state (cancel / load / new game / faint). */
 void travel_abandon(struct Game *g);
-/* True when the hero's HP hit zero (road hurt or the day's toll). */
-bool travel_hero_dead(const struct Game *g);
 #endif
+/* Game-layer screen hooks (implemented in content.c; return false when
+ * no game-layer override handles the event, keeping engine screens free
+ * of game map ids and TRAVEL_DEMO branches). */
+bool game_on_battle_defeat(struct Game *g);
+bool game_on_map_changed(struct Game *g);
+bool game_on_dialogue_choice(struct Game *g, uint8_t code);
 void game_events_register(void);
 void game_dialogue_register(void);
 void game_actors_register(void);

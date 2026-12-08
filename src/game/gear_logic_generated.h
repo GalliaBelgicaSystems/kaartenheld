@@ -1,6 +1,6 @@
 /* GENERATED from the gear JSON files by tools/screen_compiler/gear_compile.py -- do not hand-edit.
- * Tier counts + per-tier usage and effect params for the bank-11 travel logic.
- * Included once (its own ROM copy); bank 8 reads the shop tables instead. */
+ * Tier counts + per-tier usage and effect params for the bank-17 travel logic.
+ * Included once in bank 17. */
 #ifndef GEAR_LOGIC_GENERATED_H
 #define GEAR_LOGIC_GENERATED_H
 

@@ -50,7 +50,7 @@ TRAVEL_SRCS = $(SRC_DIR)/game/travel.c $(SRC_DIR)/game/travel_screen.c \
 	$(SRC_DIR)/game/travel_content.c $(SRC_DIR)/game/travel_paint_banked.c \
 	$(SRC_DIR)/game/travel_supply_banked.c \
 	$(SRC_DIR)/game/travel_logic_banked.c $(SRC_DIR)/game/travel_art_content.c \
-	$(SRC_DIR)/game/travel_chrome_content.c $(SRC_DIR)/game/signpost_nav_banked.c \
+	$(SRC_DIR)/game/travel_chrome_content.c \
 	$(SRC_DIR)/game/travel_gear_status_banked.c
 SRCS := $(filter-out $(TEST_CONTENT_SRCS) $(TRAVEL_SRCS),$(SRCS))
 # Release-only source: the title-logo data+loader must stay in bank 5 for
@@ -174,9 +174,9 @@ lint: gfx tiles sfx $(SRCS)
 # Travel-demo lint pass: compile-to-assembly -Wf-Wall, banked-ABI,
 # banked-di/ei, and LCD-off checks over TRAVEL_SRCS + -DTRAVEL_DEMO
 # branches so travel-demo code never skips lint.
-lint-travel: gfx tiles sfx journeys gear
+lint-travel: gfx tiles sfx journeys gear travel-art
 	@ok=1; \
-	for f in $(TRAVEL_SRCS) $(SRC_DIR)/game/events_content.c $(SRC_DIR)/game/slime_trio_spawn_banked.c $(SRC_DIR)/game/content.c $(SRC_DIR)/game/choice_nav_banked.c $(SRC_DIR)/core/event.c $(SRC_DIR)/core/game.c $(SRC_DIR)/screens/battle_screen.c $(SRC_DIR)/screens/dialogue_screen.c $(SRC_DIR)/screens/item_screen.c $(SRC_DIR)/screens/item_status_banked.c $(SRC_DIR)/screens/screen.c $(SRC_DIR)/screens/save_load_screen.c $(SRC_DIR)/world/interaction.c; do \
+	for f in $(TRAVEL_SRCS) $(SRC_DIR)/game/events_content.c $(SRC_DIR)/game/slime_trio_spawn_banked.c $(SRC_DIR)/game/content.c $(SRC_DIR)/game/choice_nav_banked.c $(SRC_DIR)/game/scenes_content.c $(SRC_DIR)/game/title_data.c $(SRC_DIR)/battle/battle_undo_content.c $(SRC_DIR)/core/event.c $(SRC_DIR)/core/game.c $(SRC_DIR)/screens/battle_screen.c $(SRC_DIR)/screens/dialogue_screen.c $(SRC_DIR)/screens/item_screen.c $(SRC_DIR)/screens/item_status_banked.c $(SRC_DIR)/screens/overworld_screen.c $(SRC_DIR)/screens/screen.c $(SRC_DIR)/screens/save_load_screen.c $(SRC_DIR)/world/interaction.c; do \
 		out=$$($(CC) -S -DTRAVEL_DEMO -Wf-Wall $(INCLUDES) -o /dev/null "$$f" 2>&1 || true); \
 		if echo "$$out" | grep -q "warning"; then \
 			echo "=== $$f (TRAVEL_DEMO) ==="; echo "$$out" | grep "warning"; ok=0; \
@@ -763,18 +763,20 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 
 # File-timestamp rule for journey tables so travel_content.o only
 # recompiles when journey JSONs change (not on every make invocation).
-src/game/travel_content.c src/game/travel_routes_generated.h &: $(wildcard journeys/routes/*.json) $(wildcard journeys/events/*.json) tools/screen_compiler/journey_compile.py
+src/game/travel_content.c src/game/travel_routes_generated.h src/game/travel_layout.json &: $(wildcard journeys/routes/*.json) $(wildcard journeys/events/*.json) tools/screen_compiler/journey_compile.py
 	@python3 tools/screen_compiler/journey_compile.py --all -o src/game/travel_content.c
 
 # File-timestamp rule for travel strip art so travel_art_content.o only
 # recompiles when routes, biome layouts or the compiler change.
-src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard assets/travels/*.json) tools/screen_compiler/travel_art_compile.py
+src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard assets/travels/*.json) $(wildcard $(GFX_OUT_DIR)/rpg_*_world_tiles.inc) $(wildcard $(GENERATED_TILES_DIR)/*.json) tools/screen_compiler/travel_art_compile.py
 	@python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_content.c
 
-$(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/travel_routes_generated.h
+$(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/travel_routes_generated.h src/game/travel_bank14_logic.inc
 $(BUILD_DIR)/travel/game/events_content.o: src/game/travel_routes_generated.h
-$(BUILD_DIR)/travel/game/travel_supply_banked.o: src/game/gear_shop_generated.h src/game/gear_tiers_generated.h
-$(BUILD_DIR)/travel/game/travel_logic_banked.o: src/game/gear_logic_generated.h src/game/gear_tiers_generated.h
+$(BUILD_DIR)/travel/game/travel_chrome_content.o: $(GFX_OUT_DIR)/travel_chrome_tiles.inc
+$(BUILD_DIR)/travel/game/travel_supply_banked.o: src/game/gear_shop_generated.h src/game/gear_tiers_generated.h src/game/travel_paint_b16.h
+$(BUILD_DIR)/travel/game/travel_paint_banked.o: src/game/travel_paint_b16.h
+$(BUILD_DIR)/travel/game/travel_logic_banked.o: src/game/gear_logic_generated.h src/game/gear_shop_generated.h src/game/gear_tiers_generated.h
 $(BUILD_DIR)/travel/game/travel_gear_status_banked.o: src/game/gear_names_generated.h src/game/gear_tiers_generated.h
 $(BUILD_DIR)/travel/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
 	@mkdir -p $(dir $@)
@@ -797,7 +799,7 @@ $(BUILD_DIR)/ui/ui_world_sprite_banked.o $(BUILD_DIR)/debug/ui/ui_world_sprite_b
 $(BUILD_DIR)/ui/ui.o $(BUILD_DIR)/debug/ui/ui.o $(BUILD_DIR)/travel/ui/ui.o: $(GFX_OUT_DIR)/hero_desolate_sprite_tile.h
 $(BUILD_DIR)/game/marks_banked.o $(BUILD_DIR)/debug/game/marks_banked.o $(BUILD_DIR)/travel/game/marks_banked.o: $(GFX_OUT_DIR)/rider_tiles.h $(GFX_OUT_DIR)/ap_tiles.h
 $(BUILD_DIR)/screens/menu_chrome_banked.o $(BUILD_DIR)/debug/screens/menu_chrome_banked.o $(BUILD_DIR)/travel/screens/menu_chrome_banked.o: $(GFX_OUT_DIR)/menus_tile_tiles.h
-$(BUILD_DIR)/game/gamble_content.o $(BUILD_DIR)/debug/game/gamble_content.o: $(GFX_OUT_DIR)/menus_button_tiles.h
+$(BUILD_DIR)/game/gamble_content.o $(BUILD_DIR)/debug/game/gamble_content.o $(BUILD_DIR)/travel/game/gamble_content.o: $(GFX_OUT_DIR)/menus_button_tiles.h
 
 # Per-file alloc caps (see docs/roadmap.md post-mortem): the bank-3 patrol
 # path needs a hard-capped budget in these units to keep its commit-path

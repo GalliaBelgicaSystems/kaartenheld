@@ -203,6 +203,50 @@ ScreenId game_screen_after_victory(const Game *g)
     return SCREEN_OVERWORLD;
 }
 
+bool game_on_battle_defeat(Game *g)
+{
+#ifdef TRAVEL_DEMO
+    /* The road never kills: defeat means capture by kobolds (full
+     * health, all cards, escape the camp).  Defeat inside the camp
+     * itself re-captures so the camp can never become a game-over trap. */
+    if (game_travel_active() || g->world.map_id == MAP_ACT2_KOBOLD_CAMP) {
+        travel_capture(g);
+        return true;
+    }
+#else
+    (void)g;
+#endif
+    return false;
+}
+
+bool game_on_map_changed(Game *g)
+{
+#ifdef TRAVEL_DEMO
+    if (game_travel_in_ruins() && g->world.map_id == MAP_ACT2_FIELD) {
+        travel_resume_from_ruins(g);
+        return true;
+    }
+#else
+    (void)g;
+#endif
+    return false;
+}
+
+bool game_on_dialogue_choice(Game *g, uint8_t code)
+{
+#ifdef TRAVEL_DEMO
+    if (code == 12) {
+        dialogue_end(&g->dialogue);
+        travel_resume_from_ruins(g);
+        return true;
+    }
+#else
+    (void)g;
+    (void)code;
+#endif
+    return false;
+}
+
 void game_slime_despair_outro(void)
 {
     /* The battle screen guarantees a live game; the single global Game

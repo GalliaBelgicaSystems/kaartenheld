@@ -1148,6 +1148,12 @@ def validate_spawn_refs():
             errors.append(
                 f"{label}: #pragma bank {got_banks} "
                 f"but GAME_EVENT_BANK is {want_banks}")
+    if re.search(
+            r"g_bk_call_bank\s*=\s*g_event_bank\s*;\s*\n\s*"
+            r"g_bk_call_target\s*=\s*\(uint16_t\)"
+            r"&game_slime_trio_spawn_banked",
+            event_c):
+        return errors
     m_block = re.search(
         r"((?:(?:#(?:ifdef|ifndef|if|else|endif)[^\n]*|"
         r"g_bk_call_bank\s*=\s*\d+\s*;)\s*\n\s*)+)"

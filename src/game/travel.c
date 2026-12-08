@@ -119,6 +119,13 @@ typedef char travel_event_fail_fits_banked_copy[sizeof(TravelEventFail) <= 255 ?
 typedef char travel_route_head_fits_banked_copy[offsetof(TravelRoute, methods) <= 255 ? 1 : -1];
 typedef char travel_wxmod_fits_banked_copy[sizeof(TravelWxMod) <= 255 ? 1 : -1];
 
+static void travel_call14(uint16_t fn)
+{
+    g_bk_call_bank = 14;
+    g_bk_call_target = fn;
+    banked_call_run();
+}
+
 static void travel_call17(uint16_t fn)
 {
     g_bk_call_bank = 17;
@@ -160,10 +167,8 @@ static void travel_load_route(uint8_t route)
                           sizeof(s_route.marker_min) +
                           sizeof(s_route.marker_max)));
     /* Stage the active route's strip cells/pals/ramps in bank 14. */
-    g_bk_call_bank = 14;
-    g_bk_call_target = (uint16_t)&travel_stage_strip_banked;
     g_bk_byte_a = route;
-    banked_call_run();
+    travel_call14((uint16_t)&travel_stage_strip_banked);
 }
 
 static void travel_load_event(uint8_t event)
@@ -259,25 +264,6 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     g->render_cache.prev_screen = SCREEN_OVERWORLD;
 }
 
-/* Start a route (event-executor hook, content.h): pick first free method. */
-void travel_start(uint8_t route)
-{
-    uint8_t i;
-    uint8_t count;
-    uint8_t method;
-    banked_copy(14, &count, &g_travel_route_count, 1);
-    if (route >= count) return;
-    travel_load_route(route);
-    method = 0;
-    for (i = 0; i < s_route.method_count; i++) {
-        if (travel_method_ptr(i)->cost_gold == 0) {
-            method = i;
-            break;
-        }
-    }
-    travel_start_loaded(route, method);
-}
-
 bool game_travel_active(void)
 {
     return g_travel_active != 0;
@@ -330,9 +316,7 @@ static void travel_exit_to_overworld(Game *g)
 static void travel_update_plan(Game *g)
 {
     if (!g) return;
-    g_bk_call_bank = 16;
-    g_bk_call_target = (uint16_t)&travel_plan_update_banked;
-    banked_call_run();
+    travel_call17((uint16_t)&travel_plan_update_banked);
     if (g_bk_byte_a == TRAVEL_PLAN_RES_START) {
         travel_start_loaded(g_travel_route, g_bk_byte_b);
     } else if (g_bk_byte_a == TRAVEL_PLAN_RES_EXIT) {
@@ -420,7 +404,7 @@ void travel_capture(Game *g)
                 (uint8_t)MUSIC_DESOLATE);
 }
 
-bool travel_hero_dead(const Game *g)
+static bool travel_hero_dead(const Game *g)
 {
     return g->state.party.members[0].hp == 0;
 }
@@ -520,7 +504,7 @@ static void travel_rob_cards(Game *g)
  * 5/45/35/15 outcome on one travel-stream byte, stages the HP/card
  * result at once, and parks the scene move behind the message's [A]
  * (travel_faint_apply). */
-void travel_do_faint(Game *g)
+static void travel_do_faint(Game *g)
 {
     uint8_t r;
     if (!g) return;
@@ -653,7 +637,6 @@ static void travel_reach_marker(Game *g)
         return;
     }
     g_travel_left--;
-    g_travel_phase = TRAVEL_PHASE_CAMP;
     g_travel_march_tick = 0;
     g_travel_choice = TRAVEL_CAMP_SLEEP;
     g_travel_qty = 1;
@@ -666,7 +649,10 @@ static void travel_reach_marker(Game *g)
     if (idx < 16) {
         g_travel_merchant = (uint8_t)((s_route.camp_merchants & (uint16_t)(1u << idx)) != 0);
     }
+    /* Stage msg before publishing phase so a mid-frame VBlank observer
+     * never sees TRAVEL_PHASE_CAMP with stale camp/merchant/msg. */
     travel_show_msg(g, TRAVEL_MSG_CAMPED, SFX_CURSOR);
+    g_travel_phase = TRAVEL_PHASE_CAMP;
 }
 
 /* Stage an act-appropriate battle from the surprise pool using `roll`.
@@ -674,11 +660,9 @@ static void travel_reach_marker(Game *g)
 static bool travel_stage_starve_battle(Game *g, uint8_t roll)
 {
     if (!g) return false;
-    g_bk_call_bank = 14;
-    g_bk_call_target = (uint16_t)&travel_starve_battle_banked;
     g_bk_byte_a = g_travel_method;
     g_bk_byte_b = roll;
-    banked_call_run();
+    travel_call14((uint16_t)&travel_starve_battle_banked);
     if (g_bk_byte_a != TRAVEL_EVENT_NONE) {
         travel_stage_pick(g, g_bk_byte_a);
         return true;
@@ -694,9 +678,7 @@ static bool travel_stage_ambush(Game *g)
 /* Bake the active weather's interaction deltas into the staged event (bank 14). */
 static void travel_apply_weather(void)
 {
-    g_bk_call_bank = 14;
-    g_bk_call_target = (uint16_t)&travel_wx_apply_banked;
-    banked_call_run();
+    travel_call14((uint16_t)&travel_wx_apply_banked);
 }
 
 /* Stage an event: force != NONE stages that id directly (hunt/starve
@@ -717,11 +699,9 @@ static void travel_stage_pick(Game *g, uint8_t force)
         /* Roll BEFORE staging (AGENTS.md 52.31): rng_next() is itself
          * a staged banked call and would clobber a staged target. */
         r = (uint8_t)rng_next();
-        g_bk_call_bank = 14;
-        g_bk_call_target = (uint16_t)&travel_pool_pick_banked;
         g_bk_byte_a = g_travel_method;
         g_bk_byte_b = r;
-        banked_call_run();
+        travel_call14((uint16_t)&travel_pool_pick_banked);
         ev = g_bk_byte_a;
         if (ev == TRAVEL_EVENT_NONE) {
             g->render_cache.valid = false;
@@ -791,16 +771,10 @@ static void travel_advance(Game *g)
             return;
         }
     }
-    if (g_travel_ruins_step != 0 && g_travel_left == 1 &&
-        TRAVEL_EVENT_RUINS_SIGHT != TRAVEL_EVENT_NONE) {
-        g_travel_ruins_step = 0;
-        travel_stage_pick(g, TRAVEL_EVENT_RUINS_SIGHT);
-        return;
-    }
     m = travel_method_ptr(g_travel_method);
     /* Eagle-dungeon ruins sighting runs on the open road (never hijacking a
-     * camp menu); the g_travel_left == 1 guard above ensures it still
-     * fires before arrival if every leg reaches a camp first. */
+     * camp menu); g_travel_ruins_step >= 1 guarantees it fires before arrival
+     * once g_travel_left reaches g_travel_ruins_step (including left == 1). */
     if (g_travel_ruins_step != 0 && g_travel_left <= g_travel_ruins_step &&
         TRAVEL_EVENT_RUINS_SIGHT != TRAVEL_EVENT_NONE) {
         g_travel_ruins_step = 0;
@@ -1022,16 +996,12 @@ void travel_update(Game *g)
             return;
         }
         if (res == TRAVEL_MENUUI_QTY) {
-            g_bk_call_bank = 16;
-            g_bk_call_target = (uint16_t)&travel_supply_qty_banked;
             g_bk_byte_a = aux;
-            banked_call_run();
+            travel_call17((uint16_t)&travel_supply_qty_banked);
             return;
         }
         if (res == TRAVEL_MENUUI_BUY) {
-            g_bk_call_bank = 16;
-            g_bk_call_target = (uint16_t)&travel_supply_buy_banked;
-            banked_call_run();
+            travel_call17((uint16_t)&travel_supply_buy_banked);
             return;
         }
         if (res == TRAVEL_MENUUI_AMBUSH) {
@@ -1057,10 +1027,11 @@ void travel_update(Game *g)
             g->render_cache.valid = false;
             return;
         }
-        if (res == TRAVEL_MENUUI_FAINT || travel_check_faint(g)) {
-            if (res == TRAVEL_MENUUI_FAINT) {
-                travel_check_faint(g);
-            }
+        if (res == TRAVEL_MENUUI_FAINT) {
+            travel_do_faint(g);
+            return;
+        }
+        if (travel_check_faint(g)) {
             return;
         }
         audio_play_sfx(sfx);
