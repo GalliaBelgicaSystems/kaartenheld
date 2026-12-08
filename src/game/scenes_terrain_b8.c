@@ -407,7 +407,7 @@ const SceneTerrainBlock s_dungeon_eagle_room_17_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
-const SceneTerrainBlock s_act2_arena_meadow_terrain[] = {
+const SceneTerrainBlock s_arena_meadow_terrain[] = {
     { 0, 0, 9, 1, TILE_FOREST_32 },
     { 9, 0, 2, 17, TILE_FOREST_62 },
     { 11, 0, 9, 1, TILE_FOREST_32 },
@@ -429,7 +429,7 @@ const SceneTerrainBlock s_act2_arena_meadow_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
-const SceneTerrainBlock s_act2_arena_thicket_terrain[] = {
+const SceneTerrainBlock s_arena_thicket_terrain[] = {
     { 0, 0, 9, 1, TILE_FOREST_32 },
     { 9, 0, 2, 17, TILE_FOREST_62 },
     { 11, 0, 9, 1, TILE_FOREST_32 },
@@ -454,7 +454,7 @@ const SceneTerrainBlock s_act2_arena_thicket_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
-const SceneTerrainBlock s_act2_arena_ruins_terrain[] = {
+const SceneTerrainBlock s_arena_ruins_terrain[] = {
     { 0, 0, 1, 1, TILE_VILLAGE_00 },
     { 1, 0, 8, 1, TILE_VILLAGE_01 },
     { 9, 0, 2, 17, TILE_VILLAGE_06 },
@@ -476,7 +476,7 @@ const SceneTerrainBlock s_act2_arena_ruins_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
-const SceneTerrainBlock s_act2_arena_ashfield_terrain[] = {
+const SceneTerrainBlock s_arena_ashfield_terrain[] = {
     { 0, 0, 9, 1, TILE_DESOLATE_LANDSCAPE_32 },
     { 9, 0, 2, 12, TILE_DESOLATE_LANDSCAPE_39 },
     { 11, 0, 9, 1, TILE_DESOLATE_LANDSCAPE_32 },
@@ -502,7 +502,7 @@ const SceneTerrainBlock s_act2_arena_ashfield_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
-const SceneTerrainBlock s_act2_arena_crag_terrain[] = {
+const SceneTerrainBlock s_arena_crag_terrain[] = {
     { 0, 0, 9, 1, TILE_DESOLATE_LANDSCAPE_32 },
     { 9, 0, 2, 7, TILE_DESOLATE_LANDSCAPE_39 },
     { 11, 0, 9, 1, TILE_DESOLATE_LANDSCAPE_32 },
@@ -524,7 +524,7 @@ const SceneTerrainBlock s_act2_arena_crag_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
-const SceneTerrainBlock s_act2_arena_depths_terrain[] = {
+const SceneTerrainBlock s_arena_depths_terrain[] = {
     { 0, 0, 9, 1, TILE_UNDERGROUND_29 },
     { 9, 0, 2, 11, TILE_UNDERGROUND_20 },
     { 11, 0, 9, 1, TILE_UNDERGROUND_29 },

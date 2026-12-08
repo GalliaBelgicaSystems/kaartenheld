@@ -1,13 +1,13 @@
 {
   "act": 2,
-  "id": "act2_arena_depths",
-  "name": "Act 2 - Sunless Depths",
+  "id": "arena_depths",
+  "name": "Sunless Depths",
   "map": {
     "width": 20,
     "height": 18,
     "tileset": "underground",
     "music": "MUSIC_UNDERGROUND",
-    "map_id": "MAP_ACT2_ARENA_DEPTHS"
+    "map_id": "MAP_ARENA_DEPTHS"
   },
   "default_walkable": "underground.underground_floor_with_debris_1",
   "layers": {
@@ -437,7 +437,7 @@
   },
   "objects": [
     {
-      "id": "act2_arena_depths_slime_knight_0",
+      "id": "arena_depths_slime_knight_0",
       "type": "enemy",
       "position": {
         "x": 10,
@@ -465,7 +465,7 @@
       }
     },
     {
-      "id": "act2_arena_depths_spider_1",
+      "id": "arena_depths_spider_1",
       "type": "enemy",
       "position": {
         "x": 6,
@@ -492,7 +492,7 @@
       }
     },
     {
-      "id": "act2_arena_depths_bat_2",
+      "id": "arena_depths_bat_2",
       "type": "enemy",
       "position": {
         "x": 14,
@@ -526,7 +526,7 @@
   ],
   "regions": [
     {
-      "id": "act2_arena_depths",
+      "id": "arena_depths",
       "bounds": {
         "x": 1,
         "y": 1,

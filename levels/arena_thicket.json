@@ -1,13 +1,13 @@
 {
   "act": 2,
-  "id": "act2_arena_thicket",
-  "name": "Act 2 - Snaring Thicket",
+  "id": "arena_thicket",
+  "name": "Snaring Thicket",
   "map": {
     "width": 20,
     "height": 18,
     "tileset": "forest",
     "music": "MUSIC_FOREST",
-    "map_id": "MAP_ACT2_ARENA_THICKET"
+    "map_id": "MAP_ARENA_THICKET"
   },
   "default_walkable": "forest.forest_plain_floor_2",
   "layers": {
@@ -437,7 +437,7 @@
   },
   "objects": [
     {
-      "id": "act2_arena_thicket_spider_0",
+      "id": "arena_thicket_spider_0",
       "type": "enemy",
       "position": {
         "x": 4,
@@ -464,7 +464,7 @@
       }
     },
     {
-      "id": "act2_arena_thicket_spider_1",
+      "id": "arena_thicket_spider_1",
       "type": "enemy",
       "position": {
         "x": 15,
@@ -491,7 +491,7 @@
       }
     },
     {
-      "id": "act2_arena_thicket_kobold_2",
+      "id": "arena_thicket_kobold_2",
       "type": "enemy",
       "position": {
         "x": 10,
@@ -520,7 +520,7 @@
   ],
   "regions": [
     {
-      "id": "act2_arena_thicket",
+      "id": "arena_thicket",
       "bounds": {
         "x": 1,
         "y": 1,

@@ -47,12 +47,12 @@
 #define MAP_DUNGEON_EAGLE_ROOM_15 46
 #define MAP_DUNGEON_EAGLE_ROOM_16 47
 #define MAP_DUNGEON_EAGLE_ROOM_17 48
-#define MAP_ACT2_ARENA_MEADOW 49
-#define MAP_ACT2_ARENA_THICKET 50
-#define MAP_ACT2_ARENA_RUINS 51
-#define MAP_ACT2_ARENA_ASHFIELD 52
-#define MAP_ACT2_ARENA_CRAG 53
-#define MAP_ACT2_ARENA_DEPTHS 54
+#define MAP_ARENA_MEADOW 49
+#define MAP_ARENA_THICKET 50
+#define MAP_ARENA_RUINS 51
+#define MAP_ARENA_ASHFIELD 52
+#define MAP_ARENA_CRAG 53
+#define MAP_ARENA_DEPTHS 54
 
 /* No neighbor on an edge (SceneDefinition neighbor_n/s/e/w). */
 #define MAP_NONE 0xFF
@@ -106,12 +106,12 @@
 #define SCENE_DUNGEON_EAGLE_ROOM_15 46
 #define SCENE_DUNGEON_EAGLE_ROOM_16 47
 #define SCENE_DUNGEON_EAGLE_ROOM_17 48
-#define SCENE_ACT2_ARENA_MEADOW 49
-#define SCENE_ACT2_ARENA_THICKET 50
-#define SCENE_ACT2_ARENA_RUINS 51
-#define SCENE_ACT2_ARENA_ASHFIELD 52
-#define SCENE_ACT2_ARENA_CRAG 53
-#define SCENE_ACT2_ARENA_DEPTHS 54
+#define SCENE_ARENA_MEADOW 49
+#define SCENE_ARENA_THICKET 50
+#define SCENE_ARENA_RUINS 51
+#define SCENE_ARENA_ASHFIELD 52
+#define SCENE_ARENA_CRAG 53
+#define SCENE_ARENA_DEPTHS 54
 
 /* Frozen harness-test fixtures (debug build only). Fixed block,
  * never moves: real ids grow upward from 0 and can never reach it. */

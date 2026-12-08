@@ -1025,7 +1025,7 @@ static const WorldActorDefinition g_dungeon_eagle_room_16_actors[] = {
     },
 };
 
-static const WorldActorDefinition g_act2_arena_meadow_actors[] = {
+static const WorldActorDefinition g_arena_meadow_actors[] = {
     {
         82, ENTITY_ID_SLIME, 5, 5, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
@@ -1049,7 +1049,7 @@ static const WorldActorDefinition g_act2_arena_meadow_actors[] = {
     },
 };
 
-static const WorldActorDefinition g_act2_arena_thicket_actors[] = {
+static const WorldActorDefinition g_arena_thicket_actors[] = {
     {
         85, ENTITY_ID_SPIDER, 4, 4, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
@@ -1073,7 +1073,7 @@ static const WorldActorDefinition g_act2_arena_thicket_actors[] = {
     },
 };
 
-static const WorldActorDefinition g_act2_arena_ruins_actors[] = {
+static const WorldActorDefinition g_arena_ruins_actors[] = {
     {
         88, ENTITY_ID_SLIME, 6, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
@@ -1097,7 +1097,7 @@ static const WorldActorDefinition g_act2_arena_ruins_actors[] = {
     },
 };
 
-static const WorldActorDefinition g_act2_arena_ashfield_actors[] = {
+static const WorldActorDefinition g_arena_ashfield_actors[] = {
     {
         91, ENTITY_ID_KOBOLD, 5, 5, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
@@ -1121,7 +1121,7 @@ static const WorldActorDefinition g_act2_arena_ashfield_actors[] = {
     },
 };
 
-static const WorldActorDefinition g_act2_arena_crag_actors[] = {
+static const WorldActorDefinition g_arena_crag_actors[] = {
     {
         94, ENTITY_ID_SLIME_KNIGHT, 10, 4, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
@@ -1138,7 +1138,7 @@ static const WorldActorDefinition g_act2_arena_crag_actors[] = {
     },
 };
 
-static const WorldActorDefinition g_act2_arena_depths_actors[] = {
+static const WorldActorDefinition g_arena_depths_actors[] = {
     {
         96, ENTITY_ID_SLIME_KNIGHT, 10, 5, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
@@ -1247,18 +1247,18 @@ const WorldActorTable g_actor_tables[] = {
         (uint8_t)(sizeof(g_dungeon_eagle_room_16_actors) / sizeof(g_dungeon_eagle_room_16_actors[0])), 1 },
     { MAP_DUNGEON_EAGLE_ROOM_17, 0,
         0, 1 },
-    { MAP_ACT2_ARENA_MEADOW, g_act2_arena_meadow_actors,
-        (uint8_t)(sizeof(g_act2_arena_meadow_actors) / sizeof(g_act2_arena_meadow_actors[0])), 2 },
-    { MAP_ACT2_ARENA_THICKET, g_act2_arena_thicket_actors,
-        (uint8_t)(sizeof(g_act2_arena_thicket_actors) / sizeof(g_act2_arena_thicket_actors[0])), 2 },
-    { MAP_ACT2_ARENA_RUINS, g_act2_arena_ruins_actors,
-        (uint8_t)(sizeof(g_act2_arena_ruins_actors) / sizeof(g_act2_arena_ruins_actors[0])), 2 },
-    { MAP_ACT2_ARENA_ASHFIELD, g_act2_arena_ashfield_actors,
-        (uint8_t)(sizeof(g_act2_arena_ashfield_actors) / sizeof(g_act2_arena_ashfield_actors[0])), 2 },
-    { MAP_ACT2_ARENA_CRAG, g_act2_arena_crag_actors,
-        (uint8_t)(sizeof(g_act2_arena_crag_actors) / sizeof(g_act2_arena_crag_actors[0])), 2 },
-    { MAP_ACT2_ARENA_DEPTHS, g_act2_arena_depths_actors,
-        (uint8_t)(sizeof(g_act2_arena_depths_actors) / sizeof(g_act2_arena_depths_actors[0])), 2 },
+    { MAP_ARENA_MEADOW,    g_arena_meadow_actors,
+        (uint8_t)(sizeof(g_arena_meadow_actors) / sizeof(g_arena_meadow_actors[0])), 2 },
+    { MAP_ARENA_THICKET,   g_arena_thicket_actors,
+        (uint8_t)(sizeof(g_arena_thicket_actors) / sizeof(g_arena_thicket_actors[0])), 2 },
+    { MAP_ARENA_RUINS,     g_arena_ruins_actors,
+        (uint8_t)(sizeof(g_arena_ruins_actors) / sizeof(g_arena_ruins_actors[0])), 2 },
+    { MAP_ARENA_ASHFIELD,  g_arena_ashfield_actors,
+        (uint8_t)(sizeof(g_arena_ashfield_actors) / sizeof(g_arena_ashfield_actors[0])), 2 },
+    { MAP_ARENA_CRAG,      g_arena_crag_actors,
+        (uint8_t)(sizeof(g_arena_crag_actors) / sizeof(g_arena_crag_actors[0])), 2 },
+    { MAP_ARENA_DEPTHS,    g_arena_depths_actors,
+        (uint8_t)(sizeof(g_arena_depths_actors) / sizeof(g_arena_depths_actors[0])), 2 },
 };
 
 #include "game.h"

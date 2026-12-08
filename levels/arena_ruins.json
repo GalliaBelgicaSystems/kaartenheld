@@ -1,13 +1,13 @@
 {
   "act": 2,
-  "id": "act2_arena_ruins",
-  "name": "Act 2 - Quiet Ruins",
+  "id": "arena_ruins",
+  "name": "Quiet Ruins",
   "map": {
     "width": 20,
     "height": 18,
     "tileset": "village",
     "music": "MUSIC_TOWN",
-    "map_id": "MAP_ACT2_ARENA_RUINS"
+    "map_id": "MAP_ARENA_RUINS"
   },
   "default_walkable": "village.village_plain_floor_1",
   "layers": {
@@ -437,7 +437,7 @@
   },
   "objects": [
     {
-      "id": "act2_arena_ruins_slime_0",
+      "id": "arena_ruins_slime_0",
       "type": "enemy",
       "position": {
         "x": 6,
@@ -469,7 +469,7 @@
       ]
     },
     {
-      "id": "act2_arena_ruins_bat_1",
+      "id": "arena_ruins_bat_1",
       "type": "enemy",
       "position": {
         "x": 13,
@@ -501,7 +501,7 @@
       ]
     },
     {
-      "id": "act2_arena_ruins_bat_2",
+      "id": "arena_ruins_bat_2",
       "type": "enemy",
       "position": {
         "x": 10,
@@ -535,7 +535,7 @@
   ],
   "regions": [
     {
-      "id": "act2_arena_ruins",
+      "id": "arena_ruins",
       "bounds": {
         "x": 1,
         "y": 1,

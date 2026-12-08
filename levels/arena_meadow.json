@@ -1,13 +1,13 @@
 {
   "act": 2,
-  "id": "act2_arena_meadow",
-  "name": "Act 2 - Sunlit Meadow",
+  "id": "arena_meadow",
+  "name": "Sunlit Meadow",
   "map": {
     "width": 20,
     "height": 18,
     "tileset": "forest",
     "music": "MUSIC_OVERWORLD",
-    "map_id": "MAP_ACT2_ARENA_MEADOW"
+    "map_id": "MAP_ARENA_MEADOW"
   },
   "default_walkable": "forest.forest_plain_floor_2",
   "layers": {
@@ -437,7 +437,7 @@
   },
   "objects": [
     {
-      "id": "act2_arena_meadow_slime_0",
+      "id": "arena_meadow_slime_0",
       "type": "enemy",
       "position": {
         "x": 5,
@@ -469,7 +469,7 @@
       ]
     },
     {
-      "id": "act2_arena_meadow_slime_1",
+      "id": "arena_meadow_slime_1",
       "type": "enemy",
       "position": {
         "x": 14,
@@ -501,7 +501,7 @@
       ]
     },
     {
-      "id": "act2_arena_meadow_bat_2",
+      "id": "arena_meadow_bat_2",
       "type": "enemy",
       "position": {
         "x": 10,
@@ -535,7 +535,7 @@
   ],
   "regions": [
     {
-      "id": "act2_arena_meadow",
+      "id": "arena_meadow",
       "bounds": {
         "x": 1,
         "y": 1,
