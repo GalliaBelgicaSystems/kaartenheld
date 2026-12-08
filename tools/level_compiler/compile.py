@@ -532,6 +532,17 @@ OVERFLOW_TERRAIN_BANK = {
     "dungeon_eagle_room_15": 8,
     "dungeon_eagle_room_16": 8,
     "dungeon_eagle_room_17": 8,
+    # Travel-mode arena side maps (act2_arena_*): small 20x18 single-screen
+    # rooms (~100 B of terrain blocks each).  Banks 4/5 are at the brim
+    # (40/119 B free), so even their rows alone overflow; bank 8 fits in
+    # all three ROMs and its stamp body is auto-emitted per overflow file,
+    # so no scene.c dispatch change is needed.
+    "act2_arena_meadow": 8,
+    "act2_arena_thicket": 8,
+    "act2_arena_ruins": 8,
+    "act2_arena_ashfield": 8,
+    "act2_arena_crag": 8,
+    "act2_arena_depths": 8,
 }
 
 

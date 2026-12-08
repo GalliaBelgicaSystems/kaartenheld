@@ -1025,6 +1025,143 @@ static const WorldActorDefinition g_dungeon_eagle_room_16_actors[] = {
     },
 };
 
+static const WorldActorDefinition g_act2_arena_meadow_actors[] = {
+    {
+        82, ENTITY_ID_SLIME, 5, 5, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 9, 0
+    },
+    {
+        83, ENTITY_ID_SLIME, 14, 6, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 9, 0
+    },
+    {
+        84, ENTITY_ID_BAT, 10, 3, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'V', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 0, 0
+    },
+};
+
+static const WorldActorDefinition g_act2_arena_thicket_actors[] = {
+    {
+        85, ENTITY_ID_SPIDER, 4, 4, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'S', "SPIDER", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SPIDER, AI_PATROL_VERT, 10, 10, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 12, 0
+    },
+    {
+        86, ENTITY_ID_SPIDER, 15, 5, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'S', "SPIDER", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SPIDER, AI_PATROL_VERT, 10, 10, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 12, 0
+    },
+    {
+        87, ENTITY_ID_KOBOLD, 10, 8, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+};
+
+static const WorldActorDefinition g_act2_arena_ruins_actors[] = {
+    {
+        88, ENTITY_ID_SLIME, 6, 6, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 9, 0
+    },
+    {
+        89, ENTITY_ID_BAT, 13, 4, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'V', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 0, 0
+    },
+    {
+        90, ENTITY_ID_BAT, 10, 9, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'V', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 0, 0
+    },
+};
+
+static const WorldActorDefinition g_act2_arena_ashfield_actors[] = {
+    {
+        91, ENTITY_ID_KOBOLD, 5, 5, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+    {
+        92, ENTITY_ID_KOBOLD, 14, 5, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+    {
+        93, ENTITY_ID_SPIDER, 10, 9, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'S', "SPIDER", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SPIDER, AI_PATROL_VERT, 10, 10, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 12, 0
+    },
+};
+
+static const WorldActorDefinition g_act2_arena_crag_actors[] = {
+    {
+        94, ENTITY_ID_SLIME_KNIGHT, 10, 4, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'S', "SLIME KNIGHT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME_KNIGHT, AI_CHASE_FAST, 15, 15, 12, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 10, 1
+    },
+    {
+        95, ENTITY_ID_KOBOLD, 5, 10, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+};
+
+static const WorldActorDefinition g_act2_arena_depths_actors[] = {
+    {
+        96, ENTITY_ID_SLIME_KNIGHT, 10, 5, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'S', "SLIME KNIGHT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME_KNIGHT, AI_CHASE_FAST, 15, 15, 12, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 10, 1
+    },
+    {
+        97, ENTITY_ID_SPIDER, 6, 10, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'S', "SPIDER", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SPIDER, AI_PATROL_VERT, 10, 10, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 12, 0
+    },
+    {
+        98, ENTITY_ID_BAT, 14, 7, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'V', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 0, 0
+    },
+};
+
 const WorldActorTable g_actor_tables[] = {
     { MAP_FIELD,           g_field_actors,
         (uint8_t)(sizeof(g_field_actors) / sizeof(g_field_actors[0])), 1 },
@@ -1110,6 +1247,18 @@ const WorldActorTable g_actor_tables[] = {
         (uint8_t)(sizeof(g_dungeon_eagle_room_16_actors) / sizeof(g_dungeon_eagle_room_16_actors[0])), 1 },
     { MAP_DUNGEON_EAGLE_ROOM_17, 0,
         0, 1 },
+    { MAP_ACT2_ARENA_MEADOW, g_act2_arena_meadow_actors,
+        (uint8_t)(sizeof(g_act2_arena_meadow_actors) / sizeof(g_act2_arena_meadow_actors[0])), 2 },
+    { MAP_ACT2_ARENA_THICKET, g_act2_arena_thicket_actors,
+        (uint8_t)(sizeof(g_act2_arena_thicket_actors) / sizeof(g_act2_arena_thicket_actors[0])), 2 },
+    { MAP_ACT2_ARENA_RUINS, g_act2_arena_ruins_actors,
+        (uint8_t)(sizeof(g_act2_arena_ruins_actors) / sizeof(g_act2_arena_ruins_actors[0])), 2 },
+    { MAP_ACT2_ARENA_ASHFIELD, g_act2_arena_ashfield_actors,
+        (uint8_t)(sizeof(g_act2_arena_ashfield_actors) / sizeof(g_act2_arena_ashfield_actors[0])), 2 },
+    { MAP_ACT2_ARENA_CRAG, g_act2_arena_crag_actors,
+        (uint8_t)(sizeof(g_act2_arena_crag_actors) / sizeof(g_act2_arena_crag_actors[0])), 2 },
+    { MAP_ACT2_ARENA_DEPTHS, g_act2_arena_depths_actors,
+        (uint8_t)(sizeof(g_act2_arena_depths_actors) / sizeof(g_act2_arena_depths_actors[0])), 2 },
 };
 
 #include "game.h"
@@ -1141,4 +1290,4 @@ uint8_t chest_is_open_banked(void)
     return 0;
 }
 
-const uint8_t g_actor_table_count = 42;
+const uint8_t g_actor_table_count = 48;
