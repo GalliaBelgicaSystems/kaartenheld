@@ -82,86 +82,108 @@ TRAVEL_TEXT_LEN = 20
 TRAVEL_NAME_LEN = 11
 TRAVEL_OPT_LEN = 8
 TRAVEL_METHODS_MAX = 2
+TRAVEL_DOT_MAX = 16
+TRAVEL_MARKER_FLOOR = 3
 TRAVEL_BANK = 14
+TRAVEL_WEATHER_COUNT = 8
+
+_TRAVEL_METHOD_SIZE = (
+    (TRAVEL_NAME_LEN + 1) + 2 + 1 + 1 + 1
+    + TRAVEL_POOL_MAX + TRAVEL_POOL_MAX
+    + 1 + TRAVEL_SURPRISE_MAX + TRAVEL_SURPRISE_MAX
+)
+_TRAVEL_OUTCOME_SIZE = 30
+_TRAVEL_WXMOD_SIZE = 8
+
+
+def _pack_layout():
+    specs = [
+        ("TravelRoute", [
+            ("name", TRAVEL_TEXT_LEN + 1),
+            ("dest_scene", 1),
+            ("act", 1),
+            ("dest_x", 1),
+            ("dest_y", 1),
+            ("provisions_price", 1),
+            ("provisions_per_day", 1),
+            ("hunt_prov_min", 1),
+            ("hunt_prov_max", 1),
+            ("hunt_jackpot_min", 1),
+            ("hunt_jackpot_max", 1),
+            ("hunt_jackpot_chance", 1),
+            ("starve_prov_hp", 1),
+            ("starve_prov_every", 1),
+            ("hunt_delay_min", 1),
+            ("hunt_delay_max", 1),
+            ("rest_heal", 1),
+            ("rest_delay", 1),
+            ("study_save_min", 1),
+            ("study_save_max", 1),
+            ("study_lost_min", 1),
+            ("study_lost_max", 1),
+            ("study_prov", 1),
+            ("weather_weight", TRAVEL_WEATHER_COUNT),
+            ("weather_stay", TRAVEL_WEATHER_COUNT),
+            ("weather_decay", TRAVEL_WEATHER_COUNT),
+            ("weather_prov", TRAVEL_WEATHER_COUNT),
+            ("weather_hunt", TRAVEL_WEATHER_COUNT),
+            ("weather_max_shifts", 1),
+            ("method_count", 1),
+            ("gear_tier", 1),
+            ("methods", TRAVEL_METHODS_MAX * _TRAVEL_METHOD_SIZE),
+            ("camp_merchants", 2),
+            ("est_days", 1),
+            ("marker_min", 1),
+            ("marker_max", 1),
+        ]),
+        ("TravelMethod", [
+            ("name", TRAVEL_NAME_LEN + 1),
+            ("cost_gold", 2),
+            ("steps", 1),
+            ("frequency", 1),
+            ("pool_count", 1),
+            ("pool_event", TRAVEL_POOL_MAX),
+            ("pool_weight", TRAVEL_POOL_MAX),
+            ("surprise_count", 1),
+            ("surprise_event", TRAVEL_SURPRISE_MAX),
+            ("surprise_weight", TRAVEL_SURPRISE_MAX),
+        ]),
+        ("TravelEvent", [
+            ("kind", 1),
+            ("battle", 1),
+            ("enemy_name", TRAVEL_NAME_LEN + 1),
+            ("enemy_hp", 1),
+            ("victory_gold", 2),
+            ("victory_days", 1),
+            ("victory_provisions", 1),
+            ("late_hp", 1),
+            ("text", TRAVEL_TEXT_LEN + 1),
+            ("weather_mask", 1),
+            ("opt_label", 2 * (TRAVEL_OPT_LEN + 1)),
+            ("opt_risk", 2),
+            ("opt_ok", 2 * _TRAVEL_OUTCOME_SIZE),
+        ]),
+    ]
+    fields = []
+    sizes = []
+    for sname, entries in specs:
+        off = 0
+        for fname, sz in entries:
+            fields.append((sname, fname, off))
+            off += sz
+        sizes.append((sname, off))
+    sizes.extend([
+        ("TravelOutcome", _TRAVEL_OUTCOME_SIZE),
+        ("TravelWxMod", _TRAVEL_WXMOD_SIZE),
+    ])
+    return fields, sizes
+
 
 # Canonical struct layout mirror (must match src/game/travel.h byte
 # for byte: SDCC packs these tables with no padding, verified against
-# the linked ROM).  Single source of truth for two artifacts:
-#  - build-time typedef-array-size pins emitted into travel_content.c
-#    (a travel.h drift fails the compile loudly, never silently), and
-#  - test-time offsets in travel_layout.json, so the verifier never
-#    hardcodes s_route addresses.
-# NOTE: the pin values below are hand-mirrored from travel.h field
-# order.  The pins catch drift, but adding/removing/reordering a
-# field (or changing TRAVEL_METHODS_MAX, which sizes TravelRoute via
-# 85 + TRAVEL_METHODS_MAX * 210) still needs this table updated too.
-# A cleaner future is to parse the offsets out of a compiled
-# sizeof/offsetof dump instead of mirroring them here.
-# (struct, field) -> byte offset; SIZEOF -> struct byte size.
-LAYOUT_FIELDS = [
-    ("TravelRoute", "name", 0),
-    ("TravelRoute", "dest_scene", 21),
-    ("TravelRoute", "act", 22),
-    ("TravelRoute", "dest_x", 23),
-    ("TravelRoute", "dest_y", 24),
-    ("TravelRoute", "provisions_price", 25),
-    ("TravelRoute", "provisions_per_day", 26),
-    ("TravelRoute", "hunt_prov_min", 27),
-    ("TravelRoute", "hunt_prov_max", 28),
-    ("TravelRoute", "hunt_jackpot_min", 29),
-    ("TravelRoute", "hunt_jackpot_max", 30),
-    ("TravelRoute", "hunt_jackpot_chance", 31),
-    ("TravelRoute", "starve_prov_hp", 32),
-    ("TravelRoute", "starve_prov_every", 33),
-    ("TravelRoute", "hunt_delay_min", 34),
-    ("TravelRoute", "hunt_delay_max", 35),
-    ("TravelRoute", "rest_heal", 36),
-    ("TravelRoute", "rest_delay", 37),
-    ("TravelRoute", "study_save_min", 38),
-    ("TravelRoute", "study_save_max", 39),
-    ("TravelRoute", "study_lost_min", 40),
-    ("TravelRoute", "study_lost_max", 41),
-    ("TravelRoute", "study_prov", 42),
-    ("TravelRoute", "weather_weight", 43),
-    ("TravelRoute", "weather_stay", 51),
-    ("TravelRoute", "weather_decay", 59),
-    ("TravelRoute", "weather_prov", 67),
-    ("TravelRoute", "weather_hunt", 75),
-    ("TravelRoute", "weather_max_shifts", 83),
-    ("TravelRoute", "method_count", 84),
-    ("TravelRoute", "gear_tier", 85),
-    ("TravelRoute", "methods", 86),
-    ("TravelMethod", "name", 0),
-    ("TravelMethod", "cost_gold", 12),
-    ("TravelMethod", "steps", 14),
-    ("TravelMethod", "frequency", 15),
-    ("TravelMethod", "pool_count", 16),
-    ("TravelMethod", "pool_event", 17),
-    ("TravelMethod", "pool_weight", 81),
-    ("TravelMethod", "surprise_count", 145),
-    ("TravelMethod", "surprise_event", 146),
-    ("TravelMethod", "surprise_weight", 178),
-    ("TravelEvent", "kind", 0),
-    ("TravelEvent", "battle", 1),
-    ("TravelEvent", "enemy_name", 2),
-    ("TravelEvent", "enemy_hp", 14),
-    ("TravelEvent", "victory_gold", 15),
-    ("TravelEvent", "victory_days", 17),
-    ("TravelEvent", "victory_provisions", 18),
-    ("TravelEvent", "late_hp", 19),
-    ("TravelEvent", "text", 20),
-    ("TravelEvent", "weather_mask", 41),
-    ("TravelEvent", "opt_label", 42),
-    ("TravelEvent", "opt_risk", 60),
-    ("TravelEvent", "opt_ok", 62),
-]
-LAYOUT_SIZES = [
-    ("TravelRoute", 86 + TRAVEL_METHODS_MAX * 210),
-    ("TravelMethod", 210),
-    ("TravelEvent", 122),
-    ("TravelOutcome", 30),
-    ("TravelWxMod", 8),
-]
+# the linked ROM).  Single source of truth for travel_content.c
+# offsetof/sizeof pins and travel_layout.json.
+LAYOUT_FIELDS, LAYOUT_SIZES = _pack_layout()
 
 # Fixed weather vocabulary (ids match travel.h TRAVEL_WEATHER_*).
 WEATHER_NAMES = ["clear", "rain", "storm", "heat",
@@ -493,6 +515,51 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
             v = study.get(key)
             if not isinstance(v, int) or not (0 <= v <= 30):
                 fail("%s: camp.study.%s must be 0..30" % (rid, key))
+        # Quartermaster camps (optional; absent = no traders, every
+        # camp is SLEEP-only).  Lists 0-based camp indices in reach
+        # order that gain the PROV row (bulk buy at the route price).
+        # Compiled into the camp_merchants bitmask (16 camps max);
+        # cross-checked against the foot method's camp count below.
+        camps = doc.get("camps", [])
+        if not isinstance(camps, list):
+            fail("%s: camps must be a list of camp indices" % rid)
+        if len(camps) > TRAVEL_DOT_MAX:
+            fail("%s: camps lists %d indices (%d camps max)"
+                 % (rid, len(camps), TRAVEL_DOT_MAX))
+        mask = 0
+        seen_camps = set()
+        for c in camps:
+            if not isinstance(c, int) or isinstance(c, bool) or \
+                    not (0 <= c < TRAVEL_DOT_MAX):
+                fail("%s: camps indices must be 0..%d (got %r)"
+                     % (rid, TRAVEL_DOT_MAX - 1, c))
+            if c in seen_camps:
+                fail("%s: duplicate camp index %d in camps" % (rid, c))
+            seen_camps.add(c)
+            mask |= (1 << c)
+        doc["camp_merchants"] = mask
+        # Indicative trip length in days (board estimate only; the
+        # actual count tallies up and settles at arrival).
+        est = doc.get("days", None)
+        if not isinstance(est, int) or isinstance(est, bool) or \
+                not (1 <= est <= 30):
+            fail("%s: days must be an indicative 1..30 (got %r)"
+                 % (rid, est))
+        doc["est_days"] = est
+        # Per-leg marker distance range in ticks (optional; defaults
+        # to the global 5..12): floored at TRAVEL_MARKER_FLOOR (3).
+        mmin = doc.get("marker_min", 5)
+        mmax = doc.get("marker_max", 12)
+        for v, name in ((mmin, "marker_min"), (mmax, "marker_max")):
+            if not isinstance(v, int) or isinstance(v, bool) or \
+                    not (TRAVEL_MARKER_FLOOR <= v <= 30):
+                fail("%s: %s must be %d..30 (got %r)"
+                     % (rid, name, TRAVEL_MARKER_FLOOR, v))
+        if mmin > mmax:
+            fail("%s: marker_min %d > marker_max %d"
+                 % (rid, mmin, mmax))
+        doc["marker_min"] = mmin
+        doc["marker_max"] = mmax
         # Ambient weather table (optional; absent = no weather system
         # on this road).  Per-weather roll weight + stay/decay fifths
         # (chance the condition holds tomorrow, minus decay per
@@ -592,10 +659,11 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
             cost = m.get("cost_gold")
             if not isinstance(cost, int) or not (0 <= cost <= 30000):
                 fail("%s/%s: cost_gold must be 0..30000" % (rid, mid))
-            for key, lo, hi in (("steps", 0, 255), ("frequency", 0, 255),
+            for key, lo, hi in (("steps", 0, TRAVEL_DOT_MAX), ("frequency", 0, 255),
                                  ("surprise_frequency", 0, 255)):
                 v = m.get(key)
-                if not isinstance(v, int) or not (lo <= v <= hi):
+                if not isinstance(v, int) or isinstance(v, bool) or \
+                        not (lo <= v <= hi):
                     fail("%s/%s: %s must be %d..%d"
                          % (rid, mid, key, lo, hi))
             pool = m.get("pool")
@@ -710,6 +778,12 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
                               "never rolls (dead content)"
                               % (rid, mid, entry["event"], label),
                               file=sys.stderr)
+        max_steps = max(m["steps"] for m in methods)
+        max_camps = max(0, max_steps - 1)
+        for c in camps:
+            if c >= max_camps:
+                fail("%s: camp index %d out of range for %d-step road "
+                     "(valid 0..%d)" % (rid, c, max_steps, max_camps - 1))
         routes.append(doc)
     if not routes:
         fail("no routes in journeys/routes/")
@@ -845,6 +919,14 @@ def emit(routes, events, scenes, battle_ids):
         for _ in range(TRAVEL_METHODS_MAX - len(doc["methods"])):
             lines.append('            { "", 0, 0, 0, 0, { 0 }, { 0 }, 0, { 0 }, { 0 } },')
         lines.append("        },")
+        lines.append("        0x%04X, /* camp_merchants bitmask */"
+                     % doc["camp_merchants"])
+        lines.append("        %d, /* est_days (indicative board estimate) */"
+                     % doc["est_days"])
+        lines.append("        %d, /* marker_min (dawn roll range) */"
+                     % doc["marker_min"])
+        lines.append("        %d, /* marker_max (dawn roll range) */"
+                     % doc["marker_max"])
         lines.append("    },")
     lines.append("};")
     lines.append("")
@@ -1419,20 +1501,25 @@ def run_selftest():
             doc.update(extra)
         return doc
 
-    def route(rid, pool, surprise, weather, max_shifts=1):
-        return {"id": rid, "name": "TEST ROAD",
-                "start": "SC1", "destination": "SC2",
-                "origin_biome": "forest", "destination_biome": "village",
-                "dest_x": 0, "dest_y": 0,
-                "supply": {"provisions_price": 2, "provisions_per_day": 2},
-                "camp": CAMP, "weather": weather,
-                "weather_max_shifts": max_shifts,
-                "methods": [{"id": "foot", "name": "WALK",
-                             "cost_gold": 0, "steps": 4,
-                             "frequency": 8, "pool": pool,
-                             "surprise_pool": surprise,
-                             "surprise_frequency": 8 if surprise else 0}],
-                "act": 2}
+    def route(rid, pool, surprise, weather, max_shifts=1, extra=None):
+        doc = {"id": rid, "name": "TEST ROAD",
+               "start": "SC1", "destination": "SC2",
+               "origin_biome": "forest", "destination_biome": "village",
+               "dest_x": 0, "dest_y": 0,
+               "supply": {"provisions_price": 2, "provisions_per_day": 2,
+                          "gear_tier": 1},
+               "camp": CAMP, "weather": weather,
+               "weather_max_shifts": max_shifts,
+               "days": 2,
+               "methods": [{"id": "foot", "name": "WALK",
+                            "cost_gold": 0, "steps": 4,
+                            "frequency": 8, "pool": pool,
+                            "surprise_pool": surprise,
+                            "surprise_frequency": 8 if surprise else 0}],
+               "act": 2}
+        if extra:
+            doc.update(extra)
+        return doc
 
     CLEAR = {"weight": 100, "stay": 4, "decay": 0,
              "provisions": 0, "hunt": 0}
@@ -1597,6 +1684,31 @@ def run_selftest():
          "ev_rain": choice("ev_rain", {"only_in": ["rain"]}),
          "bt_ok": battle("bt_ok")},
         warn="dead content")
+    # 11. Camp index >= steps - 1 (last marker is arrival, not a camp).
+    attempt(
+        "camp-index-out-of-range",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)}, extra={"camps": [3]})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="camp index 3 out of range")
+    # 12. marker_min below runtime TRAVEL_MARKER_FLOOR (3).
+    attempt(
+        "marker-min-below-floor",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                               [{"event": "bt_ok", "weight": 3}],
+                               {"clear": dict(CLEAR)}, extra={"marker_min": 2})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="marker_min must be 3..30")
+    # 13. steps > TRAVEL_DOT_MAX (16).
+    r_17 = route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                 [{"event": "bt_ok", "weight": 3}], {"clear": dict(CLEAR)})
+    r_17["methods"][0]["steps"] = 17
+    attempt(
+        "steps-above-dot-max",
+        {"r_ok": r_17},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="steps must be 0..16")
     print("journeys self-test: %d cases green" % len(results))
     for line in results:
         print("  %s" % line)

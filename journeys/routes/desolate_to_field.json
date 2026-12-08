@@ -8,8 +8,8 @@
   "dest_x": 5,
   "dest_y": 7,
   "supply": {
-    "provisions_price": 1,
-    "provisions_per_day": 2,
+    "provisions_price": 5,
+    "provisions_per_day": 3,
     "gear_tier": 3
   },
   "camp": {
@@ -38,6 +38,12 @@
       "provisions": 6
     }
   },
+  "camps": [
+    1
+  ],
+  "days": 4,
+  "marker_min": 10,
+  "marker_max": 18,
   "weather": {
     "clear": {
       "weight": 95,
@@ -111,7 +117,7 @@
       "id": "foot",
       "name": "WALK",
       "cost_gold": 0,
-      "steps": 10,
+      "steps": 4,
       "frequency": 8,
       "pool": [
         {

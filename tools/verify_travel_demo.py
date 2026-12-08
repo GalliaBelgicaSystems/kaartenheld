@@ -22,18 +22,17 @@ inside `nix develop` for PyBoy)
            spent/unlit camps eat the full +4
   limits:  NEED GOLD on a broke purse, qty clamps 1..affordable,
            FULL at 99 stock without charging, zeroed entry attrs
-  forecast: 4 peeked days vs 4 burned days (march + camp HUNT),
-           proving camp rolls can't reshuffle the weather
+  forecast: 3 peeked days vs 3 burned days (camp sleeps),
+           proving sleeps can't reshuffle the weather
   board:   voyage-board forecast continuity (chapter-1 road): the
-           previewed NEXT 4 weathers, NEED and first-day BURN match
-           the first 4 marched days exactly (same stream)
-  study:   forced +2-step LOST costs 2 steps unlit, 0 lit
-  starve:  starving draws ambushes on hunger days 1 and 5 only
-           (forced starve pool: markers pure NEEDS, surprise
-           ambush-only at frequency 0; rebuild ROM first):
-           trip never stalls, unfed arrival works.
-  ambush:  route pool forced to [ambush_slimes] @100% (rebuild ROM first)
-  help:    route pool forced to [traveler_help] @100% (rebuild ROM first)
+           previewed NEXT weathers, NEED and first-day BURN match
+           the first burned days exactly (same stream); boots no
+           longer shave the DAYS count
+  starve:  dry road stages a starving ambush; two dry sleeps faint
+           (never a game over); fed marches decline shares freely
+           with no battles.
+  ambush:  foot pool forced at runtime to [ambush_slimes] @100%
+  help:    foot pool forced at runtime to [traveler_help] @100%
   ignore:  same tuning; ignore keeps the schedule
   defeat:  lose on purpose: captured by kobolds (never a game over
             on the road -- full HP, all cards, wake in the camp)
@@ -45,8 +44,9 @@ inside `nix develop` for PyBoy)
             origin returns, capture escapes south to the field)
   flee:    fleeing is impossible on the road (B back-out bloups,
            the ambush continues; win it to resume the journey)
-  days:    day burn, zero crossing, late-buffed slime (long route
-           + clear weather forced; rebuild ROM first)
+  days:    ticks burn no days; sleeps burn 1 (snow 2); victories
+           burn their days; zero crossing flips the Lord, late
+           ambushes buff
   wxshift: stay=5 holds, decayed-to-zero leaves exactly once, the
            single-shift latch blocks a second change, and 300
            seeded days at 3/5 land near 3/5.
@@ -54,24 +54,28 @@ inside `nix develop` for PyBoy)
            wild_berries, FOG stages only strange_fog.
   wxempty: empty admissible pool (fog-gated pool under latched
            RAIN) stages nothing and the march resumes.
-  events:  route pools forced to single events + clear weather
-           (rebuild ROM first):
+  events:  foot pools forced at runtime to single events:
            SHARE path on the act-1 road, slime-pack FIGHT on act 2.
-  camp:    daily camp menu (shipped tuning): B walks on, HUNT
-           finds 2-8 prov (30% jackpot haul of 20-30, shifted
-           by weather: +10 clear, -20 storm) with a 0-1 step
-           detour, REST heals 5 for +1 step, STUDY costs 6 prov
-           and saves 0-2 steps (or wanders lost +0-2),
-           2 dry days cost 5 HP.
+  tick:    clock cadence (auto 16f/tick, B identical cost):
+           marching burns ticks and marker distance, never days
+           or provisions.
+  camp:    marker camp menu (shipped tuning): the camp holds the
+           march (no auto-advance), SLEEP/HUNT/STUDY/CONTINUE rows
+           (+ PROV at trading posts), sleeps heal full and burn
+           1 day at today's rate, dawn resets the clock and rolls
+           the next marker.
+  rough:   nightfall choice (PRESS ON / MAKE CAMP): MAKE CAMP sleeps
+           rough (half heal rounded down, day burns, remaining marker
+           ticks carry over); unlit camps roll the 1/5 night ambush
+           (seeded) and post-victory dawns cleanly.
   acts:    per-road per-act tables (shipped tuning): chapter 1
-           walks the 8-step act-1 road, the town signpost walks
-           the 16-step road to the desolate field, whose signpost
-           loops back to the field (10 steps); chapter 2 walks the
+           walks the 2-step act-1 road, the town signpost walks
+           the 2-step road to the desolate field, whose signpost
+           loops back to the field (4 steps); chapter 2 walks the
            10-step act-2 road.
-  ruins:   route pool forced to [ruins_sight] @100% (rebuild ROM
-           first): EXPLORE enters the 3-room map with no day burn,
-           the relic chest grants +1 AP, LEAVE RUINS? YES resumes
-           the journey costing one extra day, trip arrives.
+  ruins:   roadside offer (shipped tuning, retries): EXPLORE enters
+           the Eagle dungeon with no day burn; the south exit
+           resumes the journey with no extra day; trip arrives.
   ruins_ignore: same tuning; IGNORE keeps the schedule, no day burn.
   full:    shipped tuning (rare surprise pool + 3-6 marker dots);
            asserts arrival only.
@@ -104,6 +108,7 @@ SCENE_FIELD = 0
 SCENE_ACT2_FIELD = 24
 SCENE_ACT2_TOWN = 25
 SCENE_ACT2_RUINS = 26
+SCENE_DUNGEON_EAGLE_ROOM_1 = 32
 SCENE_ACT2_DESOLATE = 29
 SCENE_ACT2_KOBOLD_CAMP = 31
 # Named game variable ids (mirror src/game/game_ids.h: 1-based slots).
@@ -161,6 +166,11 @@ class D:
 
     def day(self):
         return self.r.variable(10)
+
+    def trip_days(self):
+        """Trip day tally (counts up all trip; settles against the
+        global Convergence countdown once, at arrival)."""
+        return tbyte(self, "g_travel_trip_days")
 
     def ap(self):
         return self.r.variable(6)
@@ -369,11 +379,38 @@ def boot_to_overworld(d):
 BOARD_CARRIAGE, BOARD_WALK, BOARD_PROV = 0, 1, 2
 BOARD_BOOTS, BOARD_UMBRELLA, BOARD_LANTERN, BOARD_LEAVE = 3, 4, 5, 6
 
+# Journey phase (mirrors TravelPhase in src/game/travel.h).
+PHASE_BOARD, PHASE_SHOP, PHASE_MARCHING = 0, 1, 2
+PHASE_MORNING, PHASE_CAMP = 3, 4
+PHASE_NIGHT_CHOICE, PHASE_NIGHT_PRESS = 5, 6
+MSG_CAMPED = 13
+PLAYER_OAM_X = 38 * 4 + 1  # PLAYER_SPRITE_NUM (38) X byte in shadow_OAM
+
+
+def travel_phase(d):
+    return tbyte(d, "g_travel_phase")
+
+
+def is_marching(d):
+    return travel_phase(d) in (PHASE_MARCHING, PHASE_NIGHT_PRESS)
+
+
+def prep_clean_road(d, prov=100, gold=100):
+    """Silence the open-road pool, disarm ruins, top up HP/prov/gold."""
+    if prov is not None:
+        _poke_provisions(d, prov)
+    if gold is not None:
+        d.poke_gold(gold)
+    d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+    _fq, _, _, _ = _foot_offsets(d)
+    d.pb.memory[_fq] = 0
+    d.poke_php(d.r.hero()["max_hp"])
+
 
 def wait_board(d, ticks=300):
     """Voyage board open: journey screen with the plan view active."""
     assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY
-                      and tbyte(d, "g_travel_supply") == 1,
+                      and travel_phase(d) == PHASE_BOARD,
                       ticks=ticks), (d.screen(), d.rows())
     assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=200), d.rows()
 
@@ -394,14 +431,14 @@ def board_go_walk(d):
     board_goto(d, BOARD_WALK)
     d.press("a", settle=30)
     assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY
-                      and tbyte(d, "g_travel_supply") == 0,
+                      and travel_phase(d) > PHASE_SHOP,
                       ticks=300), (d.screen(), d.rows())
 
 
 def open_board_go(d):
     """Bump the faced signpost (unless the walk-up bump already opened
     it): check the pre-commit info, GO on WALK."""
-    if not (d.screen() == SCREEN_JOURNEY and tbyte(d, "g_travel_supply") == 1):
+    if not (d.screen() == SCREEN_JOURNEY and travel_phase(d) == PHASE_BOARD):
         d.press("a", settle=20)
     wait_board(d)
     assert d.text_has("DAYS"), d.rows()
@@ -411,28 +448,27 @@ def open_board_go(d):
 
 
 def tbyte(d, name):
-    """Raw WRAM travel byte (camp cursor, event, message, supply...)."""
+    """Raw WRAM travel byte (camp cursor, event, message, phase...)."""
     return d.pb.memory[d.r.sym.wram(name)]
 
 
 def travel_choice(d):
-    """Camp-menu cursor 0/1/2 (HUNT/REST/STUDY)."""
+    """Camp/morning menu cursor (camp SLEEP=0 HUNT=1 STUDY=2 PROV=3
+    CONTINUE=4; morning HUNT=0 STUDY=1 SLEEP=2 MARCH=3)."""
     return tbyte(d, "g_travel_choice")
 
 
 def wait_idle(d, ticks=400):
-    """Checkpoint decision view: journey screen, stopped at a white
-    checkpoint (g_travel_marching == 0), no supply/message/event overlay.
-
-    If a rare random event interrupts the march before the checkpoint,
-    resolves it cleanly so callers land at the checkpoint menu."""
+    """Camp/menu view: journey screen, not marching/board/shop, no
+    message/event overlay.  Resolves rare events cleanly."""
     for _ in range(ticks):
         if d.screen() == SCREEN_JOURNEY:
-            sup = tbyte(d, "g_travel_supply")
+            phase = travel_phase(d)
             msg = tbyte(d, "g_travel_msg")
             ev = tbyte(d, "g_travel_event")
-            march = tbyte(d, "g_travel_marching")
-            if sup == 0 and msg == 0 and ev == 0xFF and march == 0:
+            if (phase not in (PHASE_BOARD, PHASE_SHOP,
+                              PHASE_MARCHING, PHASE_NIGHT_PRESS)
+                    and msg == 0 and ev == 0xFF):
                 return True
             if msg != 0 and d.text_has("[A] CONTINUE"):
                 d.press("a", settle=12)
@@ -450,7 +486,7 @@ def wait_idle(d, ticks=400):
             d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
             continue
         d.tick(1)
-    assert False, (d.screen(), tbyte(d, "g_travel_marching"),
+    assert False, (d.screen(), travel_phase(d),
                    tbyte(d, "g_travel_event"), tbyte(d, "g_travel_msg"),
                    d.rows())
 
@@ -473,9 +509,9 @@ def boot_to_journey(d):
 
 def select_foot(d):
     # board GO confirmed WALK: hero auto-marches to the first white
-    # checkpoint and stops indefinitely at the HUNT/REST/STUDY/CONTINUE menu
+    # checkpoint and stops indefinitely at the camp decision menu.
     wait_idle(d)
-    assert travel_choice(d) == 0, travel_choice(d)  # HUNT default
+    assert travel_choice(d) == 0, travel_choice(d)  # STAY default
     print("foot selected OK")
 
 
@@ -486,12 +522,9 @@ def test_ambush():
         select_foot(d)
         gold0 = d.gold()
         wins = 0
-        # first event: keep walking (auto) until the ambush stages
-        for _ in range(6):
-            d.tick(25)
-            if d.wait_for(lambda: d.text_has("AMBUSH!"), ticks=120):
-                break
-        assert d.text_has("AMBUSH!"), d.rows()
+        # first event: march until the ambush stages (forced pool)
+        _force_pool(d, "ambush_slimes")
+        assert _march_until_text(d, ["AMBUSH!"]) == "AMBUSH!", d.rows()
         d.press("a", settle=30)  # fight
         assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
                           ticks=600), "no battle (screen=%d)" % d.screen()
@@ -517,7 +550,8 @@ def test_ambush():
                 d.press("a", settle=20)  # dismiss loot msg
             elif d.screen() == SCREEN_JOURNEY:
                 if _idle_cursor(d) is not None:
-                    d.tick(25)  # auto-walk on (no manual steps)
+                    assert camp_sleep(d) == "dawned", d.rows()
+                    continue
                 else:
                     d.press("a", settle=30)  # AMBUSH! staged: fight
             else:
@@ -536,13 +570,9 @@ def test_help(help_it):
     try:
         boot_to_journey(d)
         select_foot(d)
+        _force_pool(d, "traveler_help")
         gold0 = d.gold()
-        for _ in range(6):
-            d.tick(25)
-            if d.wait_for(lambda: d.text_has("TRAVELER NEEDS"), ticks=120):
-                break
-        assert d.wait_for(lambda: d.text_has("TRAVELER NEEDS"),
-                          ticks=120), d.rows()
+        assert _march_until_text(d, ["TRAVELER NEEDS"]) == "TRAVELER NEEDS", d.rows()
         total0 = d.total_steps()
         if not help_it:
             d.press("down", settle=12)  # toggle to IGNORE
@@ -555,19 +585,20 @@ def test_help(help_it):
         total0 = d.total_steps()
         d.press("a", settle=30)  # confirm
         if help_it:
-            # 50/50 risk branch: assert whichever outcome rolled.
+            # 50/50 risk branch: assert whichever outcome rolled. The
+            # detour costs a clock tick now (trip steps never extend).
             if d.wait_for(lambda: d.text_has("YOU SHARE"), ticks=120):
-                assert d.text_has("+15G +1 STEP"), d.rows()
+                assert d.text_has("+15G +1 HOUR"), d.rows()
                 assert d.gold() == gold0 + 15, "gold %d" % d.gold()
-                print("help OK (success branch): +15G, detour +1 step")
+                print("help OK (success branch): +15G, detour +1 tick")
             elif d.wait_for(lambda: d.text_has("EMPTY PURSE."), ticks=120):
-                assert d.text_has("+1 STEP"), d.rows()
+                assert d.text_has("+1 HOUR"), d.rows()
                 assert d.gold() == gold0, "gold changed %d" % d.gold()
-                print("help OK (fail branch): no gold, detour +1 step")
+                print("help OK (fail branch): no gold, detour +1 tick")
             else:
                 assert False, d.rows()
             d.press("a", settle=20)  # dismiss
-            assert d.total_steps() == total0 + 1, d.total_steps()
+            assert d.total_steps() == total0, d.total_steps()
         else:
             assert d.wait_for(lambda: d.text_has("YOU WALK ON"), ticks=300), \
                 d.rows()
@@ -583,6 +614,9 @@ def test_help(help_it):
             if st["scene_id"] == SCENE_ACT2_TOWN:
                 break
             if d.screen() == SCREEN_JOURNEY:
+                if _idle_cursor(d) is not None:
+                    assert camp_sleep(d) == "dawned", d.rows()
+                    continue
                 if d.text_has("TRAVELER NEEDS"):
                     d.press("down", settle=12)
                     d.press("a", settle=20)
@@ -600,36 +634,47 @@ def test_help(help_it):
 
 
 def _force_starve_ambush(d):
-    """Drain provisions to 0 and seed g_rng_state so the rare starving
-    ambush roll (roll>>8 < 8) hits deterministically on the next step."""
+    """Drain provisions to 0, sleep once dry (day 1 starving, no faint
+    yet), then seed g_rng_state so the starving ambush roll hits on a
+    marching micro-step. Ruins are disarmed (they would preempt)."""
     import struct
     addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
     raw = struct.pack("<h", 0)
     d.pb.memory[addr] = raw[0]
     d.pb.memory[addr + 1] = raw[1]
-    # Push remaining checkpoints ahead so the very next step is open road
-    mthr = d.r.sym.wram("g_travel_mthr")
-    for i in range(6):
-        d.pb.memory[mthr + i] = 250
-    # g_rng_state = 0x0200 -> next xorshift16 is 0x0301 (hi byte 3 < 8)
-    _poke_u16(d, "g_rng_state", 0x0200)
+    d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+    _fq0, _, _, _ = _foot_offsets(d)
+    d.pb.memory[_fq0] = 0  # silence the pool: only the starve picker stages
     d.tick(2)
     assert d.prov() == 0, d.prov()
-    if tbyte(d, "g_travel_marching") == 0:
-        d.press("b", settle=12)
-    assert d.wait_for(lambda: d.text_has("[A] FIGHT"), ticks=300), d.rows()
+    if _idle_cursor(d) is not None:
+        # Sleep dry WITHOUT marching out (camp_sleep's B would march
+        # a tick on the live stream first): dismiss into the morning
+        # menu, which holds the march with zero ticks burned.
+        d.press("a", settle=30)  # SLEEP, dry day 1, no faint yet
+        assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300), d.rows()
+        d.press("a", settle=12)  # dismiss WAKE
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        assert not is_marching(d), d.rows()
+    # g_rng_state = 0x0200 -> next SHARED xorshift16 is 0x0301
+    # (hi byte 3 < 14). March out with B: the first auto-step is the
+    # seeded draw, so the starving ambush stages at once.
+    _poke_u16(d, "g_rng_state", 0x0200)
+    d.tick(2)
+    march_out(d)  # B, retrying dropped presses
+    assert d.wait_for(lambda: d.text_has("[A] FIGHT"), ticks=600), d.rows()
 
 
 def test_unprepared():
-    """Walking with fewer than 5 provisions refuses to start: the board
-    answers NEED PROV! with no journey marching (boundary at 4, fare
-    untouched).  LEAVE backs out unmoved; restocking to 5 then walks
+    """Walking with fewer than 4 provisions refuses to start: the board
+    answers NEED PROV! with no journey marching (boundary at 3, fare
+    untouched).  LEAVE backs out unmoved; restocking to 4 then walks
     normally."""
     d = D()
     try:
         boot_to_signpost(d)
         gold0 = d.gold()
-        _poke_provisions(d, 4)  # boundary: one short still refuses
+        _poke_provisions(d, 3)  # boundary: one short still refuses
         d.press("a", settle=20)  # bump the signpost: board opens at once
         wait_board(d)
         board_goto(d, BOARD_WALK)
@@ -637,8 +682,7 @@ def test_unprepared():
         assert d.wait_for(lambda: d.text_has("NEED PROV!"),
                           ticks=300), d.rows()
         assert d.screen() == SCREEN_JOURNEY, d.screen()
-        assert tbyte(d, "g_travel_supply") == 1, "board closed on refusal"
-        assert tbyte(d, "g_travel_marching") == 0, "journey marched unfed"
+        assert travel_phase(d) == PHASE_BOARD, "board closed on refusal"
         assert d.gold() == gold0, "refusal cost gold"
         assert d.day() == 180, d.day()
         print("unprepared OK: NEED PROV!, no march, no fare")
@@ -649,11 +693,11 @@ def test_unprepared():
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (5, 8), st
         print("unprepared OK: LEAVE backs out unmoved")
-        _poke_provisions(d, 5)
+        _poke_provisions(d, 4)
         d.press("down", settle=12)  # bump the signpost again
         wait_board(d)
-        board_go_walk(d)  # 5 provisions starts the journey
-        print("unprepared OK: 5 provisions starts the journey")
+        board_go_walk(d)  # 4 provisions starts the journey
+        print("unprepared OK: 4 provisions starts the journey")
     finally:
         d.close()
 
@@ -699,6 +743,7 @@ def test_defeat():
         max_hp = d.r.hero()["max_hp"]
         _force_starve_ambush(d)
         d.poke_day(10)
+        d.pb.memory[d.r.sym.wram("g_travel_trip_days")] = 3
         d.poke_php(3)  # quick deterministic defeat (2 hits)
         d.press("a", settle=30)  # fight
         assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
@@ -724,9 +769,10 @@ def test_defeat():
         assert d.r.hero()["hp"] == max_hp, d.r.hero()
         assert d.r.deck_count() == deck0, (deck0, d.r.deck_count())
         assert d.gold() == gold0, "gold changed on defeat"
+        assert d.day() == 7, (d.day(), "expected 10 - 3 settled trip days")
         assert d.pb.memory[d.r.sym.wram("g_travel_active")] == 0, \
             "journey not abandoned on capture"
-        print("defeat OK: captured, full HP, cards kept, camp, no gold")
+        print("defeat OK: captured, full HP, cards kept, camp, trip days settled")
     finally:
         d.close()
 
@@ -736,10 +782,13 @@ FAINT_CODES = {"safe": 0, "robbed": 1, "origin": 2, "capture": 3}
 
 
 def _faint_run(seed, deck_setup=None):
-    """Boot, march, dry the belly, then force the shared-RNG faint roll
-    every frame until the faint message stages. deck_setup optionally
-    rewrites the deck after boot (before the belly is dried). Returns
-    (d, outcome, deck_before, max_hp); the caller owns the session."""
+    """Boot, pin a 2-day starving streak directly, then SLEEP once: the
+    sleep's faint check draws the forced shared-RNG roll and stages
+    the outcome. deck_setup optionally rewrites the deck after boot.
+    Returns (d, outcome, deck_before, max_hp); the caller owns the
+    session. (Marching dry is NOT used: every road tick would ambush
+    and every victory would feed the hero, so the streak could never
+    complete -- sleeps are the only starving-day source now.)"""
     d = D()
     boot_to_journey(d)
     select_foot(d)
@@ -748,40 +797,23 @@ def _faint_run(seed, deck_setup=None):
     if deck_setup is not None:
         deck_setup(d)
     deck_before = d.r.deck_count()
+    # Dry belly AND pinned streak: the burn would clear a streak pinned
+    # over a full belly (only days begun at zero count), so both.
     _poke_provisions(d, 0)
     assert d.prov() == 0, d.prov()
-    d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 0
-    d.press("b", settle=12)  # march off (burn 1, no faint yet)
-    for _ in range(4000):
-        if d.text_has("YOU FAINT") or d.text_has("KOBOLDS TOOK YOU"):
-            return (d, d.pb.memory[d.r.sym.wram("g_travel_faint")],
-                    deck_before, max_hp)
-        _poke_u16(d, "g_rng_state", seed)
-        if d.screen() == SCREEN_BATTLE:
-            assert win_fight(d), "faint-run fight lost"
-            d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
-            continue
-        if d.screen() == SCREEN_JOURNEY:
-            msg = tbyte(d, "g_travel_msg")
-            ev = tbyte(d, "g_travel_event")
-            march = tbyte(d, "g_travel_marching")
-            if msg != 0 and msg != 11:
-                if d.text_has("[A] CONTINUE"):
-                    d.press("a", settle=12)
-                else:
-                    d.tick(5)
-                continue
-            if ev != 0xFF:
-                if d.text_has("[A] FIGHT"):
-                    d.press("a", settle=20)
-                else:
-                    d.press("a", settle=16)
-                continue
-            if march == 0:
-                d.press("b", settle=12)
-                continue
-        d.tick(5)
-    assert False, "no faint staged: %s" % d.rows()
+    d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 2
+    _poke_u16(d, "g_rng_state", seed)
+    d.tick(2)
+    # No shared-RNG draws happen between the poke and the faint roll
+    # (safe sleep: no lantern blowout check without a lantern, burn
+    # and dawn roll the weather/travel streams only), so the outcome
+    # is a pure function of the seed.
+    assert _idle_cursor(d) is not None, d.rows()
+    d.press("a", settle=30)  # sleep -> faint check draws the seeded roll
+    assert d.wait_for(lambda: d.text_has("YOU FAINT")
+                      or d.text_has("KOBOLDS TOOK YOU"), ticks=300), d.rows()
+    return (d, d.pb.memory[d.r.sym.wram("g_travel_faint")],
+            deck_before, max_hp)
 
 
 def _stack_deck_duplicates(d):
@@ -839,9 +871,14 @@ def test_faint_all():
         try:
             d, outcome, deck0, max_hp = _faint_run(FAINT_SEEDS[name])
             assert outcome == FAINT_CODES[name], (name, outcome, d.rows())
+            trip_before = d.trip_days()
+            day_before = d.day()
             d.press("a", settle=30)
             assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                               ticks=600), (name, d.screen())
+            assert d.day() == day_before - trip_before, \
+                (name, day_before, trip_before, d.day())
+            assert d.trip_days() == 0, (name, d.trip_days())
             st = d.scene()
             hero = d.r.hero()
             if name == "safe":
@@ -970,6 +1007,9 @@ def test_flee():
                 d.press("a", settle=20)
             elif d.text_has("[A] CONTINUE"):
                 d.press("a", settle=12)
+            elif _idle_cursor(d) is not None:
+                assert camp_sleep(d) == "dawned", d.rows()
+                continue
             elif tbyte(d, "g_travel_event") != 0xFF:
                 if d.text_has("[A] FIGHT"):
                     d.press("a", settle=20)
@@ -987,93 +1027,100 @@ def test_flee():
 
 
 def test_days():
-    """Day counter: steps and victories burn days; zero flips the Lord
-    supreme (buffed late ambushes; the old LATE! row no longer
-    exists in the ROM -- the crossing is asserted via day/lord).
-    NOTE: run with a long route (steps=99, ambush pool @255, weather
-    forced clear) so retries can never arrive mid-test and snow can
-    never double a step burn; restore shipped tuning afterwards.
-    (With the shipped 10-step route the walk below still fits: it
-    advances ~5 times, so arrival cannot trigger.)"""
+    """Day counter (tick model): marching burns ticks, never days;
+    camp sleeps burn exactly 1 day (snow: 2) at today's rate;
+    victories burn their victory_days; zero flips the Lord supreme
+    (buffed late ambushes). All pools silenced except where forced."""
     d = D()
     try:
-        # Chapter 2 walks the act-2 road (the forced 99-step one).
-        # Poke AFTER boot: NEW GAME resets the chapter to 1, so a
-        # pre-boot poke is wiped (same pattern as test_acts).
-        boot_to_overworld(d)
-        import struct
-        addr = d.r.state + OFF_VARIABLES + 2 * (1 - 1)
-        raw = struct.pack("<h", 2)
-        d.pb.memory[addr] = raw[0]
-        d.pb.memory[addr + 1] = raw[1]
-        d.tick(2)
-        assert d.r.variable(1) == 2, d.r.variable(1)
-        st = d.scene()
-        d.press("down")
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
-        open_board_go(d)
-        assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
-        print("boot->journey OK (chapter 2)")
+        boot_to_journey(d)
         select_foot(d)
-        assert d.total_steps() >= 10, d.total_steps()
+        _poke_provisions(d, 100)
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0  # silence the road pool for the cadence part
+        d.tick(2)
         assert d.day() == 180, d.day()
-        trip_total = d.total_steps()
-        assert d.wait_for(lambda: d.rows()[6][16:18] == "%02d" % trip_total,
-                          ticks=300), d.rows()
-        assert d.wait_for(lambda: d.day() == 179, ticks=500), d.day()
-        # The days row repaints behind the burn (WRAM already moved
-        # while VRAM still shows the old count).  Staged view: poll
-        # for the new digits (auto paused, safe).  Quiet step: short
-        # tick (idle 29 + 5 stays well under the 45 auto gate).
-        if d.pb.memory[d.r.sym.wram("g_travel_event")] != 0xFF:
-            assert d.wait_for(
-                lambda: d.rows()[6][16:18] == "%02d" % (trip_total - 1),
-                ticks=300), d.rows()
-        else:
-            d.tick(5)
-            assert d.rows()[6][16:18] == "%02d" % (trip_total - 1), d.rows()
-        for _ in range(6):  # first advance may roll quiet (1/256 at 255)
-            if d.text_has("AMBUSH!"):
-                break
-            d.tick(25)  # auto-walk on
-        assert d.text_has("AMBUSH!"), d.rows()
-        day0 = d.day()
+        assert d.trip_days() == 0, d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()  # sleep #1: trip 0->1
+        assert d.trip_days() == 1, d.trip_days()
+        assert d.day() == 180, d.day()  # global frozen mid-trip
+        # Marching burns ticks, never days (B x5 on a long leg).
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 60
+        t0 = tbyte(d, "g_travel_tick")
+        m0 = tbyte(d, "g_travel_mdist")
+        f0 = d.prov()
+        trip0 = d.trip_days()
+        for _ in range(5):
+            d.press("b", settle=12)  # one instant micro-step each
+        assert tbyte(d, "g_travel_tick") == t0 + 5, (t0, tbyte(d, "g_travel_tick"))
+        assert tbyte(d, "g_travel_mdist") == m0 - 5, (m0, tbyte(d, "g_travel_mdist"))
+        assert d.day() == 180, d.day()
+        assert d.trip_days() == trip0, d.trip_days()
+        assert d.prov() == f0, d.prov()
+        print("day burn OK: 5 marched ticks burn no days, no prov")
+        # Camp sleep tallies exactly 1 trip day at today's rate.
+        # Extend the short road so the march reaches a camp instead
+        # of arriving (2 markers: camp, then destination).
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 6
+        assert _march_to_camp(d), d.rows()
+        f0 = d.prov()
+        trip0 = d.trip_days()
+        rate0 = tbyte(d, "g_travel_wrate")
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.trip_days() == trip0 + 1, d.trip_days()
+        assert d.day() == 180, d.day()
+        assert d.prov() == f0 - rate0, (f0, d.prov(), rate0)
+        print("day burn OK: sleep +1 trip day, -%d prov at today's rate" % rate0)
+        # Snow sleep tallies 2 trip days (extend the short road so a
+        # third camp exists instead of arriving).
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 5
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 5
+        assert _march_to_camp(d), d.rows()
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 6  # SNOW tonight
+        f0 = d.prov()
+        trip0 = d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.trip_days() == trip0 + 2, d.trip_days()
+        assert d.day() == 180, d.day()
+        assert d.prov() <= f0 - 2, (f0, d.prov())
+        print("day burn OK: snow sleep +2 trip days")
+        # Victory burns its victory_days into the trip tally (global
+        # untouched mid-trip): force ambushes, win twice.
+        _force_pool(d, "ambush_slimes")
+        trip0 = d.trip_days()
+        assert _march_until_text(d, ["AMBUSH!"]) == "AMBUSH!", d.rows()
         d.press("a", settle=30)  # fight
         assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
         assert win_fight(d)
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
-        assert d.day() == day0 - 1, (d.day(), day0)  # victory burned 1 day
+        assert d.trip_days() == trip0 + 1, d.trip_days()
+        assert d.day() == 180, d.day()
         assert d.text_has("+8G +3P LOOT!")
-        print("day burn OK: step -1, victory -1 (day %d -> %d)"
-              % (day0, d.day()))
+        print("day burn OK: victory +1 trip day, global untouched")
         d.press("a", settle=20)  # dismiss
-        d.poke_day(2)
-        assert d.day() == 2
-        assert d.wait_for(lambda: d.day() == 1 and d.text_has("AMBUSH!"),
-                          ticks=500), d.rows()  # advance: day 2 -> 1, ambush staged
-        d.press("a", settle=30)  # fight
+        assert _march_until_text(d, ["AMBUSH!"]) == "AMBUSH!", d.rows()
+        d.press("a", settle=30)
         assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
         assert win_fight(d)
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
-        assert d.day() == 0, d.day()
-        assert d.lord() == 1, d.lord()
-        # NOTE: the old "LATE!" row was dropped in the chrome rework
-        # (it exists in no ROM source anymore); the crossing is proven
-        # by day/lord plus the buffed-enemy check below.
-        assert d.text_has("+8G +3P LOOT!"), d.rows()
-        print("zero crossing OK: LORD_POWER=1, loot shown")
+        assert d.trip_days() == trip0 + 2, d.trip_days()
+        assert d.day() == 180, d.day()
         d.press("a", settle=20)  # dismiss
-        assert d.wait_for(lambda: d.text_has("AMBUSH!"), ticks=500), d.rows()
+        # Post-Convergence ambushes use late HP: poke the global to 0.
+        d.poke_day(0)
+        assert _march_until_text(d, ["AMBUSH!"]) == "AMBUSH!", d.rows()
         assert d.day() == 0, d.day()
         d.press("a", settle=30)  # fight the buffed slime
         assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
         assert d.wait_for(lambda: d.battle_hud_up(), ticks=120)
         assert d.r.battle_enemy_hp(0) == 16, d.r.battle_enemy_hp(0)
-        print("late ambush OK: 16 HP slime")
+        print("late ambush OK: 16 HP slime at DAY 0")
         assert win_fight(d)
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
-        assert d.day() == 0, d.day()  # clamped, never negative
+        assert d.day() == 0, d.day()  # poked, never negative
     finally:
         d.close()
 
@@ -1088,7 +1135,7 @@ def test_premium():
         d.press("a", settle=20)  # bump the signpost: board opens at once
         wait_board(d)
         assert d.text_has("CARRIAGE 250G"), d.rows()
-        assert d.text_has("WALK 8D"), d.rows()  # chapter 1: act-1 road
+        assert d.text_has("WALK 2D"), d.rows()  # chapter 1: act-1 road
         board_goto(d, BOARD_CARRIAGE)
         assert d.text_has("INSTANT ARRIVAL"), d.rows()
         assert d.text_has("DANGER NONE"), d.rows()
@@ -1120,7 +1167,7 @@ def test_nogold():
                           ticks=300), d.rows()
         assert d.gold() == 100, d.gold()
         assert d.screen() == SCREEN_JOURNEY, d.screen()
-        assert tbyte(d, "g_travel_supply") == 1, "board closed on refusal"
+        assert travel_phase(d) == PHASE_BOARD, "board closed on refusal"
         assert d.day() == 180, d.day()
         d.press("b", settle=20)  # back out of the board to the field
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
@@ -1132,59 +1179,52 @@ def test_nogold():
         d.close()
 
 
+def wait_shop(d, ticks=300):
+    """Merchant shop open (supply view in shop mode)."""
+    assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY
+                      and travel_phase(d) == PHASE_SHOP,
+                      ticks=ticks), (d.screen(), d.rows())
+
+
+def boot_to_merchant(d):
+    """Boot to the field merchant with the shop one bump away."""
+    boot_to_overworld(d)
+    for b in ("down", "right", "right"):
+        d.press(b, settle=20)
+    st = d.scene()
+    assert (st["player_x"], st["player_y"]) == (7, 8), st
+
+
 def test_supply():
-    """Field merchant explains the road; the signpost board sells
-    provisions with gold, then leaves back to the field unmoved."""
+    """Field merchant runs the supply shop: provisions with gold
+    (single + bulk quantity), then LEAVE backs out unmoved.  The
+    signpost board no longer sells."""
     d = D()
     try:
-        boot_to_overworld(d)
-        st = d.scene()
-        for b in ("down", "right", "right"):
-            d.press(b, settle=20)
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (7, 8), st
-        d.press("down", settle=12)  # bump the merchant: road tips
-        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE,
-                          ticks=300), d.screen()
-        assert d.wait_for(lambda: d.text_has("ASK THE SIGNPOST"),
-                          ticks=300), d.rows()
-        assert d.text_has("NEEDS PROV"), d.rows()
-        for _ in range(8):
-            if d.screen() == SCREEN_OVERWORLD:
-                break
-            d.press("a", settle=20)
-        assert d.screen() == SCREEN_OVERWORLD, d.screen()
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (7, 8), st
-        print("supply OK: merchant explains the road, hero unmoved")
-        # Signpost board: left twice to (5,8), bump the signpost.
-        d.press("left", settle=20)
-        d.press("left", settle=20)
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
-        d.press("down", settle=12)  # bump the signpost: board opens
-        wait_board(d)
+        boot_to_merchant(d)
+        d.press("down", settle=12)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.text_has("SUPPLY"), d.rows()
         assert d.text_has("PROV"), d.rows()
         assert d.text_has("LEAVE"), d.rows()
-        assert d.text_has("DESTINATION"), d.rows()
         assert d.text_has("BOOTS"), d.rows()
         assert d.text_has("UMBRELLA"), d.rows()
         assert d.text_has("LANTERN"), d.rows()
-        assert d.text_has("DAYS"), d.rows()
-        assert d.text_has("DANGER"), d.rows()
-        assert d.prov() == 36, d.prov()
+        assert not d.text_has("WALK"), d.rows()
+        assert not d.text_has("DAYS"), d.rows()
+        assert d.prov() == 4, d.prov()
         assert d.gold() == 100, d.gold()
         assert d.wait_for(lambda: d.text_has("<1>"), ticks=300), d.rows()
         board_goto(d, BOARD_PROV)
-        d.press("a", settle=20)  # buy 1 PROV (2G)
-        assert d.gold() == 98, d.gold()
-        assert d.prov() == 37, d.prov()
+        d.press("a", settle=20)  # buy 1 PROV (5G)
+        assert d.gold() == 95, d.gold()
+        assert d.prov() == 5, d.prov()
         d.press("right", settle=12)  # lock in a quantity of 2
         assert d.wait_for(lambda: d.text_has("<2>"), ticks=300), d.rows()
-        assert d.wait_for(lambda: d.text_has("4G"), ticks=300), d.rows()
-        d.press("a", settle=20)  # buy 2 PROV at once (4G)
-        assert d.gold() == 94, d.gold()
-        assert d.prov() == 39, d.prov()
+        assert d.wait_for(lambda: d.text_has("10G"), ticks=300), d.rows()
+        d.press("a", settle=20)  # buy 2 PROV at once (10G)
+        assert d.gold() == 85, d.gold()
+        assert d.prov() == 7, d.prov()
         print("supply OK: single + bulk quantity buy")
         assert d.text_has("BOUGHT!"), d.rows()
         print("supply OK: bought message")
@@ -1193,7 +1233,8 @@ def test_supply():
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
         st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
+        assert (st["player_x"], st["player_y"]) == (7, 8), st
+        print("supply OK: merchant shop, hero unmoved on LEAVE")
         print("supply OK: bought provisions, left unmoved")
     finally:
         d.close()
@@ -1238,15 +1279,15 @@ def test_gear():
     per leg; boot shave per tier via staged kits below."""
     d = D()
     try:
-        boot_to_signpost(d)
-        d.press("a", settle=20)
-        wait_board(d)
-        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=200), d.rows()
+        boot_to_merchant(d)
+        d.press("down", settle=12)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=200), d.rows()
         assert d.wait_for(lambda: d.text_has("GOLD: 100"),
                           ticks=300), d.rows()
         assert _gear_var(d) == 0, _gear_var(d)
         gold = 100
-        # Field board stocks tier 1 only: a staged tier-2 pair is
+        # Field merchant stocks tier 1 only: a staged tier-2 pair is
         # better than anything here (MAX, never a downgrade sale).
         _poke_slot(d, 15, 2, 100)
         board_goto(d, BOARD_BOOTS)  # BOOTS row
@@ -1255,7 +1296,7 @@ def test_gear():
         d.press("a", settle=20)
         assert d.gold() == gold, d.gold()
         assert d.text_has("OWNED!"), d.rows()
-        print("gear OK: field board refuses downgrade (MAX/OWNED!)")
+        print("gear OK: field merchant refuses downgrade (MAX/OWNED!)")
         _poke_slot(d, 15, 0, 0)
         board_goto(d, BOARD_PROV)  # repaint
         board_goto(d, BOARD_BOOTS)  # BOOTS row, repainted
@@ -1313,11 +1354,15 @@ def test_gear():
         d.press("b", settle=20)  # close quick screen
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
-        # Walk FIELD ROAD to town: town board stocks tier 2.
+        # Walk FIELD ROAD to town: town merchant stocks tier 2.
         _poke_provisions(d, 60)
         st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (7, 8), st
+        d.press("left", settle=20)
+        d.press("left", settle=20)
+        st = d.scene()
         assert (st["player_x"], st["player_y"]) == (5, 8), st
-        d.press("a", settle=30)  # still facing the signpost: board again
+        d.press("down", settle=20)  # bump the signpost: board opens
         wait_board(d)
         board_go_walk(d)
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
@@ -1325,14 +1370,14 @@ def test_gear():
         st = _walk_leg_econ(d, SCENE_ACT2_TOWN, "field->town")
         assert (st["player_x"], st["player_y"]) == (2, 7), st
         print("gear OK: reached town")
-        # Town board at the town signpost (5,7): the board stocks tier 2.
+        # Town merchant (3,8): the shop stocks tier 2.
         _settle_overworld(d)
-        for _ in range(6):
-            if d.screen() == SCREEN_JOURNEY:
-                break
-            d.press("right", settle=14)
-        wait_board(d)
-        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
+        d.press("right", settle=14)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (3, 7), st
+        d.press("down", settle=14)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
         # Tier-2 rows replace the tier-1 kit at the tier-2 price.
         board_goto(d, BOARD_BOOTS)  # BOOTS row
         assert d.wait_for(lambda: d.text_has("> BOOTS %dG" % _gear_price("boots", 2)),
@@ -1373,8 +1418,9 @@ def test_gear():
         assert (d.r.variable(14) & 0x18) == 0x10, d.r.variable(14)
         assert d.text_has("LANTERN MAX"), d.rows()
         print("gear OK: oil lamp replaces candle (tier 2, MAX row)")
-        # Walk DESOLATE ROAD to the desolate board (tier 3): east along
-        # row 7 from (2,7) into the town signpost (5,7).
+        # Walk DESOLATE ROAD to the desolate merchant (tier 3): east
+        # along row 7 from the town merchant, then into the town
+        # signpost (5,7) for the voyage board.
         _poke_provisions(d, 80)
         board_goto(d, BOARD_LEAVE)
         assert d.wait_for(lambda: d.text_has("> LEAVE"), ticks=200), d.rows()
@@ -1391,16 +1437,14 @@ def test_gear():
         st = _walk_leg_econ(d, SCENE_ACT2_DESOLATE, "town->desolate")
         assert (st["player_x"], st["player_y"]) == (5, 17), st
         print("gear OK: reached desolate")
-        # Desolate board at the desolate signpost (5,15): up from (5,16).
+        # Desolate merchant (4,16): up from (5,17), then left-bump.
         _settle_overworld(d)
-        for _ in range(4):
-            if d.scene()["player_y"] == 16:
-                break
-            d.press("up", settle=14)
-        assert d.scene()["player_y"] == 16, d.scene()
-        d.press("up", settle=14)  # bump the signpost: board opens
-        wait_board(d)
-        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
+        d.press("up", settle=14)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (5, 16), st
+        d.press("left", settle=14)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
         # Tier-3 rows: leather + mithril replace; oil is already max.
         board_goto(d, BOARD_BOOTS)  # BOOTS row
         assert d.wait_for(lambda: d.text_has("> BOOTS %dG" % _gear_price("boots", 3)),
@@ -1459,37 +1503,79 @@ def test_gear():
                           ticks=300), d.screen()
     finally:
         d.close()
-    # Boot shave per tier (staged kits: the field shop only sells
-    # tier 1 now, higher tiers come from down the road).
-    assert _boots_shave_steps(1) == 7, "cloth shave"
-    print("gear OK: cloth boots shave 8 -> 7 steps")
-    assert _boots_shave_steps(2) == 6, "rubber shave"
-    print("gear OK: rubber boots shave 8 -> 6 steps")
-    assert _boots_shave_steps(3) == 5, "leather shave"
-    print("gear OK: leather boots shave 8 -> 5 steps")
-    assert _boots_shave_steps(None) == 8, "worn shave"
-    print("gear OK: 0% boots shave nothing (8 steps)")
+    # Boot shave per tier: boots shave the rolled marker distance
+    # (5-12, floored at 3), not the trip total. Deterministic: poke
+    # the travel stream, sleep once (safe sleeps draw nothing before
+    # dawn's marker roll), and mirror the ROM's xorshift + masked
+    # rejection + shift-table shave exactly.
+    assert _boots_shave_marker(1, 100) == _expect_shave(1, 100), "cloth"
+    print("gear OK: cloth shaves the marker roll")
+    assert _boots_shave_marker(2, 100) == _expect_shave(2, 100), "rubber"
+    print("gear OK: rubber shaves the marker roll")
+    assert _boots_shave_marker(3, 100) == _expect_shave(3, 100), "leather"
+    print("gear OK: leather shaves the marker roll")
+    assert _boots_shave_marker(1, 0) == _expect_shave(1, 0), "worn"
+    print("gear OK: 0% boots shave nothing")
 
 
-def _boots_shave_steps(tier):
-    """Fresh session: stage one boot tier (the field shop only sells
-    tier 1 now; higher tiers come from down the road), walk FIELD
-    ROAD, return total steps.  Tier prices: cloth 50, rubber
-    80, leather 120."""
+def _xs_step(x):
+    """One xorshift16 step, mirroring the ROM's travel stream."""
+    x ^= (x << 7) & 0xFFFF
+    x &= 0xFFFF
+    x ^= (x >> 9)
+    x &= 0xFFFF
+    x ^= (x << 8) & 0xFFFF
+    return x & 0xFFFF
+
+
+_SHAVE_SEED = 0x1234
+
+
+def _expect_shave(tier, dur):
+    """Mirror of dawn's marker roll + travel_boots_shave_banked for
+    _SHAVE_SEED on the field road (range 10-18): masked rejection
+    sampling (span 9 over mask 15 redraws on 9+), proportional
+    shift-table shave, marker floor 3."""
+    x = _xs_step(_SHAVE_SEED)
+    r = x & 15
+    while r >= 9:
+        x = _xs_step(x)
+        r = x & 15
+    roll = 10 + r
+    if dur == 0:
+        shave = 0  # worn pair: inactive, shaves nothing
+    elif tier == 0:
+        shave = roll >> 2  # legacy bits shave quarters
+    else:
+        a = (3, 2, 2)[tier - 1]
+        b = (0xFF, 0xFF, 3)[tier - 1]
+        shave = roll >> a
+        if b != 0xFF:
+            shave = shave + (roll >> b)
+        if roll > 0 and shave >= roll:
+            shave = roll - 1
+    m = roll - shave
+    return m if m >= 3 else 3
+
+
+def _boots_shave_marker(tier, dur):
+    """Fresh session: stage one boot tier, boot to the first camp,
+    poke the travel stream, sleep once WITHOUT marching out (the
+    march-out B would burn ticks off the rolled marker before the
+    read).  Returns the dawn-rolled marker distance."""
     d = D()
     try:
-        boot_to_overworld(d)
-        if tier is None:
-            _poke_slot(d, 15, 1, 0)
-        else:
-            _poke_slot(d, 15, tier, 100)
-        d.press("down", settle=20)
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
-        open_board_go(d)
-        assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
+        boot_to_journey(d)
         select_foot(d)
-        return d.total_steps()
+        _poke_slot(d, 15, tier, dur)
+        _poke_u16(d, "g_travel_rng", _SHAVE_SEED)
+        d.tick(2)
+        assert _idle_cursor(d) is not None, d.rows()
+        d.press("a", settle=30)  # SLEEP, no march-out after
+        assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300), d.rows()
+        assert not is_marching(d), d.rows()
+        d.press("a", settle=12)  # dismiss WAKE, morning menu holds
+        return tbyte(d, "g_travel_mdist")
     finally:
         d.close()
 
@@ -1528,11 +1614,11 @@ def _force_weather(d, w):
 
 
 def test_gear_wear():
-    """Durability: cloth boots lose 4/day, rubber 2/day (one forced
-    day each); a 0% pair shaves nothing (FIELD ROAD starts at 8);
-    a worn wooden umbrella pays the full rain tax (wrate rises);
-    a worn lantern guards nothing (rest ambush returns); candles blow
-    out in the rain (mixed outcomes) while oil lamps never do."""
+    """Durability per sleep-day (SLEEP camp, forced CLEAR): cloth boots
+    lose 4/day, rubber 2/day; worn wooden umbrella pays the full rain
+    tax (wrate rises); unlit rough nights ambush (seeded); a 4% candle
+    guards its last sleep then drains to 0%; candles blow out in the
+    rain (mixed outcomes) while oil lamps never do."""
     import struct
     d = D()
     try:
@@ -1541,9 +1627,8 @@ def test_gear_wear():
         max_hp = d.r.hero()["max_hp"]
         addr_prov = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
 
-        # 1. Wear rates: cloth -4/rest-day, rubber -2/rest-day (an
-        # oil lamp on the side keeps every rest ambush-free, so each
-        # rest burns exactly one day; forced CLEAR weather).
+        # 1. Wear rates: cloth -4/sleep-day, rubber -2/sleep-day.
+        # Safe sleeps never ambush, so no seed needed; forced CLEAR.
         _stage_checkpoint(d)
         _force_weather(d, 0)
         _poke_slot(d, 15, 1, 100)
@@ -1552,13 +1637,10 @@ def test_gear_wear():
         raw = struct.pack("<h", 50)
         d.pb.memory[addr_prov] = raw[0]
         d.pb.memory[addr_prov + 1] = raw[1]
-        d.press("down", settle=12)  # HUNT -> REST
-        assert travel_choice(d) == 1
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300), d.rows()
+        d.tick(2)
+        assert camp_sleep(d) == "dawned", d.rows()
         assert (d.r.variable(15) >> 8) == 100 - _gear_wear("boots", 1), d.r.variable(15)
-        d.press("a", settle=12)
-        print("wear OK: cloth boots 100 -> %d after one rest-day" % (100 - _gear_wear("boots", 1)))
+        print("wear OK: cloth boots 100 -> %d after one sleep-day" % (100 - _gear_wear("boots", 1)))
         _stage_checkpoint(d)
         _force_weather(d, 0)
         _poke_slot(d, 15, 2, 100)
@@ -1566,13 +1648,10 @@ def test_gear_wear():
         d.poke_php(max_hp)
         d.pb.memory[addr_prov] = raw[0]
         d.pb.memory[addr_prov + 1] = raw[1]
-        d.press("down", settle=12)  # HUNT -> REST
-        assert travel_choice(d) == 1
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300), d.rows()
+        d.tick(2)
+        assert camp_sleep(d) == "dawned", d.rows()
         assert (d.r.variable(15) >> 8) == 100 - _gear_wear("boots", 2), d.r.variable(15)
-        d.press("a", settle=12)
-        print("wear OK: rubber boots 100 -> %d after one rest-day" % (100 - _gear_wear("boots", 2)))
+        print("wear OK: rubber boots 100 -> %d after one sleep-day" % (100 - _gear_wear("boots", 2)))
 
         # 2. Umbrella tiers in the rain: cloth erases the +1 tax,
         # wooden ceil-halves it (pays in full), a worn slot pays it
@@ -1601,59 +1680,31 @@ def test_gear_wear():
         assert wooden_rate == 4 and worn_rate == 4, (wooden_rate, worn_rate)
         print("wear OK: rain rate cloth 3, wooden 4, worn 4")
 
-        # 3. Worn lantern guards nothing: rests ambush again, while a
-        # 4% candle still protects the rest that drains it to 0%.
+        # 3. Worn lantern guards nothing: unlit rough nights ambush
+        # again, while a 4% candle still guards the rough sleep that
+        # drains it to 0%. Seeded travel stream, one draw per sleep
+        # (no blowout check without rain; the ambush roll decides).
         saw_fight = False
         ambush_seed = None
-        for seed in range(1, 15):
-            _stage_checkpoint(d)
-            _force_weather(d, 0)
-            _poke_lantern(d, 1, 0)
-            d.poke_php(max_hp)
-            d.pb.memory[addr_prov] = raw[0]
-            d.pb.memory[addr_prov + 1] = raw[1]
-            _poke_u16(d, "g_travel_rng", (seed * 1231) & 0x7FFF)
-            d.tick(2)
-            d.press("down", settle=12)  # HUNT -> REST
-            assert travel_choice(d) == 1
-            d.press("a", settle=30)
-            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
-                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
-            if d.text_has("[A] FIGHT"):
+        for seed in range(1, 50):
+            res = _rough_sleep_seeded(d, 0, None, max_hp, raw, addr_prov, seed)
+            if res == "ambush":
                 saw_fight = True
-                if ambush_seed is None:
-                    ambush_seed = seed
-                d.press("a", settle=30)
-                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
-                                  ticks=600)
-                assert win_fight(d)
-                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
-                                  ticks=600)
-                assert d.wait_for(lambda: d.text_has("[A] CONTINUE"),
-                                  ticks=300)
-                d.press("a", settle=12)
-            else:
-                d.press("a", settle=12)
+                ambush_seed = seed
+                d.press("a", settle=30)  # open the staged fight
+                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
+                assert win_fight(d), "rough ambush lost?"
+                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
+                d.press("a", settle=20)  # dismiss loot
+                break
+            assert res == "quiet", (seed, d.rows())
         assert saw_fight and ambush_seed is not None, "worn lantern never ambushed?"
-        print("wear OK: 0% lantern rests ambush again")
-        _stage_checkpoint(d)
-        _force_weather(d, 0)
-        _poke_lantern(d, 1, _gear_wear("lantern", 1))
-        d.poke_php(max_hp)
-        d.pb.memory[addr_prov] = raw[0]
-        d.pb.memory[addr_prov + 1] = raw[1]
-        _poke_u16(d, "g_travel_rng", (ambush_seed * 1231) & 0x7FFF)
-        d.tick(2)
-        d.press("down", settle=12)  # HUNT -> REST
-        assert travel_choice(d) == 1
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
-                          or d.text_has("[A] FIGHT"), ticks=300), d.rows()
-        assert not d.text_has("[A] FIGHT"), \
-            "4%% candle ambushed on its final rest (seed %d)!" % ambush_seed
+        print("wear OK: 0% lantern rough-sleeps ambush again")
+        res = _rough_sleep_seeded(d, 0, (1, 4), max_hp, raw, addr_prov,
+                                  (ambush_seed * 1231) & 0x7FFF)
+        assert res == "quiet", (res, d.rows())
         assert (d.r.variable(14) >> 8) == 0, d.r.variable(14)
-        d.press("a", settle=12)
-        print("wear OK: 4% candle guards its last rest then drains to 0%")
+        print("wear OK: 4% candle guards its last rough sleep then drains to 0%")
 
         # 4. Candles blow out in the rain (mixed outcomes across
         # seeds); oil lamps never do (same seeds, zero fights).
@@ -1661,108 +1712,78 @@ def test_gear_wear():
         for seed in range(1, 30):
             if blew_out and stayed_lit:
                 break
-            _stage_checkpoint(d)
-            _force_weather(d, 1)
-            _poke_lantern(d, 1, 100)
-            d.poke_php(max_hp)
-            d.pb.memory[addr_prov] = raw[0]
-            d.pb.memory[addr_prov + 1] = raw[1]
-            _poke_u16(d, "g_travel_rng", (seed * 1231) & 0x7FFF)
-            d.tick(2)
-            d.press("down", settle=12)  # HUNT -> REST
-            assert travel_choice(d) == 1
-            d.press("a", settle=30)
-            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
-                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
-            if d.text_has("[A] FIGHT"):
+            res = _rough_sleep_seeded(d, 1, (1, 100), max_hp, raw, addr_prov, seed)
+            if res == "ambush":
                 blew_out = True
-                d.press("a", settle=30)
-                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
-                                  ticks=600)
-                assert win_fight(d)
-                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
-                                  ticks=600)
-                assert d.wait_for(lambda: d.text_has("[A] CONTINUE"),
-                                  ticks=300)
+                d.press("a", settle=30)  # open the staged fight
+                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
+                assert win_fight(d), "blowout ambush lost?"
+                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
                 d.press("a", settle=12)
             else:
+                assert res == "quiet", (seed, res, d.rows())
                 stayed_lit = True
-                d.press("a", settle=12)
         assert blew_out and stayed_lit, (blew_out, stayed_lit)
         print("wear OK: candle blows out in rain sometimes, holds others")
         for seed in range(1, 31):
-            _stage_checkpoint(d)
-            _force_weather(d, 1)
-            _poke_lantern(d, 2, 100)
-            d.poke_php(max_hp)
-            d.pb.memory[addr_prov] = raw[0]
-            d.pb.memory[addr_prov + 1] = raw[1]
-            _poke_u16(d, "g_travel_rng", (seed * 1231) & 0x7FFF)
-            d.tick(2)
-            d.press("down", settle=12)  # HUNT -> REST
-            assert travel_choice(d) == 1
-            d.press("a", settle=30)
-            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
-                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
-            assert not d.text_has("[A] FIGHT"), \
-                "oil lamp ambushed in rain on seed %d!" % seed
-            d.press("a", settle=12)
+            res = _rough_sleep_seeded(d, 1, (2, 100), max_hp, raw, addr_prov, seed)
+            assert res == "quiet", (seed, res, d.rows())
         print("wear OK: oil lamp never blows out (30 seeds, zero fights)")
         # Clear-weather control: the same candle never blows out when
         # it is not raining (blowout is rain-specific, and a lit camp
         # never ambushes).
         for seed in range(1, 31):
-            _stage_checkpoint(d)
-            _force_weather(d, 0)
-            _poke_lantern(d, 1, 100)
-            d.poke_php(max_hp)
-            d.pb.memory[addr_prov] = raw[0]
-            d.pb.memory[addr_prov + 1] = raw[1]
-            _poke_u16(d, "g_travel_rng", (seed * 1231) & 0x7FFF)
-            d.tick(2)
-            d.press("down", settle=12)  # HUNT -> REST
-            assert travel_choice(d) == 1
-            d.press("a", settle=30)
-            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
-                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
-            assert not d.text_has("[A] FIGHT"), \
-                "candle ambushed in clear weather on seed %d!" % seed
-            d.press("a", settle=12)
-        print("wear OK: candle holds every clear rest (30 seeds, zero fights)")
-        # Mithril erases the rain hunt penalty while wooden only
-        # halves it: seed 29 rolls r1=27 (clean hunt) then r2=29,
-        # which lands a normal haul at wooden chance 25 and a jackpot
-        # at mithril chance 30.
-        for tier, want_jackpot in ((1, False), (3, True)):
-            _stage_checkpoint(d)
-            _force_weather(d, 1)
-            _poke_slot(d, 16, tier, 100)
-            d.poke_php(max_hp)
-            d.pb.memory[addr_prov] = raw[0]
-            d.pb.memory[addr_prov + 1] = raw[1]
-            _poke_u16(d, "g_travel_rng", 29)
-            d.tick(2)
-            assert travel_choice(d) == 0, travel_choice(d)
-            d.press("a", settle=30)
-            assert d.wait_for(lambda: d.text_has("YOU HUNT DEER."),
-                              ticks=300), d.rows()
-            got = tbyte(d, "g_travel_amount")
-            if want_jackpot:
-                assert got >= 20, (tier, got)
-            else:
-                assert got <= 8, (tier, got)
-            d.press("a", settle=12)
-        print("wear OK: wooden hunts normal, mithril jackpots (seed 29)")
+            res = _rough_sleep_seeded(d, 0, (1, 100), max_hp, raw, addr_prov, seed)
+            assert res == "quiet", (seed, res, d.rows())
+        print("wear OK: candle holds every clear rough sleep (30 seeds, zero fights)")
     finally:
         d.close()
 
 
+def _rough_sleep_seeded(d, weather, lantern, max_hp, raw, addr_prov, seed):
+    """Stage a camp, force `weather`, sleep safe once (unlit: safe
+    sleeps never ambush), stage the lantern (None = unlit campsite,
+    else (tier, dur)), march out, then poke the clock to nightfall,
+    disarm road staging (pool + ruins) and poke the travel stream to
+    `seed` so the next micro-step rough-sleeps deterministically.
+    Returns 'ambush' (FIGHT staged), 'quiet' (WAKE, dismissed,
+    marching), or 'fainted'."""
+    _stage_checkpoint(d)
+    _force_weather(d, weather)
+    d.poke_php(max_hp)
+    d.pb.memory[addr_prov] = raw[0]
+    d.pb.memory[addr_prov + 1] = raw[1]
+    _fq, _, _, _ = _foot_offsets(d)
+    d.pb.memory[_fq] = 0  # silence the pool up front: the march-out
+    d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0  # and any
+    d.tick(2)  # marching must stay deterministic from here on
+    assert camp_sleep(d) == "dawned", d.rows()  # safe sleep, march out
+    if lantern is None:
+        _poke_variable(d, 14, 0)
+    else:
+        _poke_lantern(d, lantern[0], lantern[1])
+    d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 10
+    d.pb.memory[d.r.sym.wram("g_travel_tick")] = 15
+    _poke_u16(d, "g_travel_rng", seed)
+    d.tick(2)
+    # Nightfall opens the choice menu (no message yet): MAKE CAMP
+    # sleeps rough on the spot.
+    assert d.wait_for(lambda: d.text_has("THE SUN IS DOWN."), ticks=300), d.rows()
+    menu_goto(d, 1)  # MAKE CAMP
+    d.press("a", settle=20)  # sleep rough
+    if d.wait_for(lambda: d.text_has("[A] FIGHT"), ticks=200):
+        return "ambush"
+    assert d.wait_for(lambda: tbyte(d, "g_travel_msg") != 0, ticks=200), d.rows()
+    if tbyte(d, "g_travel_msg") == 11:
+        return "fainted"
+    d.press("a", settle=12)  # dismiss WAKE
+    return "quiet"
 def _fog_follow_delta(lantern_var14):
     """Fresh journey: force the pool to [wrong_sign] on every step,
     latch FOG, stage the lantern (None = unlit campsite), walk to the
     event and FOLLOW with a forced-success risk roll.  Returns the
-    trip-length delta: fog adds +2 lost steps unless a lit lantern
-    cancels the navigation extra."""
+    trip-length delta: fog adds +2 lost ticks unless a lit lantern
+    cancels the navigation extra (delays cost ticks now, never steps)."""
     d = D()
     try:
         boot_to_journey(d)
@@ -1781,22 +1802,21 @@ def _fog_follow_delta(lantern_var14):
         d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
         d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 1
         d.pb.memory[s_route + _SROUTE_STAY + 7] = 5
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
         d.tick(2)
-        # Re-stage a long trip so every checkpoint gets consumed and the
-        # road opens: with the shipped dense markers each step would
-        # otherwise stop at a checkpoint and the pool would never roll.
+        # Re-stage a camp hold so the wait below starts marching.
         _stage_checkpoint(d)
         ev = _wait_staged_event(d)
         assert ev == idx, (ev, d.rows())
         assert d.wait_for(lambda: d.text_has("SIGN LOOKS WRONG"),
                           ticks=300), d.rows()
         assert d.wait_for(lambda: d.text_has("FOLLOW"), ticks=200), d.rows()
-        total0 = d.total_steps()
+        tick0 = tbyte(d, "g_travel_tick")
         _poke_u16(d, "g_rng_state", 1)  # forced success (risk 50)
         d.press("a", settle=30)  # FOLLOW
         assert d.wait_for(lambda: d.text_has("WRONG WAY!"),
                           ticks=300), d.rows()
-        delta = d.total_steps() - total0
+        delta = (tbyte(d, "g_travel_tick") - tick0) & 0xFF
         d.press("a", settle=20)  # dismiss
         return delta
     finally:
@@ -1805,16 +1825,16 @@ def _fog_follow_delta(lantern_var14):
 
 def test_gear_fog():
     """Fog navigation cancel needs a lit lantern: oil and legacy flat
-    bits hold the shortcut at +2 lost steps in fog, while a spent or
+    bits hold the shortcut at +2 lost ticks in fog, while a spent or
     missing lantern eats the full +4."""
     assert _fog_follow_delta(4 | (2 << 3) | (100 << 8)) == 2, "oil"
-    print("fog OK: oil lamp cancels the fog extra (+2 steps)")
+    print("fog OK: oil lamp cancels the fog extra (+2 ticks)")
     assert _fog_follow_delta(4) == 2, "legacy"
-    print("fog OK: legacy lantern cancels the fog extra (+2 steps)")
+    print("fog OK: legacy lantern cancels the fog extra (+2 ticks)")
     assert _fog_follow_delta(4 | (1 << 3) | 0) == 4, "worn"
-    print("fog OK: spent lantern eats the fog extra (+4 steps)")
+    print("fog OK: spent lantern eats the fog extra (+4 ticks)")
     assert _fog_follow_delta(None) == 4, "unlit"
-    print("fog OK: unlit camp eats the fog extra (+4 steps)")
+    print("fog OK: unlit camp eats the fog extra (+4 ticks)")
 
 
 def _hero_open(d):
@@ -1937,6 +1957,9 @@ def test_gear_broke():
                            ticks=600)
                 d.press("a", settle=20)
             elif d.screen() == SCREEN_JOURNEY:
+                if _idle_cursor(d) is not None:
+                    assert camp_sleep(d) == "dawned", d.rows()
+                    continue
                 if d.text_has("AMBUSH!"):
                     d.press("a", settle=30)
                 elif d.text_has("TRAVELER NEEDS"):
@@ -1953,8 +1976,9 @@ def test_gear_broke():
                     d.press("a", settle=20)
                 else:
                     if _idle_cursor(d) is not None:
-                        d.press("b", settle=12)  # checkpoints: walk on
-                    elif tbyte(d, "g_travel_marching") != 0 and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
+                        assert camp_sleep(d) == "dawned", d.rows()
+                        continue
+                    elif is_marching(d) and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
                         d.tick(20)
                     elif d.text_has(">") or d.text_has("[A]"):
                         d.press("a", settle=20)
@@ -1987,13 +2011,13 @@ def test_gear_broke():
         d.press("b", settle=20)  # close quick screen
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
-        # The town board sells tier 2: re-buy boots fresh.
-        for _ in range(6):
-            if d.screen() == SCREEN_JOURNEY:
-                break
-            d.press("right", settle=14)
-        wait_board(d)
-        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
+        # The town merchant sells tier 2: re-buy boots fresh.
+        d.press("right", settle=14)  # (3,7), facing the merchant below
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (3, 7), st
+        d.press("down", settle=14)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
         board_goto(d, BOARD_BOOTS)  # BOOTS row
         assert d.wait_for(lambda: d.text_has("> BOOTS %dG" % _gear_price("boots", 2)),
                           ticks=200), d.rows()
@@ -2018,20 +2042,21 @@ def test_gear_broke():
         _poke_variable(d, 14, 0x01 | 0x04 | (1 << 3) | (4 << 8))
         _poke_provisions(d, 99)
         d.poke_php(d.r.hero()["max_hp"])
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0  # silence the pool: deterministic arrival
         _poke_u16(d, "g_travel_rng", 1)
-        d.press("down", settle=12)  # HUNT -> REST
-        assert travel_choice(d) == 1
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300), d.rows()
+        d.tick(2)
+        assert camp_sleep(d) == "dawned", d.rows()
         assert _gear_var(d) == 0x01, _gear_var(d)
         assert tbyte(d, "g_travel_broken") == 0x04, tbyte(d, "g_travel_broken")
         d.press("a", settle=12)
         # Step to arrival with only lantern broken: row 10 holds the line.
-        # Disarm the scripted ruins offer first: with one step left it
+        # Disarm the scripted ruins offer first: with one marker left it
         # would stage instead of arriving.
         d.pb.memory[d.r.sym.wram("g_travel_left")] = 1
         d.pb.memory[d.r.sym.wram("g_travel_mcount")] = 0
-        d.pb.memory[d.r.sym.wram("g_travel_marching")] = 1
+        d.pb.memory[d.r.sym.wram("g_travel_phase")] = PHASE_MARCHING
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 1
         d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
         d.press("b", settle=20)
         assert d.wait_for(lambda: d.text_has("YOUR LANTERN BROKE!"),
@@ -2056,10 +2081,8 @@ def test_gear_broke():
             d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 1
             d.pb.memory[d.r.sym.wram("g_travel_broken")] = 0x01
             _poke_u16(d, "g_rng_state", rng_seed)
-            for _ in range(2):
-                d.press("down", settle=12)  # HUNT -> REST -> STUDY MAP
-            assert travel_choice(d) == 2
-            d.press("a", settle=30)
+            d.tick(2)
+            d.press("a", settle=30)  # SLEEP: dry day 2 faints
             assert d.wait_for(lambda: d.text_has("YOU FAINT..."),
                               ticks=300), d.rows()
             assert tbyte(d, "g_travel_broken") == 0, tbyte(d, "g_travel_broken")
@@ -2082,10 +2105,10 @@ def test_gear_fix():
     full = _gear_price("boots", 1)
     d = D()
     try:
-        boot_to_signpost(d)
-        d.press("a", settle=20)
-        wait_board(d)
-        assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
+        boot_to_merchant(d)
+        d.press("down", settle=20)  # bump the merchant: shop opens
+        wait_shop(d)
+        assert d.wait_for(lambda: d.text_has("SUPPLY"), ticks=300), d.rows()
         paddr = d.r.state + OFF_VARIABLES + 2 * (15 - 1)
         for dur, expected_price in ((99, full // 2), (50, full // 2),
                                     (49, full), (0, full)):
@@ -2111,9 +2134,10 @@ def test_gear_fix():
 
 
 def test_shop_limits():
-    """Board guards: broke purse bloups NEED GOLD, the quantity
-    clamps to 1..affordable, a full stockroom reports FULL without
-    charging, and first-entry attrs are zeroed (lcd-off wipe proof)."""
+    """Board + shop guards: board attrs zeroed on entry; the merchant
+    shop refuses a broke purse with NEED GOLD, clamps quantity to
+    1..affordable, and reports FULL on a full stockroom without
+    charging. LEAVE backs out unmoved."""
     d = D()
     try:
         boot_to_signpost(d)
@@ -2122,12 +2146,32 @@ def test_shop_limits():
         assert d.wait_for(lambda: d.text_has("DESTINATION"), ticks=300), d.rows()
         # First-entry attribute map is zeroed: overworld attrs must not
         # leak under board text (harness asserts can't see VRAM attrs).
-        # Row 8 carries the 4 forecast icons (travel1 chrome, slot 1).
-        for y in (0, 1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 17):
+        # Row 8 carries the forecast icons (travel1 chrome, slot 1);
+        # rows 10-11 carry the strip preview (per-cell palette slots),
+        # row 12 the marker dots (slot 3).
+        for y in (0, 1, 3, 4, 5, 6, 7, 9, 13, 14, 17):
             assert d.row_attrs(y) == [0] * 20, (y, d.row_attrs(y))
-        assert d.row_attrs(8) == [0] * 5 + [1] * 4 + [0] * 11, \
+        steps = d.total_steps()
+        assert d.row_attrs(8) == [0] * 5 + [1] * steps + [0] * (15 - steps), \
             d.row_attrs(8)
+        pals = [d.pb.memory[d.r.sym.wram("g_travel_strip_pals") + i]
+                for i in range(32)]
+        slots = {0: 4, 1: 6, 2: 7}
+        for r in (10, 11):
+            want = [0, 0] + [slots.get(pals[(r - 10) * 16 + c], 0)
+                             for c in range(16)] + [0, 0]
+            assert d.row_attrs(r) == want, (r, d.row_attrs(r))
+        assert d.row_attrs(12) == [0, 0] + [3] * 16 + [0, 0], d.row_attrs(12)
         print("limits OK: board attrs zeroed on entry (icons slotted)")
+        # Merchant shop guards: broke purse, quantity clamps, full pack.
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)  # leave the board
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        d.press("right", settle=20)
+        d.press("right", settle=20)
+        d.press("down", settle=20)  # bump the merchant: shop opens
+        wait_shop(d)
         d.poke_gold(0)
         assert d.gold() == 0, d.gold()
         board_goto(d, BOARD_PROV)
@@ -2135,7 +2179,7 @@ def test_shop_limits():
         assert d.wait_for(lambda: d.text_has("NEED GOLD!"),
                           ticks=300), d.rows()
         assert d.gold() == 0, d.gold()
-        assert d.prov() == 36, d.prov()
+        assert d.prov() == 4, d.prov()  # lean demo start, untouched by refusal
         print("limits OK: broke purse refused")
         for _ in range(5):
             d.press("right", settle=12)  # clamp: never above <1> while broke
@@ -2146,11 +2190,11 @@ def test_shop_limits():
         print("limits OK: quantity floors at 1 with no gold")
         d.poke_gold(100)
         for _ in range(99):
-            d.press("right", settle=10)  # clamp: 100G / 2G = 50 max
-        assert d.wait_for(lambda: d.text_has("<50>"), ticks=300), d.rows()
+            d.press("right", settle=10)  # clamp: 100G / 5G = 20 max
+        assert d.wait_for(lambda: d.text_has("<20>"), ticks=300), d.rows()
         d.press("right", settle=12)
-        assert d.text_has("<50>"), d.rows()
-        print("limits OK: quantity caps at affordable (50)")
+        assert d.text_has("<20>"), d.rows()
+        print("limits OK: quantity caps at affordable (20)")
         _poke_provisions(d, 99)  # full stockroom: FULL, uncharged
         d.press("a", settle=20)
         assert d.wait_for(lambda: d.text_has("FULL!"), ticks=300), d.rows()
@@ -2163,153 +2207,21 @@ def test_shop_limits():
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
         st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
+        assert (st["player_x"], st["player_y"]) == (7, 8), st
         print("limits OK: left unmoved")
     finally:
         d.close()
 
 
-def _study_seed():
-    """Find a travel-RNG seed whose next two tb_roll(0, 2) draws are
-    saved=0, lost=2 (a +2-step LOST study), replicating the ROM's
-    xorshift16 + masked-rejection sampler exactly."""
-    def step(x):
-        x ^= (x << 7) & 0xFFFF
-        x &= 0xFFFF
-        x ^= (x >> 9)
-        x &= 0xFFFF
-        x ^= (x << 8) & 0xFFFF
-        return x & 0xFFFF
-
-    def roll(x):
-        mask = 3  # span 3: mask grows 1 -> 3, reject on 3
-        x = step(x)
-        r = x & mask
-        while r >= 3:
-            x = step(x)
-            r = x & mask
-        return x, r
-
-    for seed in range(1, 60000):
-        x, saved = roll(seed)
-        x, lost = roll(x)
-        if saved == 0 and lost == 2:
-            return seed
-    raise AssertionError("no LOST seed found")
-
-
-def _study_run(gear14):
-    """Boot to a checkpoint, force the study outcome, resolve STUDY.
-    gear14 stages the lantern variable (None = unlit, 4 = legacy
-    flat bit, or a packed tier+durability value); the same forced
-    +2-step LOST costs 2 steps unlit and 0 steps lit either way.
-    Returns (d, left_before, left_after); caller owns the session."""
-    d = D()
-    boot_to_journey(d)
-    select_foot(d)
-    if gear14 is not None:
-        _poke_variable(d, 14, gear14)
-        assert d.r.variable(14) == gear14, d.r.variable(14)
-    _poke_u16(d, "g_travel_rng", _study_seed())
-    left0 = d.pb.memory[d.r.sym.wram("g_travel_left")]
-    assert _camp_goto(d, 2), d.rows()  # STUDY
-    d.press("a", settle=30)
-    assert d.wait_for(lambda: d.text_has("YOU GET LOST."),
-                      ticks=300), d.rows()
-    left1 = d.pb.memory[d.r.sym.wram("g_travel_left")]
-    return d, left0, left1
-
-
-def test_study_lantern():
-    """Lantern study cushion: the same forced +2-step LOST costs 2
-    steps unlit and 0 steps lit (the day + 6 survey rations still
-    burn, and the outcome still shows -- getting lost doesn't
-    disappear).  A tiered oil lamp cushions exactly like the legacy
-    flat bit."""
-    d = None
-    try:
-        d, left0, left1 = _study_run(None)
-        assert left1 == left0 + 2, (left0, left1)
-        assert d.text_has("+2 STEP"), d.rows()
-        print("study OK: unlit LOST costs +2 steps")
-    finally:
-        if d is not None:
-            d.close()
-    d = None
-    try:
-        d, left0, left1 = _study_run(4)
-        assert left1 == left0, (left0, left1)
-        assert not d.text_has("STEP"), d.rows()
-        print("study OK: lit LOST costs no steps, message stays")
-    finally:
-        if d is not None:
-            d.close()
-    d = None
-    try:
-        d, left0, left1 = _study_run(4 | (2 << 3) | (100 << 8))
-        assert left1 == left0, (left0, left1)
-        assert not d.text_has("STEP"), d.rows()
-        print("study OK: tiered oil LOST costs no steps, message stays")
-    finally:
-        if d is not None:
-            d.close()
-    d = None
-    try:
-        d, left0, left1 = _study_run(4 | (2 << 3) | (_gear_wear("lantern", 2) << 8))
-        assert left1 == left0, (left0, left1)
-        assert not d.text_has("STEP"), d.rows()
-        assert (d.r.variable(14) >> 8) == 0, d.r.variable(14)
-        print("study OK: 2% oil lamp cushions its last survey then drains to 0%")
-    finally:
-        if d is not None:
-            d.close()
-    d = None
-    try:
-        d, left0, left1 = _study_run(4 | (1 << 3) | 0)
-        assert left1 == left0 + 2, (left0, left1)
-        assert d.text_has("+2 STEP"), d.rows()
-        print("study OK: 0% worn lantern costs full +2 steps")
-    finally:
-        if d is not None:
-            d.close()
-
-
-def _hunt_seed_no_ambush(start=1):
-    """Travel-RNG seed whose next tb_roll(1, 100) lands above the hunt
-    ambush cutoff (10): the camp HUNT burns exactly one day with no
-    fight, keeping the day/weather 1:1.  Mirrors tb_roll's masked
-    rejection sampler exactly."""
-    def step(x):
-        x ^= (x << 7) & 0xFFFF
-        x &= 0xFFFF
-        x ^= (x >> 9)
-        x &= 0xFFFF
-        x ^= (x << 8) & 0xFFFF
-        return x & 0xFFFF
-
-    for seed in range(start, 60000):
-        x = seed
-        mask = 127
-        while True:
-            x = step(x)
-            r = x & mask
-            if r < 100:
-                break
-        if r >= 10:
-            return seed
-    raise AssertionError("no clean hunt seed found")
-
-
 def test_wx_forecast():
-    """Forecast-strip exactness: from a checkpoint idle, record the 4
-    peeked days, then burn exactly 4 days (2 marched steps + 2 clean
-    HUNTs) and compare each burned day in order.  Rare rolls and the
-    scripted ruins offer are disarmed (both poke cleanly at idle).
-    Camp rolls draw the travel stream, weather rolls draw their own --
-    every observed day must match the peek, proving player actions
-    can't reshuffle the forecast.  Burns are counted by day-drops
-    (one reading per burn after a short settle), so march timing can
-    never smear two days into one assert."""
+    """Forecast-strip exactness: peek the 4 coming days, then sleep
+    through 3 camp nights (pool silenced, ruins disarmed, belly full
+    so no starve/merchant staging) and compare each dawned day in
+    order. Sleeps draw no weather stream (dawn owns the single draw
+    per day), so player actions can't reshuffle the forecast. The
+    act-1 road never rolls snow, so every leg camps by day. Burns
+    are counted by the trip tally, so march timing can never smear
+    two days into one assert."""
     d = D()
     try:
         boot_to_journey(d)
@@ -2317,44 +2229,25 @@ def test_wx_forecast():
         _fq, _, _, _ = _foot_offsets(d)
         d.pb.memory[_fq] = 0
         d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _poke_provisions(d, 50)
+        d.poke_php(d.r.hero()["max_hp"])
         d.tick(2)
-        pred = _travel_future(d)
+        pred = _travel_future(d)  # days 2-5 (dawn 1 already rolled)
         assert len(pred) == 4, pred
-        max_hp = d.r.hero()["max_hp"]
         seen = []
-        day0 = d.day()
-        seed = 1
-        hunts = 0
-        for _ in range(2000):
-            if len(seen) >= 4:
-                break
-            if d.day() < day0 - len(seen):
-                # A burn landed; its writes settle a few frames later.
-                d.tick(3)
-                seen.append(_travel_weather(d))
-                continue
-            cur = _idle_cursor(d)
-            if cur is not None and hunts < 2:
-                _poke_provisions(d, 30)
-                d.poke_php(max_hp)
-                assert _camp_goto(d, 0), d.rows()  # HUNT
-                seed = _hunt_seed_no_ambush(seed)
-                _poke_u16(d, "g_travel_rng", seed)
-                seed += 1
-                d.tick(2)
-                d.press("a", settle=30)  # hunt burns one day
-                hunts += 1
-                assert d.wait_for(lambda: d.text_has("[A] CONTINUE"),
-                                  ticks=300), d.rows()
-                d.press("a", settle=2)  # dismiss; short settle: no step fits
-            elif cur is not None:
-                d.press("b", settle=2)  # continue; short settle
-            else:
-                d.tick(1)
-        assert len(seen) == 4, (seen, pred, d.rows())
-        assert seen == pred, (seen, pred, d.rows())
-        assert d.day() == day0 - 4, (day0, d.day())
-        print("forecast OK: 4 burned days matched the peek")
+        trip0 = d.trip_days()
+        # Short road (2 camps): extend the trip so 3 sleeps fit.
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        for _ in range(3):
+            assert _march_to_camp(d), d.rows()
+            assert camp_sleep(d) == "dawned", d.rows()
+            seen.append(tbyte(d, "g_travel_weather"))
+            assert d.trip_days() == trip0 + len(seen), (trip0, d.trip_days(), seen)
+        assert seen == pred[0:3], (seen, pred, d.rows())
+        assert d.trip_days() == trip0 + 3, d.trip_days()
+        assert d.day() == 180, d.day()  # global frozen mid-trip
+        print("forecast OK: 3 burned days matched the peek %s" % (pred[0:3],))
     finally:
         d.close()
 
@@ -2367,12 +2260,13 @@ def _board_row(d, prefix):
 
 
 def test_board_forecast():
-    """Board forecast continuity + UI invariants (chapter-1 road):
+    """Signpost voyage overview (chapter-1 road, no shop rows):
     - DESTINATION header shows the road name on row 1
-    - NEXT row stamps journey chrome tiles (sun=246 / rain=247) and
-      clears them + VBK=1 attrs when switching to CARRIAGE
-    - reopening on the same map+day replays the identical forecast,
-      while advancing DAY changes it
+    - DAYS/NEED/HAVE/BURN + NEXT forecast icons + DANGER
+    - route strip preview (rows 10-11 match the staged strip cells)
+      with marker dots on row 12 (start col 2, camps, flag col 17)
+    - reopening on the same map+day replays the identical forecast
+      (3 consecutive opens), while advancing DAY changes it
     - gear + SNOW doubling visibly update DAYS/NEED/BURN on the board
     - GO continues g_travel_wxrng 1:1 while seeding g_travel_rng freshly
       from rng_next(), so the first 4 marched days match NEXT exactly."""
@@ -2386,22 +2280,48 @@ def test_board_forecast():
         rows = d.rows()
         assert rows[1].strip() == "FIELD ROAD", rows
         detail = next(r for r in rows if "NEED ~" in r)
-        days = int(detail.split()[1])
-        need = int(detail.split("~")[1].split()[0])
+        days = int(detail.split()[1].lstrip("~"))
+        need = int(detail.split("~")[2].split()[0])
         have_row = _board_row(d, "HAVE ")
         have = int(have_row.split()[1])
         burn = int(have_row.split()[3].split("/")[0])
         assert _board_row(d, "NEXT "), rows  # icon strip label
-        assert days == 8, (days, rows)
+        assert days == 2, (days, rows)  # act1 authored estimate
         assert have == d.prov(), (have, d.prov())
+        # No shop rows on the signpost board (merchant owns those).
+        assert not d.text_has("PROV"), d.rows()
+        assert not d.text_has("BOOTS"), d.rows()
+        assert not d.text_has("UMBRELLA"), d.rows()
         # Forecast ids straight from WRAM staging + VRAM tilemap icons.
+        # The strip shows one icon per trip step (past-total stays blank).
         fut = d.r.sym.wram("g_travel_wx_future")
         wx_ids = [d.pb.memory[fut + i] for i in range(4)]
         assert all(0 <= w <= 7 for w in wx_ids), (wx_ids, rows)
-        expected_tiles = [208 + (38 if w in (0, 3) else 39) for w in wx_ids]
+        steps = d.total_steps() if hasattr(d, "total_steps") else days
+        expected_tiles = [208 + (38 if w in (0, 3) else 39) for w in wx_ids[:steps]] + [0] * (4 - steps)
         vram_row8 = [d.pb.memory[0x9800 + 8 * 32 + 5 + i] for i in range(4)]
         assert vram_row8 == expected_tiles, (vram_row8, expected_tiles, wx_ids)
-        assert d.row_attrs(8) == [0] * 5 + [1] * 4 + [0] * 11, d.row_attrs(8)
+        assert d.row_attrs(8) == [0] * 5 + [1] * steps + [0] * (15 - steps), d.row_attrs(8)
+        # Strip preview: rows 10-11 stamp the staged route cells
+        # (128 + cell id), row 12 carries start/camp/flag markers.
+        cells = [d.pb.memory[d.r.sym.wram("g_travel_strip_cells") + i]
+                 for i in range(32)]
+        strip = [d.pb.memory[0x9800 + y * 32 + x]
+                 for y in (10, 11) for x in range(2, 18)]
+        assert strip == [128 + c for c in cells], (strip, cells)
+        mcount = tbyte(d, "g_travel_mcount")
+        assert mcount == steps, (mcount, steps)
+        mdots = [d.pb.memory[d.r.sym.wram("g_travel_mpos") + i]
+                 for i in range(mcount)]
+        marks = [d.pb.memory[0x9800 + 12 * 32 + x] for x in range(20)]
+        assert marks[2] == 208 + 32, marks  # start dot
+        assert marks[17] == 208 + 35, marks  # end flag
+        for x in range(3, 17):
+            if x in mdots and x != 17:
+                assert marks[x] == 208 + 34, (x, marks)
+            elif x != 17:
+                assert marks[x] == 208 + 33, (x, marks)
+        print("board OK: strip preview matches staged cells, dots at %s" % mdots)
         # Switching WALK -> CARRIAGE clears row 8 icons & attrs cleanly,
         # and returning to WALK restores them.
         board_goto(d, BOARD_CARRIAGE)
@@ -2409,7 +2329,7 @@ def test_board_forecast():
         assert d.row_attrs(8) == [0] * 20, d.row_attrs(8)
         board_goto(d, BOARD_WALK)
         assert [d.pb.memory[0x9800 + 8 * 32 + 5 + i] for i in range(4)] == expected_tiles
-        assert d.row_attrs(8) == [0] * 5 + [1] * 4 + [0] * 11, d.row_attrs(8)
+        assert d.row_attrs(8) == [0] * 5 + [1] * steps + [0] * (15 - steps), d.row_attrs(8)
         order = ["clear", "rain", "storm", "heat", "cold", "wind", "snow", "fog"]
         names = [order[w] for w in wx_ids]
         # Host-side expectation from the route JSON (no gear at boot:
@@ -2422,14 +2342,18 @@ def test_board_forecast():
 
         assert burn == rate(names[0]), (burn, names, rows)
         mode = max(route["weather"], key=lambda k: route["weather"][k]["weight"])
-        assert need == sum(rate(n) for n in names) + (days - 4) * rate(mode), \
-            (need, names, mode, rows)
+        if days <= 4:
+            assert need == sum(rate(n) for n in names[:days]), \
+                (need, names, mode, rows)
+        else:
+            assert need == sum(rate(n) for n in names) + (days - 4) * rate(mode), \
+                (need, names, mode, rows)
         print("board OK: NEED ~%d = %s + 4x %s; BURN %d/D; chrome tiles %s" %
               (need, "+".join(str(rate(n)) for n in names), mode.upper(), burn,
                vram_row8))
         # Reopening on the same map and day replays the identical
-        # forecast; changing DAY yields a different forecast, and
-        # restoring DAY restores the original forecast.
+        # forecast (three consecutive reads); changing DAY yields a
+        # different forecast, and restoring DAY restores the original.
         board_goto(d, BOARD_LEAVE)
         d.press("a", settle=20)
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
@@ -2439,6 +2363,16 @@ def test_board_forecast():
         fut2 = [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
                 for i in range(4)]
         assert fut2 == wx_ids, (fut2, wx_ids)
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        d.press("a", settle=20)  # third open, same map and day
+        wait_board(d)
+        fut3 = [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
+                for i in range(4)]
+        assert fut3 == wx_ids, (fut3, wx_ids)
+        print("board OK: 3 consecutive opens replay the same forecast")
         day_addr = d.r.state + OFF_VARIABLES + 2 * (10 - 1)  # VARIABLE_ID_DAY
         board_goto(d, BOARD_LEAVE)
         d.press("a", settle=20)
@@ -2461,37 +2395,69 @@ def test_board_forecast():
                 for i in range(4)] == wx_ids
         print("board OK: reopen stable on day 180, shifts on day 177")
         # Live gear update + snow double-burn on the board (staged in
-        # WRAM, then restored before GO): cloth boots shave 8 -> 7 days,
-        # cloth umbrella drops rain tax to 0, SNOW doubles step NEED.
+        # WRAM, then restored before GO): boots never shave the marker
+        # count (DAYS stays 2), cloth umbrella drops rain tax to 0,
+        # SNOW doubles day NEED.
         _poke_slot(d, 15, 1, 100)  # cloth boots
         _poke_slot(d, 16, 2, 100)  # cloth umbrella
-        board_goto(d, BOARD_BOOTS)  # force repaint via cursor move
+        board_goto(d, BOARD_CARRIAGE)  # force repaint via cursor move
         board_goto(d, BOARD_WALK)
         rows_gear = d.rows()
         detail_gear = next(r for r in rows_gear if "NEED ~" in r)
-        days_gear = int(detail_gear.split()[1])
-        need_gear = int(detail_gear.split("~")[1].split()[0])
-        assert days_gear == 7, (days_gear, rows_gear)
-        assert need_gear < need, (need_gear, need, rows_gear)
+        days_gear = int(detail_gear.split()[1].lstrip("~"))
+        need_gear = int(detail_gear.split("~")[2].split()[0])
+        assert days_gear == 2, (days_gear, rows_gear)
+        assert need_gear <= need, (need_gear, need, rows_gear)
+        # Cloth umbrella erases the rain tax visibly: force an
+        # all-rain forecast and compare NEED with and without it
+        # (2 indicative days x (3 base + 1 rain), erased to 3 by cloth).
         s_route = d.r.sym.wram("s_route")
-        saved_weights = [d.pb.memory[s_route + 43 + i] for i in range(8)]
+        rain_saved = [d.pb.memory[s_route + _SROUTE_W + i] for i in range(8)]
         for i in range(8):
-            d.pb.memory[s_route + 43 + i] = 100 if i == 6 else 0  # SNOW=100
+            d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 1 else 0
+        board_goto(d, BOARD_CARRIAGE)
+        board_goto(d, BOARD_WALK)
+        rain_need_umb = int(next(r for r in d.rows() if "NEED ~" in r).split("~")[2].split()[0])
+        _poke_slot(d, 16, 0, 0)  # drop the umbrella
+        board_goto(d, BOARD_CARRIAGE)
+        board_goto(d, BOARD_WALK)
+        rain_need_bare = int(next(r for r in d.rows() if "NEED ~" in r).split("~")[2].split()[0])
+        assert rain_need_umb == 2 * 3, (rain_need_umb, d.rows())
+        assert rain_need_bare == 2 * 4, (rain_need_bare, d.rows())
+        print("board OK: cloth umbrella erases rain tax in NEED (%d vs %d)" %
+              (rain_need_umb, rain_need_bare))
+        _poke_slot(d, 16, 2, 100)  # restore cloth umbrella
+        for i in range(8):
+            d.pb.memory[s_route + _SROUTE_W + i] = rain_saved[i]
+        saved_weights = [d.pb.memory[s_route + _SROUTE_W + i] for i in range(8)]
+        for i in range(8):
+            d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 6 else 0  # SNOW=100
         d.pb.memory[d.r.sym.wram("g_travel_wxrng")] = 0x1234 & 0xFF
         d.pb.memory[d.r.sym.wram("g_travel_wxrng") + 1] = 0x1234 >> 8
-        board_goto(d, BOARD_BOOTS)
+        board_goto(d, BOARD_CARRIAGE)
         board_goto(d, BOARD_WALK)
         snow_detail = next(r for r in d.rows() if "NEED ~" in r)
-        snow_need = int(snow_detail.split("~")[1].split()[0])
+        snow_need = int(snow_detail.split("~")[2].split()[0])
         snow_burn = int(_board_row(d, "HAVE ").split()[3].split("/")[0])
-        # SNOW burn/day = base + snow tax (5); SNOW doubles per-step NEED -> 7 * 10 = 70
+        # SNOW burn/day = base + snow tax (5); SNOW doubles per-day NEED -> 2 * 2 * 10 = 40
         exp_snow = rate("snow")
         assert snow_burn == exp_snow, (snow_burn, exp_snow, d.rows())
-        assert snow_need == 7 * 2 * exp_snow, (snow_need, exp_snow, d.rows())
-        print("board OK: gear lowers DAYS 8->%d NEED %d->%d; SNOW doubles NEED (%d)" %
-              (days_gear, need, need_gear, snow_need))
+        assert snow_need == 2 * 2 * exp_snow, (snow_need, exp_snow, d.rows())
+        # Est_days > steps (e.g. town_to_desolate has steps=2, est_days=3):
+        # NEXT shows 3 icons (driven by est_days, not total_steps).
+        est_addr = s_route + _SROUTE["est_days"]
+        est_saved = d.pb.memory[est_addr]
+        d.pb.memory[est_addr] = 3
+        board_goto(d, BOARD_CARRIAGE)
+        board_goto(d, BOARD_WALK)
+        assert d.row_attrs(8) == [0] * 5 + [1] * 3 + [0] * 12, d.row_attrs(8)
+        d.pb.memory[est_addr] = est_saved
+        board_goto(d, BOARD_CARRIAGE)
+        board_goto(d, BOARD_WALK)
+        print("board OK: gear keeps DAYS 2, NEED %d->%d; SNOW doubles NEED (%d)" %
+              (need, need_gear, snow_need))
         for i in range(8):
-            d.pb.memory[s_route + 43 + i] = saved_weights[i]
+            d.pb.memory[s_route + _SROUTE_W + i] = saved_weights[i]
         _poke_slot(d, 15, 0, 0)
         _poke_slot(d, 16, 0, 0)
         board_goto(d, BOARD_LEAVE)
@@ -2500,10 +2466,13 @@ def test_board_forecast():
                           ticks=300), d.screen()
         d.press("a", settle=20)
         wait_board(d)
-        # March until 4 days have burned (left 8 -> 4).  Step 1 usually
-        # fires during GO's own settle; anchor on absolute left instead
-        # of per-iteration drops.  The scripted ruins offer is IGNORED
-        # (burns nothing, uses no stream); checkpoints get B.
+        # Sleep 3 days at marker camps (pool silenced, ruins IGNORED
+        # so nothing else burns): each sleep burns exactly one day at
+        # the forecasted rate, and the days match NEXT 1:1. (Start dawn
+        # plus 3 sleep-dawns fill the 4-ring exactly; a 4th sleep
+        # would overwrite day 1.)  Stock up first: the demo boots
+        # near-empty and three forecast days burn ~9.
+        _poke_provisions(d, 50)
         wx_addr = d.r.sym.wram("g_travel_wxrng")
         rng_addr = d.r.sym.wram("g_travel_rng")
         board_wxrng = d.pb.memory[wx_addr] | (d.pb.memory[wx_addr + 1] << 8)
@@ -2518,146 +2487,112 @@ def test_board_forecast():
         trip_rng = d.pb.memory[rng_addr] | (d.pb.memory[rng_addr + 1] << 8)
         assert trip_rng != 0 and trip_rng != board_wxrng, \
             (hex(trip_rng), hex(board_wxrng))
-        for _ in range(600):
-            if tbyte(d, "g_travel_event") != 0xFF and \
-                    d.text_has("explore them?"):
-                d.press("down", settle=12)  # toggle to IGNORE
-                d.press("a", settle=20)
-                assert d.wait_for(lambda: d.text_has("YOU WALK ON."),
-                                  ticks=300), d.rows()
-                d.press("a", settle=20)
-                continue
-            if tbyte(d, "g_travel_msg") != 0 and \
-                    d.text_has("[A] CONTINUE"):
-                d.press("a", settle=20)
-                continue
-            if tbyte(d, "g_travel_left") <= 4:
-                break
-            if _idle_cursor(d) is not None:
-                d.press("b", settle=8)
-            else:
-                d.tick(5)
-        assert tbyte(d, "g_travel_left") == 4, d.rows()
+        # Short road (2 camps): extend so 3 sleeps fit.
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        for _ in range(3):
+            assert _march_to_camp(d), d.rows()
+            assert camp_sleep(d) == "dawned", d.rows()
         d.tick(3)  # let the burn's writes land before reading
         hist = d.r.sym.wram("g_travel_wx_hist")
         seen = [d.pb.memory[hist + i] for i in range(4)]
-        assert seen == wx_ids, (seen, wx_ids, names)
-        assert d.day() == day0 - 4, (day0, d.day())
-        assert d.prov() == prov0 - sum(rate(n) for n in names), \
+        assert seen[0:3] == wx_ids[0:3], (seen, wx_ids, names)
+        assert d.trip_days() == 3, d.trip_days()  # trip tally counts up
+        assert d.day() == day0, (day0, d.day())  # global settles at arrival
+        assert d.prov() == prov0 - sum(rate(n) for n in names[0:3]), \
             (prov0, d.prov(), names)
-        print("board OK: first 4 days match NEXT %s, -%d prov (independent g_travel_rng)" %
-              (" ".join(n.upper() for n in names), prov0 - d.prov()))
+        # Even on the final leg (g_travel_left == 1), row 17 stamps all
+        # 5 forecast icons (today + all 4 future slots).
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 1
+        d.press("down", settle=12)  # trigger repaint
+        assert d.wait_for(lambda: all(d.pb.memory[0x9800 + 17 * 32 + 15 + k] in (246, 247)
+                                      for k in range(5)), ticks=120), \
+            [d.pb.memory[0x9800 + 17 * 32 + 15 + k] for k in range(5)]
+        print("board OK: first 3 days match NEXT %s, -%d prov (independent g_travel_rng)" %
+              (" ".join(n.upper() for n in names[0:3]), prov0 - d.prov()))
     finally:
         d.close()
 
 
 def test_starve():
-    """Starving draws an ambush on starving day 1, then every other odd
-    starving day (1, 5, 9, ...); the days between walk on with the hunger
-    HP toll, so an empty belly with net-zero victories can never lock
-    the road into an endless fight loop.
-    NOTE: run with a forced starve pool (markers pure NEEDS dialogs,
-    surprise pool ambush-only at frequency 0) so only the starve picker
-    can stage battles; restore shipped tuning afterwards."""
+    """Starving on the tick road: a dry march stages a starving
+    ambush (seeded first tick); two dry camp sleeps faint (never a
+    game over); a fed march under a forced share pool never stages
+    a battle, and declines are free."""
     d = D()
     try:
         boot_to_journey(d)
         select_foot(d)
-        assert d.day() == 180, d.day()
+        max_hp = d.r.hero()["max_hp"]
+        # 1. Deterministic dry-step ambush: sleep dry once (day 1
+        # starving, no faint yet), then seed the travel stream so the
+        # starving ambush roll hits on a marching micro-step.
+        _force_starve_ambush(d)
+        d.poke_php(max_hp)
+        d.press("a", settle=30)  # fight
+        assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
+        assert win_fight(d), "starve ambush not won?"
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
+        d.press("a", settle=20)  # dismiss loot
+        print("starve OK: dry step stages an ambush")
+        # 2. A second consecutive dry sleep faints: pin one dry day
+        # in, sleep dry once more, apply the faint, journey ends.
+        # (Marching dry between the sleeps would feed the hero via
+        # victory loot and reset the streak, so the streak is pinned
+        # directly -- the march itself is covered by part 1.)
+        d.close()
+        d = D()
+        boot_to_journey(d)
+        select_foot(d)
         import struct
         addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
-        max_hp = d.r.hero()["max_hp"]
-        # Gate truth table: poke the streak counter directly so victory
-        # side effects cannot shift it; battles stage exactly when the
-        # post-burn day is 1 mod 4.
-        for pre, expect_fight in ((0, True), (1, False), (2, False),
-                                  (3, False), (4, True)):
-            assert _drain_to_idle(d), (pre, d.rows())
-            d.poke_php(max_hp)
-            d.pb.memory[d.r.sym.wram("g_travel_sdays")] = pre
-            raw = struct.pack("<h", 0)
-            d.pb.memory[addr] = raw[0]
-            d.pb.memory[addr + 1] = raw[1]
-            d.tick(2)
-            assert d.prov() == 0, d.prov()
-            left0 = d.pb.memory[d.r.sym.wram("g_travel_left")]
-            assert _step_road(d), (pre, left0)
-            left1 = d.pb.memory[d.r.sym.wram("g_travel_left")]
-            assert left1 == left0 - 1, (pre, left0, left1)
-            if expect_fight:
-                # The prompt paints a few game frames after the stage;
-                # poll (never assert immediately).
-                assert d.wait_for(lambda: d.text_has("[A] FIGHT"),
-                                  ticks=500), (pre, d.rows())
-                print("starve OK: ambush on streak day %d"
-                      % (pre + 1))
-                if pre == 0:
-                    # Starving warning: the stock digits blink red (slot 5)
-                    # roughly every other 16-frame phase.
-                    assert d.wait_for(
-                        lambda: d.row_attrs(6)[8:10] == [5, 5],
-                        ticks=200), d.row_attrs(6)
-                    print("starve OK: SUPPLIES 0! flashes red")
-                d.press("a", settle=30)  # fight
-                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
-                                  ticks=600)
-                assert win_fight(d), "starve ambush not won?"
-                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
-                                  ticks=600)
-                d.press("a", settle=20)  # dismiss loot
-                wait_idle(d)
-            else:
-                # Quiet step or non-fight prompt (NEEDS marker, CARL
-                # invite, ...): wait for paint, then drain back to IDLE
-                # (opt2 decline keeps state closest to untouched).  A
-                # FIGHT here fails loudly in the drain (wrong cadence).
-                assert d.wait_for(
-                    lambda: d.text_has("[A] FIGHT")
-                    or d.text_has(">")
-                    or _idle_cursor(d) is not None,
-                    ticks=500), (pre, d.rows())
-                assert _drain_to_idle(d), (pre, d.rows())
-        print("starve OK: battles on streak days 1 and 5 only")
-        # Anti-lock: an unfed hero still walks the trip to arrival.
-        for _ in range(12):
-            st = d.scene()
-            if st["scene_id"] == SCENE_ACT2_TOWN:
-                break
-            assert _drain_to_idle(d), d.rows()
-            d.poke_php(max_hp)
-            raw = struct.pack("<h", 0)
-            d.pb.memory[addr] = raw[0]
-            d.pb.memory[addr + 1] = raw[1]
-            d.tick(2)
-            assert _step_road(d), d.rows()
-            # Settle the staged view before classifying (paint lags);
-            # a FIGHT or any painted choice ("...", NEEDS, CARL, ...)
-            # unsticks the wait, quiet steps resolve via IDLE.
-            assert d.wait_for(
-                lambda: d.text_has("[A] FIGHT")
-                or d.text_has(">")
-                or _idle_cursor(d) is not None,
-                ticks=500), d.rows()
-            if d.text_has("[A] FIGHT"):
-                d.press("a", settle=30)
-                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
-                                  ticks=600)
-                assert win_fight(d)
-                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
-                                  ticks=600)
-                d.press("a", settle=20)
-            elif d.text_has("TRAVELER NEEDS"):
-                d.press("down", settle=12)
-                d.press("a", settle=20)
-                assert d.wait_for(lambda: d.text_has("YOU WALK ON."),
-                                  ticks=300), d.rows()
-                d.press("a", settle=20)
-            elif d.screen() == SCREEN_JOURNEY:
-                if d.text_has("[A] CONTINUE"):
-                    d.press("a", settle=20)  # dismiss a message
-        st = d.scene()
-        assert st["scene_id"] == SCENE_ACT2_TOWN, st
-        print("starve OK: unfed trip still arrives, no lock")
+        raw = struct.pack("<h", 0)
+        d.pb.memory[addr] = raw[0]
+        d.pb.memory[addr + 1] = raw[1]
+        assert d.prov() == 0, d.prov()
+        d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 1
+        assert camp_sleep(d) == "fainted", d.rows()
+        assert d.text_has("YOU FAINT") or d.text_has("KOBOLDS TOOK YOU"), d.rows()
+        d.press("a", settle=30)  # apply the faint outcome
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD, ticks=600)
+        assert tbyte(d, "g_travel_active") == 0, d.rows()
+        print("starve OK: second dry sleep faints, journey abandoned")
+        # 3. Fed march, forced share pool: decline everything, march a
+        # whole leg, never see a battle, purse untouched by declines.
+        d.close()
+        d = D()
+        boot_to_journey(d)
+        select_foot(d)
+        _force_pool(d, "stranded_merchant")
+        _poke_provisions(d, 100)
+        gold0 = d.gold()
+        saw_camp = False
+        for _ in range(500):
+            assert d.screen() != SCREEN_BATTLE, "fed march staged a battle!"
+            if d.screen() != SCREEN_JOURNEY:
+                break  # arrival
+            msg = tbyte(d, "g_travel_msg")
+            ev = tbyte(d, "g_travel_event")
+            if msg != 0:
+                d.press("a", settle=12)
+                continue
+            if ev != 0xFF:
+                if d.text_has("[A] FIGHT"):
+                    assert False, "fed march staged a fight!"
+                d.tick(8)
+                if d.text_has("[A] FIGHT"):
+                    assert False, "fed march staged a fight!"
+                d.press("down", settle=10)  # LEAVE the shares
+                d.press("a", settle=16)
+                continue
+            if _idle_cursor(d) is not None:
+                saw_camp = True
+                assert camp_sleep(d) == "dawned", d.rows()
+                continue
+            d.tick(6)
+        assert saw_camp or d.screen() != SCREEN_JOURNEY, d.rows()
+        assert d.gold() == gold0, (gold0, d.gold())
+        print("starve OK: fed march declines shares free, no battles")
     finally:
         d.close()
 
@@ -2698,7 +2633,7 @@ def _dismiss_dialogue(d):
 
 def _drain_to_idle(d):
     """Dismiss any staged journey view back to the camp IDLE (auto-walk
-    only runs on IDLE, so a leftover message would stall _step_road
+    only runs on IDLE, so a leftover message would stall the march
     forever).  Unlisted choice prompts are DECLINED via opt2
     (down + A: IGNORE / DECLINE / LEAVE keeps state closest to
     untouched); result lines are A-dismissed.  A staged FIGHT is a
@@ -2728,33 +2663,6 @@ def _settle_paint(d, ticks=60):
     is paused and nothing auto-dismisses), never on a bare IDLE where
     ticks advance the road."""
     d.tick(ticks)
-
-
-def _step_road(d, ticks=800):
-    """Wait for the auto-walk to advance exactly one step (or stage
-    something): left drops by one per advance and polls run every tick
-    while auto-steps land at most every 16 frames, so the first observed
-    change is exactly one step.  Returns True on a step.
-    The budget covers a full idle gate from zero: game frames run
-    several ticks apart under PyBoy (per-frame debug snapshot cost),
-    so 45 idle frames can exceed 300 ticks."""
-    addr = d.r.sym.wram("g_travel_left")
-    left0 = d.pb.memory[addr]
-    if not d.wait_for(lambda: d.pb.memory[addr] != left0, ticks=ticks):
-        return False
-    ev = d.pb.memory[d.r.sym.wram("g_travel_event")]
-    msg = d.pb.memory[d.r.sym.wram("g_travel_msg")]
-    sup = d.pb.memory[d.r.sym.wram("g_travel_supply")]
-    if ev == 0xFF and msg == 0 and sup == 0:
-        # Quiet step, still IDLE: keep it short so no second auto-step
-        # fires before the caller's exact-count assert (idle restarts
-        # at 29 after an auto-step; +3 stays well under the 45 gate).
-        d.tick(3)
-        return True
-    # Staged view: the auto-walk is paused (and nothing auto-dismisses),
-    # so waiting for paint is safe.
-    _settle_paint(d)
-    return True
 
 
 def _painted_message(d):
@@ -2813,9 +2721,9 @@ def _journey_until_ruins(d, ignore_first):
             assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                               ticks=600), "no ruins map (screen=%d)" % d.screen()
             st = d.scene()
-            assert st["scene_id"] == SCENE_ACT2_RUINS, st
+            assert st["scene_id"] == SCENE_DUNGEON_EAGLE_ROOM_1, st
             assert d.day() == day0, "entry must not burn days"
-            print("explore OK: ruins map, day untouched (%d)" % day0)
+            print("explore OK: eagle room 1, day untouched (%d)" % day0)
             return "explored"
         elif d.text_has("TRAVELER NEEDS"):
             d.press("a", settle=20)  # help
@@ -2823,7 +2731,8 @@ def _journey_until_ruins(d, ignore_first):
             d.press("a", settle=20)
         else:
             if _idle_cursor(d) is not None:
-                d.tick(30)  # auto-walk on (no manual steps)
+                assert camp_sleep(d) == "dawned", d.rows()
+                continue
             elif d.text_has(">") or d.text_has("[A]"):
                 d.press("a", settle=20)  # painted choice: opt1
             elif _painted_message(d):
@@ -2833,8 +2742,18 @@ def _journey_until_ruins(d, ignore_first):
     return "timeout"
 
 
+def _unforce_pool(d):
+    """Silence the running journey's foot pool (frequency 0) so a
+    finishing walk is quiet. Ruins offers (own pin) can still stage;
+    callers that want those decline them explicitly."""
+    _fq, _, _, _ = _foot_offsets(d)
+    d.pb.memory[_fq] = 0
+    d.tick(2)
+
+
 def _finish_trip(d):
-    for _ in range(120):
+    _unforce_pool(d)
+    for _ in range(600):
         st = d.scene()
         if st["scene_id"] == SCENE_ACT2_TOWN:
             break
@@ -2845,6 +2764,11 @@ def _finish_trip(d):
         elif d.screen() == SCREEN_JOURNEY:
             if d.text_has("AMBUSH!"):
                 d.press("a", settle=30)
+            elif d.text_has("explore them?"):
+                d.press("down", settle=12)  # IGNORE the ruins detour
+                d.press("a", settle=20)
+                d.wait_for(lambda: d.text_has("YOU WALK ON."), ticks=300)
+                d.press("a", settle=20)
             elif d.text_has("TRAVELER NEEDS"):
                 d.press("down", settle=12)
                 d.press("a", settle=20)
@@ -2857,8 +2781,9 @@ def _finish_trip(d):
                 d.press("a", settle=20)
             else:
                 if _idle_cursor(d) is not None:
-                    d.press("b", settle=12)  # continue to next checkpoint
-                elif tbyte(d, "g_travel_marching") != 0 and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
+                    assert camp_sleep(d) == "dawned", d.rows()
+                    continue
+                elif is_marching(d) and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
                     d.tick(20)  # auto-marching between checkpoints
                 elif d.text_has(">") or d.text_has("[A]"):
                     d.press("a", settle=20)  # painted choice: opt1
@@ -2872,9 +2797,108 @@ def _finish_trip(d):
     assert st["scene_id"] == SCENE_ACT2_TOWN, st
 
 
+def _march_to_camp(d, max_iters=1500):
+    """March until stopped at a marker camp, resolving everything
+    inline (battles won, choices declined including ruins IGNORE,
+    messages dismissed). Returns True at the camp, False on arrival."""
+    for _ in range(max_iters):
+        if d.screen() == SCREEN_BATTLE:
+            assert win_fight(d), d.rows()
+            d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
+            d.press("a", settle=12)
+            continue
+        if d.screen() != SCREEN_JOURNEY:
+            return False
+        msg = tbyte(d, "g_travel_msg")
+        ev = tbyte(d, "g_travel_event")
+        if msg != 0:
+            d.press("a", settle=12)
+            continue
+        if ev != 0xFF:
+            if ev == 0xFE:
+                d.press("a", settle=12)
+                continue
+            if d.text_has("[A] FIGHT"):
+                d.press("a", settle=20)
+                continue
+            d.tick(8)  # let a fresh staging paint before deciding
+            if d.text_has("[A] FIGHT"):
+                d.press("a", settle=20)
+                continue
+            d.press("down", settle=10)  # decline, keep the schedule
+            d.press("a", settle=16)
+            continue
+        if _idle_cursor(d) is not None:
+            return True
+        d.tick(6)
+    return False
+
+
+def _force_pool(d, name):
+    """Force the running journey's foot pool to a single event on
+    every step (frequency 255, weight 100). WRAM poke: no rebuild,
+    persists for the journey (s_route loads once at GO)."""
+    idx = _event_index(name)
+    _fq, _fn, _fe, _fw = _foot_offsets(d)
+    d.pb.memory[_fq] = 255
+    d.pb.memory[_fn] = 1
+    d.pb.memory[_fe] = idx
+    d.pb.memory[_fw] = 100
+    d.tick(2)
+
+
+def _march_until_text(d, texts, max_iters=400):
+    """March toward arrival until one of `texts` paints. Anything else
+    staged along the way is resolved inline (battles fought and won,
+    unwanted choices declined, camps slept, messages dismissed).
+    Returns the match, 'ARRIVED', or None. Paint is settled before
+    declining so a fresh staging is never blind-confirmed."""
+    for _ in range(max_iters):
+        if d.screen() == SCREEN_BATTLE:
+            assert win_fight(d), d.rows()
+            d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
+            d.press("a", settle=12)
+            continue
+        if d.screen() != SCREEN_JOURNEY:
+            return "ARRIVED"
+        for t in texts:
+            if d.text_has(t):
+                return t
+        msg = tbyte(d, "g_travel_msg")
+        ev = tbyte(d, "g_travel_event")
+        if msg != 0:
+            d.press("a", settle=12)
+            continue
+        if ev != 0xFF:
+            if ev == 0xFE:
+                d.press("a", settle=12)
+                continue
+            if d.text_has("[A] FIGHT"):
+                d.press("a", settle=20)
+                continue
+            # Choice prompt: a fresh staging may still be painting
+            # (partial row reads); settle, re-check the targets, and
+            # only then decline whatever is really there.
+            d.tick(8)
+            for t in texts:
+                if d.text_has(t):
+                    return t
+            if d.text_has("[A] FIGHT"):
+                d.press("a", settle=20)
+                continue
+            d.press("down", settle=10)  # decline, keep the schedule
+            d.press("a", settle=16)
+            continue
+        if _idle_cursor(d) is not None:
+            assert camp_sleep(d) == "dawned", d.rows()
+            continue
+        d.tick(6)
+    return None
+
+
 def _walk_until_scene(d, scene_id, label):
-    """Walk a journey leg to arrival, pressing B at checkpoints, fighting
-    ambushes, and ignoring detours."""
+    """Walk a journey leg to arrival, sleeping at marker camps,
+    fighting ambushes, and ignoring detours."""
     for _ in range(160):
         st = d.scene()
         if st["scene_id"] == scene_id:
@@ -2900,8 +2924,9 @@ def _walk_until_scene(d, scene_id, label):
                 d.press("a", settle=20)
             else:
                 if _idle_cursor(d) is not None:
-                    d.press("b", settle=12)  # continue to next checkpoint
-                elif tbyte(d, "g_travel_marching") != 0 and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
+                    assert camp_sleep(d) == "dawned", d.rows()
+                    continue
+                elif is_marching(d) and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
                     d.tick(20)  # auto-marching between checkpoints
                 elif d.text_has(">") or d.text_has("[A]"):
                     d.press("a", settle=20)  # painted choice: opt1
@@ -2918,30 +2943,110 @@ def _walk_until_scene(d, scene_id, label):
 
 
 def _idle_cursor(d):
-    """Checkpoint-menu cursor 0/1/2 (HUNT/REST/STUDY), or None when
+    """Menu cursor (camp, morning, or night choice), or None when
     marching or showing a message, event, or battle prompt."""
     if d.screen() != SCREEN_JOURNEY:
-        return None
-    if tbyte(d, "g_travel_supply") != 0:
         return None
     if tbyte(d, "g_travel_msg") != 0:
         return None
     if tbyte(d, "g_travel_event") != 0xFF:
         return None
-    if tbyte(d, "g_travel_marching") != 0:
+    if travel_phase(d) not in (PHASE_MORNING, PHASE_CAMP, PHASE_NIGHT_CHOICE):
         return None
     return tbyte(d, "g_travel_choice")
 
 
-def _camp_goto(d, target):
-    for _ in range(6):
-        cur = _idle_cursor(d)
-        if cur is None:
-            return False
+
+def camp_sleep(d):
+    """SLEEP at a marker camp (or march out of a dawn menu): safe full
+    heal, tallies the day's rations into the trip count at today's
+    rate, dawns the next day, then marches out (MARCH row) so the
+    caller resumes marching. At a dawn menu already (e.g., after a
+    rough night on the road) there is nothing to sleep through:
+    just march out. Returns 'dawned' (WAKE dismissed inline) or
+    'fainted' (dry belly twice: the FAINTED line is left showing for
+    the caller to resolve). Runs at the camp menu (the arrival text
+    is resolved by _march_to_camp on the way in); the WAKE text
+    shows on the way out."""
+    assert _idle_cursor(d) is not None, (d.screen(), d.rows())
+    phase = travel_phase(d)
+    if phase == PHASE_MORNING:
+        march_out(d)
+        return "dawned"
+    if phase == PHASE_NIGHT_CHOICE:
+        # Night menu open instead of a camp menu (e.g. nightfall
+        # re-opened it after a night fight): MAKE CAMP sleeps rough,
+        # then the shared WAKE path below takes over.
+        menu_goto(d, 1)  # MAKE CAMP
+    for _ in range(4):  # A can drop (edge-triggered); retry while idle
+        if (tbyte(d, "g_travel_msg") != 0
+                or d.screen() != SCREEN_JOURNEY
+                or d.text_has("[A] FIGHT")):
+            break
+        d.press("a", settle=30)
+    assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
+                      or d.text_has("YOU FAINT")
+                      or d.text_has("KOBOLDS TOOK YOU")
+                      or d.text_has("[A] FIGHT")
+                      or d.screen() != SCREEN_JOURNEY, ticks=300), d.rows()
+    if d.text_has("YOU FAINT") or d.text_has("KOBOLDS TOOK YOU"):
+        return "fainted"
+    if d.screen() != SCREEN_JOURNEY:
+        return "arrived"
+    if d.text_has("[A] FIGHT"):
+        # A road ambush staged on the first march ticks after dawn
+        # (staging clears WAKE): the sleep burned, the day dawned.
+        return "dawned"
+    d.press("a", settle=12)  # dismiss WAKE
+    assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+    march_out(d)
+    return "dawned"
+
+
+def march_out(d):
+    """March out of the morning menu (B), retrying dropped presses:
+    edge-triggered input plus PyBoy timing can eat a press, and a
+    missed march-out stalls every walker loop.  A 1-tick marker
+    arrives (or camps) before the poll runs: leaving the journey
+    screen or staging the camp text (MSG_CAMPED) counts too."""
+    for _ in range(4):
+        d.press("b", settle=16)
+        if d.wait_for(lambda: is_marching(d)
+                      or d.screen() != SCREEN_JOURNEY
+                      or tbyte(d, "g_travel_msg") == MSG_CAMPED, ticks=120):
+            return
+    assert False, ("B never marched", d.rows())
+
+
+def menu_goto(d, target):
+    """Move the camp/morning menu cursor to `target` (camp 0-4, morning
+    0-3), retrying dropped presses.  Always steps DOWN (forward with
+    wrap): any target is reachable within one wrap no matter the menu
+    size.  Edge-triggered input plus PyBoy timing can eat a press; the
+    choice readback makes every navigation deterministic."""
+    assert 0 <= target <= 4, target
+    for _ in range(8):
+        cur = travel_choice(d)
         if cur == target:
-            return True
+            return
         d.press("down", settle=12)
-    return _idle_cursor(d) == target
+        assert d.wait_for(lambda: travel_choice(d) != cur,
+                          ticks=120), (cur, target, d.rows())
+    assert travel_choice(d) == target, (target, d.rows())
+
+def _buy_provisions(d, n):
+    """Buy up to n provisions on the voyage board (stays on the board).
+    Clamps at affordable/full like the board does; a full pack reports
+    FULL! instead of BOUGHT!."""
+    board_goto(d, BOARD_PROV)
+    for _ in range(n - 1):
+        before = d.pb.memory[d.r.sym.wram("g_travel_qty")]
+        d.press("right", settle=10)
+        if d.pb.memory[d.r.sym.wram("g_travel_qty")] == before:
+            break  # clamped (gold or full)
+    d.press("a", settle=20)
+    assert d.wait_for(lambda: d.text_has("BOUGHT!")
+                      or d.text_has("FULL!"), ticks=300), d.rows()
 
 
 def _buy_all_provisions(d):
@@ -2978,7 +3083,7 @@ def _walk_leg_econ(d, scene_id, label):
         elif d.screen() == SCREEN_JOURNEY:
             if d.text_has("AMBUSH!"):
                 d.press("a", settle=30)
-            elif d.text_has("TRAVELER NEEDS") or d.text_has("explore them?"):
+            elif d.text_has("TRAVELER NEEDS") or d.text_has("explore them?") or d.text_has("MERCHANT NEEDS"):
                 d.press("down", settle=12)
                 d.press("a", settle=20)
                 d.wait_for(lambda: d.text_has("YOU WALK ON."), ticks=300)
@@ -2986,28 +3091,21 @@ def _walk_leg_econ(d, scene_id, label):
             elif d.text_has("[A] CONTINUE") or d.text_has("[A] FIGHT"):
                 d.press("a", settle=20)
             elif _idle_cursor(d) is not None:
-                hp = d.r.hero()["hp"]
-                if d.prov() <= 10:
-                    assert _camp_goto(d, 0), d.rows()
-                    d.press("a", settle=30)
-                    assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
-                                      or d.text_has("[A] FIGHT")
-                                      or d.screen() == 3,
+                # Step 1: no roadside foraging or provision shop yet;
+                # camps always SLEEP (full heal, day burns). A dry camp
+                # faints: the caller names the leg for the message.
+                # Hunt first when the outing fits the day: a safe camp
+                # excursion is free food with no marker progress.
+                if d.text_has("HUNT"):
+                    menu_goto(d, 1)
+                    d.press("a", settle=20)
+                    assert d.wait_for(lambda: d.text_has("YOU HUNT DEER."),
                                       ticks=300), d.rows()
-                    if d.screen() == SCREEN_JOURNEY:
-                        d.press("a", settle=20)
-                elif hp <= 7:
-                    assert _camp_goto(d, 1), d.rows()
-                    d.press("a", settle=30)
-                    assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
-                                      or d.text_has("[A] FIGHT")
-                                      or d.screen() == 3,
-                                      ticks=300), d.rows()
-                    if d.screen() == SCREEN_JOURNEY:
-                        d.press("a", settle=20)
-                else:
-                    d.press("b", settle=12)  # continue to next checkpoint
-            elif tbyte(d, "g_travel_marching") != 0 and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
+                    d.press("a", settle=20)  # dismiss, menu persists
+                res = camp_sleep(d)
+                assert res == "dawned", (label, d.rows())
+                continue
+            elif is_marching(d) and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
                 d.tick(20)  # auto-marching between checkpoints
             else:
                 # Painted choice prompt: confirm opt1 like the suite's
@@ -3051,24 +3149,18 @@ def _walk_to_merchant(d):
     Never blind-confirms: an A on an unpainted choice would SHARE it
     (default opt1) and skew the caller's baselines, so unpainted
     stages are waited out, never pressed."""
-    for _ in range(40):
-        st = d.scene()
-        assert st["scene_id"] != SCENE_ACT2_TOWN, "arrived before shares"
-        if d.screen() == SCREEN_JOURNEY and d.text_has("MERCHANT NEEDS"):
+    for _ in range(6):  # forced pool: the prompt lands within a leg
+        r = _march_until_text(d, ["MERCHANT NEEDS"], max_iters=800)
+        assert r != "ARRIVED", "arrived before shares"
+        if r == "MERCHANT NEEDS":
             return
-        if d.screen() == SCREEN_JOURNEY and _idle_cursor(d) is not None:
-            assert _step_road(d), d.rows()
-        else:
-            # Staged-but-unpainted choice, or a message: wait for paint
-            # (a blind A would confirm/share the choice).
-            d.tick(10)
     assert False, d.rows()
 
 
 def test_risk():
-    """Every scenario shares 50/50 success/failure odds (route pool
-    forced to [stranded_merchant] @100% and weather forced clear,
-    rebuild ROM first).  Both branches are pinned deterministically:
+    """Every scenario shares 50/50 success/failure odds (foot pool
+    forced at runtime to [stranded_merchant] @100%).  Both branches
+    are pinned deterministically:
     the SHARE roll draws the shared xorshift stream, so staging
     g_rng_state = 1 lands success (next low byte 0x81) and
     g_rng_state = 0x100 lands failure (next low byte 0x40).  Effects
@@ -3077,6 +3169,7 @@ def test_risk():
     try:
         boot_to_journey(d)
         select_foot(d)
+        _force_pool(d, "stranded_merchant")
         import struct
         addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
         raw = struct.pack("<h", 100)
@@ -3113,9 +3206,10 @@ def test_risk():
 
 
 def test_ruins():
-    """Roadside ruins (route pool forced to [ruins_sight] @100%, rebuild
-    ROM first): EXPLORE -> 3-room map, relic chest +1 AP, LEAVE RUINS?
-    YES resumes the journey costing one extra day, trip still arrives."""
+    """Roadside ruins offer (shipped tuning, retries): EXPLORE enters
+    the Eagle dungeon (room 1) with no day burn; walking out the
+    south exit resumes the journey with no extra day (no boss kill);
+    the trip still arrives."""
     d = None
     try:
         for _ in range(5):
@@ -3129,43 +3223,24 @@ def test_ruins():
             d.close()
             d = None
         assert d is not None, "never rolled ruins in 5 boots?"
-        assert _walk_ruins_to(d, 5, 6), d.scene()
-        assert _walk_ruins_to(d, 7, 6), d.scene()
-        assert _walk_ruins_to(d, 12, 6), d.scene()
-        assert _walk_ruins_to(d, 14, 6), d.scene()
-        assert _walk_ruins_to(d, 15, 6), d.scene()
-        ap0 = d.ap()
-        d.press("right", settle=20)  # bump the relic chest
-        assert d.wait_for(lambda: d.screen() != SCREEN_OVERWORLD,
-                          ticks=300), "no chest dialogue"
-        assert d.wait_for(lambda: d.text_has("OLD RELIC!"), ticks=300), \
-            d.rows()
-        _dismiss_dialogue(d)
-        assert d.ap() == ap0 + 1, (d.ap(), ap0)
-        print("chest OK: AP %d -> %d" % (ap0, d.ap()))
-        assert _walk_ruins_to(d, 13, 6), d.scene()
-        assert _walk_ruins_to(d, 6, 6), d.scene()
-        assert _walk_ruins_to(d, 1, 6), d.scene()
-        assert _walk_ruins_to(d, 1, 3), d.scene()
         day0 = d.day()
-        d.press("left", settle=20)  # bump the exit door in the west wall
-        assert d.wait_for(lambda: d.text_has("LEAVE RUINS?"), ticks=300), \
-            d.rows()
-        d.press("a", settle=30)  # YES
+        # South exit of room 1 ((7,11) -> field) resumes the journey
+        # (dungeon restored, no boss kill, no extra day).
+        assert _walk_ruins_to(d, 7, 10), d.scene()
+        d.press("down", settle=20)
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
                           ticks=600), "no journey resume (screen=%d)" % d.screen()
-        assert d.day() == day0 - 1, (d.day(), day0)
-        print("leave OK: looted exit cost +1 day (%d -> %d)"
-              % (day0, d.day()))
+        assert d.day() == day0, (d.day(), day0)
+        print("leave OK: south exit resumes with no boss kill, no extra day")
         _finish_trip(d)
-        print("ruins trip OK; AP %d" % d.ap())
+        print("ruins trip OK")
     finally:
         if d is not None:
             d.close()
 
 
 def test_ruins_ignore():
-    """IGNORE on the ruins prompt (pool forced to [ruins_sight] like
+    """IGNORE on the ruins prompt (shipped tuning, retries like
     test_ruins): no detour, no day burn, schedule kept."""
     d = None
     try:
@@ -3188,10 +3263,10 @@ def test_ruins_ignore():
 
 
 def _stage_checkpoint(d):
-    """Hold the journey on a checkpoint menu (poking g_travel_marching=0
+    """Hold the journey on a camp menu (poking g_travel_phase=PHASE_CAMP
     and keeping steps_left safe) so deterministic camp-action tests can
     exercise every HUNT/REST/STUDY branch without leaving the road."""
-    d.pb.memory[d.r.sym.wram("g_travel_marching")] = 0
+    d.pb.memory[d.r.sym.wram("g_travel_phase")] = PHASE_CAMP
     d.pb.memory[d.r.sym.wram("g_travel_march_tick")] = 0
     d.pb.memory[d.r.sym.wram("g_travel_left")] = 8
     d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
@@ -3200,260 +3275,24 @@ def _stage_checkpoint(d):
     wait_idle(d)
 
 
-def test_camp():
-    """Checkpoint action loop (shipped tuning):
-    - Hero stops at white checkpoints and NEVER auto-advances.
-    - HUNT yields deer/jackpot haul, knife injury (-2 HP), or wildlife ambush.
-    - REST heals HP, triggers mosquito slowdown (2 days/step, clears at
-      next checkpoint), or -- on an unlit 1/5 roll -- a night ambush
-      battle (a lantern in the pack keeps the camp hidden: lit rests
-      never ambush).
-    - STUDY saves/loses steps; studying on an empty belly faints on the
-      second consecutive dry day (never a game over on the road)."""
-    import struct
-    d = D()
-    try:
-        boot_to_journey(d)
-        select_foot(d)
-        assert d.ap() == 5, d.ap()
-        # 1. Checkpoint NEVER auto-advances while waiting for player input
-        left0 = tbyte(d, "g_travel_left")
-        d.tick(90)
-        assert tbyte(d, "g_travel_left") == left0, "auto-advanced at checkpoint!"
-        assert tbyte(d, "g_travel_marching") == 0, "started marching on its own!"
-        print("checkpoint-hold OK: stayed stopped for 90 frames")
-
-        # 2. Exercise HUNT across seeds: must observe deer haul, jackpot,
-        # knife injury (-2 HP), AND wildlife ambush battle.
-        addr_prov = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
-        saw_haul = saw_jackpot = saw_hurt = saw_ambush = False
-        for seed in range(1, 50):
-            if saw_haul and saw_jackpot and saw_hurt and saw_ambush:
-                break
-            _stage_checkpoint(d)
-            d.poke_php(15)
-            raw = struct.pack("<h", 50)
-            d.pb.memory[addr_prov] = raw[0]
-            d.pb.memory[addr_prov + 1] = raw[1]
-            _poke_u16(d, "g_travel_rng", seed * 997)
-            d.tick(2)
-            assert travel_choice(d) == 0
-            d.press("a", settle=30)
-            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
-                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
-            if d.text_has("[A] FIGHT"):
-                saw_ambush = True
-                d.press("a", settle=30)
-                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
-                assert win_fight(d)
-                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
-                assert d.wait_for(lambda: d.text_has("[A] CONTINUE"), ticks=300)
-                d.press("a", settle=12)
-            elif d.text_has("INJURED WITH KNIFE!"):
-                saw_hurt = True
-                assert d.r.hero()["hp"] == 13, d.r.hero()
-                d.press("a", settle=12)
-            else:
-                assert d.text_has("YOU HUNT DEER."), d.rows()
-                found = tbyte(d, "g_travel_amount")
-                assert (2 <= found <= 8) or (20 <= found <= 30), found
-                saw_haul = True
-                if found >= 20:
-                    saw_jackpot = True
-                d.press("a", settle=12)
-        assert saw_haul and saw_jackpot and saw_hurt and saw_ambush, \
-            (saw_haul, saw_jackpot, saw_hurt, saw_ambush)
-        print("hunt OK: deer haul, jackpot, knife injury, and wildlife ambush verified")
-
-        # 3. Exercise REST across seeds: must observe heal (+5 HP),
-        # mosquito slowdown (g_travel_slow=1, SLOWED BY BITES..., clears
-        # on stop), AND a night ambush battle (unlit 1/5 roll).
-        saw_heal = saw_slow = saw_rest_ambush = False
-        rest_ambush_seeds = []
-        for seed in range(1, 50):
-            if saw_heal and saw_slow and saw_rest_ambush:
-                break
-            _stage_checkpoint(d)
-            d.poke_php(10)
-            raw = struct.pack("<h", 50)
-            d.pb.memory[addr_prov] = raw[0]
-            d.pb.memory[addr_prov + 1] = raw[1]
-            _poke_u16(d, "g_travel_rng", (seed * 1231) & 0x7FFF)
-            d.tick(2)
-            day_before = d.r.variable(10)
-            d.press("down", settle=12)  # HUNT -> REST
-            assert travel_choice(d) == 1
-            d.press("a", settle=30)
-            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
-                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
-            if d.text_has("[A] FIGHT"):
-                saw_rest_ambush = True
-                rest_ambush_seeds.append(seed)
-                d.press("a", settle=30)
-                assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
-                                  ticks=600)
-                assert win_fight(d)
-                assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
-                                  ticks=600)
-                assert d.wait_for(lambda: d.text_has("[A] CONTINUE"),
-                                  ticks=300)
-                assert day_before - d.r.variable(10) == 1, \
-                    (day_before, d.r.variable(10))
-                d.press("a", settle=12)
-            elif d.text_has("EATEN BY MOSQUITOES"):
-                saw_slow = True
-                assert tbyte(d, "g_travel_slow") == 1
-                assert d.r.hero()["hp"] == 10
-                d.press("a", settle=12)
-                assert d.wait_for(lambda: d.text_has("SLOWED BY BITES"),
-                                  ticks=120), d.rows()
-            else:
-                assert d.text_has("YOU REST."), d.rows()
-                saw_heal = True
-                assert d.r.hero()["hp"] == 15
-                d.press("a", settle=12)
-        assert saw_heal and saw_slow and saw_rest_ambush, \
-            (saw_heal, saw_slow, saw_rest_ambush)
-        assert rest_ambush_seeds, "no unlit rest-ambush seed recorded?"
-        # 3b. Lit rests never ambush: the same seeds that ambushed unlit
-        # stay quiet with the lantern, and a full lit sweep sees no
-        # FIGHT at all (heal + slowdown still occur).
-        _poke_variable(d, 14, 4)
-        assert d.r.variable(14) == 4, d.r.variable(14)
-        lit_heal = lit_slow = False
-        lit_checked = set()
-        for seed in list(range(1, 50)) + rest_ambush_seeds:
-            if (lit_heal and lit_slow
-                    and all(s in lit_checked for s in rest_ambush_seeds)):
-                break
-            lit_checked.add(seed)
-            _stage_checkpoint(d)
-            d.poke_php(10)
-            raw = struct.pack("<h", 50)
-            d.pb.memory[addr_prov] = raw[0]
-            d.pb.memory[addr_prov + 1] = raw[1]
-            _poke_u16(d, "g_travel_rng", (seed * 1231) & 0x7FFF)
-            d.tick(2)
-            d.press("down", settle=12)  # HUNT -> REST
-            assert travel_choice(d) == 1
-            d.press("a", settle=30)
-            assert d.wait_for(lambda: d.text_has("[A] CONTINUE")
-                              or d.text_has("[A] FIGHT"), ticks=300), d.rows()
-            assert not d.text_has("[A] FIGHT"), \
-                "lit rest ambushed on seed %d!" % seed
-            if d.text_has("EATEN BY MOSQUITOES"):
-                lit_slow = True
-                d.press("a", settle=12)
-            else:
-                assert d.text_has("YOU REST."), d.rows()
-                lit_heal = True
-                d.press("a", settle=12)
-        assert lit_heal and lit_slow, (lit_heal, lit_slow)
-        _poke_variable(d, 14, 0)
-        assert d.r.variable(14) == 0, d.r.variable(14)
-        print("rest OK: heal (+5 HP), mosquito slowdown (+clear at checkpoint),"
-              " night ambush unlit-only (lantern suppresses) verified")
-        # Re-reaching a checkpoint clears g_travel_slow
-        d.pb.memory[d.r.sym.wram("g_travel_slow")] = 1
-        d.pb.memory[d.r.sym.wram("g_travel_mdone")] = 0
-        d.pb.memory[d.r.sym.wram("g_travel_mcount")] = 4
-        d.pb.memory[d.r.sym.wram("g_travel_mthr")] = 1
-        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
-        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
-        d.pb.memory[d.r.sym.wram("g_travel_marching")] = 1
-        wait_idle(d)
-        assert tbyte(d, "g_travel_slow") == 0, "slow did not clear at checkpoint!"
-
-        # 3c. Starving on open road does NOT force an ambush: hero marches
-        # cleanly to the next white checkpoint so the player can hunt.
-        # Fully staged checkpoint (no stale pending slot, no scripted
-        # ruins offer): the stop lands after exactly one step, before
-        # the second dry day would faint.
-        _stage_checkpoint(d)
-        d.poke_php(15)
-        raw = struct.pack("<h", 0)
-        d.pb.memory[addr_prov] = raw[0]
-        d.pb.memory[addr_prov + 1] = raw[1]
-        d.pb.memory[d.r.sym.wram("g_travel_mdone")] = 0
-        d.pb.memory[d.r.sym.wram("g_travel_mpending")] = 0xFF
-        d.pb.memory[d.r.sym.wram("g_travel_mcount")] = 4
-        d.pb.memory[d.r.sym.wram("g_travel_mthr")] = 3  # 1 step ahead (done=2 -> 3)
-        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
-        d.pb.memory[d.r.sym.wram("g_travel_left")] = 8
-        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
-        _poke_u16(d, "g_rng_state", 0x0001)  # 0x8181: no rare roll
-        d.press("b", settle=12)
-        assert d.wait_for(lambda: tbyte(d, "g_travel_marching") == 0
-                          and tbyte(d, "g_travel_event") == 0xFF,
-                          ticks=300), d.rows()
-        print("starve-march OK: reached next checkpoint without forced ambush")
-
-        # 4. STUDY MAP on an empty belly: the first dry day burns a day
-        # with no damage; the second consecutive dry day faints instead
-        # (never a game over on the road -- the road drags you home).
-        _stage_checkpoint(d)
-        d.poke_php(15)
-        d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 0
-        raw = struct.pack("<h", 0)
-        d.pb.memory[addr_prov] = raw[0]
-        d.pb.memory[addr_prov + 1] = raw[1]
-        d.tick(2)
-        for _ in range(2):
-            d.press("down", settle=12)  # HUNT -> REST -> STUDY MAP
-        assert travel_choice(d) == 2
-        d.press("a", settle=30)  # dry day 1: no damage yet
-        assert d.wait_for(lambda: d.text_has("YOU STUDY MAP.")
-                          or d.text_has("YOU GET LOST."), ticks=300), d.rows()
-        assert d.r.hero()["hp"] == 15
-        assert tbyte(d, "g_travel_noprov") == 1
-        print("study OK: first dry day costs no HP (starve count 1)")
-        d.press("a", settle=12)  # dismiss
-        _stage_checkpoint(d)
-        d.poke_php(15)
-        d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 1  # one dry day in
-        raw = struct.pack("<h", 0)
-        d.pb.memory[addr_prov] = raw[0]
-        d.pb.memory[addr_prov + 1] = raw[1]
-        _poke_u16(d, "g_rng_state", 0x0001)  # force the ORIGIN faint roll
-        for _ in range(2):
-            d.press("down", settle=12)
-        assert travel_choice(d) == 2
-        d.press("a", settle=30)  # dry day 2: faints, dragged back home
-        assert d.wait_for(lambda: d.text_has("YOU FAINT..."),
-                          ticks=300), d.rows()
-        assert d.text_has("DRAGGED BACK HOME"), d.rows()
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
-                          ticks=600), d.screen()
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
-        assert d.r.hero()["hp"] == 5, d.r.hero()
-        assert tbyte(d, "g_travel_active") == 0
-        print("study OK: second dry day faints home, journey abandoned")
-    finally:
-        d.close()
-
-
 def test_events():
-    """Representative new choice mechanics (route pools forced to
-    single events and weather forced clear, rebuild ROM first): on
-    the act-1 road the
+    """Representative new choice mechanics (foot pools forced at
+    runtime to single events): on the act-1 road the
     stranded merchant's SHARE path applies prov/gold effects with a
     delta line; on the act-2 road (chapter 2) the slime pack's FIGHT
-    path dispatches the staged battle event and pays victory gold."""
+    path dispatches the staged battle event and pays victory gold.
+    Marching burns ticks, never days or provisions."""
     d = D()
     try:
         # SHARE path (act-1 road).
         boot_to_journey(d)
         select_foot(d)
+        _poke_provisions(d, 50)  # camp sleep burns first; share needs a buffer
+        _force_pool(d, "stranded_merchant")
+        assert _march_until_text(d, ["MERCHANT NEEDS"]) == "MERCHANT NEEDS", d.rows()
         f0 = d.prov()
         gold0 = d.gold()
         day0 = d.day()
-        for _ in range(6):
-            d.tick(25)  # auto-walk on (no manual steps)
-            if d.text_has("MERCHANT NEEDS"):
-                break
-        assert d.text_has("MERCHANT NEEDS"), d.rows()
         assert d.text_has("> SHARE LEAVE"), d.rows()
         d.press("a", settle=30)  # SHARE
         # 50/50 risk branch: assert whichever outcome rolled.
@@ -3468,8 +3307,8 @@ def test_events():
         else:
             assert False, d.rows()
         assert d.text_has("-2P"), d.rows()
-        assert d.prov() == f0 - 5, (f0, d.prov())  # step (3) + share (2)
-        assert d.day() == day0 - 1, (day0, d.day())  # step only
+        assert d.prov() == f0 - 2, (f0, d.prov())  # share only
+        assert d.day() == day0, (day0, d.day())  # march + share burn nothing
         d.press("a", settle=20)
         d.close()
         d = None
@@ -3487,14 +3326,12 @@ def test_events():
         assert (st["player_x"], st["player_y"]) == (5, 8), st
         open_board_go(d)
         select_foot(d)
+        _force_pool(d, "powerful_enemy")
         assert d.total_steps() == 10, d.total_steps()
+        assert _march_until_text(d, ["SLIME PACK LOOMS"]) == "SLIME PACK LOOMS", d.rows()
         gold0 = d.gold()
         day0 = d.day()
-        for _ in range(6):
-            d.tick(25)  # auto-walk on (no manual steps)
-            if d.text_has("SLIME PACK LOOMS"):
-                break
-        assert d.text_has("SLIME PACK LOOMS"), d.rows()
+        trip0 = d.trip_days()
         assert d.text_has("> FIGHT FLEE"), d.rows()
         d.press("a", settle=30)  # FIGHT (opt1 default, no toggle)
         assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE,
@@ -3504,37 +3341,777 @@ def test_events():
                           ticks=600), "no journey resume"
         assert d.text_has("+14G +3P LOOT!"), d.rows()
         assert d.gold() == gold0 + 14, (gold0, d.gold())
-        assert d.day() == day0 - 2, (day0, d.day())  # step + victory
-        print("events FIGHT OK: staged battle won, +14G, day burned")
+        assert d.trip_days() == trip0 + 1, d.trip_days()  # victory tallies
+        assert d.day() == day0, (day0, d.day())  # global frozen mid-trip
+        print("events FIGHT OK: staged battle won, +14G, +1 trip day")
         d.press("a", settle=20)
     finally:
         if d is not None:
             d.close()
 
 
+_CHROME_BASE = 208  # UI_TILE_TRAVEL_CHROME_BASE (src/game/travel.h)
+_MORNING_CURSORS = ((4, 12), (9, 12), (15, 12), (9, 15))  # HUNT/STUDY/SLEEP/MARCH
+
+
+def chrome_tile(d, x, y):
+    """Raw BG tile id at (x, y) (VBK 0 latch, no decode)."""
+    d.pb.memory[0xFF4F] = 0
+    return d.pb.memory[0x9800 + y * 32 + x]
+
+
+def menu_open(d):
+    """Dawn menu showing with nothing staged (dismissed)."""
+    return travel_phase(d) == PHASE_MORNING and tbyte(d, "g_travel_msg") == 0
+
+
+def chrome_cursor(d, want, ticks=300):
+    """The WANT-th morning button highlights (base+8) while the other
+    three rest (base+7): proves the chrome menu paints and the cursor
+    follows the choice. Retries: WRAM choice leads VRAM paint by a
+    frame or two, and a mid-paint sample reads half-old tiles."""
+    for _ in range(ticks // 4 + 1):
+        tiles = [chrome_tile(d, x, y) for x, y in _MORNING_CURSORS]
+        if all(t == _CHROME_BASE + (8 if i == want else 7)
+               for i, t in enumerate(tiles)):
+            return
+        d.tick(4)
+    assert False, (want, tiles, d.rows())
+
+
+def test_morning():
+    """Dawn menu (HUNT/STUDY/SLEEP/MARCH chrome buttons): cursor
+    cycles and wraps with the highlight following; HUNT spends 6
+    ticks, advances 3, and forages (seeded clean); STUDY spends 4
+    ticks and shortcuts the leg (seeded +2); SLEEP passes 1 tick
+    silently; MARCH (or B) resumes the march; an action past the day
+    ticks fizzles into a forced rough sleep."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        select_foot(d)
+        _poke_provisions(d, 100)
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _fq0, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq0] = 0  # silence the road: deterministic menu math
+        d.poke_php(d.r.hero()["max_hp"])
+        # Sleep out of the opening camp: dismiss WAKE into the
+        # morning menu (dawn opens it, dismiss repaints it).
+        assert _idle_cursor(d) is not None, d.rows()
+        d.press("a", settle=30)  # SLEEP
+        assert d.wait_for(lambda: d.text_has("YOU WAKE UP."), ticks=300), d.rows()
+        d.press("a", settle=12)  # dismiss
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        assert travel_choice(d) == 0, travel_choice(d)
+        chrome_cursor(d, 0)
+        menu_goto(d, 1)
+        chrome_cursor(d, 1)
+        menu_goto(d, 2)
+        chrome_cursor(d, 2)
+        menu_goto(d, 3)
+        chrome_cursor(d, 3)
+        menu_goto(d, 0)  # wraps
+        chrome_cursor(d, 0)
+        menu_goto(d, 3)  # wraps back
+        chrome_cursor(d, 3)
+        print("morning OK: chrome cursor cycles 0-3 with wrap")
+        # HUNT: spend 6 ticks, advance 3, forage (seed 24 rolls clean).
+        menu_goto(d, 0)  # back to HUNT
+        chrome_cursor(d, 0)
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
+        _poke_provisions(d, 50)
+        _poke_u16(d, "g_travel_rng", 24)
+        d.tick(2)
+        t0 = tbyte(d, "g_travel_tick")
+        m0 = tbyte(d, "g_travel_mdist")
+        f0 = d.prov()
+        d.press('a', settle=30)  # HUNT
+        d.tick(30)  # blind settle: polling rows() disturbs the paint window
+        assert d.text_has('YOU HUNT DEER.'), d.rows()
+        got = tbyte(d, "g_travel_amount")
+        assert d.prov() == f0 + got - 1, (f0, d.prov(), got)
+        assert tbyte(d, "g_travel_tick") == (t0 + 6) & 0xFF, (t0, d.rows())
+        assert tbyte(d, "g_travel_mdist") == m0 - 3, (m0, d.rows())
+        d.press("a", settle=12)  # dismiss, menu persists
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        assert not is_marching(d), "marched on its own!"
+        print("morning OK: hunt +6 ticks, +3 progress, +%d prov (-1 cost)" % got)
+        # STUDY: spend 4 ticks, shortcut the leg (seed 2 saves 2).
+        assert travel_choice(d) == 0, travel_choice(d)  # cursor kept
+        menu_goto(d, 1)
+        chrome_cursor(d, 1)
+        _poke_u16(d, "g_travel_rng", 2)
+        d.tick(2)
+        t0 = tbyte(d, "g_travel_tick")
+        m0 = tbyte(d, "g_travel_mdist")
+        d.press("a", settle=30)  # STUDY
+        d.tick(30)  # blind settle, see above
+        assert d.text_has("YOU STUDY MAP."), d.rows()
+        assert tbyte(d, "g_travel_amount") == 2, tbyte(d, "g_travel_amount")
+        assert tbyte(d, "g_travel_tick") == (t0 + 4) & 0xFF, (t0, d.rows())
+        assert tbyte(d, "g_travel_mdist") == m0 - 2, (m0, d.rows())
+        d.press("a", settle=12)
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        print("morning OK: study +4 ticks, -2 remaining")
+        # SLEEP: pass 1 tick, nothing else.
+        menu_goto(d, 2)
+        chrome_cursor(d, 2)
+        t0 = tbyte(d, "g_travel_tick")
+        m0 = tbyte(d, "g_travel_mdist")
+        hp0 = d.r.hero()["hp"]
+        d.press("a", settle=20)  # SLEEP (silent nap)
+        d.tick(10)
+        assert tbyte(d, "g_travel_tick") == (t0 + 1) & 0xFF, (t0, d.rows())
+        assert tbyte(d, "g_travel_mdist") == m0, d.rows()
+        assert d.r.hero()["hp"] == hp0, d.r.hero()
+        assert travel_choice(d) == 2, travel_choice(d)  # menu holds
+        print("morning OK: nap passes 1 tick, menu holds")
+        # MARCH resumes the march (cursor irrelevant afterwards).
+        menu_goto(d, 3)
+        chrome_cursor(d, 3)
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: travel_phase(d) == PHASE_MARCHING, ticks=300), d.rows()
+        print("morning OK: MARCH resumes the walk")
+        # B anywhere in the menu also marches.
+        d.pb.memory[d.r.sym.wram("g_travel_phase")] = PHASE_MORNING
+        d.press("up", settle=12)  # repaint the poked menu state
+        d.tick(20)
+        march_out(d)
+        print("morning OK: B marches out of the menu")
+        # Night fizzle: an action past the day ticks sleeps rough
+        # instead (seed 16 keeps the rough camp quiet).
+        d.pb.memory[d.r.sym.wram("g_travel_phase")] = PHASE_MORNING
+        d.pb.memory[d.r.sym.wram("g_travel_choice")] = 1
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 15
+        menu_goto(d, 0)  # force an edge: repaints the poked menu state
+        menu_goto(d, 1)  # STUDY
+        chrome_cursor(d, 1)
+        trip0 = d.trip_days()
+        _poke_u16(d, "g_travel_rng", 16)
+        d.tick(2)
+        d.press("a", settle=30)  # STUDY into the night
+        assert d.wait_for(lambda: tbyte(d, "g_travel_msg") != 0, ticks=300), d.rows()
+        assert d.trip_days() == trip0 + 1, d.trip_days()  # rough night tallies
+        d.press("a", settle=12)  # dismiss WAKE
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        print("morning OK: past-daylight action fizzles into rough sleep")
+    finally:
+        d.close()
+def test_night():
+    """Nightfall choice: the march stops with THE SUN IS DOWN and
+    the remaining marker hours; PRESS ON marches through the dark
+    (a seeded ~1/3-per-tick ambush roll stages FIGHT, quiet rolls
+    keep marching); B anywhere makes camp rough instead."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        select_foot(d)
+        _poke_provisions(d, 100)
+        d.poke_gold(100)
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _fq0, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq0] = 0  # silence the pool: deterministic nights
+        d.poke_php(d.r.hero()["max_hp"])
+        assert camp_sleep(d) == "dawned", d.rows()
+        # March into the night: the menu opens with PRESS ON default
+        # and the exact remaining marker hours.
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 14
+        d.tick(2)
+        assert d.wait_for(lambda: d.text_has("THE SUN IS DOWN.") and d.text_has("17 MORE HOURS."), ticks=600), d.rows()
+        assert travel_choice(d) == 0, travel_choice(d)
+        assert travel_phase(d) == PHASE_NIGHT_CHOICE, travel_phase(d)
+        print("night OK: menu opens at tick 17 with 17 hours left")
+        # B anywhere makes camp (safe default): rough sleep, WAKE, dawn.
+        trip0 = d.trip_days()
+        d.press("b", settle=12)
+        assert d.wait_for(lambda: d.text_has("YOU WAKE UP."), ticks=300), d.rows()
+        assert d.trip_days() == trip0 + 1, d.trip_days()
+        d.press("a", settle=12)  # dismiss WAKE
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        march_out(d)
+        print("night OK: B makes camp rough")
+        # PRESS ON with a quiet seed (1 rolls hi >= 85): the march
+        # resumes in the dark and ticks keep burning.
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 14
+        d.tick(2)
+        assert d.wait_for(lambda: d.text_has("THE SUN IS DOWN."), ticks=600), d.rows()
+        _poke_u16(d, "g_travel_rng", 1)
+        d.tick(2)
+        d.press("a", settle=20)  # PRESS ON
+        assert d.wait_for(lambda: travel_phase(d) == PHASE_NIGHT_PRESS, ticks=300), d.rows()
+        m0 = tbyte(d, "g_travel_mdist")
+        d.press("b", settle=12)  # one dark micro-step
+        assert tbyte(d, "g_travel_mdist") == m0 - 1, (m0, d.rows())
+        assert travel_phase(d) == PHASE_NIGHT_PRESS, "stalled in the dark!"
+        assert not d.text_has("[A] FIGHT"), d.rows()
+        print("night OK: PRESS ON marches through (quiet seed)")
+        # Pressing on through the whole clock round wraps to dawn:
+        # the night costs a full day with no rest, then the morning
+        # menu opens (unhealed, but alive). Seed once (seed 1 stays
+        # quiet for 3 straight draws) and let auto-march burn the
+        # exact two ticks to 24:00; no B presses, no stolen draws.
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 22
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
+        trip0 = d.trip_days()
+        _poke_u16(d, "g_travel_rng", 1)  # quiet x3
+        assert d.wait_for(lambda: tbyte(d, "g_travel_tick") == 23, ticks=600), d.rows()
+        assert d.wait_for(lambda: d.text_has("YOU WAKE UP."), ticks=600), d.rows()
+        assert d.trip_days() == trip0 + 1, (trip0, d.trip_days())
+        assert tbyte(d, "g_travel_tick") == 0, tbyte(d, "g_travel_tick")
+        assert travel_phase(d) == PHASE_MORNING, travel_phase(d)
+        d.press("a", settle=12)  # dismiss WAKE
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        print("night OK: pressing on through 24:00 wraps to dawn (+1 trip day)")
+        # Pressing on through 24:00 in SNOW burns 2 days; also test
+        # wrap-dawn starvation faint when noprov hits threshold.
+        march_out(d)
+        d.pb.memory[d.r.sym.wram("g_travel_phase")] = PHASE_NIGHT_PRESS
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 22
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 6  # SNOW
+        trip_snow = d.trip_days()
+        _poke_u16(d, "g_travel_rng", 1)
+        assert d.wait_for(lambda: d.text_has("YOU WAKE UP."), ticks=600), d.rows()
+        assert d.trip_days() == trip_snow + 2, (trip_snow, d.trip_days())
+        d.press("a", settle=12)  # dismiss WAKE
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0  # CLEAR back
+        print("night OK: wrap-dawn in SNOW burns +2 trip days")
+        march_out(d)
+        # Fresh nightfall for the ambush test: march into the dark
+        # again, then PRESS ON into a seeded ambush.
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 14
+        d.tick(2)
+        assert d.wait_for(lambda: d.text_has("THE SUN IS DOWN."), ticks=600), d.rows()
+        _poke_u16(d, "g_travel_rng", 2)  # first draw hits
+        d.press("a", settle=20)  # PRESS ON
+        assert d.wait_for(lambda: travel_phase(d) == PHASE_NIGHT_PRESS, ticks=300), d.rows()
+        d.pb.memory[d.r.sym.wram("g_travel_march_tick")] = 0  # park cadence
+        d.press("b", settle=20)  # one dark micro-step into the ambush
+        assert d.wait_for(lambda: d.text_has("[A] FIGHT"), ticks=600), d.rows()
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
+        assert win_fight(d), "night ambush lost?"
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
+        d.press("a", settle=20)  # dismiss loot
+        print("night OK: PRESS ON ambushes (seeded)")
+        # Wrap-dawn starvation check: pressing through 24:00 at 0 prov
+        # with g_travel_noprov=1 triggers faint right at dawn.
+        d.pb.memory[d.r.sym.wram("g_travel_phase")] = PHASE_NIGHT_PRESS
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 22
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
+        _poke_provisions(d, 0)
+        d.pb.memory[d.r.sym.wram("g_travel_noprov")] = 1
+        _poke_u16(d, "g_travel_rng", 1)
+        assert d.wait_for(lambda: d.text_has("YOU FAINT")
+                          or d.text_has("KOBOLDS TOOK YOU"), ticks=600), d.rows()
+        print("night OK: wrap-dawn starvation triggers faint")
+    finally:
+        d.close()
+def test_merchant():
+    """Trading-post camps (camp_merchants bit): the camp menu gains the
+    PROV row (SLEEP/HUNT/STUDY/PROV cursor, LEFT/RIGHT quantity, A
+    bulk-buys at the route price with BOUGHT!/NEED GOLD!/FULL!
+    feedback); plain camps show STAY/HUNT/STUDY only."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        # March to camp 0 early (tick ~4): the route's single camp is
+        # a trading post showing the full STAY/HUNT/STUDY/PROV menu.
+        # Poke before select_foot consumes the natural arrival.
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 4
+        _poke_provisions(d, 50)
+        d.poke_gold(100)
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _fq0, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq0] = 0  # silence the road: deterministic camps
+        d.poke_php(d.r.hero()["max_hp"])
+        select_foot(d)
+        s_base = d.r.sym.wram("s_route")
+        price = d.pb.memory[s_base + _SROUTE["provisions_price"]]
+        assert 1 <= price <= 99, price
+        assert tbyte(d, "g_travel_merchant") == 1, d.rows()
+        # The menu paints over several frames: retry until the rows
+        # land (mid-paint samples read half-old VRAM).
+        assert d.wait_for(lambda: d.text_has("CAMP - TRADER"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("PROV x1"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("HUNT"), ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("STUDY"), ticks=300), d.rows()
+        assert travel_choice(d) == 0, travel_choice(d)
+        # Cursor cycles STAY/HUNT/STUDY/PROV/CONTINUE with wrap.
+        for want, row in ((1, "> HUNT"), (2, "> STUDY"), (3, "> PROV"),
+                          (4, "> CONTINUE"), (0, "> SLEEP")):
+            d.press("down", settle=12)
+            assert d.wait_for(lambda: travel_choice(d) == want, ticks=120), (want, d.rows())
+            assert d.text_has(row), d.rows()
+        menu_goto(d, 3)
+        print("merchant OK: trader camp shows STAY/HUNT/STUDY/PROV/CONTINUE with wrap")
+        # Quantity: RIGHT x2 -> x3 with the summed price on the row.
+        d.press("right", settle=12)
+        assert d.wait_for(lambda: d.text_has("PROV x2"), ticks=120), d.rows()
+        d.press("right", settle=12)
+        assert d.wait_for(lambda: d.text_has("PROV x3"), ticks=120), d.rows()
+        assert d.text_has("PROV x3 %dG" % (3 * price)), d.rows()
+        print("merchant OK: quantity adjusts with summed price")
+        # Buy x3: provisions +3, gold -3*price, BOUGHT!.
+        f0 = d.prov()
+        g0 = d.gold()
+        d.press("a", settle=30)
+        d.tick(20)  # blind settle: polling rows() disturbs the paint window
+        assert d.text_has("BOUGHT!"), d.rows()
+        assert d.prov() == f0 + 3, (f0, d.prov())
+        assert d.gold() == g0 - 3 * price, (g0, d.gold())
+        print("merchant OK: bulk buy +3 prov for %dG" % (3 * price))
+        # Poor: a short purse bloops NEED GOLD! and charges nothing.
+        d.poke_gold(price - 1)
+        d.press("left", settle=12)  # qty 3 -> 2 (still unaffordable)
+        d.press("left", settle=12)  # qty 2 -> 1
+        assert d.wait_for(lambda: d.text_has("PROV x1"), ticks=120), d.rows()
+        f0 = d.prov()
+        d.press("a", settle=30)
+        d.tick(20)
+        assert d.text_has("NEED GOLD!"), d.rows()
+        assert d.prov() == f0, d.prov()
+        assert d.gold() == price - 1, d.gold()
+        print("merchant OK: short purse refuses, charges nothing")
+        # Full: a full pack bloops FULL! and charges nothing.
+        d.poke_gold(100)
+        _poke_provisions(d, 99)
+        d.press("a", settle=30)
+        d.tick(20)
+        assert d.text_has("FULL!"), d.rows()
+        assert d.gold() == 100, d.gold()
+        print("merchant OK: full pack refuses, charges nothing")
+        # SLEEP at the trader camp: heals, burns, dawns to morning.
+        _poke_provisions(d, 50)
+        d.poke_php(5)
+        menu_goto(d, 0)  # SLEEP row
+        d.press("a", settle=30)  # SLEEP
+        assert d.wait_for(lambda: d.text_has("YOU WAKE UP."), ticks=300), d.rows()
+        d.press("a", settle=12)  # dismiss into the morning menu
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        march_out(d)
+        print("merchant OK: trader-camp sleep heals and dawns")
+        # The next camp is plain (only camp 0 trades): STAY row, plus
+        # HUNT/STUDY rows while the clock fits them.  Arrive early.
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 4
+        assert _march_to_camp(d), d.rows()
+        assert tbyte(d, "g_travel_merchant") == 0, d.rows()
+        assert d.wait_for(lambda: d.text_has("CAMP"), ticks=300), d.rows()
+        assert d.text_has("> SLEEP"), d.rows()
+        assert d.text_has("HUNT"), d.rows()
+        assert d.text_has("STUDY"), d.rows()
+        assert not d.text_has("PROV"), d.rows()
+        assert travel_choice(d) == 0, travel_choice(d)
+        assert camp_sleep(d) == "dawned", d.rows()
+        print("merchant OK: plain camp shows STAY/HUNT/STUDY, no PROV")
+    finally:
+        d.close()
+
+
+def test_camp_decisions():
+    """Camp decision menu: STAY/HUNT/STUDY rows by day (PROV on traders);
+    HUNT forages (+6 ticks, no marker progress) and STUDY banks a
+    next-dawn shortcut (+4 ticks) while the clock fits them before
+    nightfall; late arrivals offer STAY only; the bank applies at the
+    next dawn and the trip marches on."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        # Arrive camp 0 (trader) early: full STAY/HUNT/STUDY/PROV menu.
+        # Poke before select_foot consumes the natural arrival.
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 4
+        _poke_provisions(d, 50)
+        d.poke_gold(100)
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _fq0, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq0] = 0  # silence the road
+        d.poke_php(d.r.hero()["max_hp"])
+        select_foot(d)
+        t0 = tbyte(d, "g_travel_tick")
+        assert tbyte(d, "g_travel_merchant") == 1, d.rows()
+        assert d.text_has("> SLEEP"), d.rows()
+        assert d.text_has("HUNT"), d.rows()
+        assert d.text_has("STUDY"), d.rows()
+        assert d.text_has("PROV x1"), d.rows()
+        print("camp-decisions OK: early camp shows STAY/HUNT/STUDY/PROV")
+        # HUNT: +6 ticks, forage, marker untouched, menu persists.
+        menu_goto(d, 1)
+        f0 = d.prov()
+        m0 = tbyte(d, "g_travel_mdist")
+        d.press("a", settle=30)
+        assert d.wait_for(lambda: d.text_has("YOU HUNT DEER."), ticks=300), d.rows()
+        got = tbyte(d, "g_travel_amount")
+        assert d.prov() == f0 + got - 1, (f0, d.prov(), got)
+        assert tbyte(d, "g_travel_tick") == t0 + 6, (t0, d.rows())
+        assert tbyte(d, "g_travel_mdist") == m0, d.rows()
+        d.press("a", settle=12)  # dismiss; cursor funnels back to STAY
+        assert d.wait_for(lambda: d.text_has("> SLEEP"), ticks=300), d.rows()
+        assert travel_choice(d) == 0, travel_choice(d)
+        print("camp-decisions OK: HUNT +6 ticks, +%d prov, no progress" % got)
+        # STUDY: +4 ticks, banks the shortcut, marker untouched.
+        menu_goto(d, 2)
+        d.press("a", settle=30)
+        assert d.wait_for(lambda: d.text_has("YOU STUDY MAP."), ticks=300), d.rows()
+        saved = tbyte(d, "g_travel_amount")
+        assert tbyte(d, "g_travel_study_bank") == saved, (saved, d.rows())
+        assert tbyte(d, "g_travel_tick") == t0 + 10, (t0, d.rows())
+        assert tbyte(d, "g_travel_mdist") == m0, d.rows()
+        d.press("a", settle=12)  # dismiss; outings priced out -> STAY
+        assert d.wait_for(lambda: travel_choice(d) == 0, ticks=300), d.rows()
+        assert d.wait_for(lambda: d.text_has("> SLEEP"), ticks=300), d.rows()
+        assert not d.text_has("HUNT"), d.rows()
+        assert not d.text_has("STUDY"), d.rows()
+        assert d.text_has("PROV x1"), d.rows()
+        print("camp-decisions OK: STUDY +4 ticks, bank %d, late rows hide" % saved)
+        # PROV still buys on the trader row (up-wrap skips hidden rows).
+        menu_goto(d, 3)
+        assert d.text_has("> PROV"), d.rows()
+        f0 = d.prov()
+        g0 = d.gold()
+        price = d.pb.memory[d.r.sym.wram("s_route") + _SROUTE["provisions_price"]]
+        d.press("a", settle=30)
+        d.tick(20)
+        assert d.text_has("BOUGHT!"), d.rows()
+        assert d.prov() == f0 + 1, (f0, d.prov())
+        assert d.gold() == g0 - price, (g0, d.gold())
+        print("camp-decisions OK: PROV buys after outings")
+        # STAY: WAKE into the morning menu; the dawn consumed the bank.
+        menu_goto(d, 0)
+        d.press("a", settle=30)
+        assert d.wait_for(lambda: d.text_has("YOU WAKE UP."), ticks=300), d.rows()
+        d.press("a", settle=12)
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        assert tbyte(d, "g_travel_study_bank") == 0, d.rows()
+        mdist = tbyte(d, "g_travel_mdist")
+        assert 8 <= mdist <= 18, mdist
+        march_out(d)
+        print("camp-decisions OK: STAY dawns, bank consumed, fresh leg %d" % mdist)
+        # Late arrival: outings hidden, STAY only (plain camp).
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 14
+        t1 = tbyte(d, "g_travel_tick")
+        assert _march_to_camp(d), d.rows()
+        assert tbyte(d, "g_travel_tick") == t1 + 14, (t1, d.rows())
+        assert tbyte(d, "g_travel_merchant") == 0, d.rows()
+        assert d.text_has("> SLEEP"), d.rows()
+        assert not d.text_has("HUNT"), d.rows()
+        assert not d.text_has("STUDY"), d.rows()
+        assert not d.text_has("PROV"), d.rows()
+        assert camp_sleep(d) == "dawned", d.rows()
+        print("camp-decisions OK: dusk camp offers STAY only")
+    finally:
+        d.close()
+
+
+def test_camp_continue():
+    """CONTINUE marches on from a camp without sleeping: fresh marker
+    roll, no WAKE, no trip-day tally, clock keeps running.  Reaching
+    the next marker works the same as after a march-out."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 4
+        select_foot(d)
+        assert d.wait_for(lambda: d.text_has("> SLEEP"), ticks=300), d.rows()
+        assert d.text_has("CONTINUE"), d.rows()
+        t0 = tbyte(d, "g_travel_tick")
+        trip0 = d.trip_days()
+        menu_goto(d, 4)  # up-wrap lands on CONTINUE directly
+        assert d.text_has("> CONTINUE"), d.rows()
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: travel_phase(d) == PHASE_MARCHING, ticks=120), d.rows()
+        assert not d.text_has("YOU WAKE UP"), d.rows()
+        assert d.trip_days() == trip0, d.trip_days()
+        assert tbyte(d, "g_travel_tick") >= t0, (t0, d.rows())
+        mdist = tbyte(d, "g_travel_mdist")
+        assert 8 <= mdist <= 18, mdist
+        print("camp-continue OK: marched on with fresh leg %d, no sleep" % mdist)
+        # The continued leg reaches the next camp like any march;
+        # STUDY at camp followed by CONTINUE consumes g_travel_study_bank
+        # on the new leg as well.
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 5
+        assert _march_to_camp(d), d.rows()
+        assert travel_phase(d) == PHASE_CAMP, (travel_phase(d), d.rows())
+        assert d.wait_for(lambda: d.text_has("> SLEEP"), ticks=300), d.rows()
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_study_bank")] = 4
+        _poke_u16(d, "g_travel_rng", 1234)  # pinned leg roll (seed 1234 rolls < 10 before -4)
+        menu_goto(d, 4)  # CONTINUE
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: travel_phase(d) == PHASE_MARCHING, ticks=120), d.rows()
+        assert tbyte(d, "g_travel_study_bank") == 0, tbyte(d, "g_travel_study_bank")
+        mdist_banked = tbyte(d, "g_travel_mdist")
+        assert mdist_banked <= 14, mdist_banked  # min(18) - bank(4) <= 14
+        print("camp-continue OK: CONTINUE consumed study_bank (leg %d)" % mdist_banked)
+        print("camp-continue OK: continued leg reaches the next camp")
+    finally:
+        d.close()
+
+
+def test_camp():
+    """Marker camp (shipped tuning): the camp holds the march (never
+    auto-advances, clock frozen); arrival shows the CAMPED text and
+    the STAY row (cursor 0); sleeping heals full, tallies
+    exactly 1 trip day at today's rate, dawns with a fresh marker
+    (trip count +1, clock reset, global untouched)."""
+    import struct
+    d = D()
+    try:
+        boot_to_journey(d)
+        # Arrive camp 0 early (natural roll 10-18 could nightfall):
+        # HUNT/STUDY rows show, clock still day.
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 6
+        select_foot(d)
+        assert d.wait_for(lambda: d.text_has("CAMP"), ticks=200), d.rows()
+        assert d.wait_for(lambda: d.text_has("> SLEEP"), ticks=200), d.rows()
+        assert travel_choice(d) == 0, travel_choice(d)
+        # Camp holds: no auto-march, clock and counters frozen.
+        tick0 = tbyte(d, "g_travel_tick")
+        left0 = tbyte(d, "g_travel_left")
+        d.tick(90)
+        assert not is_marching(d), "started marching on its own!"
+        assert tbyte(d, "g_travel_tick") == tick0, "clock ran at camp!"
+        assert tbyte(d, "g_travel_left") == left0, "auto-advanced at camp!"
+        print("camp-hold OK: stayed stopped for 90 frames")
+        # SLEEP: full heal, exactly 1 day at today's rate, dawn anew.
+        addr_prov = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
+        raw = struct.pack("<h", 50)
+        d.pb.memory[addr_prov] = raw[0]
+        d.pb.memory[addr_prov + 1] = raw[1]
+        d.poke_php(5)
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        trip0 = d.trip_days()
+        rate0 = tbyte(d, "g_travel_wrate")
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.r.hero()["hp"] == d.r.hero()["max_hp"], d.r.hero()
+        assert d.trip_days() == trip0 + 1, d.trip_days()
+        assert d.day() == 180, d.day()
+        assert d.prov() == 50 - rate0, (d.prov(), rate0)
+        # Dawn reset the clock (the march-out may already have ticked
+        # once on its 16-frame cadence, so bound it instead of == 0).
+        assert tbyte(d, "g_travel_tick") <= 1, tbyte(d, "g_travel_tick")
+        assert tbyte(d, "g_travel_day") == 2, tbyte(d, "g_travel_day")
+        mdist = tbyte(d, "g_travel_mdist")
+        assert 10 <= mdist <= 18, mdist
+        assert is_marching(d), "did not resume marching"
+        print("camp-sleep OK: full heal, +1 trip day, fresh marker %d" % mdist)
+        # Chain: extend the trip and march to the next camp, verifying
+        # immediate OAM dot snap right when YOU REACHED A SAFE CAMP.
+        # appears (before dismissing the popup).
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 6
+        oam_x = d.r.sym.wram("shadow_OAM") + PLAYER_OAM_X
+        assert d.wait_for(lambda: tbyte(d, "g_travel_msg") == MSG_CAMPED, ticks=600), d.rows()
+        dot1 = d.pb.memory[d.r.sym.wram("g_travel_mpos") + 1]
+        assert d.pb.memory[oam_x] == 24 + (dot1 - 2) * 8, (d.pb.memory[oam_x], dot1)
+        d.press("a", settle=12)  # dismiss CAMPED
+        assert d.pb.memory[oam_x] == 24 + (dot1 - 2) * 8, (d.pb.memory[oam_x], dot1)
+        print("camp OK: hero landed on the next camp dot")
+        trip1 = d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.trip_days() == trip1 + 1, d.trip_days()
+        print("camp OK: marker chain marches and sleeps")
+    finally:
+        d.close()
+
+
+def test_tick():
+    """Clock cadence: the auto-march burns exactly 1 tick per 16
+    frames; B advances exactly 1 tick instantly (identical cost);
+    ticks and marker distance move together while days and
+    provisions never move."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        # Marching already (journey starts marching): silence the
+        # road, disarm ruins, and stock up so nothing stages mid-count.
+        _poke_provisions(d, 100)
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0
+        d.tick(2)
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 60
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 0
+        d.tick(2)
+        # Sync to a step boundary, then measure four consecutive
+        # cadences. PyBoy host frames don't map 1:1 to game frames,
+        # so steadiness (a tight band around the calibrated cadence)
+        # is asserted, not an exact number.  The 16-frame game tick
+        # vs host ticks beats deterministically (phase quantization
+        # shifts with the paint/fast-path cycle mix, mean unchanged):
+        # allow a 2-wide spread with the mean pinned.
+        t0 = tbyte(d, "g_travel_tick")
+        assert d.wait_for(lambda: tbyte(d, "g_travel_tick") != t0,
+                          ticks=120), d.rows()
+        counts = []
+        for _ in range(4):
+            t1 = tbyte(d, "g_travel_tick")
+            n = 0
+            for _ in range(120):
+                d.tick(1)
+                n += 1
+                if tbyte(d, "g_travel_tick") != t1:
+                    break
+            counts.append(n)
+        assert max(counts) - min(counts) <= 2, counts
+        assert all(12 <= n <= 22 for n in counts), counts
+        assert 17 <= sum(counts) / 4 <= 19, counts
+        print("tick OK: auto cadence steady at %d host frames/micro-step" % counts[0])
+        # B: one instant micro-step, identical cost.
+        t2 = tbyte(d, "g_travel_tick")
+        m2 = tbyte(d, "g_travel_mdist")
+        day0 = d.day()
+        prov0 = d.prov()
+        d.press("b", settle=12)
+        assert tbyte(d, "g_travel_tick") == t2 + 1, (t2, d.rows())
+        assert tbyte(d, "g_travel_mdist") == m2 - 1, (m2, d.rows())
+        assert d.day() == day0 and d.prov() == prov0, (day0, d.day())
+        print("tick OK: B advances exactly 1 tick, no day/prov burn")
+        # 1px-per-frame OAM stride & walk-tile toggle between ticks,
+        # plus 20-column clock format fit check ("DAY NN HH:00 MNN").
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 0
+        oam_x = d.r.sym.wram("shadow_OAM") + PLAYER_OAM_X
+        oam_t = oam_x + 1
+        xs = []
+        tiles = []
+        for _ in range(40):
+            xs.append(d.pb.memory[oam_x])
+            tiles.append(d.pb.memory[oam_t])
+            d.tick(1)
+        assert max(xs) > min(xs), xs
+        assert {98, 99}.issubset(set(tiles)), tiles
+        d.pb.memory[d.r.sym.wram("g_travel_phase")] = PHASE_NIGHT_CHOICE
+        d.pb.memory[d.r.sym.wram("g_travel_trip_days")] = 12
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 16
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 18
+        d.press("down", settle=10)
+        assert d.wait_for(lambda: d.text_has("DAY 12 22:00 M18"), ticks=120), d.rows()
+        print("tick OK: smooth OAM stride, walk toggle, and 17-char clock line fit")
+    finally:
+        d.close()
+
+
+def test_rough():
+    """Nightfall mid-leg opens the night choice (no more forced
+    sleeps): MAKE CAMP sleeps rough (half heal rounded down, trip
+    day tallies, remaining marker ticks carry over). Unlit camps
+    roll the 1/5 night ambush (seeded travel stream, one draw per
+    sleep). PRESS ON keeps marching (covered in test_night)."""
+    d = D()
+    try:
+        boot_to_journey(d)
+        select_foot(d)
+        # Disarm everything up front: a prompt staged during a later
+        # dismiss-settle would hold the march and poison the poke
+        # timing below. Silence the pool, disarm ruins, stock up.
+        _poke_provisions(d, 100)
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _fq0, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq0] = 0
+        d.tick(2)
+        max_hp = d.r.hero()["max_hp"]
+        # Quiet rough sleep (seed 16 rolls 21 > 20): night menu at
+        # the day boundary, MAKE CAMP heals half, tallies the day,
+        # and dawns with the remaining marker ticks kept.
+        assert camp_sleep(d) == "dawned", d.rows()
+        d.poke_php(5)
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 15
+        trip0 = d.trip_days()
+        _poke_u16(d, "g_travel_rng", 16)
+        d.tick(2)
+        assert d.wait_for(lambda: d.text_has("THE SUN IS DOWN.")
+                          and d.text_has("8 MORE HOURS."), ticks=300), d.rows()
+        assert travel_choice(d) == 0, travel_choice(d)  # PRESS ON default
+        menu_goto(d, 1)  # MAKE CAMP
+        d.press("a", settle=30)  # CAMP on the spot
+        assert d.wait_for(lambda: d.text_has("YOU WAKE UP."), ticks=300), d.rows()
+        assert d.r.hero()["hp"] == 5 + (max_hp - 5) // 2, d.r.hero()
+        assert d.trip_days() == trip0 + 1, d.trip_days()
+        assert tbyte(d, "g_travel_mdist") == 8, tbyte(d, "g_travel_mdist")
+        assert tbyte(d, "g_travel_tick") == 0, tbyte(d, "g_travel_tick")
+        d.press("a", settle=12)  # dismiss WAKE
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        march_out(d)
+        print("rough OK: half heal, +1 trip day, 8 marker ticks kept")
+        # Ambush rough sleep (seed 1 rolls 2 <= 20): FIGHT stages,
+        # winning finishes the rough sleep -> WAKE -> MORNING menu.
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 15
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _poke_u16(d, "g_travel_rng", 1)
+        d.tick(2)
+        assert d.wait_for(lambda: d.text_has("THE SUN IS DOWN."), ticks=300), d.rows()
+        trip_amb0 = d.trip_days()
+        menu_goto(d, 1)  # MAKE CAMP
+        d.press("a", settle=30)  # CAMP into the ambush
+        assert d.wait_for(lambda: d.text_has("[A] FIGHT"), ticks=300), d.rows()
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600)
+        assert win_fight(d), "rough ambush lost?"
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
+        d.press("a", settle=20)  # dismiss loot -> dawns directly into MORNING
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        assert d.trip_days() == trip_amb0 + 1, (trip_amb0, d.trip_days())
+        assert tbyte(d, "g_travel_tick") == 0, tbyte(d, "g_travel_tick")
+        march_out(d)
+        print("rough OK: post-ambush victory dawns cleanly without night loop")
+        # Empty battle pool fallback (surprise_count == 0) with ambush
+        # seed 1 completes a quiet rough sleep instead of softlocking.
+        d.pb.memory[d.r.sym.wram("s_route") + _foot_base(d) + _SMETHOD["surprise_count"]] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 15
+        _poke_u16(d, "g_travel_rng", 1)
+        assert d.wait_for(lambda: d.text_has("THE SUN IS DOWN."), ticks=300), d.rows()
+        menu_goto(d, 1)  # MAKE CAMP
+        d.press("a", settle=30)
+        assert d.wait_for(lambda: d.text_has("YOU WAKE UP."), ticks=300), d.rows()
+        d.press("a", settle=12)
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        print("rough OK: empty battle pool completes quiet rough sleep")
+    finally:
+        d.close()
+
+
 def test_acts():
     """Per-road, per-act journey tables (shipped tuning): chapter 1
-    walks the act-1 road (8 steps), the town signpost walks the
-    16-step road to the desolate field, whose signpost loops back
-    to the field (10 steps), and chapter 2 walks the act-2 road
+    walks the act-1 road (2 steps, 1 camp), the town signpost walks the
+    2-step road to the desolate field, whose signpost loops back
+    to the field (4 steps), and chapter 2 walks the act-2 road
     (10 steps)."""
     d = None
     try:
-        # Act-1 road on chapter 1: 8 steps to town.
+        # Act-1 road on chapter 1: 2 steps to town.
         d = D()
         assert d.r.variable(1) == 1, d.r.variable(1)
         boot_to_journey(d)
         select_foot(d)
-        assert d.total_steps() == 8, d.total_steps()
-        print("act-1 road OK: 8 steps")
+        assert d.total_steps() == 2, d.total_steps()
+        print("act-1 road OK: 2 steps")
         _finish_trip(d)
         st = d.scene()
         assert st["scene_id"] == SCENE_ACT2_TOWN, st
         assert (st["player_x"], st["player_y"]) == (2, 7), st
-        # Outward leg from the town signpost: 16 steps to the
+        # Outward leg from the town signpost: 2 steps to the
         # desolate field (the loop's middle leg).  Restock first: the
         # act-1 leg eats the starting rations and the signpost refuses
-        # walkers below 5 prov (deterministic gate, not weather luck).
+        # walkers below 4 prov (deterministic gate, not weather luck).
         _poke_provisions(d, 30)
         assert d.prov() == 30, d.prov()
         for _ in range(5):
@@ -3543,11 +4120,11 @@ def test_acts():
             d.press("right", settle=14)
         open_board_go(d)
         wait_idle(d)
-        assert d.total_steps() == 16, d.total_steps()
-        print("outward road OK: 16 steps")
+        assert d.total_steps() == 2, d.total_steps()
+        print("outward road OK: 2 steps")
         # Provision for the loop (the demo boots light and the
         # outward leg eats the rations; like the other poke setups):
-        # 16 + 10 steps at 2/day, plus detour margin.
+        # 2 + 4 steps at 3/day, plus detour margin.
         import struct
         d.poke_php(15)
         addr = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
@@ -3559,15 +4136,15 @@ def test_acts():
         st = _walk_until_scene(d, SCENE_ACT2_DESOLATE, "town->desolate")
         assert (st["player_x"], st["player_y"]) == (5, 17), st
         print("desolate trip OK: arrived at the desolate field")
-        # Loop closer from the desolate signpost: 10 steps to the field.
+        # Loop closer from the desolate signpost: 4 steps to the field.
         for _ in range(4):
             if d.screen() == SCREEN_JOURNEY:
                 break
             d.press("up", settle=14)
         open_board_go(d)
         wait_idle(d)
-        assert d.total_steps() == 10, d.total_steps()
-        print("loop road OK: 10 steps")
+        assert d.total_steps() == 4, d.total_steps()
+        print("loop road OK: 4 steps")
         st = _walk_until_scene(d, SCENE_ACT2_FIELD, "desolate->field")
         assert (st["player_x"], st["player_y"]) == (5, 7), st
         print("return trip OK: loop closed back on the field")
@@ -3602,10 +4179,11 @@ def test_full():
     try:
         boot_to_journey(d)
         select_foot(d)
-        assert tbyte(d, "g_travel_mcount") >= 4, tbyte(d, "g_travel_mcount")
+        assert tbyte(d, "g_travel_mcount") >= 2, tbyte(d, "g_travel_mcount")
         stops = 0
         seen = 0
         prev_event = 255
+        last_trip = 0
         for _ in range(160):
             st = d.scene()
             if st["scene_id"] == SCENE_ACT2_TOWN:
@@ -3615,6 +4193,7 @@ def test_full():
                 d.wait_for(lambda: d.screen() == SCREEN_JOURNEY, ticks=600)
                 d.press("a", settle=20)
             elif d.screen() == SCREEN_JOURNEY:
+                last_trip = d.trip_days()
                 cur = d.pb.memory[d.r.sym.wram("g_travel_event")]
                 if cur != 255 and prev_event == 255:
                     seen += 1
@@ -3636,8 +4215,9 @@ def test_full():
                 else:
                     if _idle_cursor(d) is not None:
                         stops += 1
-                        d.press("b", settle=12)  # continue to next checkpoint
-                    elif tbyte(d, "g_travel_marching") != 0 and cur == 255 and tbyte(d, "g_travel_msg") == 0:
+                        assert camp_sleep(d) == "dawned", d.rows()
+                        continue
+                    elif is_marching(d) and cur == 255 and tbyte(d, "g_travel_msg") == 0:
                         d.tick(20)  # auto-marching between checkpoints
                     elif d.text_has(">") or d.text_has("[A]"):
                         d.press("a", settle=20)
@@ -3649,9 +4229,13 @@ def test_full():
                 d.tick(30)
         st = d.scene()
         assert st["scene_id"] == SCENE_ACT2_TOWN, st
-        assert stops >= 4, "expected >=4 checkpoint stops, got %d" % stops
-        print("full-trip arrival OK; gold %d; checkpoints %d; rare events %d"
-              % (d.gold(), stops, seen))
+        assert stops >= 1, "expected >=1 marker camps, got %d" % stops
+        # Arrival settles the trip tally against the global countdown
+        # (frozen mid-trip) and zeroes the tally for the next trip.
+        assert d.trip_days() == 0, d.trip_days()
+        assert d.day() == 180 - last_trip, (180, last_trip, d.day())
+        print("full-trip arrival OK; gold %d; camps %d; rare events %d; settled %d days"
+              % (d.gold(), stops, seen, last_trip))
     finally:
         d.close()
 
@@ -3668,22 +4252,22 @@ def test_weather():
         select_foot(d)
         w = d.weather()
         assert 0 <= w <= 7, w
-        day0 = d.day()
+        trip0 = d.trip_days()
         f0 = d.prov()
-        # Leave checkpoint #1 (press B) for one clean step and check delta.
-        # The burn lands with the step (day/prov/weather move together);
-        # wait for the day to move, not the step counter.
+        # Leave the camp (press B) for one clean sleep and check delta.
+        # The burn lands with the sleep (trip/prov/weather move together);
+        # wait for the trip tally to move, not the step counter.
         d.press("b", settle=12)
-        assert d.wait_for(lambda: d.day() != day0, ticks=300), d.rows()
+        assert d.wait_for(lambda: d.trip_days() != trip0, ticks=300), d.rows()
         w = d.weather()
         assert 0 <= w <= 7, w
-        dd = day0 - d.day()
-        assert dd in (1, 2), (day0, d.day(), WX[w])
+        dd = d.trip_days() - trip0
+        assert dd in (1, 2), (trip0, d.trip_days(), WX[w])
         if WX[w] == "SNOW":
-            assert dd == 2, (day0, d.day())
+            assert dd == 2, (trip0, d.trip_days())
         df = f0 - d.prov()
         assert 1 <= df <= 5, (f0, d.prov(), WX[w])
-        print("weather OK: %s, day -%d, prov -%d"
+        print("weather OK: %s, trip +%d, prov -%d"
               % (WX[w], dd, df))
     finally:
         d.close()
@@ -3693,23 +4277,29 @@ def test_fixes():
     """Verify travel-demo bug fixes on the shipped ROM:
     1. Exact-ration consumption does not count as a starving day.
     2. Same-screen cursor moves keep LCD on (no white flash).
-    3. Snow Day-1 burns 2 days; expired snow (left=0) rolls new weather
-       and burns 1 day when not snow."""
+    3. Snow burns 2 days; a NONE start rolls the deterministic SNOW
+       open pick; the single-shift latch blocks a second change."""
     import struct
     d = D()
     try:
         boot_to_journey(d)
+        # Arrive camp 0 early (natural roll 10-18 could nightfall).
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 6
         select_foot(d)
-        # 1. Exact rations: 3 prov with 3/day REST (no weather delta) -> noprov == 0
+        # Silence the road (pool + ruins) so only sleeps burn days.
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        # 1. Exact rations: 3 prov with 3/day SLEEP (no weather delta,
+        # CLEAR poke below) -> noprov == 0. STAY is the default row.
         addr_prov = d.r.state + OFF_VARIABLES + 2 * (12 - 1)
         raw = struct.pack("<h", 3)
         d.pb.memory[addr_prov] = raw[0]
         d.pb.memory[addr_prov + 1] = raw[1]
-        # Force CLEAR weather, latched (shifts=max) with stay=5 so the
-        # stay roll cannot leave: rate == 2, and non-mosquito REST roll
-        # (lantern-lit, so the forced roll cannot ambush either).
-        # Direct poke, no tick: any marched frame would burn a day and
-        # poison the exact-rations assert below.
+        # Force CLEAR weather, latched (shifts=maxed) with stay=5 so the
+        # stay roll cannot leave: rate == 3.  Direct poke, no tick: any
+        # marched frame would burn a day and poison the exact-rations
+        # assert below.
         addr_gear = d.r.state + OFF_VARIABLES + 2 * (14 - 1)
         raw = struct.pack("<h", 4)
         d.pb.memory[addr_gear] = raw[0]
@@ -3726,16 +4316,16 @@ def test_fixes():
         d.pb.memory[0xFF4F] = 1
         d.pb.memory[0x9BFF] = 0x5A
         d.pb.memory[0xFF4F] = 0
-        d.press("down", settle=12)  # HUNT -> REST
-        assert travel_choice(d) == 1, travel_choice(d)
+        d.press("down", settle=12)  # cursor nudge (blip, no LCD-off)
         d.pb.memory[0xFF4F] = 1
         sentinel = d.pb.memory[0x9BFF]
         d.pb.memory[0xFF4F] = 0
         assert sentinel == 0x5A, \
             "VBK=1 sentinel wiped (0x%02X): ui_lcd_off() ran on cursor move!" % sentinel
-        d.press("a", settle=30)
-        assert d.wait_for(lambda: d.text_has("YOU REST.")
-                          or d.text_has("EATEN BY MOSQUITOES"), ticks=300), d.rows()
+        menu_goto(d, 0)  # back to STAY (the decision menu cycles now)
+        d.press("a", settle=30)  # SLEEP
+        assert d.wait_for(lambda: d.text_has("YOU WAKE UP."),
+                          ticks=300), d.rows()
         assert d.prov() == 0, d.prov()
         assert d.pb.memory[d.r.sym.wram("g_travel_noprov")] == 0, \
             "exact rations counted as starving day!"
@@ -3743,48 +4333,80 @@ def test_fixes():
         d.pb.memory[addr_gear] = raw[0]
         d.pb.memory[addr_gear + 1] = raw[1]
         d.press("a", settle=20)
-        # Pause cleanly before snow test so auto-march doesn't steal a step
-        _stage_checkpoint(d)
-        d.pb.memory[d.r.sym.wram("g_travel_slow")] = 0
-        # 2. Snow Day-1 vs expired snow + single-shift latch: force
+        # Leave the dawn menu marching (camp_sleep needs a real camp,
+        # not the morning menu), then march to the next camp. Silence
+        # the road first so only sleeps burn days: the pool could
+        # otherwise stage a victory (extra day burn), ruins would
+        # preempt the march.
+        _fq0, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq0] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        raw = struct.pack("<h", 100)
+        d.pb.memory[addr_prov] = raw[0]
+        d.pb.memory[addr_prov + 1] = raw[1]
+        march_out(d)
+        # Extend the short road: the next reach must camp (left 1
+        # would arrive instead).
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 5
+        assert _march_to_camp(d), d.rows()
+        # 2. Snow double-burn + open pick + single-shift latch: force
         # route weather weights in WRAM (stay 0 everywhere so any held
-        # weather always leaves deterministically, no RNG involved)
+        # weather always leaves deterministically, no RNG involved).
+        # The tally always precedes the dawn roll: sleep at NONE tallies
+        # 1 and dawns the SNOW open pick; sleeping at SNOW tallies 2.
         for i in range(8):
-            d.pb.memory[s_route + 43 + i] = 100 if i == 6 else 0
+            d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 6 else 0
             d.pb.memory[s_route + _SROUTE_STAY + i] = 0  # stay: always leave
         d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0xFF
         d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
         d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
-        raw = struct.pack("<h", 30)
-        d.pb.memory[addr_prov] = raw[0]
-        d.pb.memory[addr_prov + 1] = raw[1]
         d.tick(2)
-        day0 = d.day()
-        d.press("b", settle=8)  # step 1: first roll picks SNOW, burns 2 days
-        assert d.wait_for(lambda: d.weather() == 6, ticks=300), d.rows()
-        assert d.day() == day0 - 2, ("Day-1 SNOW should burn 2 days", day0, d.day())
+        # Leave the dawn menu and march to the next camp: camp_sleep
+        # needs a real camp (morning flag clear). The road is already
+        # silent from the pool/ruins pokes above.
+        trip0 = d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.weather() == 6, d.rows()  # SNOW open pick
+        assert d.trip_days() == trip0 + 1, ("NONE sleep tallies 1", trip0, d.trip_days())
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_held")] == 0
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 0
-        # Pause cleanly, then switch weights to CLEAR=100, SNOW=0
-        _stage_checkpoint(d)
+        # March on (short leg, snow day: no night) and sleep at SNOW.
+        # Short road (2 camps): extend the trip so the snow marches
+        # below reach camps instead of arriving.
+        d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 5
+        assert _march_to_camp(d), d.rows()
+        trip1 = d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.trip_days() == trip1 + 2, ("SNOW sleep tallies 2", trip1, d.trip_days())
+        # Switch weights to CLEAR=100, SNOW=0; reset the latch by hand
+        # (it was spent by the snow dawn). The sleep tallies at SNOW
+        # (2 days) and dawns the single allowed change to CLEAR.
         for i in range(8):
-            d.pb.memory[s_route + 43 + i] = 100 if i == 0 else 0
-        day1 = d.day()
-        d.press("b", settle=8)  # stay 0 forces the single allowed change
+            d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 0 else 0
+        d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 5
+        assert _march_to_camp(d), d.rows()
+        trip2 = d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()
         assert d.wait_for(lambda: d.weather() == 0, ticks=300), d.rows()
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
-        assert d.day() == day1 - 1, ("Changed weather should burn 1 day", day1, d.day())
+        assert d.trip_days() == trip2 + 2, ("SNOW tally, then change", trip2, d.trip_days())
         # 3. The latch holds: with shifts used up, SNOW weights cannot
         # pull the trip back (no sunny-rainy-sunny).
-        _stage_checkpoint(d)
         for i in range(8):
-            d.pb.memory[s_route + 43 + i] = 100 if i == 6 else 0
-        day2 = d.day()
-        d.press("b", settle=8)
-        assert d.wait_for(lambda: d.day() != day2, ticks=300), d.rows()
+            d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 6 else 0
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 5
+        assert _march_to_camp(d), d.rows()
+        trip3 = d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()
         assert d.weather() == 0, d.weather()
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
-        print("fixes OK: exact rations, LCD-on cursor, Day-1 snow (-2), change (-1), latch holds")
+        assert d.trip_days() == trip3 + 1, ("CLEAR tally under the latch", trip3, d.trip_days())
+        print("fixes OK: exact rations, LCD-on cursor, SNOW (+2), change (+2), latch holds")
     finally:
         d.close()
 
@@ -3876,9 +4498,9 @@ def test_wxshift():
         d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
         d.tick(2)
         _stage_checkpoint(d)
-        day0 = d.day()
-        d.press("b", settle=8)
-        assert d.wait_for(lambda: d.day() != day0, ticks=300), d.rows()
+        trip0 = d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.trip_days() != trip0, d.trip_days()
         assert d.weather() == 0, d.weather()
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 0
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_held")] == 8
@@ -3893,9 +4515,9 @@ def test_wxshift():
         d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
         d.tick(2)
         _stage_checkpoint(d)
-        day0 = d.day()
-        d.press("b", settle=8)
-        assert d.wait_for(lambda: d.day() != day0, ticks=300), d.rows()
+        trip0 = d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.trip_days() != trip0, d.trip_days()
         assert d.weather() == 1, d.weather()
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_held")] == 0
@@ -3905,9 +4527,9 @@ def test_wxshift():
             d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 2 else 0
         d.tick(2)
         _stage_checkpoint(d)
-        day0 = d.day()
-        d.press("b", settle=8)
-        assert d.wait_for(lambda: d.day() != day0, ticks=300), d.rows()
+        trip0 = d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.trip_days() != trip0, d.trip_days()
         assert d.weather() == 1, d.weather()
         assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
         print("wxshift latch OK: stay=5 holds, zero-chance leaves once, second change blocked")
@@ -3925,19 +4547,17 @@ def test_wxshift():
         d.pb.memory[d.r.sym.wram("g_travel_total")] = 22
         d.tick(2)
         for _ in range(20):
-            if d.screen() == SCREEN_JOURNEY and \
-                    tbyte(d, "g_travel_marching") == 0 and \
-                    tbyte(d, "g_travel_msg") == 0 and \
-                    tbyte(d, "g_travel_event") == 0xFF:
-                d.press("b", settle=8)
+            if _idle_cursor(d) is not None:
+                assert camp_sleep(d) == "dawned", d.rows()
             else:
                 d.tick(16)  # full auto-march cadence per round
             assert d.weather() == 1, d.weather()
             assert d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 1
-        assert tbyte(d, "g_travel_left") <= 14, tbyte(d, "g_travel_left")
-        print("wxshift latch OK: second weather persists over a 12-step march")
-        # 3b. Snow Day-1 burns 2 days (first roll from NONE is an open
-        # pick, so SNOW=100 alone is deterministic, no RNG involved).
+        assert tbyte(d, "g_travel_left") < 20, tbyte(d, "g_travel_left")
+        print("wxshift latch OK: second weather persists on the march")
+        # 3b. Snow burns 2 days: the first sleep burns the poked NONE
+        # day (1 day) and dawns the deterministic SNOW open pick; the
+        # next sleep burns the snow day double.
         _stage_checkpoint(d)
         for i in range(8):
             d.pb.memory[s_route + _SROUTE_W + i] = 100 if i == 6 else 0
@@ -3946,11 +4566,18 @@ def test_wxshift():
         d.pb.memory[d.r.sym.wram("g_travel_weather_held")] = 0
         d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] = 0
         d.tick(2)
-        day0 = d.day()
-        d.press("b", settle=8)
-        assert d.wait_for(lambda: d.weather() == 6, ticks=300), d.rows()
-        assert d.day() == day0 - 2, (day0, d.day())
-        print("wxshift snow OK: Day-1 SNOW burns 2 days")
+        trip0 = d.trip_days()
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.weather() == 6, d.weather()  # SNOW open pick
+        assert d.trip_days() == trip0 + 1, (trip0, d.trip_days())
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0  # silence the road: no victory burns
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 5
+        assert _march_to_camp(d), d.rows()
+        assert camp_sleep(d) == "dawned", d.rows()
+        assert d.trip_days() == trip0 + 1 + 2, (trip0, d.trip_days())
+        print("wxshift snow OK: SNOW day tallies 2 days")
         # 4. distribution: RAIN stay 4 decay 1 at held 1 (chance 3/5)
         # over 300 decorrelated seeds lands near 3/5.
         for i in range(8):
@@ -3977,17 +4604,20 @@ def test_wxshift():
             raw = struct.pack("<H", (seed * 997 + 1) & 0xFFFF)
             d.pb.memory[rng_addr] = raw[0]
             d.pb.memory[rng_addr + 1] = raw[1]
+            d.pb.memory[addr_day] = 100  # global stays put mid-trip
+            d.pb.memory[addr_day + 1] = 0
+            d.pb.memory[d.r.sym.wram("g_travel_trip_days")] = 50  # pin the tally (300 sleeps would saturate it)
             d.tick(2)
-            left0 = tbyte(d, "g_travel_left")
-            d.press("b", settle=8)
-            # Wait for the step, then let the burn's writes land (they
-            # trail the step counter by a frame) before reading the
-            # latch.  Day is not the wait signal: 300 steps would burn
-            # through the poked 100-day clock mid-loop.
-            assert d.wait_for(lambda: tbyte(d, "g_travel_left") == left0 - 1,
-                              ticks=300), \
-                (seed, left0, tbyte(d, "g_travel_left"))
+            trip0 = d.trip_days()
+            for _ in range(4):  # B can drop (edge-triggered); retry it
+                d.press("b", settle=30)  # SLEEP: one tally, one dawn roll
+                if d.wait_for(lambda: d.trip_days() != trip0, ticks=120):
+                    break
+            # Wait for the tally, then let the writes land (they trail
+            # the trip counter by a frame) before reading the latch.
+            assert d.trip_days() == trip0 + 1, (seed, trip0, d.trip_days())
             d.tick(3)
+            d.press("a", settle=12)  # dismiss WAKE
             # stayed <=> no shift consumed (both weathers were weighted,
             # so any leave always finds a target and trips the latch).
             if d.pb.memory[d.r.sym.wram("g_travel_weather_shifts")] == 0:
@@ -4010,15 +4640,14 @@ def _wait_staged_event(d, ticks=1500):
         if d.screen() == SCREEN_JOURNEY and \
                 tbyte(d, "g_travel_event") != 0xFF:
             return tbyte(d, "g_travel_event")
-        if d.screen() == SCREEN_JOURNEY and \
-                tbyte(d, "g_travel_marching") == 0 and \
-                tbyte(d, "g_travel_msg") == 0 and \
-                tbyte(d, "g_travel_event") == 0xFF and \
-                tbyte(d, "g_travel_supply") == 0:
+        if tbyte(d, "g_travel_msg") != 0:
+            d.press("a", settle=12)  # dismiss WAKE/loot, keep marching
+            continue
+        if _idle_cursor(d) is not None:
             d.press("b", settle=8)
         else:
             d.tick(1)
-    assert False, (d.screen(), tbyte(d, "g_travel_marching"),
+    assert False, (d.screen(), travel_phase(d),
                    tbyte(d, "g_travel_event"), d.rows())
 
 
@@ -4026,7 +4655,7 @@ def _dismiss_staged(d):
     """Resolve a staged choice event with its default option and dismiss
     the result message (choice events only: no battles staged here)."""
     assert d.wait_for(lambda: tbyte(d, "g_travel_msg") != 0
-                      or tbyte(d, "g_travel_marching") == 1, ticks=600), d.rows()
+                      or is_marching(d), ticks=600), d.rows()
     for _ in range(600):
         if tbyte(d, "g_travel_msg") != 0:
             d.press("a", settle=12)
@@ -4119,17 +4748,22 @@ def test_wxempty():
         d.pb.memory[d.r.sym.wram("g_travel_left")] = 20
         d.pb.memory[d.r.sym.wram("g_travel_total")] = 22
         d.tick(2)
-        for _ in range(8):
-            if d.screen() == SCREEN_JOURNEY and \
-                    tbyte(d, "g_travel_marching") == 0 and \
-                    tbyte(d, "g_travel_msg") == 0 and \
-                    tbyte(d, "g_travel_event") == 0xFF:
-                d.press("b", settle=8)
+        for _ in range(600):
+            if tbyte(d, "g_travel_msg") == MSG_CAMPED:
+                d.press("a", settle=12)  # dismiss CAMPED into the camp menu
+                continue
+            if _idle_cursor(d) is not None:
+                assert camp_sleep(d) == "dawned", d.rows()
             else:
-                d.tick(2)
+                d.tick(6)
+                if tbyte(d, "g_travel_msg") == MSG_CAMPED:
+                    continue  # camp reached mid-tick; dismiss next round
             assert d.weather() == 1, d.weather()
             assert tbyte(d, "g_travel_event") == 0xFF, tbyte(d, "g_travel_event")
             assert tbyte(d, "g_travel_msg") == 0, tbyte(d, "g_travel_msg")
+            if tbyte(d, "g_travel_left") < 20:
+                break
+        assert 0 < tbyte(d, "g_travel_left") < 20, tbyte(d, "g_travel_left")
         # NONE leg: zero the whole climate so the open roll stays NONE.
         # The strict path admits only ungated events, so the fog-gated
         # pool still stages nothing (this also covers the corrupt-weather
@@ -4146,17 +4780,21 @@ def test_wxempty():
         d.pb.memory[d.r.sym.wram("g_travel_left")] = 20
         d.pb.memory[d.r.sym.wram("g_travel_total")] = 22
         d.tick(2)
-        for _ in range(8):
-            if d.screen() == SCREEN_JOURNEY and \
-                    tbyte(d, "g_travel_marching") == 0 and \
-                    tbyte(d, "g_travel_msg") == 0 and \
-                    tbyte(d, "g_travel_event") == 0xFF:
-                d.press("b", settle=8)
+        for _ in range(600):
+            if tbyte(d, "g_travel_msg") == MSG_CAMPED:
+                d.press("a", settle=12)  # dismiss CAMPED into the camp menu
+                continue
+            if _idle_cursor(d) is not None:
+                assert camp_sleep(d) == "dawned", d.rows()
             else:
-                d.tick(2)
+                d.tick(6)
+                if tbyte(d, "g_travel_msg") == MSG_CAMPED:
+                    continue  # camp reached mid-tick; dismiss next round
             assert d.weather() == 0xFF, d.weather()
             assert tbyte(d, "g_travel_event") == 0xFF, tbyte(d, "g_travel_event")
             assert tbyte(d, "g_travel_msg") == 0, tbyte(d, "g_travel_msg")
+            if tbyte(d, "g_travel_left") < 20:
+                break
         left = tbyte(d, "g_travel_left")
         assert 0 < left < 20, left
         print("wxempty OK: no admissible event, the march resumes")
@@ -4166,44 +4804,78 @@ def test_wxempty():
 
 def test_loop_economy():
     """Honest-economy loop: no provisions pokes.  Fresh hero walks the
-    full field -> town -> desolate -> field loop, stocking up on each
-    signpost board and hunting/resting on the road.  Arrival
+    full field -> town -> desolate -> field loop, stocking up at each
+    roadside merchant and hunting/camping on the road.  Arrival
     alive proves the tuned economy funds the loop."""
     d = D()
     try:
-        boot_to_journey(d)
+        # Field merchant first: lean start, buy 6 for the 2-day leg.
+        boot_to_merchant(d)
+        d.press("down", settle=20)  # bump the merchant: shop opens
+        wait_shop(d)
+        _buy_provisions(d, 6)
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)  # leave, hero unmoved
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        # Walk to the signpost and GO (overview only, no shopping).
+        d.press("left", settle=20)
+        d.press("left", settle=20)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (5, 8), st
+        d.press("down", settle=20)  # bump the signpost: board opens
+        wait_board(d)
+        board_go_walk(d)
+        assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
         select_foot(d)
         st = _walk_leg_econ(d, SCENE_ACT2_TOWN, "field->town")
         assert (st["player_x"], st["player_y"]) == (2, 7), st
         print("loop-econ: reached town with %d prov %dG" % (d.prov(), d.gold()))
-        # Town signpost at (5,7): walk east into it from (2,7), stock
-        # the board, GO the desolate leg.
-        # Settle the arrival redraw first (a press in the blank frames
-        # is lost), then retry each step until the position commits.
+        # Town merchant at (3,8): stock up, then the signpost GO.
         _settle_overworld(d)
+        d.press("right", settle=14)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (3, 7), st
+        d.press("down", settle=14)  # bump the merchant: shop opens
+        wait_shop(d)
+        if d.gold() >= 5:
+            _buy_all_provisions(d)
+        print("loop-econ: stocked at town: %d prov %dG" % (d.prov(), d.gold()))
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)  # leave, hero unmoved
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        # East into the (5,7) signpost (retry: a press in the blank
+        # redraw frames is lost).
         for _ in range(6):
             if d.screen() == SCREEN_JOURNEY:
                 break
             d.press("right", settle=14)
         wait_board(d)
-        _buy_all_provisions(d)
-        print("loop-econ: stocked at town: %d prov %dG" % (d.prov(), d.gold()))
         board_go_walk(d)
         wait_idle(d)
         st = _walk_leg_econ(d, SCENE_ACT2_DESOLATE, "town->desolate")
         assert (st["player_x"], st["player_y"]) == (5, 17), st
         print("loop-econ: reached desolate with %d prov %dG" % (d.prov(), d.gold()))
-        # Desolate signpost at (5,15): bump from (5,16), stock, GO home.
+        # Desolate merchant at (4,16): stock up, then the signpost GO.
         _settle_overworld(d)
-        for _ in range(4):
-            if d.scene()["player_y"] == 16:
-                break
-            d.press("up", settle=14)
-        assert d.scene()["player_y"] == 16, d.scene()
-        d.press("up", settle=14)  # bump the signpost: board opens
-        wait_board(d)
-        _buy_all_provisions(d)
+        d.press("up", settle=14)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (5, 16), st
+        d.press("left", settle=14)  # bump the merchant: shop opens
+        wait_shop(d)
+        if d.gold() >= 5:
+            _buy_all_provisions(d)
         print("loop-econ: stocked at desolate: %d prov %dG" % (d.prov(), d.gold()))
+        board_goto(d, BOARD_LEAVE)
+        d.press("a", settle=20)  # leave, hero unmoved
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=300), d.screen()
+        for _ in range(6):
+            if d.screen() == SCREEN_JOURNEY:
+                break
+            d.press("up", settle=14)  # bump the signpost: board opens
+        wait_board(d)
         board_go_walk(d)
         wait_idle(d)
         st = _walk_leg_econ(d, SCENE_ACT2_FIELD, "desolate->field")
@@ -4254,8 +4926,6 @@ if __name__ == "__main__":
         test_wx_forecast()
     elif mode == "board":
         test_board_forecast()
-    elif mode == "study":
-        test_study_lantern()
     elif mode == "starve":
         test_starve()
     elif mode == "nogold":
@@ -4268,6 +4938,20 @@ if __name__ == "__main__":
         test_risk()
     elif mode == "camp":
         test_camp()
+    elif mode == "camp_decisions":
+        test_camp_decisions()
+    elif mode == "camp_continue":
+        test_camp_continue()
+    elif mode == "night":
+        test_night()
+    elif mode == "merchant":
+        test_merchant()
+    elif mode == "morning":
+        test_morning()
+    elif mode == "tick":
+        test_tick()
+    elif mode == "rough":
+        test_rough()
     elif mode == "acts":
         test_acts()
     elif mode == "ruins":

@@ -111,10 +111,9 @@ const char *game_battle_enemy_type_id(uint8_t battle_id);
  * victory/flee hooks, abandon on defeat/load/new-game).
  * All state is transient WRAM -- GameState is untouched. */
 void travel_start(uint8_t route);
-/* Open the voyage board for a route: stages the route with a WALK
- * preview and switches to SCREEN_JOURNEY.  The board owns method
- * choice, provisioning, gear, and GO. */
-void travel_open_supply(uint8_t route);
+/* Open the voyage board (shop == 0) or roadside merchant shop (shop == 1)
+ * for a route: stages the route and switches to SCREEN_JOURNEY. */
+void travel_open_supply(uint8_t route, uint8_t shop);
 bool game_travel_active(void);
 void travel_on_victory(void);
 void travel_resume_from_ruins(struct Game *g);
