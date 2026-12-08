@@ -44,15 +44,46 @@
 const EventDefinition g_events[] = {
 #ifdef TRAVEL_DEMO
     {
-        /* Travel-demo supply merchants: the signpost owns the voyage
-         * board (route + provisions + gear in one screen), so ANY
-         * merchant just explains the road instead of selling: walk
-         * needs provisions, rain/heat eat more, hunt low, rest heals. */
+        /* Travel-demo supply merchants: the roadside shop.  One row
+         * per merchant map (first-match wins) priced and tiered by
+         * the road ahead; the field road walks its act-1 variant
+         * while CHAPTER is 1.  a1 1 selects the merchant shop view
+         * (the signpost rows below pass a1 0 for the voyage
+         * overview); the ANY fallback stocks the field road rather
+         * than staying silent. */
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_FIELD,
+        1,
+        {{ EVENT_COND_VARIABLE, VARIABLE_ID_CHAPTER, 1, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE_ACT1, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_TOWN,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_TOWN_TO_DESOLATE, 1, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_DESOLATE_FIELD,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_DESOLATE_TO_FIELD, 1, 0 }}
+    },
+    {
         EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, EVENT_MAP_ANY,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         1,
-        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_MERCHANT_TRAVEL_TIPS, 0, 0 }}
+        {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 1, 0 }}
     },
     /* Signpost journeys (travel demo): the signpost opens the voyage
      * board at once, no descriptive dialogue first.  One row per

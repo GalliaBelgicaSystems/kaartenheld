@@ -370,8 +370,8 @@ static void sp_detail(void)
         return;
     }
     g_tp_n = 0;
-    sp_puts("DAYS ");
-    sp_put_u16((uint16_t)g_travel_total);
+    sp_puts("DAYS ~");
+    sp_put_u16((uint16_t)s_route.est_days);
     sp_puts(" NEED ~");
     sp_put_u16((uint16_t)g_travel_left);
     sp_line_done(6);
@@ -423,11 +423,124 @@ static void sp_centered(uint8_t y, const char *s, uint8_t maxlen)
     sp_line_done(y);
 }
 
+/* Route strip preview (board overview only): the 16x2 strip cells
+ * the hero walks, stamped from the bank-14 art already resident in
+ * VRAM (travel_chrome_load_banked streams it on entry), with the
+ * journey per-cell palettes.  Row 12 carries the marker dots (start
+ * dot, one per trip marker, end flag) mirroring the journey marker
+ * row.  Cell/palette/ramps come from WRAM staging (travel_load_route
+ * runs at open); dots come from the bank-17 preview's marker
+ * placement.  Buffer marks mirror the journey paint (0xC0+tile
+ * strip, 0x80+idx chrome) so the shared screen buffer diff-skips
+ * cleanly. */
+static const uint8_t s_sp_strip_slots[3] = { 4, 6, 7 }; /* keep in sync
+ * with the bank-13 journey paint's s_strip_slots (banks cannot share) */
+
+static void sp_strip_ramps(void)
+{
+    uint8_t i;
+    uint8_t c;
+    for (i = 0; i < 3; i++) {
+        BCPS_REG = (uint8_t)(0x80 | (s_sp_strip_slots[i] << 3));
+        for (c = 0; c < 8; c++) {
+            sp_sync_write(&BCPD_REG,
+                          g_travel_strip_ramps[(uint8_t)((uint8_t)(i << 3) + c)]);
+        }
+    }
+}
+
+static void sp_strip_cell(uint8_t x, uint8_t y, uint8_t tile, uint8_t pal)
+{
+    char mark;
+    if (y >= 18 || x >= 20) return;
+    g_tp_row_used[y] = 1;
+    mark = (char)(0xC0u + tile);
+    VBK_REG = 0;
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
+    g_tp_buf = &g_ui_screen_buf[y][x];
+    if (*g_tp_buf != mark) {
+        sp_sync_write(g_tp_dst, (uint8_t)(TP_STRIP_VRAM_BASE + tile));
+        *g_tp_buf = mark;
+        sp_attr_write(g_tp_dst, s_sp_strip_slots[pal]);
+    }
+}
+
+static void sp_strip_preview(void)
+{
+    uint8_t r;
+    uint8_t c;
+    uint8_t i;
+    uint8_t pal;
+    uint8_t tile;
+    uint8_t x;
+    uint8_t k;
+    uint8_t dot;
+    i = 0;
+    for (r = 10; r < 12; r++) {
+        for (c = 0; c < 16; c++) {
+            x = (uint8_t)(c + 2);
+            pal = g_travel_strip_pals[i];
+            tile = g_travel_strip_cells[i];
+            if (pal <= 2) {
+                sp_strip_cell(x, r, tile, pal);
+            } else {
+                sp_blank_cell(x, r);
+            }
+            i++;
+        }
+    }
+    /* Marker dots row (col 2 start, per-marker white dots, col 17
+     * end flag); empty cells stay blank. */
+    for (x = 2; x < 18; x++) {
+        if (x == 2) {
+            sp_cell(x, 12, TCHROME_START_MARKER_BROWN_TOP);
+        } else if (x == 17) {
+            sp_cell(x, 12, TCHROME_ENDING_FLAG_MARKER_BROWN_TOP);
+        } else {
+            dot = 0;
+            for (k = 0; k < g_travel_mcount; k++) {
+                if (g_travel_mpos[k] == x) {
+                    dot = 1;
+                }
+            }
+            if (dot) {
+                sp_cell(x, 12, TCHROME_STEP_MARKER_BROWN_TOP);
+            } else {
+                sp_cell(x, 12, TCHROME_BLACK_EMPTY_BROWN_TOP);
+            }
+        }
+    }
+}
+
 /* Voyage board (MenuFrame-style, no map behind it): destination title,
  * voyage rows, forecast detail, inline provisions/gear stocking,
  * leave row, message row.  The journey map painters never run for
  * this view, so nothing can ghost through. */
-static void sp_plan_board(void)
+static void sp_plan_msg(void)
+{
+    if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
+        sp_text(0, 17, "BOUGHT!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_POOR) {
+        sp_text(0, 17, "NEED GOLD!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_OWNED) {
+        sp_text(0, 17, "OWNED!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
+        sp_text(0, 17, "FULL!", 20);
+    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_NEEDPROV) {
+        sp_text(0, 17, "NEED PROV!", 20);
+    } else {
+        sp_text(0, 17, "", 20);
+    }
+    /* Journey hero parks offscreen: neither board view shows a map.
+     * The overworld and journey paints reposition OAM on exit. */
+    shadow_OAM[PLAYER_SPRITE_NUM].x = 0;
+    shadow_OAM[PLAYER_SPRITE_NUM].y = 0;
+}
+
+/* Signpost voyage overview: destination, GO rows, forecast detail
+ * (DAYS/NEED/HAVE/BURN/NEXT/DANGER), the route strip preview with
+ * its marker dots, and LEAVE.  No shopping here. */
+static void sp_plan_voyage(void)
 {
     int16_t gold;
     uint8_t i;
@@ -448,28 +561,54 @@ static void sp_plan_board(void)
     sp_voyage(TRAVEL_PLAN_CARRIAGE, 4, 0);
     sp_voyage(TRAVEL_PLAN_WALK, 5, 1);
     sp_detail();
-    sp_supply(TRAVEL_PLAN_PROV, 10, "PROV");
-    sp_gear(TRAVEL_PLAN_BOOTS, 11, "BOOTS", TRAVEL_SLOT_BOOTS);
-    sp_gear(TRAVEL_PLAN_UMBRELLA, 12, "UMBRELLA", TRAVEL_SLOT_UMBRELLA);
-    sp_gear(TRAVEL_PLAN_LANTERN, 13, "LANTERN", TRAVEL_SLOT_LANTERN);
-    sp_text(0, 14, (g_travel_choice == TRAVEL_PLAN_LEAVE) ? "> LEAVE" : "  LEAVE", 20);
-    if (g_travel_shop_msg == TRAVEL_SHOP_MSG_BOUGHT) {
-        sp_text(0, 17, "BOUGHT!", 20);
-    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_POOR) {
-        sp_text(0, 17, "NEED GOLD!", 20);
-    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_OWNED) {
-        sp_text(0, 17, "OWNED!", 20);
-    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
-        sp_text(0, 17, "FULL!", 20);
-    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_NEEDPROV) {
-        sp_text(0, 17, "NEED PROV!", 20);
-    } else {
-        sp_text(0, 17, "", 20);
+    sp_strip_preview();
+    sp_text(0, 13, (g_travel_choice == TRAVEL_PLAN_LEAVE) ? "> LEAVE" : "  LEAVE", 20);
+}
+
+/* Roadside merchant shop: SUPPLY title, the road whose prices apply,
+ * owned gold and provisions, the PROV row plus one gear row per
+ * slot, LEAVE.  No forecast or GO rows here.  Cursor ids match the
+ * board (PROV 2 .. LEAVE 6) so the input cycle and buy bodies are
+ * shared. */
+static void sp_plan_shop(void)
+{
+    int16_t gold;
+    int16_t have;
+    uint8_t i;
+    gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+    if (gold < 0) gold = 0;
+    have = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
+    if (have < 0) have = 0;
+    sp_centered(0, "SUPPLY", 6);
+    sp_centered(1, s_route.name, TRAVEL_TEXT_LEN);
+    g_tp_n = 0;
+    for (i = 0; i < 20; i++) {
+        sp_putc('-');
     }
-    /* Journey hero parks offscreen: the board shows no map.  The
-     * overworld and journey paints reposition OAM on exit. */
-    shadow_OAM[PLAYER_SPRITE_NUM].x = 0;
-    shadow_OAM[PLAYER_SPRITE_NUM].y = 0;
+    sp_line_done(2);
+    g_tp_n = 0;
+    sp_puts("  GOLD: ");
+    sp_put_u16((uint16_t)gold);
+    sp_line_done(3);
+    g_tp_n = 0;
+    sp_puts("  HAVE: ");
+    sp_put_u16((uint16_t)have);
+    sp_line_done(4);
+    sp_supply(TRAVEL_PLAN_PROV, 5, "PROV");
+    sp_gear(TRAVEL_PLAN_BOOTS, 6, "BOOTS", TRAVEL_SLOT_BOOTS);
+    sp_gear(TRAVEL_PLAN_UMBRELLA, 7, "UMBRELLA", TRAVEL_SLOT_UMBRELLA);
+    sp_gear(TRAVEL_PLAN_LANTERN, 8, "LANTERN", TRAVEL_SLOT_LANTERN);
+    sp_text(0, 9, (g_travel_choice == TRAVEL_PLAN_LEAVE) ? "> LEAVE" : "  LEAVE", 20);
+}
+
+static void sp_plan_board(void)
+{
+    if (g_travel_shop) {
+        sp_plan_shop();
+    } else {
+        sp_plan_voyage();
+    }
+    sp_plan_msg();
 }
 
 /* No-arg dispatch body: reads same_screen in g_bk_byte_a and staged
@@ -484,6 +623,12 @@ void travel_plan_paint_banked(void)
     }
     if (!same_screen) {
         sp_frame_clear();
+        /* Board overview entry: program the strip palette ramps (LCD
+         * off here) so the preview matches the journey.  The shop
+         * view has no strip rows. */
+        if (!g_travel_shop) {
+            sp_strip_ramps();
+        }
     }
     sp_plan_board();
     if (same_screen) {
@@ -825,12 +970,23 @@ void travel_supply_gear_banked(void)
  * moves the preview there so the detail block follows. */
 static void sp_plan_cycle(uint8_t down)
 {
-    if (down) {
-        g_travel_choice = (g_travel_choice >= TRAVEL_PLAN_MAX)
-            ? 0 : (uint8_t)(g_travel_choice + 1);
-    } else {
-        g_travel_choice = (g_travel_choice == 0)
-            ? TRAVEL_PLAN_MAX : (uint8_t)(g_travel_choice - 1);
+    uint8_t i;
+    for (i = 0; i < 7; i++) {
+        if (down) {
+            g_travel_choice = (g_travel_choice >= TRAVEL_PLAN_MAX)
+                ? 0 : (uint8_t)(g_travel_choice + 1);
+        } else {
+            g_travel_choice = (g_travel_choice == 0)
+                ? TRAVEL_PLAN_MAX : (uint8_t)(g_travel_choice - 1);
+        }
+        if (!g_travel_shop) {
+            /* Voyage overview: GO rows + LEAVE only. */
+            if (g_travel_choice <= TRAVEL_PLAN_WALK ||
+                g_travel_choice == TRAVEL_PLAN_LEAVE) break;
+        } else {
+            /* Merchant shop: stock rows + LEAVE only. */
+            if (g_travel_choice >= TRAVEL_PLAN_PROV) break;
+        }
     }
     if (g_travel_choice <= TRAVEL_PLAN_WALK) {
         g_travel_method = g_travel_choice;
@@ -855,6 +1011,21 @@ void travel_plan_update_banked(void)
     uint8_t steps;
     int16_t gold;
     int16_t prov;
+    /* Clamp a stale cursor when switching views: the board shows the
+     * GO rows + LEAVE, the merchant shop the stock rows + LEAVE.
+     * (The event executor opens one or the other; nothing else
+     * writes the choice.) */
+    if (!g_travel_shop) {
+        if (g_travel_choice != TRAVEL_PLAN_CARRIAGE &&
+            g_travel_choice != TRAVEL_PLAN_WALK &&
+            g_travel_choice != TRAVEL_PLAN_LEAVE) {
+            g_travel_choice = TRAVEL_PLAN_WALK;
+            g_game.render_cache.valid = false;
+        }
+    } else if (g_travel_choice < TRAVEL_PLAN_PROV) {
+        g_travel_choice = TRAVEL_PLAN_PROV;
+        g_game.render_cache.valid = false;
+    }
     edges = (uint8_t)(g_inp_pad & (uint8_t)~g_inp_prev);
     g_bk_byte_a = TRAVEL_PLAN_RES_NONE;
     if (edges & (uint8_t)(1u << INPUT_UP)) {

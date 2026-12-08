@@ -14,12 +14,12 @@ Never hand-edit the generated C — edit the JSON here instead.
 ## Routes (`routes/*.json`)
 
 The demo loop is field → town → desolate field → field, all act 2:
-`field_to_village` (10 steps), `town_to_desolate` (16 steps),
-`desolate_to_field` (10 steps), plus the act-1 variant
-`field_to_village_act1` (8 steps, walked while chapter 1).
+`field_to_village` (10 markers), `town_to_desolate` (2 markers),
+`desolate_to_field` (4 markers), plus the act-1 variant
+`field_to_village_act1` (2 markers, walked while chapter 1).
 Town and desolate signposts start their legs; each map also has a
-supply merchant (one ANY-map event row covers all three, since every
-route prices supplies identically).
+supply merchant selling that road's stock (one event row per
+merchant map, priced and tiered by the road ahead).
 
 A route is one road the signposts can start: `id`, display `name`,
 `start` and `destination` scenes (keys of `levels/registry.json`),
@@ -45,7 +45,7 @@ behave differently per act, and different roads draw different events:
   lives in gear/*.json, compiled into per-bank ROM tables; each shop
   row sells this road's tier, the HERO tab shows material + durability
   (`LEATHER 100` = leather at 100%).  Gear wears per burned travel day
-  and breaks at 0%; see "Supply shop & forecast strip" below.
+  and breaks at 0%; see "Voyage board & roadside shop" below.
 - `camp`: the daily camp menu tuning — `hunt` (provisions yield
   range plus detour range, plus a rare `jackpot` haul that can
   rescue a starving party; green roads roll it at 30%, the desert
@@ -138,41 +138,47 @@ applies in full, so no penalty is ever silently dropped) and keeps
 a resting camp hidden: unlit rests roll a 1/5 night ambush, lit
 rests never do.
 
-## Voyage board & forecast strip
+## Voyage board & roadside shop
 
 Each map's signpost opens the voyage board at once (no descriptive
-text first): a `DESTINATION:` header naming the road, a `GOLD` row, one row per voyage method
-(`CARRIAGE` instant, `WALK` slog -- carriage stays a peer row, never
-a toggle), a forecast detail block, inline provisions/gear stocking,
-a `LEAVE` row, and a message line (`BOUGHT!` / `NEED GOLD!` /
-`NEED PROV!` / `OWNED!` / `FULL!`).  The detail block previews the
-highlighted voyage before committing: `DAYS` (boots-shaved steps),
-dynamic `NEED ~N` provisions (first 4 days burn the peeked forecast,
-snow burning double, the rest the likeliest weather; gear-aware so
-kit visibly lowers it, camp/detour/loot effects stay out by design),
-`HAVE`, first-day `BURN`, the 4-day `NEXT` forecast as journey chrome
-icons (sun/rain, same two-icon map as the travel screen's strip),
-and `DANGER` (`NONE`/`CALM`/`ROUGH` from the method frequency --
-never event names).  The forecast is exact, not an estimate: GO
-continues the board's weather stream, so the marched days match the
-previewed icons one by one.  It also stays put while you linger:
-reopening the board replays the identical forecast until the hero
-moves to another map or a day burns (the preview seed mixes origin
-map, route, and the Convergence day counter; opening the board draws
-no RNG itself).  `GO` on a voyage row starts it (the board blocks
-poor carriages with `NEED GOLD!` and under-provisioned walks with
-`NEED PROV!`); `B`/`LEAVE` backs out unmoved.  The merchant NPC only
-explains the road (ask the signpost, walk needs prov, rain/heat eat
-more, hunt low, rest heals, gear helps) instead of selling.
+text first): a `DESTINATION:` header naming the road, a `GOLD` row,
+one row per voyage method (`CARRIAGE` instant, `WALK` slog with its
+marker count -- carriage stays a peer row, never a toggle), a
+forecast detail block, the route strip preview with its marker
+dots, and a `LEAVE` row.  The detail block previews the highlighted
+voyage before committing: `DAYS` (indicative trip length), dynamic
+`NEED ~N` provisions (first 4 days burn the peeked forecast, snow
+burning double, the rest the likeliest weather; gear-aware so kit
+visibly lowers it, camp/detour/loot effects stay out by design),
+`HAVE`, first-day `BURN`, the 4-day `NEXT` forecast as journey
+chrome icons (sun/rain, same two-icon map as the travel screen's
+strip), and `DANGER` (`NONE`/`CALM`/`ROUGH` from the method
+frequency -- never event names).  Below the detail, the board
+stamps the route's own strip art (the 16x2 cells the hero walks)
+plus a marker row (start dot, one white dot per trip marker, end
+flag) so the voyage can be read at a glance.  The forecast is
+exact, not an estimate: GO continues the board's weather stream,
+so the marched days match the previewed icons one by one.  It also
+stays put while you linger: reopening the board replays the
+identical forecast until the hero moves to another area or a day
+burns (the preview seed mixes origin scene, route, and the
+Convergence day counter; opening the board draws no RNG itself).
+`GO` on a voyage row starts it (the board blocks poor carriages
+with `NEED GOLD!` and under-provisioned walks with `NEED PROV!`);
+`B`/`LEAVE` backs out unmoved.  The board never sells anything.
 
-The provisions row carries a `<qty>` lock-in selector
-(LEFT/RIGHT sizes it, A buys the whole quantity at once); the gear
-rows sell this road's fixed tier (A buys it at full durability,
-replacing whatever is worn; all numbers come from gear/*.json). A
-row shows the tier price (`80G`), `FIX` to re-buy a matching worn
+Each map's merchant opens the roadside shop instead: a `SUPPLY`
+title naming the road, `GOLD` and owned-`HAVE` rows, the `PROV`
+row (with the `<qty>` lock-in selector: LEFT/RIGHT sizes it, A
+buys the whole quantity at once), one gear row per slot at that
+road's fixed tier, a `LEAVE` row, and the same message line
+(`BOUGHT!` / `NEED GOLD!` / `OWNED!` / `FULL!`).  Stock, prices
+and tiers come from the road's `supply` block, so the field
+merchant and the desolate merchant sell different kit.  A row
+shows the tier price (`80G`), `FIX` to re-buy a matching worn
 tier (half price at/above half durability, full price below), or
-`MAX` when topped here or holding a better tier from down the road;
-`OWNED!` fires on a `MAX` row. The quantity never
+`MAX` when topped here or holding a better tier from down the
+road; `OWNED!` fires on a `MAX` row. The quantity never
 exceeds what the purse covers or what fits under
 the 99-stock cap, and a full stockroom refuses with `FULL!` instead
 of charging for rations you never receive.
