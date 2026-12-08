@@ -1256,7 +1256,7 @@ static void tb_morning_update(void)
 }
 
 /* Camp HUNT excursion (bank 17): a 6-tick forage around a safe camp.
- * Same tables and 1-provision cost as morning hunt, but no marker
+ * Same tables and 2-provision cost as morning hunt, but no marker
  * progress and no ambush/injury (home ground). */
 static void tb_camp_hunt(void)
 {

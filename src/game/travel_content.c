@@ -87,13 +87,13 @@ const TravelRoute g_travel_routes[] = {
         24, /* dest_scene (act2_field) */
         2, /* act (road act) */
         5, 7, /* dest_x, dest_y */
-        5, /* provisions_price */
-        3, /* provisions_per_day */
+        8, /* provisions_price */
+        4, /* provisions_per_day */
         3, /* hunt_prov_min */
-        10, /* hunt_prov_max */
-        20, /* hunt_jackpot_min */
-        30, /* hunt_jackpot_max */
-        30, /* hunt_jackpot_chance */
+        6, /* hunt_prov_max */
+        10, /* hunt_jackpot_min */
+        15, /* hunt_jackpot_max */
+        15, /* hunt_jackpot_chance */
         5, /* starve_prov_hp */
         2, /* starve_prov_every */
         0, /* hunt_delay_min */
@@ -133,10 +133,10 @@ const TravelRoute g_travel_routes[] = {
                 8, /* frequency (surprise rolls) */
                 37, /* pool_count (markers) */
                 { 0, 2, 3, 4, 6, 12, 15, 16, 17, 18, 19, 21, 22, 25, 26, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 47, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
-                { 3, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 4, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
+                { 3, 12, 3, 3, 3, 3, 6, 3, 3, 3, 3, 6, 3, 3, 4, 8, 8, 3, 3, 8, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 8, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 14, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 47, 17, 3, 38, 0, 45, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
         0x0002, /* camp_merchants bitmask */
@@ -149,13 +149,13 @@ const TravelRoute g_travel_routes[] = {
         25, /* dest_scene (act2_town) */
         2, /* act (road act) */
         2, 7, /* dest_x, dest_y */
-        5, /* provisions_price */
-        3, /* provisions_per_day */
+        8, /* provisions_price */
+        4, /* provisions_per_day */
         2, /* hunt_prov_min */
-        8, /* hunt_prov_max */
-        20, /* hunt_jackpot_min */
-        30, /* hunt_jackpot_max */
-        30, /* hunt_jackpot_chance */
+        5, /* hunt_prov_max */
+        10, /* hunt_jackpot_min */
+        15, /* hunt_jackpot_max */
+        15, /* hunt_jackpot_chance */
         5, /* starve_prov_hp */
         2, /* starve_prov_every */
         0, /* hunt_delay_min */
@@ -195,10 +195,10 @@ const TravelRoute g_travel_routes[] = {
                 8, /* frequency (surprise rolls) */
                 37, /* pool_count (markers) */
                 { 0, 2, 3, 4, 6, 15, 16, 17, 18, 21, 22, 23, 25, 26, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
-                { 3, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 3, 4, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 4, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
+                { 3, 12, 3, 3, 3, 6, 3, 3, 3, 6, 3, 3, 3, 4, 8, 8, 3, 3, 8, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 8, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 15, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 47, 44, 17, 3, 38, 0, 45, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
         0x0010, /* camp_merchants bitmask */
@@ -211,13 +211,13 @@ const TravelRoute g_travel_routes[] = {
         25, /* dest_scene (act2_town) */
         1, /* act (road act) */
         2, 7, /* dest_x, dest_y */
-        5, /* provisions_price */
-        3, /* provisions_per_day */
+        8, /* provisions_price */
+        4, /* provisions_per_day */
         2, /* hunt_prov_min */
-        8, /* hunt_prov_max */
-        20, /* hunt_jackpot_min */
-        30, /* hunt_jackpot_max */
-        30, /* hunt_jackpot_chance */
+        5, /* hunt_prov_max */
+        10, /* hunt_jackpot_min */
+        15, /* hunt_jackpot_max */
+        15, /* hunt_jackpot_chance */
         5, /* starve_prov_hp */
         2, /* starve_prov_every */
         0, /* hunt_delay_min */
@@ -257,10 +257,10 @@ const TravelRoute g_travel_routes[] = {
                 8, /* frequency (surprise rolls) */
                 35, /* pool_count (markers) */
                 { 0, 1, 2, 3, 5, 6, 7, 8, 10, 11, 13, 17, 18, 20, 23, 24, 25, 26, 27, 30, 33, 34, 35, 37, 38, 40, 41, 42, 43, 44, 47, 48, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
-                { 3, 3, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 6, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
+                { 3, 3, 10, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 9, /* surprise_count */
                 { 2, 40, 47, 44, 17, 3, 38, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 3, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 6, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
         0x0001, /* camp_merchants bitmask */
@@ -273,15 +273,15 @@ const TravelRoute g_travel_routes[] = {
         29, /* dest_scene (act2_desolate_field) */
         2, /* act (road act) */
         5, 17, /* dest_x, dest_y */
-        5, /* provisions_price */
-        3, /* provisions_per_day */
+        10, /* provisions_price */
+        5, /* provisions_per_day */
         3, /* hunt_prov_min */
-        10, /* hunt_prov_max */
-        20, /* hunt_jackpot_min */
-        30, /* hunt_jackpot_max */
-        30, /* hunt_jackpot_chance */
+        4, /* hunt_prov_max */
+        8, /* hunt_jackpot_min */
+        12, /* hunt_jackpot_max */
+        10, /* hunt_jackpot_chance */
         5, /* starve_prov_hp */
-        2, /* starve_prov_every */
+        1, /* starve_prov_every */
         0, /* hunt_delay_min */
         1, /* hunt_delay_max */
         5, /* rest_heal */
@@ -319,10 +319,10 @@ const TravelRoute g_travel_routes[] = {
                 8, /* frequency (surprise rolls) */
                 33, /* pool_count (markers) */
                 { 0, 2, 3, 4, 6, 12, 15, 16, 17, 18, 19, 21, 22, 25, 26, 28, 29, 30, 32, 33, 34, 38, 39, 40, 41, 42, 43, 45, 46, 49, 50, 14, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_event */
-                { 3, 6, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 3, 4, 3, 3, 3, 3, 3, 3, 6, 3, 3, 4, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
+                { 3, 18, 3, 3, 3, 3, 9, 3, 3, 3, 3, 9, 3, 3, 4, 12, 12, 3, 12, 3, 3, 3, 3, 3, 3, 3, 3, 3, 12, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* pool_weight */
                 11, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 17, 3, 38, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
-                { 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                { 9, 9, 9, 9, 9, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
         },
         0x0001, /* camp_merchants bitmask */
@@ -418,7 +418,7 @@ const TravelEvent g_travel_events[] = {
         10, /* enemy_hp */
         8, /* victory_gold */
         1, /* victory_days */
-        3, /* victory_provisions */
+        1, /* victory_provisions */
         16, /* late_enemy_hp */
         "AMBUSH! SLIME ATTACK", /* text */
         255, /* weather_mask (admissible weathers) */
@@ -1386,7 +1386,7 @@ const TravelEvent g_travel_events[] = {
         8, /* enemy_hp */
         6, /* victory_gold */
         1, /* victory_days */
-        3, /* victory_provisions */
+        1, /* victory_provisions */
         12, /* late_enemy_hp */
         "BAT ATTACKS!", /* text */
         255, /* weather_mask (admissible weathers) */
@@ -1404,7 +1404,7 @@ const TravelEvent g_travel_events[] = {
         12, /* enemy_hp */
         9, /* victory_gold */
         1, /* victory_days */
-        3, /* victory_provisions */
+        1, /* victory_provisions */
         18, /* late_enemy_hp */
         "SPIDER ATTACKS!", /* text */
         255, /* weather_mask (admissible weathers) */
@@ -1498,7 +1498,7 @@ const TravelEvent g_travel_events[] = {
         14, /* enemy_hp */
         14, /* victory_gold */
         1, /* victory_days */
-        3, /* victory_provisions */
+        1, /* victory_provisions */
         20, /* late_enemy_hp */
         "SLIMES ATTACK!", /* text */
         255, /* weather_mask (admissible weathers) */
@@ -2010,7 +2010,7 @@ const TravelEvent g_travel_events[] = {
         6, /* enemy_hp */
         6, /* victory_gold */
         1, /* victory_days */
-        3, /* victory_provisions */
+        1, /* victory_provisions */
         10, /* late_enemy_hp */
         "WEAK BEAST!", /* text */
         255, /* weather_mask (admissible weathers) */

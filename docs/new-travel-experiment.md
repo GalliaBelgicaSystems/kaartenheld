@@ -39,8 +39,8 @@ MARKER: reached by day -> "You've reached a safe camp. You
         (rolls the next leg, burns nothing) -> sleep / march on.
 NIGHT:  clock passes the day ticks mid-leg -> "The sun is down.
         N more hours to reach camp. PRESS ON / MAKE CAMP":
-        press on (march through, ~1/3 ambush per tick) or
-        sleep rough on the spot (half heal, unlit 1/5 ambush).
+        press on (march through, ~44% ambush per tick) or
+        sleep rough on the spot (half heal, unlit ~1/3 ambush).
         Pressing on through the whole clock burns the night
         as a full day and dawns into the morning menu.
 ```
@@ -64,14 +64,16 @@ identical-cost rule). The clock reads 24h time from the 06:00 dawn
   per-route range (field road 10–18 in 2 legs: usually camps by
   day, sometimes strands; desolate road 12–20 in 2 legs: long
   legs strand the march outdoors) |
-| Rations | hero starts with **4** provisions; every road burns
-  **3/day** (snow doubles); the board refuses below 4, the
-  quartermaster and the signpost both sell at **5G** |
+| Rations | hero starts with **4** provisions (below the 8-provision
+  walk gate: stock up first); every road burns **4-5/day** by leg
+  (field legs 4, town-desolate 5, snow doubles); the quartermaster
+  and the signpost both sell at the leg price (**8G** field legs,
+  **10G** past town) |
 | Snow day | day portion **8** instead of 16 |
 | Boots shave | the existing proportional shift tables apply to
   the roll (better boots shave more; bare/worn feet shave
   nothing); result floored at 3 |
-| HUNT | spends 6, advances 3, yields provisions, eats 1 |
+| HUNT | spends 6, advances 3, yields provisions, eats 2 |
 | STUDY | spends 4, may shortcut the remaining distance |
 | Morning SLEEP | spends 1, nothing else (placeholder) |
 | Camp HUNT | spends 6, forages like the morning hunt (same tables,
@@ -145,13 +147,13 @@ on snow days) without reaching a marker, the march stops: "The
 sun is down." N more hours to reach camp — PRESS ON or MAKE CAMP.
 
 - **PRESS ON** — march through the dark. Every night tick rolls
-  a high ambush (~1/3); reaching the camp (or the destination)
-  works exactly like a day arrival. Marching the whole clock
-  round burns the night as a full day and dawns into the morning
-  menu (tired, unhealed, but alive).
+  a high ambush (~44%, up from ~1/3); reaching the camp (or the
+  destination) works exactly like a day arrival. Marching the whole
+  clock round burns the night as a full day and dawns into the
+  morning menu (tired, unhealed, but alive).
 - **MAKE CAMP** — rough sleep on the spot (half heal rounded
-  down; unlit 1/5 night ambush; the day burns; next dawn shows
-  the morning menu with the marker still ahead).
+  down; unlit ~1/3 night ambush, up from 1/5; the day burns; next
+  dawn shows the morning menu with the marker still ahead).
 
 B anywhere makes camp (the safe default).
 

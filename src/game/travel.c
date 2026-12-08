@@ -783,7 +783,7 @@ static void travel_advance(Game *g)
     }
     roll = rng_next();
     /* Contextual open-road checks (per micro-step tick):
-     * 1. Starving slightly raises ambush odds (~5.5%/tick, only
+     * 1. Starving slightly raises ambush odds (~11%/tick, only
      *    reachable at zero provisions).
      * 2. Running low on provisions boosts odds of a traveling merchant
      *    selling supplies (~9.4%/tick when prov <= 6 and affordable).

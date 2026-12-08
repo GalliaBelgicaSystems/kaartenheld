@@ -88,10 +88,10 @@
 #define TRAVEL_FAINT_BAD_HP 5u
 #define TRAVEL_FAINT_ROB_COUNT 3u
 /* Walking the road with fewer provisions refuses to start (the
- * signpost turns the hero away with a dialogue box).  The demo
- * starts on 4, so the gate sits at 4: an empty pack cannot walk,
- * a near-empty one walks hungry. */
-#define TRAVEL_MIN_PROVISIONS 4u
+ * signpost turns the hero away with a dialogue box).  The gate sits
+ * at 8: an empty pack cannot walk, a near-empty one walks hungry.
+ * Preparation before travel: stock up at the merchant first. */
+#define TRAVEL_MIN_PROVISIONS 8u
 
 /* Pending faint outcome (g_travel_faint, NONE when no faint waits).
  * BSS boots 0 (SAFE), never NONE: only read when
@@ -146,7 +146,7 @@
 /* Morning action tick costs (docs/new-travel-experiment.md §3). */
 #define TRAVEL_MORNING_HUNT_TICKS 6u
 #define TRAVEL_MORNING_HUNT_PROGRESS 3u
-#define TRAVEL_MORNING_HUNT_PROV_COST 1
+#define TRAVEL_MORNING_HUNT_PROV_COST 2
 #define TRAVEL_MORNING_STUDY_TICKS 4u
 #define TRAVEL_MORNING_SLEEP_TICKS 1u
 
@@ -237,7 +237,7 @@
 /* Auto-march cadence (frames per micro-step) and contextual
  * open-road roll odds (out of 256 per micro-step tick). */
 #define TRAVEL_MARCH_FRAMES 16u
-#define TRAVEL_STARVE_AMBUSH_CHANCE 14u
+#define TRAVEL_STARVE_AMBUSH_CHANCE 28u
 #define TRAVEL_MERCHANT_LOW_PROV 6
 #define TRAVEL_MERCHANT_CHANCE 24u
 
@@ -251,8 +251,8 @@
 /* Marker distance floor (ticks): boots shave the rolled range,
  * but never below this. */
 #define TRAVEL_MARKER_FLOOR 3u
-/* Unlit rough-sleep night ambush (1/5, matching the old REST risk). */
-#define TRAVEL_CAMP_ROUGH_AMBUSH_CHANCE 20u
+/* Unlit rough-sleep night ambush (~1/3, up from the old 1/5 REST risk). */
+#define TRAVEL_CAMP_ROUGH_AMBUSH_CHANCE 35u
 
 /* One way to travel a route: paid instant (steps 0, no events) or a
  * slow foot slog. Two pools: pool_* is the open-road event pool
@@ -486,8 +486,8 @@ extern uint8_t g_travel_trip_days;
 #define TRAVEL_NIGHTOPT_PRESS 0
 #define TRAVEL_NIGHTOPT_CAMP 1
 #define TRAVEL_NIGHT_MAX 1
-/* Press-on night ambush odds (out of 256 per micro-step tick). */
-#define TRAVEL_NIGHT_PRESS_AMBUSH_CHANCE 85u
+/* Press-on night ambush odds (~44% per micro-step tick, up from ~1/3). */
+#define TRAVEL_NIGHT_PRESS_AMBUSH_CHANCE 112u
 /* 1 while a rough-sleep ambush battle is staged so winning settles
  * the night and opens dawn instead of re-opening nightfall. */
 extern uint8_t g_travel_sleep_pending;
