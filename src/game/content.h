@@ -121,6 +121,15 @@ bool game_travel_in_ruins(void);
 void travel_capture(struct Game *g);
 /* Drop the whole journey state (cancel / load / new game / faint). */
 void travel_abandon(struct Game *g);
+/* Game-layer screen hooks (travel-demo overrides; main ROMs inline false
+ * at zero fixed-bank cost so engine screens stay free of game map ids). */
+bool game_on_battle_defeat(struct Game *g);
+bool game_on_map_changed(struct Game *g);
+bool game_on_dialogue_choice(struct Game *g, uint8_t code);
+#else
+static inline bool game_on_battle_defeat(struct Game *g) { (void)g; return false; }
+static inline bool game_on_map_changed(struct Game *g) { (void)g; return false; }
+static inline bool game_on_dialogue_choice(struct Game *g, uint8_t code) { (void)g; (void)code; return false; }
 #endif
 void game_events_register(void);
 void game_dialogue_register(void);

@@ -679,9 +679,13 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + g_tile_slot_wram[(uint8_t)(t - TILE_UNDERGROUND_20)]);
         } else if (world->tileset_kind == WORLD_TILESET_DUNGEON) {
             uint8_t slot = 37;
-            if ((uint8_t)(t - 8) <= 123) slot = g_tile_slot_wram[(uint8_t)(t - 8)];
-            else if (t == 219) slot = 23;
-            else if (t == 226) slot = 46;
+            if ((uint8_t)(t - TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT) <= 123) {
+                slot = g_tile_slot_wram[(uint8_t)(t - TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT)];
+            } else if (t == TILE_CRYOS_DUNGEON_CHEST_OPEN_RIGHT) {
+                slot = 23;
+            } else if (t == TILE_CRYOS_DUNGEON_STONE_FLOOR_TOP_RIGHT) {
+                slot = 46;
+            }
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + slot);
         } else {
             uint8_t lookup_id = rpg_lookup_tile_id(world->tileset_kind, glyph);

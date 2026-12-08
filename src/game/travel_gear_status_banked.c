@@ -12,6 +12,7 @@
 #include "ui.h"
 #include "banked.h"
 #include "game_ids.h"
+#include "item_scratch.h"
 #include "gear_names_generated.h"
 
 /* ── Travel-demo HERO gear rows (travel-demo ROM only, bank 15) ─────
@@ -36,17 +37,9 @@
  * by item_content_banked.c) IS shared, since the trampoline is
  * non-reentrant and only one tab renders at a time. */
 
-/* Shared WRAM draw scratch owned by item_content_banked.c (same note
- * as the QUEST/GEM/HERO bodies): the trampoline is non-reentrant and
- * only one tab renders at a time.  (g_ui_screen_buf and
- * ui_font_tile_base already come from ui.h.) */
-extern volatile uint8_t *s_ic_dst;
-extern char *s_ic_buf;
-extern uint8_t s_ic_txt_i;
-extern uint8_t s_ic_arg_x;
-extern uint8_t s_ic_arg_y;
-extern uint8_t s_ic_arg_len;
-extern const char *s_ic_arg_text;
+/* Shared WRAM draw scratch comes from item_scratch.h (owned by
+ * item_content_banked.c).  g_ui_screen_buf and ui_font_tile_base
+ * come from ui.h. */
 
 static void tg_draw_text_fast(void)
 {
@@ -166,62 +159,42 @@ static uint8_t tg_gear_dur(int16_t v)
     return (d & 0x80u) ? 0 : d;
 }
 
+static void tg_draw_gear_row(uint8_t y, const char *label, uint8_t label_len,
+                             uint8_t base, uint8_t tier, uint8_t max_tier,
+                             uint8_t dur, uint8_t owned)
+{
+    if (tier > max_tier) tier = max_tier;
+    TG_DRAW_TEXT(0, y, label, label_len);
+    TG_DRAW_TEXT(label_len, y, NULL, (uint8_t)(9 - label_len));
+    if (tier == TRAVEL_TIER_NONE) {
+        TG_DRAW_TEXT(9, y, owned ? "OWNED" : "-----", 11);
+    } else {
+        TG_GEAR_CELL(base, tier, dur, y);
+    }
+}
+
 void travel_gear_status_banked(void)
 {
     Game *g = (Game *)g_bk_ptr_a;
     int16_t gear;
     int16_t bootv;
     int16_t umbv;
-    uint8_t btier;
-    uint8_t bdur;
-    uint8_t utier;
-    uint8_t udur;
-    uint8_t ltier;
-    uint8_t ldur;
     if (!g) return;
-    gear =
-        g->state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
-    bootv =
-        g->state.variables.values[VARIABLE_ID_GEAR_BOOTS - 1];
-    umbv =
-        g->state.variables.values[VARIABLE_ID_GEAR_UMBRELLA - 1];
-    /* Tier + durability per slot, mirroring the bank-11 rules
-     * (tb_gear_tier/tb_gear_dur): tier bits clamp to the generated
-     * slot count so staged garbage can never index past the names
-     * table (lantern tier 3 reads as OIL); a negative staged value
-     * reads durability 0, i.e. a spent tiered item, never unowned --
-     * the legacy tier-0 bit still shows OWNED.  Real gameplay only
-     * ever stages 0..100. */
-    btier = TRAVEL_GEAR_TIEROF(bootv);
-    if (btier > GEAR_BOOTS_TIERS) btier = GEAR_BOOTS_TIERS;
-    bdur = tg_gear_dur(bootv);
-    utier = TRAVEL_GEAR_TIEROF(umbv);
-    if (utier > GEAR_UMBRELLA_TIERS) utier = GEAR_UMBRELLA_TIERS;
-    udur = tg_gear_dur(umbv);
-    ltier = TRAVEL_LANTERN_TIEROF(gear);
-    if (ltier > GEAR_LANTERN_TIERS) ltier = GEAR_LANTERN_TIERS;
-    ldur = tg_gear_dur(gear);
+    gear = g->state.variables.values[VARIABLE_ID_TRAVEL_GEAR - 1];
+    bootv = g->state.variables.values[VARIABLE_ID_GEAR_BOOTS - 1];
+    umbv = g->state.variables.values[VARIABLE_ID_GEAR_UMBRELLA - 1];
     TG_DRAW_TEXT(0, 11, "GEAR %", 6);
     TG_DRAW_TEXT(6, 11, NULL, 14);
-    TG_DRAW_TEXT(0, 12, "BOOTS", 5);
-    TG_DRAW_TEXT(5, 12, NULL, 4);
-    if (btier == TRAVEL_TIER_NONE) {
-        TG_DRAW_TEXT(9, 12, (((uint8_t)gear & TRAVEL_GEAR_BOOTS) != 0) ? "OWNED" : "-----", 11);
-    } else {
-        TG_GEAR_CELL(GEAR_NAMES_BOOTS, btier, bdur, 12);
-    }
-    TG_DRAW_TEXT(0, 13, "UMBRELLA", 8);
-    TG_DRAW_TEXT(8, 13, NULL, 1);
-    if (utier == TRAVEL_TIER_NONE) {
-        TG_DRAW_TEXT(9, 13, (((uint8_t)gear & TRAVEL_GEAR_UMBRELLA) != 0) ? "OWNED" : "-----", 11);
-    } else {
-        TG_GEAR_CELL(GEAR_NAMES_UMBRELLA, utier, udur, 13);
-    }
-    TG_DRAW_TEXT(0, 14, "LANTERN", 7);
-    TG_DRAW_TEXT(7, 14, NULL, 2);
-    if (ltier == TRAVEL_TIER_NONE) {
-        TG_DRAW_TEXT(9, 14, (((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0) ? "OWNED" : "-----", 11);
-    } else {
-        TG_GEAR_CELL(GEAR_NAMES_LANTERN, ltier, ldur, 14);
-    }
+    tg_draw_gear_row(12, "BOOTS", 5, GEAR_NAMES_BOOTS,
+                     TRAVEL_GEAR_TIEROF(bootv), GEAR_BOOTS_TIERS,
+                     tg_gear_dur(bootv),
+                     (uint8_t)(((uint8_t)gear & TRAVEL_GEAR_BOOTS) != 0));
+    tg_draw_gear_row(13, "UMBRELLA", 8, GEAR_NAMES_UMBRELLA,
+                     TRAVEL_GEAR_TIEROF(umbv), GEAR_UMBRELLA_TIERS,
+                     tg_gear_dur(umbv),
+                     (uint8_t)(((uint8_t)gear & TRAVEL_GEAR_UMBRELLA) != 0));
+    tg_draw_gear_row(14, "LANTERN", 7, GEAR_NAMES_LANTERN,
+                     TRAVEL_LANTERN_TIEROF(gear), GEAR_LANTERN_TIERS,
+                     tg_gear_dur(gear),
+                     (uint8_t)(((uint8_t)gear & TRAVEL_GEAR_LANTERN) != 0));
 }

@@ -143,7 +143,7 @@ static void event_execute_actions(Game *g, const EventDefinition *def,
              * in-bank read (all builds share bank 11 now; the old
              * travel bank-12 split is gone).  Keeps engine files free
              * of game ids (AGENTS.md §55.1). */
-            g_bk_call_bank = 11;
+            g_bk_call_bank = g_event_bank;
             g_bk_call_target = (uint16_t)&game_slime_trio_spawn_banked;
             banked_call_run();
         } else if (t == EVENT_ACTION_DESPAWN_ACTOR) {
@@ -154,7 +154,7 @@ static void event_execute_actions(Game *g, const EventDefinition *def,
              * body runs banked like SPAWN_SLIME_TRIO: stage the engaged
              * static's pointer, trampoline to the event-table bank. */
             if (actor != NULL) {
-                g_bk_call_bank = 11;
+                g_bk_call_bank = g_event_bank;
                 g_bk_call_target = (uint16_t)&game_static_despawn_banked;
                 g_bk_ptr_a = (void *)actor;
                 banked_call_run();

@@ -216,7 +216,7 @@ void ui_load_tileset_banked(void)
                 }
                 break;
             case WORLD_TILESET_DUNGEON:
-                src = 0; /* streamed from bank 14 by ui_load_dungeon_tileset_banked */
+                src = 0; /* streamed from bank 10 by ui_load_dungeon_tileset_banked */
                 pal_src = g_tile_pal_dungeon;
                 tile_count = 64;
                 break;
