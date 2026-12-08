@@ -8,8 +8,8 @@
   "dest_x": 2,
   "dest_y": 7,
   "supply": {
-    "provisions_price": 5,
-    "provisions_per_day": 3,
+    "provisions_price": 8,
+    "provisions_per_day": 4,
     "gear_tier": 1
   },
   "camp": {
@@ -17,10 +17,10 @@
       "delay_min": 0,
       "delay_max": 1,
       "provisions_min": 2,
-      "provisions_max": 8,
-      "jackpot_min": 20,
-      "jackpot_max": 30,
-      "jackpot_chance": 30
+      "provisions_max": 5,
+      "jackpot_min": 10,
+      "jackpot_max": 15,
+      "jackpot_chance": 15
     },
     "rest": {
       "heal": 5,
@@ -118,7 +118,7 @@
       "name": "WALK",
       "cost_gold": 0,
       "steps": 10,
-      "frequency": 8,
+      "frequency": 16,
       "pool": [
         {
           "event": "abandoned_camp",
@@ -126,7 +126,7 @@
         },
         {
           "event": "ambush_slimes",
-          "weight": 6
+          "weight": 12
         },
         {
           "event": "battle_signs",
@@ -142,7 +142,7 @@
         },
         {
           "event": "night_stalker",
-          "weight": 3
+          "weight": 6
         },
         {
           "event": "occupied_camp",
@@ -158,7 +158,7 @@
         },
         {
           "event": "powerful_enemy",
-          "weight": 3
+          "weight": 6
         },
         {
           "event": "protect_caravan",
@@ -178,11 +178,11 @@
         },
         {
           "event": "skirmish_bats",
-          "weight": 4
+          "weight": 8
         },
         {
           "event": "skirmish_spiders",
-          "weight": 4
+          "weight": 8
         },
         {
           "event": "slime_letter",
@@ -194,7 +194,7 @@
         },
         {
           "event": "slime_trio",
-          "weight": 4
+          "weight": 8
         },
         {
           "event": "spoiled_food",
@@ -230,7 +230,7 @@
         },
         {
           "event": "traveler_help",
-          "weight": 6
+          "weight": 3
         },
         {
           "event": "watched",
@@ -246,7 +246,7 @@
         },
         {
           "event": "weak_beast",
-          "weight": 4
+          "weight": 8
         },
         {
           "event": "wild_berries",
@@ -272,23 +272,23 @@
       "surprise_pool": [
         {
           "event": "ambush_slimes",
-          "weight": 3
+          "weight": 6
         },
         {
           "event": "skirmish_bats",
-          "weight": 3
+          "weight": 6
         },
         {
           "event": "skirmish_spiders",
-          "weight": 3
+          "weight": 6
         },
         {
           "event": "slime_trio",
-          "weight": 3
+          "weight": 6
         },
         {
           "event": "weak_beast",
-          "weight": 3
+          "weight": 6
         },
         {
           "event": "supply_cache",

@@ -42,7 +42,13 @@
     "dungeon_eagle_room_14": 45,
     "dungeon_eagle_room_15": 46,
     "dungeon_eagle_room_16": 47,
-    "dungeon_eagle_room_17": 48
+    "dungeon_eagle_room_17": 48,
+    "arena_meadow": 49,
+    "arena_thicket": 50,
+    "arena_ruins": 51,
+    "arena_ashfield": 52,
+    "arena_crag": 53,
+    "arena_depths": 54
   },
   "_retired": {
     "forest2": 6,

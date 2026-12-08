@@ -47,6 +47,12 @@
 #define MAP_DUNGEON_EAGLE_ROOM_15 46
 #define MAP_DUNGEON_EAGLE_ROOM_16 47
 #define MAP_DUNGEON_EAGLE_ROOM_17 48
+#define MAP_ARENA_MEADOW 49
+#define MAP_ARENA_THICKET 50
+#define MAP_ARENA_RUINS 51
+#define MAP_ARENA_ASHFIELD 52
+#define MAP_ARENA_CRAG 53
+#define MAP_ARENA_DEPTHS 54
 
 /* No neighbor on an edge (SceneDefinition neighbor_n/s/e/w). */
 #define MAP_NONE 0xFF
@@ -56,7 +62,7 @@
  * count: after a delete, ids are sparse and the old len(scenes)
  * would reject the highest live id at runtime (NULL scene def).
  * Engine guards MUST use this, never a named max id. */
-#define MAP_REAL_COUNT 49
+#define MAP_REAL_COUNT 55
 
 #define SCENE_FIELD 0
 #define SCENE_TOWN 1
@@ -100,6 +106,12 @@
 #define SCENE_DUNGEON_EAGLE_ROOM_15 46
 #define SCENE_DUNGEON_EAGLE_ROOM_16 47
 #define SCENE_DUNGEON_EAGLE_ROOM_17 48
+#define SCENE_ARENA_MEADOW 49
+#define SCENE_ARENA_THICKET 50
+#define SCENE_ARENA_RUINS 51
+#define SCENE_ARENA_ASHFIELD 52
+#define SCENE_ARENA_CRAG 53
+#define SCENE_ARENA_DEPTHS 54
 
 /* Frozen harness-test fixtures (debug build only). Fixed block,
  * never moves: real ids grow upward from 0 and can never reach it. */

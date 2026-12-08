@@ -105,10 +105,12 @@ void game_new_game(GameState *state)
     state->variables.values[VARIABLE_ID_DAY - 1] = CONVERGENCE_DAYS;
     state->variables.values[VARIABLE_ID_LORD_POWER - 1] = 0;
     /* Road provisions for the travel demo (supplied by the field merchant).
-     * Four rations at a 3/day burn: the first day is covered, the rest
-     * must be hunted at camps or bought (5G) along the way.  The demo
-     * hero starts with 100G so the carriage (250G) takes saving while
-     * the first top-up stays affordable. */
+     * Four rations sit BELOW the 8-provision walk gate on purpose: the
+     * hero must stock up (8G/prov on the field road, 10G past town)
+     * before the first march.  Burns run 4-5/day plus weather tax;
+     * hunts and battle loot only partly refill, so arrival feels earned.
+     * The demo hero starts with 100G so the carriage (250G) takes saving
+     * while the first top-up stays affordable. */
     state->variables.values[VARIABLE_ID_PROVISIONS - 1] = 4;
     state->currency.amount[CURRENCY_ID_GOLD - 1] = 100;
 #endif

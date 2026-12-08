@@ -1,4 +1,4 @@
-#pragma bank 4
+#pragma bank 13
 #pragma disable_warning 110
 
 #include "battle.h"
@@ -17,7 +17,7 @@
  * emitter -- enforced host-side by check_battle_struct_order(). */
 typedef char battle_hud_cache_size_ok[(sizeof(BattleHudCache) == 36) ? 1 : -1];
 
-/* Banked body (bank 4): load the active battle screen's HUD layout into
+/* Banked body (bank 13): load the active battle screen's HUD layout into
  * the WRAM g_battle_hud cache.  Dispatched via banked_call_run() from
  * battle_start().  Reads g_bk_byte_a (battle type id), resolves the
  * screen ("boss" for BATTLE_NONE, else "default"), and stages its
@@ -43,7 +43,7 @@ void battle_hud_load_banked(void)
 
     want = (battle_type == BATTLE_NONE || g_battle_solo) ? "boss" : "default";
 
-    /* Stage the card skin (generated const, same bank 4) into its WRAM
+    /* Stage the card skin (generated const, same bank 13) into its WRAM
      * mirror for the bank-3 renderer.  Field-by-field: no struct
      * assignment across banks (banked.h ABI contract).  Runs before the
      * screen resolution: the skin is battle-invariant and must stage even

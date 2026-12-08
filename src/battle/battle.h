@@ -14,7 +14,7 @@
 #define BATTLE_TIMER_MAX_FRAMES 1200 /* 20 seconds at 60fps */
 /* Default energy pool per decision phase (attack AND defend).  The live
  * pool is the ENERGY_POOL variable (default: this value), raised by story
- * events with no cap and staged at battle entry by the bank-4 HUD body.
+ * events with no cap and staged at battle entry by the bank-13 HUD body.
  * Selecting a card whose cost exceeds the remaining energy is rejected;
  * the pool refreshes at battle start and at every transition into a
  * decision phase (deck.md Phase 10: check affordability at select, pay
@@ -316,7 +316,7 @@ void battle_add_enemy(Battle *b, const char *name, uint8_t hp, uint8_t max_hp);
  * bosses (BATTLE_NONE) and solo-flagged minibosses stand alone and render
  * on the single-enemy centered battle screen ("boss"); everything else
  * uses the standard 3-slot screen ("default").  Read directly by
- * battle_hud_load_banked() in the same bank-4 dispatch. */
+ * battle_hud_load_banked() in the same bank-13 dispatch. */
 extern uint8_t g_battle_solo;
 /* Slime-lord desperation flag (WRAM, BSS zero): set by the game-owned
  * bank-8 check body when the desperation boss reaches its threshold.

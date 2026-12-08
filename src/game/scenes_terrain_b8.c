@@ -407,6 +407,142 @@ const SceneTerrainBlock s_dungeon_eagle_room_17_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
+const SceneTerrainBlock s_arena_meadow_terrain[] = {
+    { 0, 0, 9, 1, TILE_FOREST_32 },
+    { 9, 0, 2, 17, TILE_FOREST_62 },
+    { 11, 0, 9, 1, TILE_FOREST_32 },
+    { 0, 1, 1, 17, TILE_FOREST_32 },
+    { 19, 1, 1, 17, TILE_FOREST_32 },
+    { 4, 3, 1, 1, TILE_FOREST_24 },
+    { 12, 4, 1, 1, TILE_FOREST_21 },
+    { 7, 6, 1, 1, TILE_FOREST_22 },
+    { 3, 8, 1, 1, TILE_FOREST_24 },
+    { 15, 9, 1, 1, TILE_FOREST_21 },
+    { 6, 11, 1, 1, TILE_FOREST_22 },
+    { 11, 12, 1, 1, TILE_FOREST_24 },
+    { 15, 12, 1, 1, TILE_FOREST_12 },
+    { 16, 12, 1, 1, TILE_FOREST_13 },
+    { 15, 13, 1, 1, TILE_FOREST_28 },
+    { 16, 13, 1, 1, TILE_FOREST_29 },
+    { 16, 14, 1, 1, TILE_FOREST_23 },
+    { 1, 17, 18, 1, TILE_FOREST_32 },
+    { 0, 0, 0, 0, 0 }
+};
+
+const SceneTerrainBlock s_arena_thicket_terrain[] = {
+    { 0, 0, 9, 1, TILE_FOREST_32 },
+    { 9, 0, 2, 17, TILE_FOREST_62 },
+    { 11, 0, 9, 1, TILE_FOREST_32 },
+    { 0, 1, 1, 17, TILE_FOREST_32 },
+    { 19, 1, 1, 17, TILE_FOREST_32 },
+    { 8, 3, 1, 1, TILE_FOREST_21 },
+    { 5, 6, 1, 1, TILE_FOREST_23 },
+    { 13, 7, 1, 1, TILE_FOREST_24 },
+    { 16, 8, 1, 1, TILE_FOREST_21 },
+    { 3, 11, 1, 1, TILE_FOREST_12 },
+    { 4, 11, 1, 1, TILE_FOREST_13 },
+    { 3, 12, 1, 1, TILE_FOREST_28 },
+    { 4, 12, 1, 1, TILE_FOREST_29 },
+    { 7, 12, 1, 1, TILE_FOREST_21 },
+    { 14, 12, 1, 1, TILE_FOREST_12 },
+    { 15, 12, 1, 1, TILE_FOREST_13 },
+    { 12, 13, 1, 1, TILE_FOREST_21 },
+    { 14, 13, 1, 1, TILE_FOREST_28 },
+    { 15, 13, 1, 1, TILE_FOREST_29 },
+    { 3, 14, 1, 1, TILE_FOREST_23 },
+    { 1, 17, 18, 1, TILE_FOREST_32 },
+    { 0, 0, 0, 0, 0 }
+};
+
+const SceneTerrainBlock s_arena_ruins_terrain[] = {
+    { 0, 0, 1, 1, TILE_VILLAGE_00 },
+    { 1, 0, 8, 1, TILE_VILLAGE_01 },
+    { 9, 0, 2, 17, TILE_VILLAGE_06 },
+    { 11, 0, 8, 1, TILE_VILLAGE_01 },
+    { 19, 0, 1, 1, TILE_VILLAGE_02 },
+    { 0, 1, 1, 16, TILE_VILLAGE_19 },
+    { 19, 1, 1, 16, TILE_VILLAGE_03 },
+    { 8, 3, 1, 1, TILE_VILLAGE_20 },
+    { 4, 4, 1, 1, TILE_VILLAGE_20 },
+    { 13, 5, 1, 1, TILE_VILLAGE_20 },
+    { 3, 9, 1, 1, TILE_VILLAGE_20 },
+    { 15, 10, 1, 1, TILE_VILLAGE_20 },
+    { 6, 12, 1, 1, TILE_VILLAGE_20 },
+    { 11, 13, 1, 1, TILE_VILLAGE_20 },
+    { 16, 14, 1, 1, TILE_VILLAGE_20 },
+    { 0, 17, 1, 1, TILE_VILLAGE_16 },
+    { 1, 17, 18, 1, TILE_VILLAGE_17 },
+    { 19, 17, 1, 1, TILE_VILLAGE_18 },
+    { 0, 0, 0, 0, 0 }
+};
+
+const SceneTerrainBlock s_arena_ashfield_terrain[] = {
+    { 0, 0, 9, 1, TILE_DESOLATE_LANDSCAPE_32 },
+    { 9, 0, 2, 12, TILE_DESOLATE_LANDSCAPE_39 },
+    { 11, 0, 9, 1, TILE_DESOLATE_LANDSCAPE_32 },
+    { 0, 1, 1, 17, TILE_DESOLATE_LANDSCAPE_32 },
+    { 19, 1, 1, 17, TILE_DESOLATE_LANDSCAPE_32 },
+    { 8, 3, 1, 1, TILE_DESOLATE_LANDSCAPE_24 },
+    { 4, 4, 1, 1, TILE_DESOLATE_LANDSCAPE_21 },
+    { 13, 4, 1, 1, TILE_DESOLATE_LANDSCAPE_22 },
+    { 16, 8, 1, 1, TILE_DESOLATE_LANDSCAPE_21 },
+    { 6, 10, 1, 1, TILE_DESOLATE_LANDSCAPE_21 },
+    { 3, 11, 1, 1, TILE_DESOLATE_LANDSCAPE_14 },
+    { 4, 11, 1, 1, TILE_DESOLATE_LANDSCAPE_15 },
+    { 3, 12, 1, 1, TILE_DESOLATE_LANDSCAPE_30 },
+    { 4, 12, 1, 1, TILE_DESOLATE_LANDSCAPE_31 },
+    { 10, 12, 1, 1, TILE_DESOLATE_LANDSCAPE_37 },
+    { 15, 12, 1, 1, TILE_DESOLATE_LANDSCAPE_14 },
+    { 16, 12, 1, 1, TILE_DESOLATE_LANDSCAPE_15 },
+    { 12, 13, 1, 1, TILE_DESOLATE_LANDSCAPE_22 },
+    { 15, 13, 1, 1, TILE_DESOLATE_LANDSCAPE_30 },
+    { 16, 13, 1, 1, TILE_DESOLATE_LANDSCAPE_31 },
+    { 16, 14, 1, 1, TILE_DESOLATE_LANDSCAPE_23 },
+    { 1, 17, 18, 1, TILE_DESOLATE_LANDSCAPE_32 },
+    { 0, 0, 0, 0, 0 }
+};
+
+const SceneTerrainBlock s_arena_crag_terrain[] = {
+    { 0, 0, 9, 1, TILE_DESOLATE_LANDSCAPE_32 },
+    { 9, 0, 2, 7, TILE_DESOLATE_LANDSCAPE_39 },
+    { 11, 0, 9, 1, TILE_DESOLATE_LANDSCAPE_32 },
+    { 0, 1, 1, 17, TILE_DESOLATE_LANDSCAPE_32 },
+    { 19, 1, 1, 17, TILE_DESOLATE_LANDSCAPE_32 },
+    { 4, 4, 1, 1, TILE_DESOLATE_LANDSCAPE_21 },
+    { 14, 4, 1, 1, TILE_DESOLATE_LANDSCAPE_21 },
+    { 6, 6, 1, 1, TILE_DESOLATE_LANDSCAPE_21 },
+    { 16, 6, 1, 1, TILE_DESOLATE_LANDSCAPE_21 },
+    { 8, 7, 3, 2, TILE_DESOLATE_LANDSCAPE_62 },
+    { 5, 12, 1, 1, TILE_DESOLATE_LANDSCAPE_21 },
+    { 15, 12, 1, 1, TILE_DESOLATE_LANDSCAPE_14 },
+    { 16, 12, 1, 1, TILE_DESOLATE_LANDSCAPE_15 },
+    { 13, 13, 1, 1, TILE_DESOLATE_LANDSCAPE_22 },
+    { 15, 13, 1, 1, TILE_DESOLATE_LANDSCAPE_30 },
+    { 16, 13, 1, 1, TILE_DESOLATE_LANDSCAPE_31 },
+    { 16, 14, 1, 1, TILE_DESOLATE_LANDSCAPE_21 },
+    { 1, 17, 18, 1, TILE_DESOLATE_LANDSCAPE_32 },
+    { 0, 0, 0, 0, 0 }
+};
+
+const SceneTerrainBlock s_arena_depths_terrain[] = {
+    { 0, 0, 9, 1, TILE_UNDERGROUND_29 },
+    { 9, 0, 2, 11, TILE_UNDERGROUND_20 },
+    { 11, 0, 9, 1, TILE_UNDERGROUND_29 },
+    { 0, 1, 1, 17, TILE_UNDERGROUND_29 },
+    { 19, 1, 1, 17, TILE_UNDERGROUND_29 },
+    { 4, 4, 1, 1, TILE_UNDERGROUND_23 },
+    { 14, 4, 1, 1, TILE_UNDERGROUND_24 },
+    { 4, 6, 1, 1, TILE_UNDERGROUND_01 },
+    { 7, 7, 1, 1, TILE_UNDERGROUND_22 },
+    { 13, 10, 1, 1, TILE_UNDERGROUND_22 },
+    { 10, 11, 1, 1, TILE_UNDERGROUND_23 },
+    { 15, 11, 1, 1, TILE_UNDERGROUND_01 },
+    { 5, 13, 1, 1, TILE_UNDERGROUND_24 },
+    { 15, 14, 1, 1, TILE_UNDERGROUND_23 },
+    { 1, 17, 18, 1, TILE_UNDERGROUND_29 },
+    { 0, 0, 0, 0, 0 }
+};
+
 /* Terrain stamp body for bank 8: array address arrives
  * in g_bk_ptr_b, the World in g_bk_ptr_a. Self-contained:
  * no fixed-bank calls (same rule as scene_load_tiles_banked).

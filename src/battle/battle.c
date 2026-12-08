@@ -108,12 +108,12 @@ uint8_t g_battle_confuse_self;
 uint8_t g_battle_multiframe;
 
 /* Active battle screen layout (see battle_data.h): uninitialized WRAM
- * (bss); staged from the bank-4 BattleScreenDef by game_battle_hud_load()
+ * (bss); staged from the bank-13 BattleScreenDef by game_battle_hud_load()
  * at every battle entry, read by the bank-3 renderer. */
 BattleHudCache g_battle_hud;
 
 /* Battle hand-card skin (see battle_data.h): uninitialized WRAM (bss);
- * staged from the bank-4 generated const by battle_hud_load_banked() at
+ * staged from the bank-13 generated const by battle_hud_load_banked() at
  * every battle entry, read by the bank-3 renderer. */
 CardSkinDef g_card_skin_wram;
 
@@ -247,7 +247,7 @@ void battle_start(Battle *b, const char *enemy_name, uint8_t player_hp,
     /* Stage the active screen's layout (rows/cols/positions) into WRAM
      * for the bank-3 renderer.  Game layer picks the screen by battle
      * type + solo flag (boss/miniboss vs standard); engine never names
-     * screens itself.  The bank-4 body also stages g_battle_pool_max
+     * screens itself.  The bank-13 body also stages g_battle_pool_max
      * (docs/deck.md energy model).  Runs here -- before the timer/energy
      * stores below so b->energy stays with its sibling stores (fixed-bank
      * codegen density, AGENTS.md 52.18) -- and before enemy_deck_setup,
@@ -266,7 +266,7 @@ void battle_start(Battle *b, const char *enemy_name, uint8_t player_hp,
     g_hand_shown_tier = 0xFF;
     g_hand_want_tier = HAND_NONE;
     g_bk_byte_a = b->enemy_battle_id;
-    g_bk_call_bank = 4;
+    g_bk_call_bank = 13;
     g_bk_call_target = (uint16_t)&battle_hud_load_banked;
     banked_call_run();
 
@@ -277,7 +277,7 @@ void battle_start(Battle *b, const char *enemy_name, uint8_t player_hp,
     }
 
     b->timer_ticks = BATTLE_TIMER_MAX_FRAMES;
-    /* Pool staged by the bank-4 dispatch above; reused at every
+    /* Pool staged by the bank-13 dispatch above; reused at every
      * decision-phase entry (story events never fire mid-battle, so the
      * pool is fixed per battle; mid-battle variable pokes affect later
      * battles). */

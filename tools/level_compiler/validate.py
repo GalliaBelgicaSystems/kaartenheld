@@ -556,9 +556,12 @@ def validate_level(level_data, tilesets=None, all_level_ids=None):
     # Act-2 naming: act2_ ids live in act 2 and vice versa, so the
     # editor filter and the zone namespace never disagree.  Fixtures
     # keep their test_ prefix (test_act2_*), real levels use act2_*.
+    # Generic cross-act levels (travel-mode arenas) use the arena_
+    # prefix (test_arena_* for fixtures) and may live in any act.
     is_act2_name = level_id.startswith("act2_") or level_id.startswith("test_act2_")
+    is_arena_name = level_id.startswith("arena_") or level_id.startswith("test_arena_")
     if isinstance(act, int) and not isinstance(act, bool):
-        if is_act2_name != (act == 2):
+        if not is_arena_name and is_act2_name != (act == 2):
             errors.append(f"Level '{level_id}': act2_ id prefix must match act 2 (got act {act})")
 
     # Bounds check
