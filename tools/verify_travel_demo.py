@@ -89,6 +89,7 @@ Battle wins use the walkthrough's poke-99 technique (test cheat, same
 as transit_fight in tools/walkthrough/walks.py).
 """
 import os
+import struct
 import sys
 
 sys.path.insert(0, os.path.join("tools", "walkthrough"))
@@ -102,12 +103,9 @@ ROM = "build/kaartenheld-travel-demo.gb"
 SCREEN_OVERWORLD = 0
 SCREEN_BATTLE = 2
 SCREEN_JOURNEY = 16
-SCREEN_DIALOGUE = 1
 SCREEN_ITEM = 6
-SCENE_FIELD = 0
 SCENE_ACT2_FIELD = 24
 SCENE_ACT2_TOWN = 25
-SCENE_ACT2_RUINS = 26
 SCENE_DUNGEON_EAGLE_ROOM_1 = 32
 SCENE_ACT2_DESOLATE = 29
 SCENE_ACT2_KOBOLD_CAMP = 31
@@ -172,15 +170,8 @@ class D:
         global Convergence countdown once, at arrival)."""
         return tbyte(self, "g_travel_trip_days")
 
-    def ap(self):
-        return self.r.variable(6)
-
     def total_steps(self):
-        import struct
         return self.pb.memory[self.r.sym.wram("g_travel_total")]
-
-    def lord(self):
-        return self.r.variable(11)
 
     def prov(self):
         return self.r.variable(12)
@@ -1547,10 +1538,11 @@ def _expect_shave(tier, dur):
     elif tier == 0:
         shave = roll >> 2  # legacy bits shave quarters
     else:
-        a = (3, 2, 2)[tier - 1]
-        b = (0xFF, 0xFF, 3)[tier - 1]
+        tdef = _gear_json()["boots"][tier - 1]
+        a = tdef["shave_a"]
+        b = tdef.get("shave_b")
         shave = roll >> a
-        if b != 0xFF:
+        if b is not None:
             shave = shave + (roll >> b)
         if roll > 0 and shave >= roll:
             shave = roll - 1
@@ -1975,10 +1967,7 @@ def test_gear_broke():
                                ticks=300)
                     d.press("a", settle=20)
                 else:
-                    if _idle_cursor(d) is not None:
-                        assert camp_sleep(d) == "dawned", d.rows()
-                        continue
-                    elif is_marching(d) and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
+                    if is_marching(d) and tbyte(d, "g_travel_event") == 0xFF and tbyte(d, "g_travel_msg") == 0:
                         d.tick(20)
                     elif d.text_has(">") or d.text_has("[A]"):
                         d.press("a", settle=20)
@@ -2702,6 +2691,7 @@ def _journey_until_ruins(d, ignore_first):
         elif d.text_has("explore them?"):
             if ignore_first:
                 day0 = d.day()
+                gold0 = d.gold()
                 total0 = d.total_steps()
                 d.press("down", settle=12)  # toggle to IGNORE
                 assert d.wait_for(lambda: d.text_has("EXPLORE>IGNORE"),
@@ -2709,7 +2699,7 @@ def _journey_until_ruins(d, ignore_first):
                 d.press("a", settle=20)
                 assert d.wait_for(lambda: d.text_has("YOU WALK ON."),
                                   ticks=300), d.rows()
-                assert d.gold() == d.gold(), d.gold()
+                assert d.gold() == gold0, (d.gold(), gold0)
                 d.press("a", settle=20)
                 assert d.day() == day0, (d.day(), day0)
                 assert d.total_steps() == total0, d.total_steps()
@@ -2770,11 +2760,6 @@ def _finish_trip(d):
                 d.wait_for(lambda: d.text_has("YOU WALK ON."), ticks=300)
                 d.press("a", settle=20)
             elif d.text_has("TRAVELER NEEDS"):
-                d.press("down", settle=12)
-                d.press("a", settle=20)
-                d.wait_for(lambda: d.text_has("YOU WALK ON."), ticks=300)
-                d.press("a", settle=20)
-            elif d.text_has("explore them?"):
                 d.press("down", settle=12)
                 d.press("a", settle=20)
                 d.wait_for(lambda: d.text_has("YOU WALK ON."), ticks=300)
@@ -4411,11 +4396,6 @@ def test_fixes():
         d.close()
 
 
-def _poke_byte(d, name, val):
-    d.pb.memory[d.r.sym.wram(name)] = val & 0xFF
-    d.tick(2)
-
-
 # s_route WRAM offsets (src/game/travel_layout.json, emitted by the
 # journey compiler next to travel_content.c — never hardcoded here;
 # the generated _Static_assert pins drift loudly at link time).
@@ -4431,8 +4411,6 @@ _SMETHOD = _TRAVEL_LAYOUT["fields"]["TravelMethod"]
 _SROUTE_W = _SROUTE["weather_weight"]
 _SROUTE_STAY = _SROUTE["weather_stay"]
 _SROUTE_DECAY = _SROUTE["weather_decay"]
-_SROUTE_PROV = _SROUTE["weather_prov"]
-_SROUTE_HUNT = _SROUTE["weather_hunt"]
 
 
 def _foot_base(d):
@@ -4453,21 +4431,8 @@ def _foot_offsets(d):
 
 
 def _event_index(name):
-    """Index of a journey event in g_travel_events (generated C order)."""
-    ids = []
-    in_events = False
-    with open("src/game/travel_content.c", encoding="utf-8") as f:
-        for line in f:
-            if line.startswith("const TravelEvent g_travel_events[]"):
-                in_events = True
-                continue
-            if in_events:
-                if line.startswith("};"):
-                    break
-                if line.startswith("    { /* "):
-                    tag = line.split("/*")[1].split("*/")[0].strip()
-                    if " " not in tag:
-                        ids.append(tag)
+    """Index of a journey event in g_travel_events (from travel_layout.json)."""
+    ids = _TRAVEL_LAYOUT["event_order"]
     assert name in ids, (name, ids)
     return ids.index(name)
 
@@ -4886,89 +4851,52 @@ def test_loop_economy():
         d.close()
 
 
+MODES = {
+    "ambush": test_ambush,
+    "help": lambda: test_help(True),
+    "ignore": lambda: test_help(False),
+    "defeat": test_defeat,
+    "unprepared": test_unprepared,
+    "robbed_dup": test_robbed_duplicates,
+    "faint": test_faint_all,
+    "flee": test_flee,
+    "premium": test_premium,
+    "supply": test_supply,
+    "gear": test_gear,
+    "hero": test_gear_hero,
+    "wear": test_gear_wear,
+    "broke": test_gear_broke,
+    "repair": test_gear_fix,
+    "fog": test_gear_fog,
+    "limits": test_shop_limits,
+    "forecast": test_wx_forecast,
+    "board": test_board_forecast,
+    "starve": test_starve,
+    "nogold": test_nogold,
+    "days": test_days,
+    "events": test_events,
+    "risk": test_risk,
+    "camp": test_camp,
+    "camp_decisions": test_camp_decisions,
+    "camp_continue": test_camp_continue,
+    "night": test_night,
+    "merchant": test_merchant,
+    "morning": test_morning,
+    "tick": test_tick,
+    "rough": test_rough,
+    "acts": test_acts,
+    "ruins": test_ruins,
+    "ruins_ignore": test_ruins_ignore,
+    "weather": test_weather,
+    "wxshift": test_wxshift,
+    "wxgate": test_wxgate,
+    "wxempty": test_wxempty,
+    "loop": test_loop_economy,
+    "fixes": test_fixes,
+    "full": test_full,
+}
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "full"
-    if mode == "ambush":
-        test_ambush()
-    elif mode == "help":
-        test_help(True)
-    elif mode == "ignore":
-        test_help(False)
-    elif mode == "defeat":
-        test_defeat()
-    elif mode == "unprepared":
-        test_unprepared()
-    elif mode == "robbed_dup":
-        test_robbed_duplicates()
-    elif mode == "faint":
-        test_faint_all()
-    elif mode == "flee":
-        test_flee()
-    elif mode == "premium":
-        test_premium()
-    elif mode == "supply":
-        test_supply()
-    elif mode == "gear":
-        test_gear()
-    elif mode == "hero":
-        test_gear_hero()
-    elif mode == "wear":
-        test_gear_wear()
-    elif mode == "broke":
-        test_gear_broke()
-    elif mode == "repair":
-        test_gear_fix()
-    elif mode == "fog":
-        test_gear_fog()
-    elif mode == "limits":
-        test_shop_limits()
-    elif mode == "forecast":
-        test_wx_forecast()
-    elif mode == "board":
-        test_board_forecast()
-    elif mode == "starve":
-        test_starve()
-    elif mode == "nogold":
-        test_nogold()
-    elif mode == "days":
-        test_days()
-    elif mode == "events":
-        test_events()
-    elif mode == "risk":
-        test_risk()
-    elif mode == "camp":
-        test_camp()
-    elif mode == "camp_decisions":
-        test_camp_decisions()
-    elif mode == "camp_continue":
-        test_camp_continue()
-    elif mode == "night":
-        test_night()
-    elif mode == "merchant":
-        test_merchant()
-    elif mode == "morning":
-        test_morning()
-    elif mode == "tick":
-        test_tick()
-    elif mode == "rough":
-        test_rough()
-    elif mode == "acts":
-        test_acts()
-    elif mode == "ruins":
-        test_ruins()
-    elif mode == "ruins_ignore":
-        test_ruins_ignore()
-    elif mode == "weather":
-        test_weather()
-    elif mode == "wxshift":
-        test_wxshift()
-    elif mode == "wxgate":
-        test_wxgate()
-    elif mode == "wxempty":
-        test_wxempty()
-    elif mode == "loop":
-        test_loop_economy()
-    elif mode == "fixes":
-        test_fixes()
-    else:
-        test_full()
+    MODES.get(mode, test_full)()

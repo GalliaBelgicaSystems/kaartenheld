@@ -10,9 +10,9 @@ cannot share ROM data, so each inclusion emits its own copy):
   src/game/gear_tiers_generated.h  tier counts only (no data: every
                                    bank includes this at zero ROM cost)
   src/game/gear_shop_generated.h   tier counts + per-tier PRICES
-                                   (bank-8 supply shop buy + rows)
+                                   (bank-16/17 supply shop paint & buy)
   src/game/gear_logic_generated.h  tier counts + per-tier WEAR and
-                                   effect params (bank-11 camp/burn/
+                                   effect params (bank-17 camp/burn/
                                    shave logic)
   src/game/gear_names_generated.h  HERO-tab material names (bank-15
                                    gear overlay)
@@ -178,11 +178,11 @@ def build_names(docs):
 
 
 def build_shop(docs):
-    """gear_shop_generated.h: tier counts + per-tier prices (bank 8)."""
+    """gear_shop_generated.h: tier counts + per-tier prices (banks 16/17)."""
     lines = [
         "/* GENERATED from the gear JSON files by tools/screen_compiler/gear_compile.py -- do not hand-edit.",
-        " * Tier counts + per-tier prices for the bank-8 supply shop.",
-        " * Included once (its own ROM copy); bank 11 reads the logic tables instead. */",
+        " * Tier counts + per-tier prices for the travel supply shop (banks 16/17).",
+        " * Included per reading bank; bank 17 also reads the logic tables. */",
         "#ifndef GEAR_SHOP_GENERATED_H",
         "#define GEAR_SHOP_GENERATED_H",
         "",
@@ -203,11 +203,11 @@ def build_shop(docs):
 
 
 def build_logic(docs):
-    """gear_logic_generated.h: tier counts + usage + effect params (bank 11)."""
+    """gear_logic_generated.h: tier counts + usage + effect params (bank 17)."""
     lines = [
         "/* GENERATED from the gear JSON files by tools/screen_compiler/gear_compile.py -- do not hand-edit.",
-        " * Tier counts + per-tier usage and effect params for the bank-11 travel logic.",
-        " * Included once (its own ROM copy); bank 8 reads the shop tables instead. */",
+        " * Tier counts + per-tier usage and effect params for the bank-17 travel logic.",
+        " * Included once in bank 17. */",
         "#ifndef GEAR_LOGIC_GENERATED_H",
         "#define GEAR_LOGIC_GENERATED_H",
         "",
@@ -369,8 +369,8 @@ def _validate_doc(slot, doc, errors):
                 lo, hi = bounds
                 if not (lo <= v <= hi):
                     errors.append("%s: %s must be %d..%d" % (where, field, lo, hi))
-            elif kind in ("enum", "flag01"):
-                allowed = bounds[0] if kind == "enum" else (0, 1)
+            elif kind == "enum":
+                allowed = bounds[0]
                 if v not in allowed:
                     errors.append("%s: %s must be one of %s"
                                   % (where, field, sorted(allowed)))

@@ -637,7 +637,6 @@ static void travel_reach_marker(Game *g)
         return;
     }
     g_travel_left--;
-    g_travel_phase = TRAVEL_PHASE_CAMP;
     g_travel_march_tick = 0;
     g_travel_choice = TRAVEL_CAMP_SLEEP;
     g_travel_qty = 1;
@@ -650,7 +649,10 @@ static void travel_reach_marker(Game *g)
     if (idx < 16) {
         g_travel_merchant = (uint8_t)((s_route.camp_merchants & (uint16_t)(1u << idx)) != 0);
     }
+    /* Stage msg before publishing phase so a mid-frame VBlank observer
+     * never sees TRAVEL_PHASE_CAMP with stale camp/merchant/msg. */
     travel_show_msg(g, TRAVEL_MSG_CAMPED, SFX_CURSOR);
+    g_travel_phase = TRAVEL_PHASE_CAMP;
 }
 
 /* Stage an act-appropriate battle from the surprise pool using `roll`.

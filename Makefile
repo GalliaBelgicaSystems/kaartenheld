@@ -771,7 +771,7 @@ src/game/travel_content.c src/game/travel_routes_generated.h src/game/travel_lay
 src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard assets/travels/*.json) $(wildcard $(GFX_OUT_DIR)/rpg_*_world_tiles.inc) $(wildcard $(GENERATED_TILES_DIR)/*.json) tools/screen_compiler/travel_art_compile.py
 	@python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_content.c
 
-$(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/travel_routes_generated.h
+$(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/travel_routes_generated.h src/game/travel_bank14_logic.inc
 $(BUILD_DIR)/travel/game/events_content.o: src/game/travel_routes_generated.h
 $(BUILD_DIR)/travel/game/travel_chrome_content.o: $(GFX_OUT_DIR)/travel_chrome_tiles.inc
 $(BUILD_DIR)/travel/game/travel_supply_banked.o: src/game/gear_shop_generated.h src/game/gear_tiers_generated.h src/game/travel_paint_b16.h

@@ -1,6 +1,6 @@
 /* GENERATED from the gear JSON files by tools/screen_compiler/gear_compile.py -- do not hand-edit.
- * Tier counts + per-tier prices for the bank-8 supply shop.
- * Included once (its own ROM copy); bank 11 reads the logic tables instead. */
+ * Tier counts + per-tier prices for the travel supply shop (banks 16/17).
+ * Included per reading bank; bank 17 also reads the logic tables. */
 #ifndef GEAR_SHOP_GENERATED_H
 #define GEAR_SHOP_GENERATED_H
 
