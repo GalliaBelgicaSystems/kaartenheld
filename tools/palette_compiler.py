@@ -786,7 +786,7 @@ def main():
             ids = []
             cells = []
             n = {"forest": 80, "desolate_landscape": 64, "village": 48,
-                 "underground": 36, "cryos_dungeon": 64, "port_city": 80}[ts]
+                 "underground": 36, "cryos_dungeon": 64, "port_city": 125}[ts]
             for i in range(n):
                 coord = (i % w, i // w)
                 cells.append(coord)

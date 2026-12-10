@@ -304,11 +304,12 @@ gfx: manifest
 	@python3 tools/png2gb.py assets/cryos-dungeon.png --name rpg_cryos_dungeon_tiles \
 		--shade-map generated/tiles/shades/cryos_dungeon.json \
 		--raw -o $(GFX_OUT_DIR)/rpg_cryos_dungeon_tiles.inc
-	# ── Port City tileset (assets/port_city_tile.png, 16 cols × 5 rows) ──
-	# Full 80-tile world sheet (g_tileset_port_city, bank 13).  Scan order
-	# like village (VRAM slot == scan index); aliases live in world.h and
-	# the slot tables in tiles_port_city_b13.c.  Artist palette set
-	# (portcity1-6, assets/palette.txt).
+	# ── Port City tileset (assets/port_city_tile.png, 25 cols × 5 rows) ──
+	# Full 125-tile world sheet (g_tileset_port_city, bank 13): base cells
+	# in scan order, then mirror + right/down/left variants (see
+	# tools/rebuild_port_sheet.py).  VRAM slot == scan index; aliases live
+	# in world.h and the slot tables in tiles_port_city_b13.c.  Artist
+	# palette set (portcity1-6, assets/palette.txt).
 	@python3 tools/png2gb.py assets/port_city_tile.png --name rpg_port_city_tiles \
 		--shade-map generated/tiles/shades/port_city.json \
 		--raw -o $(GFX_OUT_DIR)/rpg_port_city_tiles.inc

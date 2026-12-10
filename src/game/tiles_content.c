@@ -233,7 +233,7 @@ void ui_load_tileset_banked(void)
             case WORLD_TILESET_PORT_CITY:
                 src = 0; /* streamed from bank 13 by ui_load_port_city_tileset_banked */
                 pal_src = g_tile_pal_port_city;
-                tile_count = 80;
+                tile_count = 125;
                 g_bk_call_bank = 13;
                 g_bk_call_target = (uint16_t)&ui_load_port_city_tileset_banked;
                 break;
@@ -257,10 +257,12 @@ void ui_load_tileset_banked(void)
                 dst++;
             }
         }
-        for (i = 0; i < 80; i++) {
+        for (i = 0; i < 125; i++) {
             /* Nibble-pack into g_active_tile_palette (two 0-7 indices per
-             * byte): even slots assign the low nibble first, odd slots OR
-             * in the high nibble (ascending i guarantees the order). */
+             * byte): the port-city sheet has 125 slots, the largest world
+             * sheet, so the loop sizes to it. Smaller sets zero-fill only
+             * their own prefix (stale tail bytes belong to slots no cell
+             * of the loaded set can address). */
             uint8_t v = (i < tile_count) ? pal_src[i] : 0;
             if ((i & 1) == 0) {
                 g_active_tile_palette[i >> 1] = v;

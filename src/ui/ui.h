@@ -441,11 +441,12 @@ void ui_load_tileset_banked(void);
 void ui_load_dungeon_tileset_banked(void);
 void ui_load_port_city_tileset_banked(void);
 extern uint8_t g_tile_slot_wram[124];
-/* Port City high-donor slot table (6 WRAM bytes): VRAM slots for the alias
- * values outside the 8..131 window (144,145 walkable-dot + 208..211
- * walkable-comma).  Populated by the bank-13 port loader alongside the
- * shared g_tile_slot_wram window. */
-extern uint8_t g_port_slot_hi[6];
+/* Port City high-donor slot table (12 WRAM bytes): VRAM slots for the
+ * alias values outside the 8..131 window -- 144..147 + 206..211, shared
+ * by the base set and the boat/sail variants (same shape, wider windows).
+ * Populated by the bank-13 port loader alongside the shared
+ * g_tile_slot_wram window. */
+extern uint8_t g_port_slot_hi[12];
 /* Title-logo loader (build-dependent bank: 5 debug / 2 release): streams the
  * 48 logo tiles (assets/title-red.png,
  * make gfx) into the world BG block (ids 128-175).  Runs in the title
@@ -457,13 +458,15 @@ void ui_title_logo_load_banked(void);
  * logo's fixed ramp. */
 void ui_splash_logo_render_banked(void);
 /* Active tileset palette table, nibble-packed (two 0-7 indices per byte):
- * 40 WRAM bytes for the 80 world-block slots, not 80 (stack-gap budget,
- * AGENTS.md §52.24 -- a full byte per slot was part of the +16 B WRAM
- * growth that zeroed the battle stack margin).  Written by the bank-5
- * tileset loader, read by ui_cell_palette below.  Grew 32 -> 40 for the
- * forest row-4 extension (hut/mailbox, slots 64..68); the sentinels +
- * full harness pin the margin. */
-extern uint8_t g_active_tile_palette[40];
+ * 63 WRAM bytes for the 125 world-block slots (port city is the largest
+ * sheet), not 125 bytes (stack-gap budget, AGENTS.md §52.24 -- a full
+ * byte per slot was part of the +16 B WRAM growth that zeroed the battle
+ * stack margin).  Written by the bank-5 tileset loader, read by
+ * ui_cell_palette below.  Grew 32 -> 40 for the forest row-4 extension
+ * (hut/mailbox, slots 64..68), then 40 -> 63 for the port-city
+ * boat/sail sheet (125 slots); the sentinels + full harness pin the
+ * margin. */
+extern uint8_t g_active_tile_palette[63];
 
 /* Toggle LCDC bit 7 directly (harness-safe: no GBDK display_off VBlank
  * wait).  Full-screen redraws span several display sweeps and cannot fit
