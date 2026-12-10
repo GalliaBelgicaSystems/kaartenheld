@@ -561,7 +561,7 @@ typedef enum {
      * are all spent).  Rendering maps values to VRAM slots through
      * g_tile_slot_wram (window 8..131) plus g_port_slot_hi (144,145
      * + 208..211); see ui_load_port_city_tileset_banked (bank 13).
-     * PROVISIONAL palette (town ramps): artist palette update to follow. */
+     * Artist palette set (portcity1-6, assets/palette.txt). */
     TILE_PORT_CITY_00 = 70,
     TILE_PORT_CITY_03 = 29,
     TILE_PORT_CITY_04 = 8,

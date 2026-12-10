@@ -639,6 +639,110 @@
     "obj:7"
    ]
   },
+  "portcity1": {
+   "colors": [
+    "#efde52",
+    "#efde52",
+    "#519bf7",
+    "#519bf7"
+   ],
+   "refs": [
+    "PORTCITY/sand_light",
+    "PORTCITY/sand_dark",
+    "PORTCITY/water",
+    "PORTCITY/water"
+   ],
+   "slots": [
+    "port_city:3",
+    "port_city:4"
+   ]
+  },
+  "portcity2": {
+   "colors": [
+    "#519bf7",
+    "#2672d0",
+    "#b29154",
+    "#99793d"
+   ],
+   "refs": [
+    "PORTCITY/water",
+    "PORTCITY/waves",
+    "PORTCITY/bright_wood",
+    "PORTCITY/light_wood"
+   ],
+   "slots": [
+    "port_city:1"
+   ]
+  },
+  "portcity3": {
+   "colors": [
+    "#b6b6b6",
+    "#b29154",
+    "#99793d",
+    "#645233"
+   ],
+   "refs": [
+    "PORTCITY/silver_rock",
+    "PORTCITY/bright_wood",
+    "PORTCITY/light_wood",
+    "PORTCITY/brown_wood"
+   ],
+   "slots": [
+    "port_city:2",
+    "port_city:6"
+   ]
+  },
+  "portcity4": {
+   "colors": [
+    "#79643e",
+    "#645233",
+    "#41341d",
+    "#000000"
+   ],
+   "refs": [
+    "PORTCITY/shadow_wood",
+    "PORTCITY/brown_wood",
+    "PORTCITY/dark_wood",
+    "PORTCITY/black"
+   ],
+   "slots": [
+    "port_city:5"
+   ]
+  },
+  "portcity5": {
+   "colors": [
+    "#efde52",
+    "#645233",
+    "#41341d",
+    "#000000"
+   ],
+   "refs": [
+    "PORTCITY/sand_light",
+    "PORTCITY/brown_wood",
+    "PORTCITY/dark_wood",
+    "PORTCITY/black"
+   ],
+   "slots": [
+    "port_city:7"
+   ]
+  },
+  "portcity6": {
+   "colors": [
+    "#b6b6b6",
+    "#a5a19b",
+    "#519bf7",
+    "#efde52"
+   ],
+   "refs": [
+    "PORTCITY/silver_rock",
+    "PORTCITY/dark_rock",
+    "PORTCITY/water",
+    "PORTCITY/sand_light"
+   ],
+   "slots": [
+    "port_city:0"
+   ]
+  },
   "sprites": {
    "colors": [
     "#f1eb03",
@@ -855,7 +959,6 @@
     "TOWN/wood_outlines_rubble"
    ],
    "slots": [
-    "port_city:5",
     "village:5"
    ]
   },
@@ -873,7 +976,6 @@
     "TOWN/wood_outlines_rubble"
    ],
    "slots": [
-    "port_city:6",
     "village:6"
    ]
   },
@@ -891,7 +993,6 @@
     "TOWN/fire_base"
    ],
    "slots": [
-    "port_city:1",
     "village:1"
    ]
   },
@@ -909,8 +1010,6 @@
     "TOWN/holes"
    ],
    "slots": [
-    "port_city:0",
-    "port_city:4",
     "village:0",
     "village:4"
    ]
@@ -929,7 +1028,6 @@
     "TOWN/wood_outlines_rubble"
    ],
    "slots": [
-    "port_city:2",
     "village:2"
    ]
   },
@@ -947,7 +1045,6 @@
     "TOWN/wood_outlines_rubble"
    ],
    "slots": [
-    "port_city:3",
     "village:3"
    ]
   },
@@ -965,7 +1062,6 @@
     "TOWN/holes"
    ],
    "slots": [
-    "port_city:7",
     "village:7"
    ]
   },
@@ -1153,14 +1249,14 @@
    "7": "sprites8"
   },
   "port_city": {
-   "0": "town4",
-   "1": "town3",
-   "2": "town5",
-   "3": "town6",
-   "4": "town4",
-   "5": "town1",
-   "6": "town2",
-   "7": "town7"
+   "0": "portcity6",
+   "1": "portcity2",
+   "2": "portcity3",
+   "3": "portcity1",
+   "4": "portcity1",
+   "5": "portcity4",
+   "6": "portcity3",
+   "7": "portcity5"
   },
   "title": {
    "0": "title",

@@ -65,6 +65,21 @@ fire_light: #edc214
 fire_base: #26232e
 holes: #000000
 
+PORTCITY
+water: #519bf7
+waves: #2672d0
+sand_light: #efde52
+sand_dark: #efde52
+dark_wood: #41341d
+brown_wood: #645233
+light_wood: #99793d
+bright_wood: #b29154
+shadow_wood: #79643e
+silver_rock: #b6b6b6
+dark_rock: #a5a19b
+black: #000000
+white: #ffffff
+
 SPRITES
 background: #f1eb03
 wood_dog: #8d754a
@@ -166,6 +181,12 @@ town4: TOWN/ground, TOWN/puddle_stone, TOWN/stone_dark, TOWN/holes
 town5: TOWN/ground, TOWN/puddle_stone, TOWN/stone_dark, TOWN/wood_outlines_rubble
 town6: TOWN/ground, TOWN/puddle_stone, TOWN/barrel_wood_fence, TOWN/wood_outlines_rubble
 town7: TOWN/house_wall, TOWN/barrel_wood_fence, TOWN/wood_outlines_rubble, TOWN/holes
+portcity1: PORTCITY/sand_light, PORTCITY/sand_dark, PORTCITY/water, UNUSED
+portcity2: PORTCITY/water, PORTCITY/waves, PORTCITY/bright_wood, PORTCITY/light_wood
+portcity3: PORTCITY/silver_rock, PORTCITY/bright_wood, PORTCITY/light_wood, PORTCITY/brown_wood
+portcity4: PORTCITY/shadow_wood, PORTCITY/brown_wood, PORTCITY/dark_wood, PORTCITY/black
+portcity5: PORTCITY/sand_light, PORTCITY/brown_wood, PORTCITY/dark_wood, PORTCITY/black
+portcity6: PORTCITY/silver_rock, PORTCITY/dark_rock, PORTCITY/water, PORTCITY/sand_light
 sprites: SPRITES/background, SPRITES/enemy, SPRITES/spider_boss_light, SPRITES/character_main_outline_bat
 sprites2: SPRITES/background, SPRITES/boss_eyes_scepter, SPRITES/spider_boss_light, SPRITES/character_main_outline_bat
 sprites5: SPRITES/background, SPRITES/chest_lock, SPRITES/wood_dog, SPRITES/chest_outline

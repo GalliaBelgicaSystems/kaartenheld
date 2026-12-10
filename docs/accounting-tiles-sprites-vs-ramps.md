@@ -17,7 +17,7 @@
 | village | town4 | town3 | town5 | town6 | town4 | town1 | town2 | town7 |
 | underground | underground1 | underground2 | underground1 | underground1 | underground1 | underground1 | underground1 | underground1 |
 | dungeon | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
-| port_city | town4 | town3 | town5 | town6 | town4 | town1 | town2 | town7 |
+| port_city | portcity6 | portcity2 | portcity3 | portcity1 | portcity1 | portcity4 | portcity3 | portcity5 |
 | travel | fight1 | travel1 | travel2 | travel3 | travel3 | fight4 | travel1 | travel1 |
 | base | fight1 | fight4 | fight6 | fight3 | fight5 | fight2 | fightspider | fightboss |
 | obj | sprites | sprites5 | sprites12 | sprites11 | sprites2 | sprites7 | sprites9 | sprites8 |
@@ -83,10 +83,12 @@
 
 | ramp (slot) | tiles |
 |---|---|
-| town1 (5) | port_city_beach_bottom_1 (≈ #519bf7, #dccc43, #efde52), port_city_beach_bottom_2 (≈ #519bf7, #dccc43, #efde52), port_city_beach_bottom_left_corner (≈ #519bf7, #dccc43, #efde52), port_city_beach_bottom_right_corner (≈ #519bf7, #dccc43, #efde52), port_city_beach_floor_1 (≈ #dccc43, #efde52), port_city_beach_floor_2 (≈ #dccc43, #efde52), port_city_beach_left (≈ #519bf7, #dccc43, #efde52), port_city_beach_left_2 (≈ #519bf7, #dccc43, #efde52), port_city_beach_left_3 (≈ #519bf7, #dccc43, #efde52), port_city_beach_left_4 (≈ #519bf7, #dccc43, #efde52), port_city_beach_right (≈ #519bf7, #dccc43, #efde52), port_city_beach_right_2 (≈ #519bf7, #dccc43, #efde52), port_city_beach_right_3 (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_1 (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_2 (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_left_corner (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_right_corner (≈ #519bf7, #dccc43, #efde52), port_city_ground_floor_1 (≈ #b6b6b6), port_city_piss_puddle_floor (≈ #b6b6b6, #dccc43) |
-| town2 (6) | port_city_barrel (≈ #8d754a, #b6b6b6), port_city_barrel_wooden_background (≈ #8d754a, #99793d, #b29154, #b6b6b6), port_city_bollard_1 (≈ #41341d, #79643e), port_city_bollard_2 (≈ #41341d, #79643e), port_city_door (≈ #41341d), port_city_house_wall (≈ #79643e), port_city_ladder_beach_floor (≈ #99793d, #efde52), port_city_ladder_floor (≈ #8d754a, #b6b6b6), port_city_saloon_door_floor (≈ #000000, #41341d), port_city_signpost_grey_background (≈ #b6b6b6), port_city_signpost_wooden_background (≈ #99793d, #b29154), port_city_window (≈ #000000, #41341d), port_city_window_with_white_dot (≈ #000000, #41341d, #ffffff), port_city_wooden_pier_floor_1 (≈ #99793d, #b29154), port_city_wooden_pier_floor_2 (≈ #79643e), port_city_wooden_pier_floor_3 (≈ #99793d, #b29154), port_city_wooden_pier_floor_dirt_puddle (≈ #99793d, #b29154, #b6b6b6), port_city_wooden_pier_floor_water_bottom_1 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_bottom_2 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_right_1 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_right_2 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_right_3 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_top_1 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_top_2 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_leg (≈ #2672d0, #519bf7, #99793d, #b29154) |
-| town4 (0) | port_city_beach_bottom_left_sea (≈ #519bf7, #dccc43, #efde52), port_city_beach_bottom_right_sea (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_left_sea (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_right_sea (≈ #519bf7, #dccc43, #efde52), port_city_ground_floor_with_water_puddle (≈ #519bf7), port_city_water_1 (≈ #2672d0, #519bf7), port_city_water_2 (≈ #2672d0, #519bf7) |
-| town6 (3) | port_city_empty_bottle_horizontal, port_city_empty_bottle_vertical |
+| portcity1 (3) | port_city_beach_bottom_1 (≈ #dccc43), port_city_beach_bottom_2 (≈ #dccc43), port_city_beach_bottom_left_corner (≈ #dccc43), port_city_beach_bottom_left_sea (≈ #dccc43), port_city_beach_bottom_right_corner (≈ #dccc43), port_city_beach_bottom_right_sea (≈ #dccc43), port_city_beach_floor_1 (≈ #dccc43), port_city_beach_floor_2 (≈ #dccc43), port_city_beach_left (≈ #dccc43), port_city_beach_left_2 (≈ #dccc43), port_city_beach_left_3 (≈ #dccc43), port_city_beach_left_4 (≈ #dccc43), port_city_beach_right (≈ #dccc43), port_city_beach_right_2 (≈ #dccc43), port_city_beach_right_3 (≈ #dccc43), port_city_beach_top_1 (≈ #dccc43), port_city_beach_top_2 (≈ #dccc43), port_city_beach_top_left_corner (≈ #dccc43), port_city_beach_top_left_sea (≈ #dccc43), port_city_beach_top_right_corner (≈ #dccc43), port_city_beach_top_right_sea (≈ #dccc43), port_city_ground_floor_1 (≈ #b6b6b6) |
+| portcity2 (1) | port_city_water_1, port_city_water_2, port_city_wooden_pier_floor_1, port_city_wooden_pier_floor_3, port_city_wooden_pier_floor_water_bottom_1, port_city_wooden_pier_floor_water_bottom_2, port_city_wooden_pier_floor_water_right_1, port_city_wooden_pier_floor_water_right_2, port_city_wooden_pier_floor_water_right_3, port_city_wooden_pier_floor_water_top_1, port_city_wooden_pier_floor_water_top_2, port_city_wooden_pier_leg |
+| portcity3 (2) | port_city_barrel (≈ #8d754a), port_city_barrel_wooden_background (≈ #8d754a), port_city_empty_bottle_horizontal, port_city_empty_bottle_vertical, port_city_ladder_floor (≈ #8d754a), port_city_signpost_grey_background, port_city_signpost_wooden_background, port_city_wooden_pier_floor_dirt_puddle |
+| portcity4 (5) | port_city_bollard_1, port_city_bollard_2, port_city_door, port_city_house_wall, port_city_saloon_door_floor, port_city_window, port_city_wooden_pier_floor_2 |
+| portcity5 (7) | port_city_ladder_beach_floor, port_city_window_with_white_dot |
+| portcity6 (0) | port_city_ground_floor_with_water_puddle, port_city_piss_puddle_floor |
 
 ## Battle sprites (display ramp + draw path)
 
@@ -172,84 +174,58 @@ Frame borders use slot 0 (fight1); the select arrow slot 3 (fight3).  Weapon + u
 
 | sheet | cell | used ramp | off-ramp colors |
 |---|---|---|---|
-| port_city | [0, 0] | town1 | #b6b6b6 |
-| port_city | [0, 1] | town2 | #519bf7, #99793d, #b29154 |
-| port_city | [0, 2] | town2 | #79643e |
-| port_city | [0, 3] | town4 | #519bf7, #dccc43, #efde52 |
-| port_city | [0, 4] | town1 | #ffffff |
-| port_city | [1, 0] | town1 | #b6b6b6 |
-| port_city | [1, 1] | town2 | #2672d0, #519bf7, #99793d, #b29154 |
-| port_city | [1, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [1, 3] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [1, 4] | town1 | #ffffff |
-| port_city | [2, 0] | town1 | #b6b6b6 |
-| port_city | [2, 1] | town4 | #2672d0, #519bf7 |
-| port_city | [2, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [2, 3] | town4 | #519bf7, #dccc43, #efde52 |
-| port_city | [2, 4] | town1 | #ffffff |
-| port_city | [3, 0] | town4 | #519bf7 |
-| port_city | [3, 1] | town4 | #2672d0, #519bf7 |
-| port_city | [3, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [3, 3] | town4 | #519bf7, #dccc43, #efde52 |
-| port_city | [3, 4] | town1 | #ffffff |
-| port_city | [4, 0] | town2 | #8d754a, #b6b6b6 |
-| port_city | [4, 1] | town2 | #519bf7, #99793d, #b29154 |
-| port_city | [4, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [4, 3] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [4, 4] | town1 | #ffffff |
-| port_city | [5, 0] | town2 | #8d754a, #b6b6b6 |
-| port_city | [5, 1] | town2 | #519bf7, #99793d, #b29154 |
-| port_city | [5, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [5, 3] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [5, 4] | town1 | #ffffff |
-| port_city | [6, 0] | town2 | #b6b6b6 |
-| port_city | [6, 1] | town2 | #99793d, #b29154 |
-| port_city | [6, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [6, 3] | town4 | #519bf7, #dccc43, #efde52 |
-| port_city | [6, 4] | town1 | #ffffff |
-| port_city | [7, 0] | town1 | #b6b6b6, #dccc43 |
-| port_city | [7, 1] | town2 | #8d754a, #99793d, #b29154, #b6b6b6 |
-| port_city | [7, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [7, 3] | town1 | #ffffff |
-| port_city | [7, 4] | town1 | #ffffff |
-| port_city | [8, 1] | town2 | #99793d, #b29154, #b6b6b6 |
-| port_city | [8, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [8, 3] | town1 | #ffffff |
-| port_city | [8, 4] | town1 | #ffffff |
-| port_city | [9, 1] | town2 | #000000, #41341d, #ffffff |
-| port_city | [9, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [9, 3] | town1 | #ffffff |
-| port_city | [9, 4] | town1 | #ffffff |
-| port_city | [10, 0] | town2 | #99793d, #b29154 |
-| port_city | [10, 1] | town2 | #000000, #41341d |
-| port_city | [10, 2] | town2 | #99793d, #efde52 |
-| port_city | [10, 3] | town1 | #ffffff |
-| port_city | [10, 4] | town1 | #ffffff |
-| port_city | [11, 0] | town2 | #99793d, #b29154 |
-| port_city | [11, 1] | town2 | #000000, #41341d |
-| port_city | [11, 2] | town1 | #dccc43, #efde52 |
-| port_city | [11, 3] | town1 | #ffffff |
-| port_city | [11, 4] | town1 | #ffffff |
-| port_city | [12, 0] | town2 | #519bf7, #99793d, #b29154 |
-| port_city | [12, 1] | town2 | #41341d |
-| port_city | [12, 2] | town1 | #dccc43, #efde52 |
-| port_city | [12, 3] | town1 | #ffffff |
-| port_city | [12, 4] | town1 | #ffffff |
-| port_city | [13, 0] | town2 | #519bf7, #99793d, #b29154 |
-| port_city | [13, 1] | town2 | #41341d, #79643e |
-| port_city | [13, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [13, 3] | town1 | #ffffff |
-| port_city | [13, 4] | town1 | #ffffff |
-| port_city | [14, 0] | town2 | #519bf7, #99793d, #b29154 |
-| port_city | [14, 1] | town2 | #79643e |
-| port_city | [14, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [14, 3] | town1 | #ffffff |
-| port_city | [14, 4] | town1 | #ffffff |
-| port_city | [15, 0] | town2 | #519bf7, #99793d, #b29154 |
-| port_city | [15, 1] | town2 | #41341d, #79643e |
-| port_city | [15, 2] | town1 | #519bf7, #dccc43, #efde52 |
-| port_city | [15, 3] | town1 | #ffffff |
-| port_city | [15, 4] | town1 | #ffffff |
+| port_city | [0, 0] | portcity1 | #b6b6b6 |
+| port_city | [0, 3] | portcity1 | #dccc43 |
+| port_city | [0, 4] | portcity1 | #ffffff |
+| port_city | [1, 0] | portcity1 | #b6b6b6 |
+| port_city | [1, 2] | portcity1 | #dccc43 |
+| port_city | [1, 3] | portcity1 | #dccc43 |
+| port_city | [1, 4] | portcity1 | #ffffff |
+| port_city | [2, 0] | portcity1 | #b6b6b6 |
+| port_city | [2, 2] | portcity1 | #dccc43 |
+| port_city | [2, 3] | portcity1 | #dccc43 |
+| port_city | [2, 4] | portcity1 | #ffffff |
+| port_city | [3, 2] | portcity1 | #dccc43 |
+| port_city | [3, 3] | portcity1 | #dccc43 |
+| port_city | [3, 4] | portcity1 | #ffffff |
+| port_city | [4, 0] | portcity3 | #8d754a |
+| port_city | [4, 2] | portcity1 | #dccc43 |
+| port_city | [4, 3] | portcity1 | #dccc43 |
+| port_city | [4, 4] | portcity1 | #ffffff |
+| port_city | [5, 0] | portcity3 | #8d754a |
+| port_city | [5, 2] | portcity1 | #dccc43 |
+| port_city | [5, 3] | portcity1 | #dccc43 |
+| port_city | [5, 4] | portcity1 | #ffffff |
+| port_city | [6, 2] | portcity1 | #dccc43 |
+| port_city | [6, 3] | portcity1 | #dccc43 |
+| port_city | [6, 4] | portcity1 | #ffffff |
+| port_city | [7, 1] | portcity3 | #8d754a |
+| port_city | [7, 2] | portcity1 | #dccc43 |
+| port_city | [7, 3] | portcity1 | #ffffff |
+| port_city | [7, 4] | portcity1 | #ffffff |
+| port_city | [8, 2] | portcity1 | #dccc43 |
+| port_city | [8, 3] | portcity1 | #ffffff |
+| port_city | [8, 4] | portcity1 | #ffffff |
+| port_city | [9, 2] | portcity1 | #dccc43 |
+| port_city | [9, 3] | portcity1 | #ffffff |
+| port_city | [9, 4] | portcity1 | #ffffff |
+| port_city | [10, 3] | portcity1 | #ffffff |
+| port_city | [10, 4] | portcity1 | #ffffff |
+| port_city | [11, 2] | portcity1 | #dccc43 |
+| port_city | [11, 3] | portcity1 | #ffffff |
+| port_city | [11, 4] | portcity1 | #ffffff |
+| port_city | [12, 2] | portcity1 | #dccc43 |
+| port_city | [12, 3] | portcity1 | #ffffff |
+| port_city | [12, 4] | portcity1 | #ffffff |
+| port_city | [13, 2] | portcity1 | #dccc43 |
+| port_city | [13, 3] | portcity1 | #ffffff |
+| port_city | [13, 4] | portcity1 | #ffffff |
+| port_city | [14, 2] | portcity1 | #dccc43 |
+| port_city | [14, 3] | portcity1 | #ffffff |
+| port_city | [14, 4] | portcity1 | #ffffff |
+| port_city | [15, 2] | portcity1 | #dccc43 |
+| port_city | [15, 3] | portcity1 | #ffffff |
+| port_city | [15, 4] | portcity1 | #ffffff |
 | enemy_ow | [0, 10] | sprites7 | #000000 |
 | enemy_ow | [1, 10] | sprites7 | #000000 |
 | enemy_ow | [3, 5] | sprites7 | #b6b6b6 |

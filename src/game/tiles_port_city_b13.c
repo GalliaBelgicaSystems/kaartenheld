@@ -8,8 +8,8 @@
 
 /* 80 Port City tiles (1280 bytes) in 16x5 sheet scan order (slot == scan
  * index, VRAM slots 0..79).  Lives in bank 13 (bank 10, home of the
- * dungeon sheet, is full in all three ROMs).  PROVISIONAL palette (town ramps): artist palette
- * update to follow. */
+ * dungeon sheet, is full in all three ROMs).  Artist palette set
+ * (portcity1-6, assets/palette.txt). */
 const uint8_t g_tileset_port_city[1280] = {
 #include "gfx/rpg_port_city_tiles.inc"
 };

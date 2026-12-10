@@ -6,7 +6,7 @@
   "tiles": [
     {
       "id": "port_city_ground_floor_1",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "ground floor",
       "gb_constant": "TILE_PORT_CITY_00",
       "walkable": true,
@@ -17,7 +17,7 @@
     },
     {
       "id": "port_city_ground_floor_with_water_puddle",
-      "palette": "town4",
+      "palette": "portcity6",
       "label": "ground floor with water puddle",
       "gb_constant": "TILE_PORT_CITY_03",
       "walkable": true,
@@ -29,7 +29,7 @@
     },
     {
       "id": "port_city_barrel",
-      "palette": "town2",
+      "palette": "portcity3",
       "label": "barrel",
       "gb_constant": "TILE_PORT_CITY_04",
       "walkable": false,
@@ -40,7 +40,7 @@
     },
     {
       "id": "port_city_ladder_floor",
-      "palette": "town2",
+      "palette": "portcity3",
       "label": "ladder floor",
       "gb_constant": "TILE_PORT_CITY_05",
       "walkable": true,
@@ -51,7 +51,7 @@
     },
     {
       "id": "port_city_signpost_grey_background",
-      "palette": "town2",
+      "palette": "portcity3",
       "label": "signpost grey background",
       "gb_constant": "TILE_PORT_CITY_06",
       "walkable": false,
@@ -62,11 +62,11 @@
     },
     {
       "id": "port_city_piss_puddle_floor",
-      "palette": "town1",
+      "palette": "portcity6",
       "label": "piss puddle floor",
       "gb_constant": "TILE_PORT_CITY_07",
       "walkable": true,
-      "color": "#bcb9a2",
+      "color": "#bfbca4",
       "ascii": ".",
       "image_url": "/tiles/port_city/port_city_piss_puddle_floor.png",
       "category": "terrain",
@@ -74,7 +74,7 @@
     },
     {
       "id": "port_city_empty_bottle_vertical",
-      "palette": "town6",
+      "palette": "portcity3",
       "label": "empty bottle vertical",
       "gb_constant": "TILE_PORT_CITY_08",
       "walkable": false,
@@ -85,7 +85,7 @@
     },
     {
       "id": "port_city_empty_bottle_horizontal",
-      "palette": "town6",
+      "palette": "portcity3",
       "label": "empty bottle horizontal",
       "gb_constant": "TILE_PORT_CITY_09",
       "walkable": false,
@@ -96,7 +96,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_1",
-      "palette": "town2",
+      "palette": "portcity2",
       "label": "wooden pier floor 1",
       "gb_constant": "TILE_PORT_CITY_10",
       "walkable": true,
@@ -107,7 +107,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_3",
-      "palette": "town2",
+      "palette": "portcity2",
       "label": "wooden pier floor 3",
       "gb_constant": "TILE_PORT_CITY_11",
       "walkable": true,
@@ -118,7 +118,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_water_bottom_1",
-      "palette": "town2",
+      "palette": "portcity2",
       "label": "wooden pier floor water bottom 1",
       "gb_constant": "TILE_PORT_CITY_12",
       "walkable": true,
@@ -130,7 +130,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_water_bottom_2",
-      "palette": "town2",
+      "palette": "portcity2",
       "label": "wooden pier floor water bottom 2",
       "gb_constant": "TILE_PORT_CITY_13",
       "walkable": true,
@@ -142,7 +142,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_water_right_1",
-      "palette": "town2",
+      "palette": "portcity2",
       "label": "wooden pier floor water right 1",
       "gb_constant": "TILE_PORT_CITY_14",
       "walkable": true,
@@ -153,7 +153,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_water_right_2",
-      "palette": "town2",
+      "palette": "portcity2",
       "label": "wooden pier floor water right 2",
       "gb_constant": "TILE_PORT_CITY_15",
       "walkable": true,
@@ -164,7 +164,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_water_right_3",
-      "palette": "town2",
+      "palette": "portcity2",
       "label": "wooden pier floor water right 3",
       "gb_constant": "TILE_PORT_CITY_16",
       "walkable": true,
@@ -175,7 +175,7 @@
     },
     {
       "id": "port_city_wooden_pier_leg",
-      "palette": "town2",
+      "palette": "portcity2",
       "label": "wooden pier leg",
       "gb_constant": "TILE_PORT_CITY_17",
       "walkable": false,
@@ -186,7 +186,7 @@
     },
     {
       "id": "port_city_water_1",
-      "palette": "town4",
+      "palette": "portcity2",
       "label": "water 1",
       "gb_constant": "TILE_PORT_CITY_18",
       "walkable": false,
@@ -197,7 +197,7 @@
     },
     {
       "id": "port_city_water_2",
-      "palette": "town4",
+      "palette": "portcity2",
       "label": "water 2",
       "gb_constant": "TILE_PORT_CITY_19",
       "walkable": false,
@@ -208,7 +208,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_water_top_1",
-      "palette": "town2",
+      "palette": "portcity2",
       "label": "wooden pier floor water top 1",
       "gb_constant": "TILE_PORT_CITY_20",
       "walkable": true,
@@ -219,7 +219,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_water_top_2",
-      "palette": "town2",
+      "palette": "portcity2",
       "label": "wooden pier floor water top 2",
       "gb_constant": "TILE_PORT_CITY_21",
       "walkable": true,
@@ -230,7 +230,7 @@
     },
     {
       "id": "port_city_signpost_wooden_background",
-      "palette": "town2",
+      "palette": "portcity3",
       "label": "signpost wooden background",
       "gb_constant": "TILE_PORT_CITY_22",
       "walkable": false,
@@ -241,7 +241,7 @@
     },
     {
       "id": "port_city_barrel_wooden_background",
-      "palette": "town2",
+      "palette": "portcity3",
       "label": "barrel wooden background",
       "gb_constant": "TILE_PORT_CITY_23",
       "walkable": false,
@@ -252,7 +252,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_dirt_puddle",
-      "palette": "town2",
+      "palette": "portcity3",
       "label": "wooden pier floor dirt puddle",
       "gb_constant": "TILE_PORT_CITY_24",
       "walkable": true,
@@ -264,18 +264,18 @@
     },
     {
       "id": "port_city_window_with_white_dot",
-      "palette": "town2",
+      "palette": "portcity5",
       "label": "window with white dot",
       "gb_constant": "TILE_PORT_CITY_25",
       "walkable": false,
-      "color": "#54462c",
+      "color": "#544529",
       "ascii": "#",
       "image_url": "/tiles/port_city/port_city_window_with_white_dot.png",
       "category": "terrain"
     },
     {
       "id": "port_city_saloon_door_floor",
-      "palette": "town2",
+      "palette": "portcity4",
       "label": "saloon door floor",
       "gb_constant": "TILE_PORT_CITY_26",
       "walkable": true,
@@ -286,7 +286,7 @@
     },
     {
       "id": "port_city_window",
-      "palette": "town2",
+      "palette": "portcity4",
       "label": "window",
       "gb_constant": "TILE_PORT_CITY_27",
       "walkable": false,
@@ -297,7 +297,7 @@
     },
     {
       "id": "port_city_door",
-      "palette": "town2",
+      "palette": "portcity4",
       "label": "door",
       "gb_constant": "TILE_PORT_CITY_28",
       "walkable": true,
@@ -308,7 +308,7 @@
     },
     {
       "id": "port_city_bollard_1",
-      "palette": "town2",
+      "palette": "portcity4",
       "label": "bollard 1",
       "gb_constant": "TILE_PORT_CITY_29",
       "walkable": false,
@@ -319,7 +319,7 @@
     },
     {
       "id": "port_city_wooden_pier_floor_2",
-      "palette": "town2",
+      "palette": "portcity4",
       "label": "wooden pier floor 2",
       "gb_constant": "TILE_PORT_CITY_30",
       "walkable": true,
@@ -330,7 +330,7 @@
     },
     {
       "id": "port_city_bollard_2",
-      "palette": "town2",
+      "palette": "portcity4",
       "label": "bollard 2",
       "gb_constant": "TILE_PORT_CITY_31",
       "walkable": false,
@@ -341,7 +341,7 @@
     },
     {
       "id": "port_city_house_wall",
-      "palette": "town2",
+      "palette": "portcity4",
       "label": "house wall",
       "gb_constant": "TILE_PORT_CITY_32",
       "walkable": false,
@@ -352,7 +352,7 @@
     },
     {
       "id": "port_city_beach_bottom_right_corner",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach bottom right corner",
       "gb_constant": "TILE_PORT_CITY_33",
       "walkable": false,
@@ -363,7 +363,7 @@
     },
     {
       "id": "port_city_beach_bottom_1",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach bottom 1",
       "gb_constant": "TILE_PORT_CITY_34",
       "walkable": false,
@@ -374,7 +374,7 @@
     },
     {
       "id": "port_city_beach_bottom_2",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach bottom 2",
       "gb_constant": "TILE_PORT_CITY_35",
       "walkable": false,
@@ -385,7 +385,7 @@
     },
     {
       "id": "port_city_beach_bottom_left_corner",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach bottom left corner",
       "gb_constant": "TILE_PORT_CITY_36",
       "walkable": false,
@@ -396,7 +396,7 @@
     },
     {
       "id": "port_city_beach_top_right_corner",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach top right corner",
       "gb_constant": "TILE_PORT_CITY_37",
       "walkable": false,
@@ -407,7 +407,7 @@
     },
     {
       "id": "port_city_beach_top_1",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach top 1",
       "gb_constant": "TILE_PORT_CITY_38",
       "walkable": false,
@@ -418,7 +418,7 @@
     },
     {
       "id": "port_city_beach_top_2",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach top 2",
       "gb_constant": "TILE_PORT_CITY_39",
       "walkable": false,
@@ -429,7 +429,7 @@
     },
     {
       "id": "port_city_beach_top_left_corner",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach top left corner",
       "gb_constant": "TILE_PORT_CITY_40",
       "walkable": false,
@@ -440,7 +440,7 @@
     },
     {
       "id": "port_city_beach_right",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach right",
       "gb_constant": "TILE_PORT_CITY_41",
       "walkable": false,
@@ -451,11 +451,11 @@
     },
     {
       "id": "port_city_ladder_beach_floor",
-      "palette": "town2",
+      "palette": "portcity5",
       "label": "ladder beach floor",
       "gb_constant": "TILE_PORT_CITY_42",
       "walkable": true,
-      "color": "#cab649",
+      "color": "#b2a340",
       "ascii": ".",
       "image_url": "/tiles/port_city/port_city_ladder_beach_floor.png",
       "category": "terrain",
@@ -463,7 +463,7 @@
     },
     {
       "id": "port_city_beach_floor_1",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach floor 1",
       "gb_constant": "TILE_PORT_CITY_43",
       "walkable": true,
@@ -475,7 +475,7 @@
     },
     {
       "id": "port_city_beach_floor_2",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach floor 2",
       "gb_constant": "TILE_PORT_CITY_44",
       "walkable": true,
@@ -487,7 +487,7 @@
     },
     {
       "id": "port_city_beach_left",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach left",
       "gb_constant": "TILE_PORT_CITY_45",
       "walkable": false,
@@ -498,7 +498,7 @@
     },
     {
       "id": "port_city_beach_right_2",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach right 2",
       "gb_constant": "TILE_PORT_CITY_46",
       "walkable": false,
@@ -509,7 +509,7 @@
     },
     {
       "id": "port_city_beach_left_2",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach left 2",
       "gb_constant": "TILE_PORT_CITY_47",
       "walkable": false,
@@ -520,7 +520,7 @@
     },
     {
       "id": "port_city_beach_bottom_left_sea",
-      "palette": "town4",
+      "palette": "portcity1",
       "label": "beach bottom left sea",
       "gb_constant": "TILE_PORT_CITY_48",
       "walkable": false,
@@ -531,7 +531,7 @@
     },
     {
       "id": "port_city_beach_right_3",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach right 3",
       "gb_constant": "TILE_PORT_CITY_49",
       "walkable": false,
@@ -542,7 +542,7 @@
     },
     {
       "id": "port_city_beach_top_left_sea",
-      "palette": "town4",
+      "palette": "portcity1",
       "label": "beach top left sea",
       "gb_constant": "TILE_PORT_CITY_50",
       "walkable": false,
@@ -553,7 +553,7 @@
     },
     {
       "id": "port_city_beach_bottom_right_sea",
-      "palette": "town4",
+      "palette": "portcity1",
       "label": "beach bottom right sea",
       "gb_constant": "TILE_PORT_CITY_51",
       "walkable": false,
@@ -564,7 +564,7 @@
     },
     {
       "id": "port_city_beach_left_3",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach left 3",
       "gb_constant": "TILE_PORT_CITY_52",
       "walkable": false,
@@ -575,7 +575,7 @@
     },
     {
       "id": "port_city_beach_left_4",
-      "palette": "town1",
+      "palette": "portcity1",
       "label": "beach left 4",
       "gb_constant": "TILE_PORT_CITY_53",
       "walkable": false,
@@ -586,7 +586,7 @@
     },
     {
       "id": "port_city_beach_top_right_sea",
-      "palette": "town4",
+      "palette": "portcity1",
       "label": "beach top right sea",
       "gb_constant": "TILE_PORT_CITY_54",
       "walkable": false,

@@ -1317,8 +1317,8 @@
         0,
         0
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#b6b6b6"
       ]
@@ -1327,40 +1327,12 @@
       "sheet": "port_city",
       "tile": [
         0,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#519bf7",
-        "#99793d",
-        "#b29154"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        0,
-        2
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#79643e"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        0,
         3
       ],
-      "declared": "town4",
-      "used_ramp": "town4",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1369,8 +1341,8 @@
         0,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1381,8 +1353,8 @@
         1,
         0
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#b6b6b6"
       ]
@@ -1391,29 +1363,12 @@
       "sheet": "port_city",
       "tile": [
         1,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#2672d0",
-        "#519bf7",
-        "#99793d",
-        "#b29154"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        1,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1422,12 +1377,10 @@
         1,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1436,8 +1389,8 @@
         1,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1448,8 +1401,8 @@
         2,
         0
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#b6b6b6"
       ]
@@ -1458,27 +1411,12 @@
       "sheet": "port_city",
       "tile": [
         2,
-        1
-      ],
-      "declared": "town4",
-      "used_ramp": "town4",
-      "off_colors": [
-        "#2672d0",
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        2,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1487,12 +1425,10 @@
         2,
         3
       ],
-      "declared": "town4",
-      "used_ramp": "town4",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1501,8 +1437,8 @@
         2,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1511,39 +1447,12 @@
       "sheet": "port_city",
       "tile": [
         3,
-        0
-      ],
-      "declared": "town4",
-      "used_ramp": "town4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        3,
-        1
-      ],
-      "declared": "town4",
-      "used_ramp": "town4",
-      "off_colors": [
-        "#2672d0",
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        3,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1552,12 +1461,10 @@
         3,
         3
       ],
-      "declared": "town4",
-      "used_ramp": "town4",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1566,8 +1473,8 @@
         3,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1578,25 +1485,10 @@
         4,
         0
       ],
-      "declared": "town2",
-      "used_ramp": "town2",
+      "declared": "portcity3",
+      "used_ramp": "portcity3",
       "off_colors": [
-        "#8d754a",
-        "#b6b6b6"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        4,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#519bf7",
-        "#99793d",
-        "#b29154"
+        "#8d754a"
       ]
     },
     {
@@ -1605,12 +1497,10 @@
         4,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1619,12 +1509,10 @@
         4,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1633,8 +1521,8 @@
         4,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1645,25 +1533,10 @@
         5,
         0
       ],
-      "declared": "town2",
-      "used_ramp": "town2",
+      "declared": "portcity3",
+      "used_ramp": "portcity3",
       "off_colors": [
-        "#8d754a",
-        "#b6b6b6"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        5,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#519bf7",
-        "#99793d",
-        "#b29154"
+        "#8d754a"
       ]
     },
     {
@@ -1672,12 +1545,10 @@
         5,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1686,12 +1557,10 @@
         5,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1700,8 +1569,8 @@
         5,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1710,39 +1579,12 @@
       "sheet": "port_city",
       "tile": [
         6,
-        0
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#b6b6b6"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        6,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#99793d",
-        "#b29154"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        6,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1751,12 +1593,10 @@
         6,
         3
       ],
-      "declared": "town4",
-      "used_ramp": "town4",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1765,8 +1605,8 @@
         6,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1775,12 +1615,23 @@
       "sheet": "port_city",
       "tile": [
         7,
-        0
+        1
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity3",
+      "used_ramp": "portcity3",
       "off_colors": [
-        "#b6b6b6",
+        "#8d754a"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        7,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
         "#dccc43"
       ]
     },
@@ -1788,39 +1639,10 @@
       "sheet": "port_city",
       "tile": [
         7,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#8d754a",
-        "#99793d",
-        "#b29154",
-        "#b6b6b6"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        7,
-        2
-      ],
-      "declared": "town1",
-      "used_ramp": "town1",
-      "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        7,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1831,8 +1653,8 @@
         7,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1841,28 +1663,12 @@
       "sheet": "port_city",
       "tile": [
         8,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#99793d",
-        "#b29154",
-        "#b6b6b6"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        8,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1871,8 +1677,8 @@
         8,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1883,23 +1689,9 @@
         8,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        9,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#000000",
-        "#41341d",
         "#ffffff"
       ]
     },
@@ -1909,12 +1701,10 @@
         9,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -1923,8 +1713,8 @@
         9,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1935,8 +1725,8 @@
         9,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1945,49 +1735,10 @@
       "sheet": "port_city",
       "tile": [
         10,
-        0
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#99793d",
-        "#b29154"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        10,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#000000",
-        "#41341d"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        10,
-        2
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#99793d",
-        "#efde52"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        10,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -1998,8 +1749,8 @@
         10,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -2008,39 +1759,12 @@
       "sheet": "port_city",
       "tile": [
         11,
-        0
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#99793d",
-        "#b29154"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        11,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#000000",
-        "#41341d"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        11,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -2049,8 +1773,8 @@
         11,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -2061,8 +1785,8 @@
         11,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -2071,39 +1795,12 @@
       "sheet": "port_city",
       "tile": [
         12,
-        0
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#519bf7",
-        "#99793d",
-        "#b29154"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        12,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#41341d"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        12,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -2112,8 +1809,8 @@
         12,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -2124,8 +1821,8 @@
         12,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -2134,41 +1831,12 @@
       "sheet": "port_city",
       "tile": [
         13,
-        0
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#519bf7",
-        "#99793d",
-        "#b29154"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        13,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#41341d",
-        "#79643e"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        13,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -2177,8 +1845,8 @@
         13,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -2189,8 +1857,8 @@
         13,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -2199,40 +1867,12 @@
       "sheet": "port_city",
       "tile": [
         14,
-        0
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#519bf7",
-        "#99793d",
-        "#b29154"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        14,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#79643e"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        14,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -2241,8 +1881,8 @@
         14,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -2253,8 +1893,8 @@
         14,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -2263,41 +1903,12 @@
       "sheet": "port_city",
       "tile": [
         15,
-        0
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#519bf7",
-        "#99793d",
-        "#b29154"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        15,
-        1
-      ],
-      "declared": "town2",
-      "used_ramp": "town2",
-      "off_colors": [
-        "#41341d",
-        "#79643e"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        15,
         2
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
-        "#519bf7",
-        "#dccc43",
-        "#efde52"
+        "#dccc43"
       ]
     },
     {
@@ -2306,8 +1917,8 @@
         15,
         3
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]
@@ -2318,8 +1929,8 @@
         15,
         4
       ],
-      "declared": "town1",
-      "used_ramp": "town1",
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
       "off_colors": [
         "#ffffff"
       ]

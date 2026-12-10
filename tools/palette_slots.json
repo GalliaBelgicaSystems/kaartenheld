@@ -68,15 +68,15 @@
    "_why": "Eagle-dungeon placeholder set (cryos_dungeon tiles recolored to the 4-blue DUNGEON ramp): single ramp on all slots until the dungeon gets light/shade variants; 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it; it holds dungeon1 as an inert placeholder"
   },
   "port_city": {
-   "0": "town4",
-   "1": "town3",
-   "2": "town5",
-   "3": "town6",
-   "4": "town4",
-   "5": "town1",
-   "6": "town2",
-   "7": "town7",
-   "_why": "PROVISIONAL Port City slotmap (artist palette update to follow): mirrors the village set (town1 ground/beach/pier floors, town2 woodwork, town3 bottles, town4 water/sea, town5 unused, town6 small props, town7 unused); 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it (enforced by tools/verify_palette_manifest.py); it holds town4 as an inert placeholder"
+   "0": "portcity6",
+   "1": "portcity2",
+   "2": "portcity3",
+   "3": "portcity1",
+   "4": "portcity1",
+   "5": "portcity4",
+   "6": "portcity3",
+   "7": "portcity5",
+   "_why": "Port City artist set: 0 rock-gray=portcity6; 1 water=portcity2; 2/6 wood=portcity3; 3 sand=portcity1; 5 dark-wood=portcity4; 7 sand-dark=portcity5; 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it (enforced by tools/verify_palette_manifest.py); it holds portcity1 as an inert placeholder"
   },
   "base": {
    "0": "fight1",
