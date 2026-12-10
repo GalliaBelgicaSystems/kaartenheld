@@ -538,23 +538,6 @@ static const WorldActorDefinition g_act2_field_actors[] = {
     },
 };
 
-static const WorldActorDefinition g_act2_town_actors[] = {
-    {
-        0, ENTITY_ID_SIGNPOST, 5, 7, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        '?', "SIGNPOST", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_VILLAGE_SIGNPOST_TRAVEL, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_TILE, 0xFF, 0
-    },
-    {
-        0, ENTITY_ID_MERCHANT, 3, 8, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        'C', "MERCHANT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_FIELD_MERCHANT, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_ENEMY, 7, 0
-    },
-};
-
 static const WorldActorDefinition g_act2_ruins_actors[] = {
     {
         0, ENTITY_ID_SIGNPOST, 0, 3, DIRECTION_DOWN,
@@ -1162,6 +1145,23 @@ static const WorldActorDefinition g_arena_depths_actors[] = {
     },
 };
 
+static const WorldActorDefinition g_act2_port_town_actors[] = {
+    {
+        0, ENTITY_ID_SIGNPOST, 5, 7, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        '?', "SIGNPOST", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_VILLAGE_SIGNPOST_TRAVEL, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_TILE, 0xFF, 0
+    },
+    {
+        0, ENTITY_ID_MERCHANT, 3, 8, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'C', "MERCHANT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_FIELD_MERCHANT, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 7, 0
+    },
+};
+
 const WorldActorTable g_actor_tables[] = {
     { MAP_FIELD,           g_field_actors,
         (uint8_t)(sizeof(g_field_actors) / sizeof(g_field_actors[0])), 1 },
@@ -1199,8 +1199,6 @@ const WorldActorTable g_actor_tables[] = {
         0, 2 },
     { MAP_ACT2_FIELD,      g_act2_field_actors,
         (uint8_t)(sizeof(g_act2_field_actors) / sizeof(g_act2_field_actors[0])), 2 },
-    { MAP_ACT2_TOWN,       g_act2_town_actors,
-        (uint8_t)(sizeof(g_act2_town_actors) / sizeof(g_act2_town_actors[0])), 2 },
     { MAP_ACT2_RUINS,      g_act2_ruins_actors,
         (uint8_t)(sizeof(g_act2_ruins_actors) / sizeof(g_act2_ruins_actors[0])), 2 },
     { MAP_ACT2_WAKE_HALL,  0,
@@ -1259,6 +1257,8 @@ const WorldActorTable g_actor_tables[] = {
         (uint8_t)(sizeof(g_arena_crag_actors) / sizeof(g_arena_crag_actors[0])), 2 },
     { MAP_ARENA_DEPTHS,    g_arena_depths_actors,
         (uint8_t)(sizeof(g_arena_depths_actors) / sizeof(g_arena_depths_actors[0])), 2 },
+    { MAP_ACT2_PORT_TOWN,  g_act2_port_town_actors,
+        (uint8_t)(sizeof(g_act2_port_town_actors) / sizeof(g_act2_port_town_actors[0])), 2 },
 };
 
 #include "game.h"

@@ -651,8 +651,8 @@ extern const SceneTerrainBlock s_south_ridge_terrain[];
 extern const SceneTerrainBlock s_grassy_forest_terrain[];
 extern const SceneTerrainBlock s_south_field_terrain[];
 extern const SceneTerrainBlock s_village_area_terrain[];
-extern const SceneTerrainBlock s_act2_town_terrain[];
 extern const SceneTerrainBlock s_end_wake_scene_terrain[];
+extern const SceneTerrainBlock s_act2_port_town_terrain[];
 extern const SceneTerrainBlock s_castle_terrain[];
 extern const SceneTerrainBlock s_castle_entry_terrain[];
 extern const SceneTerrainBlock s_castle_hall_terrain[];
@@ -688,7 +688,7 @@ const SceneDefinition g_scenes[] = {
     { 0, MUSIC_NONE,  0,  0, 0, 0, WORLD_TILESET_FOREST, 0,  0,  0, DIRECTION_DOWN, TILE_FLOOR, MAP_NONE, MAP_NONE, MAP_NONE, MAP_NONE, 0, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_WAKE_START, MUSIC_UNDERGROUND, 24, 18, &g_all_exits[8],     1, WORLD_TILESET_UNDERGROUND, s_act2_wake_start_terrain, 12, 10, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_FIELD,      MUSIC_OVERWORLD,   24, 18, 0,                   0, WORLD_TILESET_FOREST,    s_act2_field_terrain, 17, 7, DIRECTION_LEFT,  TILE_FOREST_62, MAP_NONE,            MAP_NONE,            MAP_NONE,            ACT2_FIELD_WEST_LINK, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_ACT2_TOWN,       MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_VILLAGE,   s_act2_town_terrain, 2, 7, DIRECTION_RIGHT, TILE_VILLAGE_06, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { 0, MUSIC_NONE,  0,  0, 0, 0, WORLD_TILESET_FOREST, 0,  0,  0, DIRECTION_DOWN, TILE_FLOOR, MAP_NONE, MAP_NONE, MAP_NONE, MAP_NONE, 0, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_RUINS,      MUSIC_DUNGEON,     20, 14, 0,                   0, WORLD_TILESET_CASTLE,    s_act2_ruins_terrain, 2, 2, DIRECTION_DOWN,  TILE_CASTLE_37, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 5, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_WAKE_HALL,  MUSIC_UNDERGROUND, 20, 14, &g_all_exits[9],     3, WORLD_TILESET_UNDERGROUND, s_act2_wake_hall_terrain, 9, 7, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_WAKE_CACHE, MUSIC_UNDERGROUND, 14, 14, &g_all_exits[12],    1, WORLD_TILESET_UNDERGROUND, s_act2_wake_cache_terrain, 6, 8, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
@@ -717,5 +717,6 @@ const SceneDefinition g_scenes[] = {
     { MAP_ARENA_RUINS,     MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_VILLAGE,   s_arena_ruins_terrain, 10, 15, DIRECTION_UP,    TILE_VILLAGE_06, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ARENA_ASHFIELD,  MUSIC_DESOLATE,    20, 18, 0,                   0, WORLD_TILESET_DESOLATE,  s_arena_ashfield_terrain, 10, 15, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ARENA_CRAG,      MUSIC_DESOLATE,    20, 18, 0,                   0, WORLD_TILESET_DESOLATE,  s_arena_crag_terrain, 10, 15, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_ARENA_DEPTHS,    MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_arena_depths_terrain, 10, 15, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
+    { MAP_ARENA_DEPTHS,    MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_arena_depths_terrain, 10, 15, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ACT2_PORT_TOWN,  MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_PORT_CITY, s_act2_port_town_terrain, 2, 7, DIRECTION_RIGHT, TILE_PORT_CITY_00, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
 };

@@ -1,7 +1,7 @@
 {
   "id": "town_to_desolate",
   "name": "DESOLATE ROAD",
-  "start": "act2_town",
+  "start": "act2_port_town",
   "destination": "act2_desolate_field",
   "origin_biome": "village",
   "destination_biome": "desolate",

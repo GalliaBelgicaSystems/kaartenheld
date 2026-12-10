@@ -105,7 +105,7 @@ SCREEN_BATTLE = 2
 SCREEN_JOURNEY = 16
 SCREEN_ITEM = 6
 SCENE_ACT2_FIELD = 24
-SCENE_ACT2_TOWN = 25
+SCENE_ACT2_PORT_TOWN = 55
 SCENE_DUNGEON_EAGLE_ROOM_1 = 32
 SCENE_ACT2_DESOLATE = 29
 SCENE_ACT2_KOBOLD_CAMP = 31
@@ -536,7 +536,7 @@ def test_ambush():
         # a long route so retries can never strand it).
         for _ in range(12):
             st = d.scene()
-            if st["scene_id"] == SCENE_ACT2_TOWN:
+            if st["scene_id"] == SCENE_ACT2_PORT_TOWN:
                 break
             if d.screen() == SCREEN_BATTLE:
                 assert win_fight(d), "follow-up ambush lost?"
@@ -552,7 +552,7 @@ def test_ambush():
             else:
                 d.tick(30)
         st = d.scene()
-        assert st["scene_id"] in (SCENE_ACT2_TOWN, SCENE_ACT2_FIELD), st
+        assert st["scene_id"] in (SCENE_ACT2_PORT_TOWN, SCENE_ACT2_FIELD), st
         assert d.gold() == gold0 + 8 * wins, "gold %d, wins %d" \
             % (d.gold(), wins)
         print("walk-on OK after %d ambush wins; gold %d" % (wins, d.gold()))
@@ -606,7 +606,7 @@ def test_help(help_it):
         # asserts here (arrival is covered by the full/ambush trips)
         for _ in range(12):
             st = d.scene()
-            if st["scene_id"] == SCENE_ACT2_TOWN:
+            if st["scene_id"] == SCENE_ACT2_PORT_TOWN:
                 break
             if d.screen() == SCREEN_JOURNEY:
                 if _idle_cursor(d) is not None:
@@ -622,7 +622,7 @@ def test_help(help_it):
             else:
                 d.tick(30)
         st = d.scene()
-        assert st["scene_id"] in (SCENE_ACT2_TOWN, SCENE_ACT2_FIELD), st
+        assert st["scene_id"] in (SCENE_ACT2_PORT_TOWN, SCENE_ACT2_FIELD), st
         print("walk-on OK")
     finally:
         d.close()
@@ -848,7 +848,7 @@ def test_robbed_duplicates():
             removed.remove(c)
         assert len(removed) == 3, (before, after)
         assert len(set(removed)) == 3, (before, after, removed)
-        assert d.scene()["scene_id"] == SCENE_ACT2_TOWN, d.scene()
+        assert d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN, d.scene()
         assert d.r.hero()["hp"] == 5, d.r.hero()
         print("robbed-dup OK: 3 distinct cards taken %s" % (removed,))
     finally:
@@ -877,10 +877,10 @@ def test_faint_all():
             st = d.scene()
             hero = d.r.hero()
             if name == "safe":
-                assert st["scene_id"] == SCENE_ACT2_TOWN, st
+                assert st["scene_id"] == SCENE_ACT2_PORT_TOWN, st
                 assert hero["hp"] == max_hp, hero
             elif name == "robbed":
-                assert st["scene_id"] == SCENE_ACT2_TOWN, st
+                assert st["scene_id"] == SCENE_ACT2_PORT_TOWN, st
                 assert hero["hp"] == 5, hero
                 assert d.r.deck_count() == deck0 - 3, (deck0,
                                                       d.r.deck_count())
@@ -1014,7 +1014,7 @@ def test_flee():
             else:
                 d.tick(10)
         st = d.scene()
-        assert st["scene_id"] == SCENE_ACT2_TOWN, st
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN, st
         assert (st["player_x"], st["player_y"]) == (2, 7), st
         print("flee-blocked victory OK: journey completes at town")
     finally:
@@ -1135,7 +1135,7 @@ def test_premium():
         assert d.text_has("INSTANT ARRIVAL"), d.rows()
         assert d.text_has("DANGER NONE"), d.rows()
         d.press("a", settle=30)  # GO carriage: pay and arrive
-        assert d.wait_for(lambda: d.scene()["scene_id"] == SCENE_ACT2_TOWN,
+        assert d.wait_for(lambda: d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN,
                           ticks=600), d.scene()
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (2, 7), st
@@ -1362,7 +1362,7 @@ def test_gear():
         board_go_walk(d)
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
         select_foot(d)
-        st = _walk_leg_econ(d, SCENE_ACT2_TOWN, "field->town")
+        st = _walk_leg_econ(d, SCENE_ACT2_PORT_TOWN, "field->town")
         assert (st["player_x"], st["player_y"]) == (2, 7), st
         print("gear OK: reached town")
         # Town merchant (3,8): the shop stocks tier 2.
@@ -1994,7 +1994,7 @@ def test_gear_broke():
         d.press("a", settle=4)
         assert d.screen() == SCREEN_OVERWORLD, (d.screen(), d.rows())
         st = d.scene()
-        assert st["scene_id"] == SCENE_ACT2_TOWN, st
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN, st
         assert (st["player_x"], st["player_y"]) == (2, 7), st
         print("broke OK: dismissed popup arrives in town immediately")
         _hero_open(d)
@@ -2676,7 +2676,7 @@ def _journey_until_ruins(d, ignore_first):
     arrival without any ruins prompt (caller reboots and retries)."""
     for _ in range(60):
         st = d.scene()
-        if st["scene_id"] == SCENE_ACT2_TOWN:
+        if st["scene_id"] == SCENE_ACT2_PORT_TOWN:
             return "town"
         sc = d.screen()
         if sc == SCREEN_BATTLE:
@@ -2751,7 +2751,7 @@ def _finish_trip(d):
     _unforce_pool(d)
     for _ in range(600):
         st = d.scene()
-        if st["scene_id"] == SCENE_ACT2_TOWN:
+        if st["scene_id"] == SCENE_ACT2_PORT_TOWN:
             break
         if d.screen() == SCREEN_BATTLE:
             assert win_fight(d)
@@ -2785,7 +2785,7 @@ def _finish_trip(d):
         else:
             d.tick(30)
     st = d.scene()
-    assert st["scene_id"] == SCENE_ACT2_TOWN, st
+    assert st["scene_id"] == SCENE_ACT2_PORT_TOWN, st
 
 
 def _march_to_camp(d, max_iters=1500):
@@ -4114,7 +4114,7 @@ def test_acts():
         print("act-1 road OK: 2 steps")
         _finish_trip(d)
         st = d.scene()
-        assert st["scene_id"] == SCENE_ACT2_TOWN, st
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN, st
         assert (st["player_x"], st["player_y"]) == (2, 7), st
         # Outward leg from the town signpost: 2 steps to the
         # desolate field (the loop's middle leg).  Restock first: the
@@ -4194,7 +4194,7 @@ def test_full():
         last_trip = 0
         for _ in range(160):
             st = d.scene()
-            if st["scene_id"] == SCENE_ACT2_TOWN:
+            if st["scene_id"] == SCENE_ACT2_PORT_TOWN:
                 break
             if d.screen() == SCREEN_BATTLE:
                 assert win_fight(d)
@@ -4236,7 +4236,7 @@ def test_full():
             else:
                 d.tick(30)
         st = d.scene()
-        assert st["scene_id"] == SCENE_ACT2_TOWN, st
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN, st
         assert stops >= 1, "expected >=1 marker camps, got %d" % stops
         # Arrival settles the trip tally against the global countdown
         # (frozen mid-trip) and zeroes the tally for the next trip.
@@ -4816,7 +4816,7 @@ def test_loop_economy():
         board_go_walk(d)
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
         select_foot(d)
-        st = _walk_leg_econ(d, SCENE_ACT2_TOWN, "field->town")
+        st = _walk_leg_econ(d, SCENE_ACT2_PORT_TOWN, "field->town")
         assert (st["player_x"], st["player_y"]) == (2, 7), st
         print("loop-econ: reached town with %d prov %dG" % (d.prov(), d.gold()))
         # Town merchant at (3,8): stock up, then the signpost GO.
