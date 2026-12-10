@@ -17,6 +17,7 @@
 | village | town4 | town3 | town5 | town6 | town4 | town1 | town2 | town7 |
 | underground | underground1 | underground2 | underground1 | underground1 | underground1 | underground1 | underground1 | underground1 |
 | dungeon | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
+| port_city | town4 | town3 | town5 | town6 | town4 | town1 | town2 | town7 |
 | travel | fight1 | travel1 | travel2 | travel3 | travel3 | fight4 | travel1 | travel1 |
 | base | fight1 | fight4 | fight6 | fight3 | fight5 | fight2 | fightspider | fightboss |
 | obj | sprites | sprites5 | sprites12 | sprites11 | sprites2 | sprites7 | sprites9 | sprites8 |
@@ -77,6 +78,15 @@
 | ramp (slot) | tiles |
 |---|---|
 | dungeon1 (0) | cryos_dungeon_alcove_bottom_left, cryos_dungeon_alcove_top_left, cryos_dungeon_alcove_top_right, cryos_dungeon_black_emptyness_1, cryos_dungeon_black_emptyness_2, cryos_dungeon_black_emptyness_3, cryos_dungeon_black_emptyness_4, cryos_dungeon_black_emptyness_5, cryos_dungeon_black_emptyness_6, cryos_dungeon_black_emptyness_7, cryos_dungeon_checker_floor_tile, cryos_dungeon_chest_closed_left, cryos_dungeon_chest_closed_right, cryos_dungeon_chest_open_left, cryos_dungeon_chest_open_right, cryos_dungeon_dark_floor_square, cryos_dungeon_dark_niche_bottom, cryos_dungeon_dark_niche_top, cryos_dungeon_dark_pit_corner, cryos_dungeon_dark_pit_framed, cryos_dungeon_dark_void_1, cryos_dungeon_dark_void_2, cryos_dungeon_dark_void_left, cryos_dungeon_dark_void_right, cryos_dungeon_dirt_floor, cryos_dungeon_floor_panel_bottom, cryos_dungeon_floor_panel_bottom_left, cryos_dungeon_floor_panel_bottom_right, cryos_dungeon_floor_panel_left, cryos_dungeon_floor_panel_orange_center, cryos_dungeon_floor_panel_right, cryos_dungeon_floor_panel_top, cryos_dungeon_floor_panel_top_left, cryos_dungeon_floor_panel_top_right, cryos_dungeon_glowing_plate_bottom_left, cryos_dungeon_glowing_plate_bottom_right, cryos_dungeon_glowing_plate_top_left, cryos_dungeon_glowing_plate_top_right, cryos_dungeon_metal_grate_door, cryos_dungeon_orange_block_frame, cryos_dungeon_orange_floor_circle, cryos_dungeon_pillar_base, cryos_dungeon_pillar_middle, cryos_dungeon_pillar_top, cryos_dungeon_red_gem_band_bottom_left, cryos_dungeon_red_gem_band_bottom_right, cryos_dungeon_red_gem_band_top_left, cryos_dungeon_red_gem_band_top_right, cryos_dungeon_rubble_floor_edge, cryos_dungeon_rune_floor_tile, cryos_dungeon_small_chest_closed, cryos_dungeon_small_chest_open, cryos_dungeon_stone_floor_top_left, cryos_dungeon_stone_floor_top_right, cryos_dungeon_wall_ledge_left, cryos_dungeon_wall_ledge_middle, cryos_dungeon_wall_ledge_right, cryos_dungeon_wall_light_glow, cryos_dungeon_wood_frame_corner, cryos_dungeon_wood_frame_left, cryos_dungeon_wooden_plank_left, cryos_dungeon_wooden_plank_middle_1, cryos_dungeon_wooden_plank_middle_2, cryos_dungeon_wooden_plank_right |
+
+### port_city (set `port_city`)
+
+| ramp (slot) | tiles |
+|---|---|
+| town1 (5) | port_city_beach_bottom_1 (≈ #519bf7, #dccc43, #efde52), port_city_beach_bottom_2 (≈ #519bf7, #dccc43, #efde52), port_city_beach_bottom_left_corner (≈ #519bf7, #dccc43, #efde52), port_city_beach_bottom_right_corner (≈ #519bf7, #dccc43, #efde52), port_city_beach_floor_1 (≈ #dccc43, #efde52), port_city_beach_floor_2 (≈ #dccc43, #efde52), port_city_beach_left (≈ #519bf7, #dccc43, #efde52), port_city_beach_left_2 (≈ #519bf7, #dccc43, #efde52), port_city_beach_left_3 (≈ #519bf7, #dccc43, #efde52), port_city_beach_left_4 (≈ #519bf7, #dccc43, #efde52), port_city_beach_right (≈ #519bf7, #dccc43, #efde52), port_city_beach_right_2 (≈ #519bf7, #dccc43, #efde52), port_city_beach_right_3 (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_1 (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_2 (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_left_corner (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_right_corner (≈ #519bf7, #dccc43, #efde52), port_city_ground_floor_1 (≈ #b6b6b6), port_city_piss_puddle_floor (≈ #b6b6b6, #dccc43) |
+| town2 (6) | port_city_barrel (≈ #8d754a, #b6b6b6), port_city_barrel_wooden_background (≈ #8d754a, #99793d, #b29154, #b6b6b6), port_city_bollard_1 (≈ #41341d, #79643e), port_city_bollard_2 (≈ #41341d, #79643e), port_city_door (≈ #41341d), port_city_house_wall (≈ #79643e), port_city_ladder_beach_floor (≈ #99793d, #efde52), port_city_ladder_floor (≈ #8d754a, #b6b6b6), port_city_saloon_door_floor (≈ #000000, #41341d), port_city_signpost_grey_background (≈ #b6b6b6), port_city_signpost_wooden_background (≈ #99793d, #b29154), port_city_window (≈ #000000, #41341d), port_city_window_with_white_dot (≈ #000000, #41341d, #ffffff), port_city_wooden_pier_floor_1 (≈ #99793d, #b29154), port_city_wooden_pier_floor_2 (≈ #79643e), port_city_wooden_pier_floor_3 (≈ #99793d, #b29154), port_city_wooden_pier_floor_dirt_puddle (≈ #99793d, #b29154, #b6b6b6), port_city_wooden_pier_floor_water_bottom_1 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_bottom_2 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_right_1 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_right_2 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_right_3 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_top_1 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_floor_water_top_2 (≈ #519bf7, #99793d, #b29154), port_city_wooden_pier_leg (≈ #2672d0, #519bf7, #99793d, #b29154) |
+| town4 (0) | port_city_beach_bottom_left_sea (≈ #519bf7, #dccc43, #efde52), port_city_beach_bottom_right_sea (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_left_sea (≈ #519bf7, #dccc43, #efde52), port_city_beach_top_right_sea (≈ #519bf7, #dccc43, #efde52), port_city_ground_floor_with_water_puddle (≈ #519bf7), port_city_water_1 (≈ #2672d0, #519bf7), port_city_water_2 (≈ #2672d0, #519bf7) |
+| town6 (3) | port_city_empty_bottle_horizontal, port_city_empty_bottle_vertical |
 
 ## Battle sprites (display ramp + draw path)
 
@@ -162,6 +172,84 @@ Frame borders use slot 0 (fight1); the select arrow slot 3 (fight3).  Weapon + u
 
 | sheet | cell | used ramp | off-ramp colors |
 |---|---|---|---|
+| port_city | [0, 0] | town1 | #b6b6b6 |
+| port_city | [0, 1] | town2 | #519bf7, #99793d, #b29154 |
+| port_city | [0, 2] | town2 | #79643e |
+| port_city | [0, 3] | town4 | #519bf7, #dccc43, #efde52 |
+| port_city | [0, 4] | town1 | #ffffff |
+| port_city | [1, 0] | town1 | #b6b6b6 |
+| port_city | [1, 1] | town2 | #2672d0, #519bf7, #99793d, #b29154 |
+| port_city | [1, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [1, 3] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [1, 4] | town1 | #ffffff |
+| port_city | [2, 0] | town1 | #b6b6b6 |
+| port_city | [2, 1] | town4 | #2672d0, #519bf7 |
+| port_city | [2, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [2, 3] | town4 | #519bf7, #dccc43, #efde52 |
+| port_city | [2, 4] | town1 | #ffffff |
+| port_city | [3, 0] | town4 | #519bf7 |
+| port_city | [3, 1] | town4 | #2672d0, #519bf7 |
+| port_city | [3, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [3, 3] | town4 | #519bf7, #dccc43, #efde52 |
+| port_city | [3, 4] | town1 | #ffffff |
+| port_city | [4, 0] | town2 | #8d754a, #b6b6b6 |
+| port_city | [4, 1] | town2 | #519bf7, #99793d, #b29154 |
+| port_city | [4, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [4, 3] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [4, 4] | town1 | #ffffff |
+| port_city | [5, 0] | town2 | #8d754a, #b6b6b6 |
+| port_city | [5, 1] | town2 | #519bf7, #99793d, #b29154 |
+| port_city | [5, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [5, 3] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [5, 4] | town1 | #ffffff |
+| port_city | [6, 0] | town2 | #b6b6b6 |
+| port_city | [6, 1] | town2 | #99793d, #b29154 |
+| port_city | [6, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [6, 3] | town4 | #519bf7, #dccc43, #efde52 |
+| port_city | [6, 4] | town1 | #ffffff |
+| port_city | [7, 0] | town1 | #b6b6b6, #dccc43 |
+| port_city | [7, 1] | town2 | #8d754a, #99793d, #b29154, #b6b6b6 |
+| port_city | [7, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [7, 3] | town1 | #ffffff |
+| port_city | [7, 4] | town1 | #ffffff |
+| port_city | [8, 1] | town2 | #99793d, #b29154, #b6b6b6 |
+| port_city | [8, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [8, 3] | town1 | #ffffff |
+| port_city | [8, 4] | town1 | #ffffff |
+| port_city | [9, 1] | town2 | #000000, #41341d, #ffffff |
+| port_city | [9, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [9, 3] | town1 | #ffffff |
+| port_city | [9, 4] | town1 | #ffffff |
+| port_city | [10, 0] | town2 | #99793d, #b29154 |
+| port_city | [10, 1] | town2 | #000000, #41341d |
+| port_city | [10, 2] | town2 | #99793d, #efde52 |
+| port_city | [10, 3] | town1 | #ffffff |
+| port_city | [10, 4] | town1 | #ffffff |
+| port_city | [11, 0] | town2 | #99793d, #b29154 |
+| port_city | [11, 1] | town2 | #000000, #41341d |
+| port_city | [11, 2] | town1 | #dccc43, #efde52 |
+| port_city | [11, 3] | town1 | #ffffff |
+| port_city | [11, 4] | town1 | #ffffff |
+| port_city | [12, 0] | town2 | #519bf7, #99793d, #b29154 |
+| port_city | [12, 1] | town2 | #41341d |
+| port_city | [12, 2] | town1 | #dccc43, #efde52 |
+| port_city | [12, 3] | town1 | #ffffff |
+| port_city | [12, 4] | town1 | #ffffff |
+| port_city | [13, 0] | town2 | #519bf7, #99793d, #b29154 |
+| port_city | [13, 1] | town2 | #41341d, #79643e |
+| port_city | [13, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [13, 3] | town1 | #ffffff |
+| port_city | [13, 4] | town1 | #ffffff |
+| port_city | [14, 0] | town2 | #519bf7, #99793d, #b29154 |
+| port_city | [14, 1] | town2 | #79643e |
+| port_city | [14, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [14, 3] | town1 | #ffffff |
+| port_city | [14, 4] | town1 | #ffffff |
+| port_city | [15, 0] | town2 | #519bf7, #99793d, #b29154 |
+| port_city | [15, 1] | town2 | #41341d, #79643e |
+| port_city | [15, 2] | town1 | #519bf7, #dccc43, #efde52 |
+| port_city | [15, 3] | town1 | #ffffff |
+| port_city | [15, 4] | town1 | #ffffff |
 | enemy_ow | [0, 10] | sprites7 | #000000 |
 | enemy_ow | [1, 10] | sprites7 | #000000 |
 | enemy_ow | [3, 5] | sprites7 | #b6b6b6 |

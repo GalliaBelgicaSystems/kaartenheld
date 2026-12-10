@@ -855,6 +855,7 @@
     "TOWN/wood_outlines_rubble"
    ],
    "slots": [
+    "port_city:5",
     "village:5"
    ]
   },
@@ -872,6 +873,7 @@
     "TOWN/wood_outlines_rubble"
    ],
    "slots": [
+    "port_city:6",
     "village:6"
    ]
   },
@@ -889,6 +891,7 @@
     "TOWN/fire_base"
    ],
    "slots": [
+    "port_city:1",
     "village:1"
    ]
   },
@@ -906,6 +909,8 @@
     "TOWN/holes"
    ],
    "slots": [
+    "port_city:0",
+    "port_city:4",
     "village:0",
     "village:4"
    ]
@@ -924,6 +929,7 @@
     "TOWN/wood_outlines_rubble"
    ],
    "slots": [
+    "port_city:2",
     "village:2"
    ]
   },
@@ -941,6 +947,7 @@
     "TOWN/wood_outlines_rubble"
    ],
    "slots": [
+    "port_city:3",
     "village:3"
    ]
   },
@@ -958,6 +965,7 @@
     "TOWN/holes"
    ],
    "slots": [
+    "port_city:7",
     "village:7"
    ]
   },
@@ -1143,6 +1151,16 @@
    "5": "sprites7",
    "6": "sprites9",
    "7": "sprites8"
+  },
+  "port_city": {
+   "0": "town4",
+   "1": "town3",
+   "2": "town5",
+   "3": "town6",
+   "4": "town4",
+   "5": "town1",
+   "6": "town2",
+   "7": "town7"
   },
   "title": {
    "0": "title",

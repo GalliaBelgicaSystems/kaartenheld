@@ -459,15 +459,16 @@ void ui_draw_dialogue_line(uint8_t x, uint8_t y, const char *text,
 
 void ui_load_tileset(uint8_t tileset)
 {
-    uint8_t need_dungeon = (uint8_t)(tileset == WORLD_TILESET_DUNGEON &&
-                                     g_loaded_tileset != (int8_t)tileset);
     g_bk_call_bank = 5;
     g_bk_call_target = (uint16_t)&ui_load_tileset_banked;
     g_bk_byte_a = tileset;
     banked_call_run();
-    if (need_dungeon) {
-        g_bk_call_bank = 10;
-        g_bk_call_target = (uint16_t)&ui_load_dungeon_tileset_banked;
+    /* Second-stage VRAM streams (dungeon bank-10 / port-city bank-13 art
+     * lives outside bank 5): the bank-5 body stages the follow-up bank +
+     * target in g_bk_call_bank/g_bk_call_target when the tileset needs
+     * one, so this stays data-driven -- a new banked art bundle costs
+     * zero additional fixed bytes here (travel-ROM bank 1 is brim-full). */
+    if (g_bk_call_bank != 5) {
         banked_call_run();
     }
     /* Game-owned post-load art (skeleton no-bone swap): engine-to-game
@@ -565,6 +566,8 @@ static const uint8_t s_castle_ext_slot[16] = {
 /* Shared WRAM slot-lookup buffer populated by ui_load_tileset_banked (UG, 47 B)
  * or ui_load_dungeon_tileset_banked (DUNGEON, 124 B) so _CODE stays under 32 KB. */
 uint8_t g_tile_slot_wram[124];
+/* Port City high-donor slots (144,145 + 208..211); see ui.h. */
+uint8_t g_port_slot_hi[6];
 
 /* Commit one resolved cell to the tilemap ring, the CGB attribute ring,
  * the DEBUG mirrors, and the semantic screen buffer.  Shared tail of the
@@ -677,7 +680,17 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
         } else if (world->tileset_kind == WORLD_TILESET_UNDERGROUND &&
                    (uint8_t)(t - TILE_UNDERGROUND_20) <= 46) {
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + g_tile_slot_wram[(uint8_t)(t - TILE_UNDERGROUND_20)]);
-        } else if (world->tileset_kind == WORLD_TILESET_DUNGEON) {
+        } else if (world->tileset_kind == WORLD_TILESET_DUNGEON ||
+                   world->tileset_kind == WORLD_TILESET_PORT_CITY) {
+            /* Slot-table artist rendering (dungeon + port city alias live
+             * values, so VRAM slots ride tables, not arithmetic): the
+             * 8..131 donor window shares g_tile_slot_wram (repopulated per
+             * tileset load, so sharing is safe); values outside it are
+             * per-kind extras below.  Dungeon hardcodes 219/226 (never
+             * port values); port reads g_port_slot_hi for 144,145 +
+             * 208..211 (never dungeon values).  The shared 37 default
+             * (void art) only fires for values no map of either kind can
+             * contain, so sharing it changes no reachable render. */
             uint8_t slot = 37;
             if ((uint8_t)(t - TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT) <= 123) {
                 slot = g_tile_slot_wram[(uint8_t)(t - TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT)];
@@ -685,6 +698,12 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
                 slot = 23;
             } else if (t == TILE_CRYOS_DUNGEON_STONE_FLOOR_TOP_RIGHT) {
                 slot = 46;
+            } else if (world->tileset_kind == WORLD_TILESET_PORT_CITY) {
+                if ((uint8_t)(t - 144) <= 1) {
+                    slot = g_port_slot_hi[(uint8_t)(t - 144)];
+                } else if ((uint8_t)(t - 208) <= 3) {
+                    slot = g_port_slot_hi[(uint8_t)(2 + (t - 208))];
+                }
             }
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + slot);
         } else {

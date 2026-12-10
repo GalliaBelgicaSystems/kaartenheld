@@ -17,7 +17,11 @@ typedef enum {
     /* Journey chrome (travel-demo ROM only): box/labels/markers/floors.
      * Never a map tileset; only the journey screen programs it. */
     WORLD_TILESET_TRAVEL   = 17,
-    WORLD_TILESET_DUNGEON  = 18
+    WORLD_TILESET_DUNGEON  = 18,
+    /* Port City tileset (port_city_tile.png, 16x5).  Art lives in ROM
+     * bank 13 (bank 10, home of the dungeon sheet, is full); the loader
+     * populates the shared slot tables (see tiles_port_city_b13.c). */
+    WORLD_TILESET_PORT_CITY = 19
 } WorldTilesetKind;
 
 /* Hard caps for the tile buffer: a scene may be any size up to these.
@@ -548,6 +552,69 @@ typedef enum {
     TILE_CRYOS_DUNGEON_DARK_VOID_RIGHT = 61,
     TILE_CRYOS_DUNGEON_DARK_PIT_FRAMED = 62,
     TILE_CRYOS_DUNGEON_METAL_GRATE_DOOR = 63,
+    /* Port City tiles (80-tile sheet, VRAM slots 0..79, aliased like
+     * UNDERGROUND/DUNGEON: the u8 TileType space is spent, so each
+     * TILE_PORT_CITY_<slot> reuses a live value whose tile matches
+     * exactly (walkable + glyph; see generate_tiles.py).  Walkable
+     * sand/puddle/deck-edge defs carry an explicit comma glyph to
+     * reach the walkable-comma donor pool (the 19 walkable-dot values
+     * are all spent).  Rendering maps values to VRAM slots through
+     * g_tile_slot_wram (window 8..131) plus g_port_slot_hi (144,145
+     * + 208..211); see ui_load_port_city_tileset_banked (bank 13).
+     * PROVISIONAL palette (town ramps): artist palette update to follow. */
+    TILE_PORT_CITY_00 = 70,
+    TILE_PORT_CITY_03 = 29,
+    TILE_PORT_CITY_04 = 8,
+    TILE_PORT_CITY_05 = 86,
+    TILE_PORT_CITY_06 = 9,
+    TILE_PORT_CITY_07 = 30,
+    TILE_PORT_CITY_08 = 40,
+    TILE_PORT_CITY_09 = 45,
+    TILE_PORT_CITY_10 = 94,
+    TILE_PORT_CITY_11 = 108,
+    TILE_PORT_CITY_12 = 31,
+    TILE_PORT_CITY_13 = 32,
+    TILE_PORT_CITY_14 = 109,
+    TILE_PORT_CITY_15 = 123,
+    TILE_PORT_CITY_16 = 124,
+    TILE_PORT_CITY_17 = 10,
+    TILE_PORT_CITY_18 = 11,
+    TILE_PORT_CITY_19 = 12,
+    TILE_PORT_CITY_20 = 127,
+    TILE_PORT_CITY_21 = 131,
+    TILE_PORT_CITY_22 = 13,
+    TILE_PORT_CITY_23 = 14,
+    TILE_PORT_CITY_24 = 208,
+    TILE_PORT_CITY_25 = 15,
+    TILE_PORT_CITY_26 = 144,
+    TILE_PORT_CITY_27 = 16,
+    TILE_PORT_CITY_28 = 128,
+    TILE_PORT_CITY_29 = 17,
+    TILE_PORT_CITY_30 = 145,
+    TILE_PORT_CITY_31 = 18,
+    TILE_PORT_CITY_32 = 19,
+    TILE_PORT_CITY_33 = 24,
+    TILE_PORT_CITY_34 = 25,
+    TILE_PORT_CITY_35 = 26,
+    TILE_PORT_CITY_36 = 27,
+    TILE_PORT_CITY_37 = 28,
+    TILE_PORT_CITY_38 = 33,
+    TILE_PORT_CITY_39 = 34,
+    TILE_PORT_CITY_40 = 35,
+    TILE_PORT_CITY_41 = 41,
+    TILE_PORT_CITY_42 = 209,
+    TILE_PORT_CITY_43 = 210,
+    TILE_PORT_CITY_44 = 211,
+    TILE_PORT_CITY_45 = 42,
+    TILE_PORT_CITY_46 = 43,
+    TILE_PORT_CITY_47 = 44,
+    TILE_PORT_CITY_48 = 47,
+    TILE_PORT_CITY_49 = 49,
+    TILE_PORT_CITY_50 = 50,
+    TILE_PORT_CITY_51 = 51,
+    TILE_PORT_CITY_52 = 52,
+    TILE_PORT_CITY_53 = 53,
+    TILE_PORT_CITY_54 = 54,
 } TileType;
 
 /* Tile ids live in uint8_t map arrays with 0xFF reserved as a sentinel

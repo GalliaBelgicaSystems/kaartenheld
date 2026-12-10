@@ -58,6 +58,7 @@ WORLD = {
     "village": ("village-tile.png", "village", None),
     "underground": ("underground.png", "underground", None),
     "cryos_dungeon": ("cryos-dungeon.png", "dungeon", None),
+    "port_city": ("port_city_tile.png", "port_city", None),
 }
 
 

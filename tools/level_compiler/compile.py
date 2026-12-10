@@ -157,6 +157,7 @@ TILESET_KIND_MAP = {
     "castle": "WORLD_TILESET_CASTLE",
     "underground": "WORLD_TILESET_UNDERGROUND",
     "cryos_dungeon": "WORLD_TILESET_DUNGEON",
+    "port_city": "WORLD_TILESET_PORT_CITY",
 }
 
 def rom_tile_const(gb_const, t_info):

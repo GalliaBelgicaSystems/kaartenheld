@@ -439,7 +439,13 @@ void ui_set_cram_palette(uint8_t overworld);
 void ui_load_cram_banked(void);
 void ui_load_tileset_banked(void);
 void ui_load_dungeon_tileset_banked(void);
+void ui_load_port_city_tileset_banked(void);
 extern uint8_t g_tile_slot_wram[124];
+/* Port City high-donor slot table (6 WRAM bytes): VRAM slots for the alias
+ * values outside the 8..131 window (144,145 walkable-dot + 208..211
+ * walkable-comma).  Populated by the bank-13 port loader alongside the
+ * shared g_tile_slot_wram window. */
+extern uint8_t g_port_slot_hi[6];
 /* Title-logo loader (build-dependent bank: 5 debug / 2 release): streams the
  * 48 logo tiles (assets/title-red.png,
  * make gfx) into the world BG block (ids 128-175).  Runs in the title
