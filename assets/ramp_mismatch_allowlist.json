@@ -2,6 +2,344 @@
   "_doc": "Allowlisted ramp fallbacks (nearest-shade encoding of off-ramp pixels). Generated entries that MUST stay failing-free: any generated/tiles/ramp_mismatches.json entry not listed here fails `make ramp-check`. To allow a new deliberate fallback, add its entry and commit. Regenerate candidates with: python3 -c (see tools/verify_ramp_tags.py mismatch_key). DO NOT hand-edit entries to match; repaint the art instead.",
   "allow": [
     {
+      "sheet": "battle",
+      "tile": [
+        0,
+        13
+      ],
+      "declared": "fightslime",
+      "used_ramp": "fightslime",
+      "off_colors": [
+        "#3c5e26"
+      ]
+    },
+    {
+      "sheet": "battle",
+      "tile": [
+        0,
+        14
+      ],
+      "declared": "fightslime",
+      "used_ramp": "fightslime",
+      "off_colors": [
+        "#3c5e26"
+      ]
+    },
+    {
+      "sheet": "battle",
+      "tile": [
+        1,
+        13
+      ],
+      "declared": "fightslime",
+      "used_ramp": "fightslime",
+      "off_colors": [
+        "#3c5e26"
+      ]
+    },
+    {
+      "sheet": "battle",
+      "tile": [
+        1,
+        14
+      ],
+      "declared": "fightslime",
+      "used_ramp": "fightslime",
+      "off_colors": [
+        "#3c5e26"
+      ]
+    },
+    {
+      "sheet": "battle",
+      "tile": [
+        2,
+        13
+      ],
+      "declared": "fightslime",
+      "used_ramp": "fightslime",
+      "off_colors": [
+        "#3c5e26"
+      ]
+    },
+    {
+      "sheet": "battle",
+      "tile": [
+        2,
+        14
+      ],
+      "declared": "fightslime",
+      "used_ramp": "fightslime",
+      "off_colors": [
+        "#3c5e26"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        0,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        1,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        2,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        3,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        4,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        5,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        6,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        7,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        8,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        9,
+        2
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        9,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        10,
+        2
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        10,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        11,
+        2
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        11,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        12,
+        2
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        12,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#602a98",
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        13,
+        2
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        13,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#602a98",
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        14,
+        2
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        14,
+        3
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
+      "sheet": "desolate_landscape",
+      "tile": [
+        15,
+        2
+      ],
+      "declared": "desolate2",
+      "used_ramp": "desolate2",
+      "off_colors": [
+        "#7d40bb"
+      ]
+    },
+    {
       "sheet": "enemy_ow",
       "tile": [
         0,
@@ -16,6 +354,54 @@
     {
       "sheet": "enemy_ow",
       "tile": [
+        0,
+        8
+      ],
+      "declared": "sprites11",
+      "used_ramp": "sprites11",
+      "off_colors": [
+        "#3c5e26"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        0,
+        9
+      ],
+      "declared": "sprites2",
+      "used_ramp": "sprites2",
+      "off_colors": [
+        "#b09266"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        0,
+        10
+      ],
+      "declared": "sprites7",
+      "used_ramp": "sprites7",
+      "off_colors": [
+        "#000000"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        0,
+        11
+      ],
+      "declared": "sprites11",
+      "used_ramp": "sprites11",
+      "off_colors": [
+        "#3c5e26"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
         1,
         4
       ],
@@ -23,6 +409,78 @@
       "used_ramp": "sprites9",
       "off_colors": [
         "#8b1b1b"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        1,
+        8
+      ],
+      "declared": null,
+      "used_ramp": "sprites11",
+      "off_colors": [
+        "#3c5e26"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        1,
+        8
+      ],
+      "declared": "sprites11",
+      "used_ramp": "sprites11",
+      "off_colors": [
+        "#3c5e26"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        1,
+        9
+      ],
+      "declared": "sprites2",
+      "used_ramp": "sprites2",
+      "off_colors": [
+        "#b09266"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        1,
+        10
+      ],
+      "declared": "sprites7",
+      "used_ramp": "sprites7",
+      "off_colors": [
+        "#000000"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        2,
+        9
+      ],
+      "declared": null,
+      "used_ramp": "sprites5",
+      "off_colors": [
+        "#b09266"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        3,
+        5
+      ],
+      "declared": "sprites7",
+      "used_ramp": "sprites7",
+      "off_colors": [
+        "#b6b6b6"
       ]
     },
     {
@@ -299,476 +757,6 @@
       ]
     },
     {
-      "sheet": "desolate_landscape",
-      "tile": [
-        0,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        1,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        2,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        3,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        4,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        5,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        6,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        7,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        8,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        9,
-        2
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        9,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        10,
-        2
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        10,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        11,
-        2
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        11,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        12,
-        2
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        12,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#602a98",
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        13,
-        2
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        13,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#602a98",
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        14,
-        2
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        14,
-        3
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "desolate_landscape",
-      "tile": [
-        15,
-        2
-      ],
-      "declared": "desolate2",
-      "used_ramp": "desolate2",
-      "off_colors": [
-        "#7d40bb"
-      ]
-    },
-    {
-      "sheet": "battle",
-      "tile": [
-        0,
-        13
-      ],
-      "declared": "fightslime",
-      "used_ramp": "fightslime",
-      "off_colors": [
-        "#3c5e26"
-      ]
-    },
-    {
-      "sheet": "battle",
-      "tile": [
-        0,
-        14
-      ],
-      "declared": "fightslime",
-      "used_ramp": "fightslime",
-      "off_colors": [
-        "#3c5e26"
-      ]
-    },
-    {
-      "sheet": "battle",
-      "tile": [
-        1,
-        13
-      ],
-      "declared": "fightslime",
-      "used_ramp": "fightslime",
-      "off_colors": [
-        "#3c5e26"
-      ]
-    },
-    {
-      "sheet": "battle",
-      "tile": [
-        1,
-        14
-      ],
-      "declared": "fightslime",
-      "used_ramp": "fightslime",
-      "off_colors": [
-        "#3c5e26"
-      ]
-    },
-    {
-      "sheet": "battle",
-      "tile": [
-        2,
-        13
-      ],
-      "declared": "fightslime",
-      "used_ramp": "fightslime",
-      "off_colors": [
-        "#3c5e26"
-      ]
-    },
-    {
-      "sheet": "battle",
-      "tile": [
-        2,
-        14
-      ],
-      "declared": "fightslime",
-      "used_ramp": "fightslime",
-      "off_colors": [
-        "#3c5e26"
-      ]
-    },
-    {
-      "sheet": "enemy_ow",
-      "tile": [
-        0,
-        8
-      ],
-      "declared": "sprites11",
-      "used_ramp": "sprites11",
-      "off_colors": [
-        "#3c5e26"
-      ]
-    },
-    {
-      "sheet": "enemy_ow",
-      "tile": [
-        1,
-        8
-      ],
-      "declared": null,
-      "used_ramp": "sprites11",
-      "off_colors": [
-        "#3c5e26"
-      ]
-    },
-    {
-      "sheet": "enemy_ow",
-      "tile": [
-        0,
-        9
-      ],
-      "declared": "sprites2",
-      "used_ramp": "sprites2",
-      "off_colors": [
-        "#b09266"
-      ]
-    },
-    {
-      "sheet": "enemy_ow",
-      "tile": [
-        1,
-        9
-      ],
-      "declared": "sprites2",
-      "used_ramp": "sprites2",
-      "off_colors": [
-        "#b09266"
-      ]
-    },
-    {
-      "sheet": "enemy_ow",
-      "tile": [
-        2,
-        9
-      ],
-      "declared": null,
-      "used_ramp": "sprites5",
-      "off_colors": [
-        "#b09266"
-      ]
-    },
-    {
-      "sheet": "village",
-      "tile": [
-        14,
-        2
-      ],
-      "declared": "town7",
-      "used_ramp": "town7",
-      "off_colors": [
-        "#8d754a"
-      ]
-    },
-    {
-      "sheet": "enemy_ow",
-      "tile": [
-        0,
-        11
-      ],
-      "declared": "sprites11",
-      "used_ramp": "sprites11",
-      "off_colors": [
-        "#3c5e26"
-      ]
-    },
-    {
-      "sheet": "enemy_ow",
-      "tile": [
-        1,
-        8
-      ],
-      "declared": "sprites11",
-      "used_ramp": "sprites11",
-      "off_colors": [
-        "#3c5e26"
-      ]
-    },
-    {
-      "sheet": "enemy_ow",
-      "tile": [
-        0,
-        10
-      ],
-      "declared": "sprites7",
-      "used_ramp": "sprites7",
-      "off_colors": [
-        "#000000"
-      ]
-    },
-    {
-      "sheet": "enemy_ow",
-      "tile": [
-        1,
-        10
-      ],
-      "declared": "sprites7",
-      "used_ramp": "sprites7",
-      "off_colors": [
-        "#000000"
-      ]
-    },
-    {
-      "sheet": "enemy_ow",
-      "tile": [
-        3,
-        5
-      ],
-      "declared": "sprites7",
-      "used_ramp": "sprites7",
-      "off_colors": [
-        "#b6b6b6"
-      ]
-    },
-    {
       "sheet": "materials",
       "tile": [
         0,
@@ -846,306 +834,6 @@
     {
       "sheet": "menus_tile",
       "tile": [
-        1,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        2,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        3,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        4,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        5,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        6,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        7,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        8,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        9,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        10,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        11,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        12,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        12,
-        1
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        12,
-        2
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        13,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        13,
-        1
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        13,
-        2
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        13,
-        3
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        14,
-        0
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        14,
-        1
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        14,
-        2
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        14,
-        3
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        15,
-        1
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        15,
-        2
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
-        15,
-        3
-      ],
-      "declared": "fight1",
-      "used_ramp": "fight1",
-      "off_colors": [
-        "#b59263"
-      ]
-    },
-    {
-      "sheet": "menus_tile",
-      "tile": [
         0,
         1
       ],
@@ -1160,6 +848,18 @@
       "tile": [
         0,
         2
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        1,
+        0
       ],
       "declared": "fight1",
       "used_ramp": "fight1",
@@ -1195,6 +895,18 @@
       "sheet": "menus_tile",
       "tile": [
         2,
+        0
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        2,
         1
       ],
       "declared": "fight1",
@@ -1219,6 +931,18 @@
       "sheet": "menus_tile",
       "tile": [
         3,
+        0
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        3,
         1
       ],
       "declared": "fight1",
@@ -1231,7 +955,31 @@
       "sheet": "menus_tile",
       "tile": [
         4,
+        0
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        4,
         1
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        5,
+        0
       ],
       "declared": "fight1",
       "used_ramp": "fight1",
@@ -1255,7 +1003,31 @@
       "sheet": "menus_tile",
       "tile": [
         6,
+        0
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        6,
         1
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        7,
+        0
       ],
       "declared": "fight1",
       "used_ramp": "fight1",
@@ -1279,7 +1051,31 @@
       "sheet": "menus_tile",
       "tile": [
         8,
+        0
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        8,
         1
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        9,
+        0
       ],
       "declared": "fight1",
       "used_ramp": "fight1",
@@ -1303,7 +1099,199 @@
       "sheet": "menus_tile",
       "tile": [
         10,
+        0
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        10,
         1
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        11,
+        0
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        12,
+        0
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        12,
+        1
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        12,
+        2
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        13,
+        0
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        13,
+        1
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        13,
+        2
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        13,
+        3
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        14,
+        0
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        14,
+        1
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        14,
+        2
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        14,
+        3
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        15,
+        1
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        15,
+        2
+      ],
+      "declared": "fight1",
+      "used_ramp": "fight1",
+      "off_colors": [
+        "#b59263"
+      ]
+    },
+    {
+      "sheet": "menus_tile",
+      "tile": [
+        15,
+        3
       ],
       "declared": "fight1",
       "used_ramp": "fight1",
@@ -1327,25 +1315,12 @@
       "sheet": "port_city",
       "tile": [
         0,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        0,
         4
       ],
-      "declared": "portcity2",
-      "used_ramp": "portcity2",
+      "declared": "portcity7",
+      "used_ramp": "portcity7",
       "off_colors": [
-        "#645233",
-        "#79643e"
+        "#2672d0"
       ]
     },
     {
@@ -1364,25 +1339,12 @@
       "sheet": "port_city",
       "tile": [
         1,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        1,
         4
       ],
-      "declared": "portcity2",
-      "used_ramp": "portcity2",
+      "declared": "portcity7",
+      "used_ramp": "portcity7",
       "off_colors": [
-        "#645233",
-        "#79643e"
+        "#2672d0"
       ]
     },
     {
@@ -1401,25 +1363,12 @@
       "sheet": "port_city",
       "tile": [
         2,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        2,
         4
       ],
-      "declared": "portcity2",
-      "used_ramp": "portcity2",
+      "declared": "portcity7",
+      "used_ramp": "portcity7",
       "off_colors": [
-        "#645233",
-        "#79643e"
+        "#2672d0"
       ]
     },
     {
@@ -1438,26 +1387,12 @@
       "sheet": "port_city",
       "tile": [
         3,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7",
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        3,
         4
       ],
-      "declared": "portcity2",
-      "used_ramp": "portcity2",
+      "declared": "portcity7",
+      "used_ramp": "portcity7",
       "off_colors": [
-        "#645233",
-        "#79643e"
+        "#2672d0"
       ]
     },
     {
@@ -1488,26 +1423,12 @@
       "sheet": "port_city",
       "tile": [
         4,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7",
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        4,
         4
       ],
-      "declared": "portcity2",
-      "used_ramp": "portcity2",
+      "declared": "portcity7",
+      "used_ramp": "portcity7",
       "off_colors": [
-        "#645233",
-        "#79643e"
+        "#2672d0"
       ]
     },
     {
@@ -1526,99 +1447,12 @@
       "sheet": "port_city",
       "tile": [
         5,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7",
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        5,
         4
       ],
-      "declared": "portcity2",
-      "used_ramp": "portcity2",
+      "declared": "portcity7",
+      "used_ramp": "portcity7",
       "off_colors": [
-        "#645233",
-        "#79643e"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        6,
-        2
-      ],
-      "declared": "portcity1",
-      "used_ramp": "portcity1",
-      "off_colors": [
-        "#645233"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        6,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7",
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        6,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        7,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        7,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        7,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
+        "#2672d0"
       ]
     },
     {
@@ -1636,43 +1470,6 @@
     {
       "sheet": "port_city",
       "tile": [
-        8,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7",
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        8,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        8,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
         9,
         1
       ],
@@ -1680,42 +1477,6 @@
       "used_ramp": "portcity1",
       "off_colors": [
         "#dccc43"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        9,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        9,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        9,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
       ]
     },
     {
@@ -1733,44 +1494,6 @@
     {
       "sheet": "port_city",
       "tile": [
-        10,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7",
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        10,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7",
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        10,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
         11,
         1
       ],
@@ -1783,43 +1506,6 @@
     {
       "sheet": "port_city",
       "tile": [
-        11,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        11,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7",
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        11,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
         12,
         1
       ],
@@ -1827,43 +1513,6 @@
       "used_ramp": "portcity1",
       "off_colors": [
         "#dccc43"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        12,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        12,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7",
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        12,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
       ]
     },
     {
@@ -1881,31 +1530,6 @@
     {
       "sheet": "port_city",
       "tile": [
-        13,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7",
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        13,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
         14,
         1
       ],
@@ -1921,35 +1545,10 @@
         14,
         2
       ],
-      "declared": "portcity2",
-      "used_ramp": "portcity2",
+      "declared": "portcity7",
+      "used_ramp": "portcity7",
       "off_colors": [
-        "#645233",
-        "#79643e"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        14,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        14,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
+        "#2672d0"
       ]
     },
     {
@@ -1970,35 +1569,10 @@
         15,
         2
       ],
-      "declared": "portcity2",
-      "used_ramp": "portcity2",
+      "declared": "portcity7",
+      "used_ramp": "portcity7",
       "off_colors": [
-        "#645233",
-        "#79643e"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        15,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        15,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
+        "#2672d0"
       ]
     },
     {
@@ -2016,78 +1590,6 @@
     {
       "sheet": "port_city",
       "tile": [
-        16,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        16,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        16,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        17,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        17,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        17,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
         18,
         1
       ],
@@ -2095,42 +1597,6 @@
       "used_ramp": "portcity1",
       "off_colors": [
         "#dccc43"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        18,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        18,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        18,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
       ]
     },
     {
@@ -2148,42 +1614,6 @@
     {
       "sheet": "port_city",
       "tile": [
-        19,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        19,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        19,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
         20,
         1
       ],
@@ -2191,42 +1621,6 @@
       "used_ramp": "portcity1",
       "off_colors": [
         "#dccc43"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        20,
-        2
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        20,
-        3
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#519bf7"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        20,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
       ]
     },
     {
@@ -2244,30 +1638,6 @@
     {
       "sheet": "port_city",
       "tile": [
-        21,
-        2
-      ],
-      "declared": "portcity1",
-      "used_ramp": "portcity1",
-      "off_colors": [
-        "#645233"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        21,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
         22,
         1
       ],
@@ -2275,30 +1645,6 @@
       "used_ramp": "portcity1",
       "off_colors": [
         "#dccc43"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        22,
-        2
-      ],
-      "declared": "portcity1",
-      "used_ramp": "portcity1",
-      "off_colors": [
-        "#645233"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
-        22,
-        4
-      ],
-      "declared": "portcity4",
-      "used_ramp": "portcity4",
-      "off_colors": [
-        "#ffffff"
       ]
     },
     {
@@ -2328,18 +1674,6 @@
     {
       "sheet": "port_city",
       "tile": [
-        23,
-        2
-      ],
-      "declared": "portcity1",
-      "used_ramp": "portcity1",
-      "off_colors": [
-        "#645233"
-      ]
-    },
-    {
-      "sheet": "port_city",
-      "tile": [
         24,
         1
       ],
@@ -2353,25 +1687,24 @@
       "sheet": "port_city",
       "tile": [
         24,
-        2
+        3
       ],
-      "declared": "portcity1",
-      "used_ramp": "portcity1",
+      "declared": "portcity7",
+      "used_ramp": "portcity7",
       "off_colors": [
-        "#645233"
+        "#2672d0"
       ]
     },
     {
-      "sheet": "port_city",
+      "sheet": "village",
       "tile": [
-        24,
-        3
+        14,
+        2
       ],
-      "declared": "portcity2",
-      "used_ramp": "portcity2",
+      "declared": "town7",
+      "used_ramp": "town7",
       "off_colors": [
-        "#645233",
-        "#79643e"
+        "#8d754a"
       ]
     }
   ]

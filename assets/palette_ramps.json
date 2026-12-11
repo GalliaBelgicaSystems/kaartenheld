@@ -688,8 +688,7 @@
     "PORTCITY/brown_wood"
    ],
    "slots": [
-    "port_city:2",
-    "port_city:6"
+    "port_city:2"
    ]
   },
   "portcity4": {
@@ -741,6 +740,23 @@
    ],
    "slots": [
     "port_city:0"
+   ]
+  },
+  "portcity7": {
+   "colors": [
+    "#ffffff",
+    "#519bf7",
+    "#79643e",
+    "#645233"
+   ],
+   "refs": [
+    "PORTCITY/white",
+    "PORTCITY/water",
+    "PORTCITY/shadow_wood",
+    "PORTCITY/brown_wood"
+   ],
+   "slots": [
+    "port_city:6"
    ]
   },
   "sprites": {
@@ -1255,7 +1271,7 @@
    "3": "portcity1",
    "4": "portcity1",
    "5": "portcity4",
-   "6": "portcity3",
+   "6": "portcity7",
    "7": "portcity5"
   },
   "title": {

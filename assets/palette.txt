@@ -187,6 +187,7 @@ portcity3: PORTCITY/silver_rock, PORTCITY/bright_wood, PORTCITY/light_wood, PORT
 portcity4: PORTCITY/shadow_wood, PORTCITY/brown_wood, PORTCITY/dark_wood, PORTCITY/black
 portcity5: PORTCITY/sand_light, PORTCITY/brown_wood, PORTCITY/dark_wood, PORTCITY/black
 portcity6: PORTCITY/silver_rock, PORTCITY/dark_rock, PORTCITY/water, PORTCITY/sand_light
+portcity7: PORTCITY/white, PORTCITY/water, PORTCITY/shadow_wood, PORTCITY/brown_wood
 sprites: SPRITES/background, SPRITES/enemy, SPRITES/spider_boss_light, SPRITES/character_main_outline_bat
 sprites2: SPRITES/background, SPRITES/boss_eyes_scepter, SPRITES/spider_boss_light, SPRITES/character_main_outline_bat
 sprites5: SPRITES/background, SPRITES/chest_lock, SPRITES/wood_dog, SPRITES/chest_outline

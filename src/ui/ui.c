@@ -526,9 +526,10 @@ static uint8_t ui_cell_palette(uint8_t tile_idx, uint8_t glyph, uint8_t kind)
 {
     uint8_t j;
     uint8_t b;
-    if (tile_idx >= 128 && (j = (uint8_t)(tile_idx - 128)) < 80) {
-        /* Nibble-packed table (see g_active_tile_palette): even slots
-         * ride the low nibble, odd slots the high nibble. */
+    if (tile_idx >= 128 && (j = (uint8_t)(tile_idx - 128)) < 125) {
+        /* Nibble-packed table (see g_active_tile_palette, 63 B for 125
+         * slots): even slots ride the low nibble, odd slots the high
+         * nibble. */
         b = g_active_tile_palette[j >> 1];
         return (j & 1) ? (uint8_t)(b >> 4) : (uint8_t)(b & 0x0F);
     }
@@ -653,38 +654,13 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
                    (t >= TILE_CASTLE_09 && t <= TILE_CASTLE_16)) {
             /* Row-1 walls/furniture + debris (VRAM slots 9..16). */
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + 9 + (t - TILE_CASTLE_09));
-        } else if ((uint8_t)(t - TILE_CASTLE_26) <= (uint8_t)(TILE_CASTLE_37 - TILE_CASTLE_26)) {
-            /* Exit + extension block (values 141..156, VRAM slots 26, 8,
-             * 17..19, 23..25, 27..33, 37): one contiguous freed-value run,
-             * so a single range check plus a 16-byte slot table
-             * replaces a branch ladder (fixed bank budget, AGENTS.md
-             * 52.18).  TILE_CASTLE_37 is the black-emptiness id (value
-             * 156, the run's end).  Values are globally unique (forest
-             * ends at 140, legacy desolate now starts at WALL_11=157,
-             * village ends at 135), so no tileset gate is needed. */
-            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + s_castle_ext_slot[(uint8_t)(t - TILE_CASTLE_26)]);
-        } else if ((uint8_t)(t - TILE_CASTLE_34) <= (uint8_t)(TILE_CASTLE_36 - TILE_CASTLE_34)) {
-            /* Fifth-row extension (values 184..186, VRAM slots 34..36):
-             * contiguous both ways, so the slot is arithmetic, no table.
-             * Values sit past legacy desolate (ends at FIRE_01), so no
-             * tileset gate is needed. */
-            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + 34 + (uint8_t)(t - TILE_CASTLE_34));
-        } else if ((uint8_t)(t - TILE_CASTLE_20) <= (uint8_t)(TILE_CASTLE_22 - TILE_CASTLE_20)) {
-            /* Chandelier + vase row (VRAM slots 20..22): top-of-range
-             * values, likewise gateless. */
-            tile_idx = (uint8_t)(t + (RPG_TILE_BASE_WORLD + 20 - TILE_CASTLE_20));
-        } else if (world->tileset_kind == WORLD_TILESET_VILLAGE &&
-                   t >= TILE_VILLAGE_00 && t <= TILE_VILLAGE_47) {
-            uint8_t v_idx = (uint8_t)(t - TILE_VILLAGE_00);
-            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + v_idx);
-        } else if (world->tileset_kind == WORLD_TILESET_UNDERGROUND &&
-                   (uint8_t)(t - TILE_UNDERGROUND_20) <= 46) {
-            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + g_tile_slot_wram[(uint8_t)(t - TILE_UNDERGROUND_20)]);
         } else if (world->tileset_kind == WORLD_TILESET_DUNGEON ||
                    world->tileset_kind == WORLD_TILESET_PORT_CITY) {
             /* Slot-table artist rendering (dungeon + port city alias live
-             * values, so VRAM slots ride tables, not arithmetic): the
-             * 8..131 donor window shares g_tile_slot_wram (repopulated per
+             * values, so VRAM slots ride tables, not arithmetic): runs
+             * BEFORE the gateless castle extension range below because
+             * port city aliases 142..147 inside 141..156.  The 8..131
+             * donor window shares g_tile_slot_wram (repopulated per
              * tileset load, so sharing is safe); values outside it are
              * per-kind extras below.  Dungeon hardcodes 219/226 (never
              * port values); port reads g_port_slot_hi for 142..147 +
@@ -707,6 +683,34 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
                 }
             }
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + slot);
+        } else if ((uint8_t)(t - TILE_CASTLE_26) <= (uint8_t)(TILE_CASTLE_37 - TILE_CASTLE_26)) {
+            /* Exit + extension block (values 141..156, VRAM slots 26, 8,
+             * 17..19, 23..25, 27..33, 37): one contiguous freed-value run,
+             * so a single range check plus a 16-byte slot table
+             * replaces a branch ladder (fixed bank budget, AGENTS.md
+             * 52.18).  TILE_CASTLE_37 is the black-emptiness id (value
+             * 156, the run's end).  Values are globally unique across all
+             * remaining tilesets (dungeon/port city handled above; forest
+             * ends at 140, legacy desolate starts at WALL_11=157, village
+             * ends at 135), so no tileset gate is needed. */
+            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + s_castle_ext_slot[(uint8_t)(t - TILE_CASTLE_26)]);
+        } else if ((uint8_t)(t - TILE_CASTLE_34) <= (uint8_t)(TILE_CASTLE_36 - TILE_CASTLE_34)) {
+            /* Fifth-row extension (values 184..186, VRAM slots 34..36):
+             * contiguous both ways, so the slot is arithmetic, no table.
+             * Values sit past legacy desolate (ends at FIRE_01), so no
+             * tileset gate is needed. */
+            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + 34 + (uint8_t)(t - TILE_CASTLE_34));
+        } else if ((uint8_t)(t - TILE_CASTLE_20) <= (uint8_t)(TILE_CASTLE_22 - TILE_CASTLE_20)) {
+            /* Chandelier + vase row (VRAM slots 20..22): top-of-range
+             * values, likewise gateless. */
+            tile_idx = (uint8_t)(t + (RPG_TILE_BASE_WORLD + 20 - TILE_CASTLE_20));
+        } else if (world->tileset_kind == WORLD_TILESET_VILLAGE &&
+                   t >= TILE_VILLAGE_00 && t <= TILE_VILLAGE_47) {
+            uint8_t v_idx = (uint8_t)(t - TILE_VILLAGE_00);
+            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + v_idx);
+        } else if (world->tileset_kind == WORLD_TILESET_UNDERGROUND &&
+                   (uint8_t)(t - TILE_UNDERGROUND_20) <= 46) {
+            tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + g_tile_slot_wram[(uint8_t)(t - TILE_UNDERGROUND_20)]);
         } else {
             uint8_t lookup_id = rpg_lookup_tile_id(world->tileset_kind, glyph);
             tile_idx = lookup_id ? lookup_id : (uint8_t)(ui_font_tile_base + (uint8_t)(glyph - ' '));
