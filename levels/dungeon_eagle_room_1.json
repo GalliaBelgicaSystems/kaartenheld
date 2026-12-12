@@ -14,7 +14,7 @@
     "terrain": [
       [
         "cryos_dungeon.cryos_dungeon_floor_panel_top_left",
-        "cryos_dungeon.cryos_dungeon_glowing_plate_top_left",
+        "cryos_dungeon.cryos_dungeon_red_gem_band_top_left",
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
@@ -27,7 +27,7 @@
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
         "cryos_dungeon.cryos_dungeon_floor_panel_top",
-        "cryos_dungeon.cryos_dungeon_glowing_plate_top_right",
+        "cryos_dungeon.cryos_dungeon_floor_panel_top",
         "cryos_dungeon.cryos_dungeon_floor_panel_top_right"
       ],
       [
@@ -212,7 +212,7 @@
       ],
       [
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom_left",
-        "cryos_dungeon.cryos_dungeon_glowing_plate_bottom_left",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
@@ -225,7 +225,7 @@
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
-        "cryos_dungeon.cryos_dungeon_glowing_plate_bottom_right",
+        "cryos_dungeon.cryos_dungeon_floor_panel_bottom",
         "cryos_dungeon.cryos_dungeon_floor_panel_bottom_right"
       ]
     ]
@@ -233,7 +233,7 @@
   "player": {
     "spawn": {
       "x": 7,
-      "y": 9,
+      "y": 10,
       "facing": "UP",
       "animation_frames": [
         "actors.actors_hero_frame_1",
@@ -243,7 +243,7 @@
   },
   "exits": [
     {
-      "x": 7,
+      "x": 8,
       "y": 0,
       "target_scene": "dungeon_eagle_room_4",
       "target_x": 7,
@@ -312,10 +312,10 @@
     {
       "id": "dungeon_eagle_room_1",
       "bounds": {
-        "x": 0,
-        "y": 0,
-        "width": 16,
-        "height": 12
+        "x": 2,
+        "y": 4,
+        "width": 14,
+        "height": 14
       },
       "description": "Entrance: 12 statues in 3 rows of 4, doors N/W/E, entry stairs S. Layout only."
     }
