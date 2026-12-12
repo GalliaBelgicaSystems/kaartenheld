@@ -123,8 +123,15 @@ static uint8_t sprite_tile_for(uint8_t kind, uint8_t visual,
 {
     switch (kind) {
         case SPRITE_KIND_LOCK:
-            *prop = 5;
-            return LOCK_SPRITE_TILE_ID;
+            /* Locked-door glyph: a plain font '+' (ASCII '+' is unused by
+             * any actor visual), NOT a custom OAM tile.  A resident tile
+             * (ex-OAM 126) collides with the battle EXCLAIM stream and
+             * the overworld-entry restore then clobbers every '!'
+             * spot alert into a padlock.  The LOCK kind stays distinct
+             * from ASCII so the tilemap-stamp pass in ui.c (ASCII-only)
+             * keeps the terrain under the sprite. */
+            *prop = 0;
+            return (uint8_t)(ui_font_tile_base + (uint8_t)(visual - ' '));
         case SPRITE_KIND_CHEST:
             if (ow_type < g_enemy_type_count) {
                 const EnemyTypeDef *t = g_enemy_types[ow_type];

@@ -47,6 +47,8 @@ interface InspectorProps {
   onUpdateObject: (index: number, obj: LevelObject) => void;
   onDeleteObject: (index: number) => void;
   onDuplicateObject?: (index: number) => void;
+  /** Clone whatever is selected on the active layer (exits/regions/objects, Ctrl+D). */
+  onDuplicateSelected?: () => void;
   onAddRegion: (region: LevelRegion) => void;
   onUpdateRegion: (index: number, region: LevelRegion) => void;
   onDeleteRegion: (index: number) => void;
@@ -169,6 +171,7 @@ export const Inspector: React.FC<InspectorProps> = ({
   onUpdateObject,
   onDeleteObject,
   onDuplicateObject,
+  onDuplicateSelected,
   onAddRegion,
   onUpdateRegion,
   onDeleteRegion,
@@ -1689,6 +1692,15 @@ export const Inspector: React.FC<InspectorProps> = ({
                 )}
 
                 <div className="btn-group-row">
+                  {onDuplicateSelected && (
+                    <button
+                      className="btn btn-sm btn-primary"
+                      onClick={onDuplicateSelected}
+                      title="Clone / Duplicate exit (Ctrl+D)"
+                    >
+                      📋 Clone
+                    </button>
+                  )}
                   <button
                     className="btn btn-sm btn-danger"
                     onClick={() => {
@@ -2912,6 +2924,15 @@ export const Inspector: React.FC<InspectorProps> = ({
                 </div>
 
                 <div className="btn-group-row">
+                  {onDuplicateSelected && (
+                    <button
+                      className="btn btn-sm btn-primary"
+                      onClick={onDuplicateSelected}
+                      title="Clone / Duplicate region (Ctrl+D)"
+                    >
+                      📋 Clone
+                    </button>
+                  )}
                   <button
                     className="btn btn-sm btn-danger"
                     onClick={() => onDeleteRegion(selectedEntityIndex)}

@@ -1222,7 +1222,7 @@ def emit_actors_code(levels_by_id, bank=2, registry=None,
             door = dict(id=f'lock_{n}', type='locked_exit', position=ex, properties={
                 'entity_id': f'ENTITY_ID_DUNGEON_DOOR_{n}',
                 'spawn_flag': f'STORY_FLAG_ID_DUNGEON_DOOR_{n}',
-                'display_name': 'DOOR', 'visual': 'D',
+                'display_name': 'DOOR', 'visual': '+',
                 'flags': ['BLOCKING', 'INTERACTABLE'],
             })
             rows.append(emit_actor_row(door, enemy_ids, entity_types))

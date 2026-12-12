@@ -450,7 +450,7 @@ export const App: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [level, history, redoStack]);
+  }, [level, history, redoStack, activeLayer, selectedEntityIndex]);
 
   // Select level from dropdown (fresh disk content first, bundled fallback).
   const handleSelectLevel = async (selectedId: string) => {
@@ -616,6 +616,40 @@ export const App: React.FC = () => {
 
   const handleDuplicateSelectedEntity = () => {
     if (selectedEntityIndex === null) return;
+    if (activeLayer === 'exits') {
+      // Exits carry no unique ids, so a verbatim copy is safe -- but a
+      // tunnel mouth must NOT keep its tunnel id (tunnel ids pair exactly
+      // two mouths; a third mouth with the same id corrupts the pairing).
+      // lock_id IS kept: two adjacent exits sharing a lock is precisely
+      // how a double-wide locked door is built.
+      if (selectedEntityIndex < 0 || selectedEntityIndex >= level.exits.length) return;
+      const orig = level.exits[selectedEntityIndex];
+      const copy = JSON.parse(JSON.stringify(orig));
+      delete copy.tunnel;
+      copy.x = Math.min(orig.x + 1, level.width - 1);
+      copy.y = Math.min(orig.y + 1, level.height - 1);
+      const newExits = [...level.exits, copy];
+      pushState({ ...level, exits: newExits });
+      setSelectedEntityIndex(newExits.length - 1);
+      setNotification({ message: `Duplicated exit (${orig.x},${orig.y})!`, type: 'success' });
+      return;
+    }
+    if (activeLayer === 'regions') {
+      if (selectedEntityIndex < 0 || selectedEntityIndex >= level.regions.length) return;
+      const orig = level.regions[selectedEntityIndex];
+      const copy = JSON.parse(JSON.stringify(orig));
+      copy.id = `${orig.id}_copy`;
+      copy.bounds = {
+        ...copy.bounds,
+        x: Math.min(orig.bounds.x + 1, Math.max(0, level.width - orig.bounds.width)),
+        y: Math.min(orig.bounds.y + 1, Math.max(0, level.height - orig.bounds.height)),
+      };
+      const newRegions = [...level.regions, copy];
+      pushState({ ...level, regions: newRegions });
+      setSelectedEntityIndex(newRegions.length - 1);
+      setNotification({ message: `Duplicated region "${orig.id}"!`, type: 'success' });
+      return;
+    }
     if (selectedEntityIndex >= 0 && selectedEntityIndex < level.objects.length) {
       const orig = level.objects[selectedEntityIndex];
       const copy = {
@@ -1450,6 +1484,7 @@ export const App: React.FC = () => {
               onUpdateObject={handleUpdateObject}
               onDeleteObject={handleDeleteObject}
               onDuplicateObject={handleDuplicateSelectedEntity}
+              onDuplicateSelected={handleDuplicateSelectedEntity}
               onAddRegion={handleAddRegion}
               onUpdateRegion={handleUpdateRegion}
               onDeleteRegion={handleDeleteRegion}
