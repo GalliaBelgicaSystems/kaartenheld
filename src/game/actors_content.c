@@ -622,14 +622,14 @@ static const WorldActorDefinition g_act2_kobold_camp_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_1_actors[] = {
     {
-        0, ENTITY_ID_DUNGEON_DOOR_1, 8, 0, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_1, 10, 0, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_1,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_DOOR_1, 7, 0, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_1, 9, 0, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_1,
@@ -639,28 +639,28 @@ static const WorldActorDefinition g_dungeon_eagle_room_1_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_2_actors[] = {
     {
-        82, ENTITY_ID_BAT, 4, 3, DIRECTION_DOWN,
+        82, ENTITY_ID_BAT, 6, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
-        83, ENTITY_ID_BAT, 11, 3, DIRECTION_DOWN,
+        83, ENTITY_ID_BAT, 13, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
-        84, ENTITY_ID_BAT, 7, 6, DIRECTION_DOWN,
+        84, ENTITY_ID_BAT, 9, 9, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_CHEST, 2, 9, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_CHEST, 4, 12, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'T', "CHEST", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, 0,
@@ -670,28 +670,28 @@ static const WorldActorDefinition g_dungeon_eagle_room_2_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_3_actors[] = {
     {
-        85, ENTITY_ID_KOBOLD, 4, 3, DIRECTION_DOWN,
+        85, ENTITY_ID_KOBOLD, 6, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        86, ENTITY_ID_KOBOLD, 11, 3, DIRECTION_DOWN,
+        86, ENTITY_ID_KOBOLD, 13, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        87, ENTITY_ID_KOBOLD, 7, 8, DIRECTION_DOWN,
+        87, ENTITY_ID_KOBOLD, 9, 11, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_CHEST, 13, 9, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_CHEST, 15, 12, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'T', "CHEST", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, 0,
@@ -701,21 +701,21 @@ static const WorldActorDefinition g_dungeon_eagle_room_3_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_4_actors[] = {
     {
-        88, ENTITY_ID_KOBOLD, 3, 3, DIRECTION_DOWN,
+        88, ENTITY_ID_KOBOLD, 5, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        89, ENTITY_ID_KOBOLD, 12, 7, DIRECTION_DOWN,
+        89, ENTITY_ID_KOBOLD, 14, 10, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        90, ENTITY_ID_KOBOLD, 5, 8, DIRECTION_DOWN,
+        90, ENTITY_ID_KOBOLD, 7, 11, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
@@ -725,28 +725,28 @@ static const WorldActorDefinition g_dungeon_eagle_room_4_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_5_actors[] = {
     {
-        91, ENTITY_ID_KOBOLD, 4, 3, DIRECTION_DOWN,
+        91, ENTITY_ID_KOBOLD, 6, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        92, ENTITY_ID_KOBOLD, 11, 3, DIRECTION_DOWN,
+        92, ENTITY_ID_KOBOLD, 13, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        93, ENTITY_ID_KOBOLD, 7, 6, DIRECTION_DOWN,
+        93, ENTITY_ID_KOBOLD, 9, 9, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_CHEST, 13, 9, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_CHEST, 15, 12, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'T', "CHEST", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, 0,
@@ -756,21 +756,21 @@ static const WorldActorDefinition g_dungeon_eagle_room_5_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_6_actors[] = {
     {
-        94, ENTITY_ID_BAT, 5, 3, DIRECTION_DOWN,
+        94, ENTITY_ID_BAT, 7, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
-        95, ENTITY_ID_BAT, 10, 3, DIRECTION_DOWN,
+        95, ENTITY_ID_BAT, 12, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
-        96, ENTITY_ID_BAT, 7, 7, DIRECTION_DOWN,
+        96, ENTITY_ID_BAT, 9, 10, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
@@ -780,35 +780,35 @@ static const WorldActorDefinition g_dungeon_eagle_room_6_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_7_actors[] = {
     {
-        0, ENTITY_ID_DUNGEON_DOOR_2, 7, 0, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_2, 9, 0, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_2,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_DOOR_2, 8, 0, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_2, 10, 0, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_2,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        97, ENTITY_ID_BAT, 3, 3, DIRECTION_DOWN,
+        97, ENTITY_ID_BAT, 5, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
-        98, ENTITY_ID_BAT, 12, 3, DIRECTION_DOWN,
+        98, ENTITY_ID_BAT, 14, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
-        99, ENTITY_ID_BAT, 7, 8, DIRECTION_DOWN,
+        99, ENTITY_ID_BAT, 9, 11, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
@@ -818,21 +818,21 @@ static const WorldActorDefinition g_dungeon_eagle_room_7_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_8_actors[] = {
     {
-        100, ENTITY_ID_SLIME, 4, 3, DIRECTION_DOWN,
+        100, ENTITY_ID_SLIME, 6, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 0
     },
     {
-        101, ENTITY_ID_SLIME, 11, 3, DIRECTION_DOWN,
+        101, ENTITY_ID_SLIME, 13, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 0
     },
     {
-        102, ENTITY_ID_SLIME, 7, 8, DIRECTION_DOWN,
+        102, ENTITY_ID_SLIME, 9, 11, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
         0, 0, 0,
@@ -842,35 +842,35 @@ static const WorldActorDefinition g_dungeon_eagle_room_8_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_9_actors[] = {
     {
-        0, ENTITY_ID_DUNGEON_DOOR_3, 15, 5, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_3, 19, 8, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_3,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_DOOR_3, 15, 6, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_3, 19, 9, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_3,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        103, ENTITY_ID_SLIME, 4, 4, DIRECTION_DOWN,
+        103, ENTITY_ID_SLIME, 6, 7, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 0
     },
     {
-        104, ENTITY_ID_SLIME, 11, 7, DIRECTION_DOWN,
+        104, ENTITY_ID_SLIME, 13, 10, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 9, 0
     },
     {
-        105, ENTITY_ID_SLIME, 6, 7, DIRECTION_DOWN,
+        105, ENTITY_ID_SLIME, 8, 10, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
         0, 0, 0,
@@ -880,42 +880,42 @@ static const WorldActorDefinition g_dungeon_eagle_room_9_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_10_actors[] = {
     {
-        0, ENTITY_ID_DUNGEON_DOOR_4, 7, 0, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_4, 9, 0, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_4,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_DOOR_4, 8, 0, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_4, 10, 0, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_4,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        106, ENTITY_ID_KOBOLD, 8, 2, DIRECTION_DOWN,
+        106, ENTITY_ID_KOBOLD, 10, 5, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        107, ENTITY_ID_KOBOLD, 10, 5, DIRECTION_DOWN,
+        107, ENTITY_ID_KOBOLD, 12, 8, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        108, ENTITY_ID_KOBOLD, 8, 6, DIRECTION_DOWN,
+        108, ENTITY_ID_KOBOLD, 10, 9, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_CHEST, 2, 9, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_CHEST, 4, 12, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'T', "CHEST", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, 0,
@@ -925,42 +925,42 @@ static const WorldActorDefinition g_dungeon_eagle_room_10_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_11_actors[] = {
     {
-        0, ENTITY_ID_DUNGEON_DOOR_5, 0, 5, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_5, 0, 8, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_5,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_DOOR_5, 0, 6, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_5, 0, 9, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_5,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        109, ENTITY_ID_KOBOLD, 3, 3, DIRECTION_DOWN,
+        109, ENTITY_ID_KOBOLD, 5, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        110, ENTITY_ID_KOBOLD, 12, 3, DIRECTION_DOWN,
+        110, ENTITY_ID_KOBOLD, 14, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        111, ENTITY_ID_KOBOLD, 7, 8, DIRECTION_DOWN,
+        111, ENTITY_ID_KOBOLD, 9, 11, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_CHEST, 13, 9, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_CHEST, 15, 12, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'T', "CHEST", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, 0,
@@ -970,21 +970,21 @@ static const WorldActorDefinition g_dungeon_eagle_room_11_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_13_actors[] = {
     {
-        112, ENTITY_ID_BAT, 4, 5, DIRECTION_DOWN,
+        112, ENTITY_ID_BAT, 6, 8, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
-        113, ENTITY_ID_BAT, 11, 5, DIRECTION_DOWN,
+        113, ENTITY_ID_BAT, 13, 8, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 0, 0
     },
     {
-        114, ENTITY_ID_BAT, 7, 8, DIRECTION_DOWN,
+        114, ENTITY_ID_BAT, 9, 11, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'B', "BAT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_BAT, AI_PATROL_CIRCLE, 8, 8, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
@@ -994,21 +994,21 @@ static const WorldActorDefinition g_dungeon_eagle_room_13_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_14_actors[] = {
     {
-        115, ENTITY_ID_KOBOLD, 4, 3, DIRECTION_DOWN,
+        115, ENTITY_ID_KOBOLD, 6, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        116, ENTITY_ID_KOBOLD, 11, 3, DIRECTION_DOWN,
+        116, ENTITY_ID_KOBOLD, 13, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 2, 0
     },
     {
-        117, ENTITY_ID_KOBOLD, 7, 6, DIRECTION_DOWN,
+        117, ENTITY_ID_KOBOLD, 9, 9, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
         0, 0, 0,
@@ -1018,21 +1018,21 @@ static const WorldActorDefinition g_dungeon_eagle_room_14_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_15_actors[] = {
     {
-        0, ENTITY_ID_DUNGEON_DOOR_6, 7, 0, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_6, 9, 0, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_6,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_DOOR_6, 8, 0, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_DOOR_6, 10, 0, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'D', "DOOR", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, STORY_FLAG_ID_DUNGEON_DOOR_6,
          SPRITE_KIND_LOCK, 0xFF, 0
     },
     {
-        0, ENTITY_ID_DUNGEON_CHEST, 13, 9, DIRECTION_DOWN,
+        0, ENTITY_ID_DUNGEON_CHEST, 15, 12, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'T', "CHEST", INTERACTION_NONE, 0, DIALOGUE_ID_NONE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, 0,
@@ -1042,7 +1042,7 @@ static const WorldActorDefinition g_dungeon_eagle_room_15_actors[] = {
 
 static const WorldActorDefinition g_dungeon_eagle_room_16_actors[] = {
     {
-        118, ENTITY_ID_MIMIC, 14, 5, DIRECTION_DOWN,
+        118, ENTITY_ID_MIMIC, 16, 8, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'T', "MIMIC", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_MIMIC, AI_NONE, 50, 50, 20, CURRENCY_ID_GOLD,
         0, 0, 0,
@@ -1323,12 +1323,12 @@ uint8_t chest_is_open_banked(void)
     if (g_game.world.map_id == MAP_ACT2_FIELD && g_bk_byte_b == 21 && g_bk_byte_c == 8 && (g_game.state.flags.bytes[0] & 4)) return 1;
     if (g_game.world.map_id == MAP_ACT2_RUINS && g_bk_byte_b == 16 && g_bk_byte_c == 6 && (g_game.state.flags.bytes[3] & 4)) return 1;
     if (g_game.world.map_id == MAP_ACT2_WAKE_CACHE && g_bk_byte_b == 6 && g_bk_byte_c == 5 && (g_game.state.flags.bytes[1] & 32)) return 1;
-    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_2 && g_bk_byte_b == 2 && g_bk_byte_c == 9 && (g_game.state.flags.bytes[1] & 64)) return 1;
-    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_3 && g_bk_byte_b == 13 && g_bk_byte_c == 9 && (g_game.state.flags.bytes[1] & 128)) return 1;
-    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_5 && g_bk_byte_b == 13 && g_bk_byte_c == 9 && (g_game.state.flags.bytes[2] & 64)) return 1;
-    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_10 && g_bk_byte_b == 2 && g_bk_byte_c == 9 && (g_game.state.flags.bytes[2] & 128)) return 1;
-    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_11 && g_bk_byte_b == 13 && g_bk_byte_c == 9 && (g_game.state.flags.bytes[3] & 1)) return 1;
-    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_15 && g_bk_byte_b == 13 && g_bk_byte_c == 9 && (g_game.state.flags.bytes[3] & 2)) return 1;
+    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_2 && g_bk_byte_b == 4 && g_bk_byte_c == 12 && (g_game.state.flags.bytes[1] & 64)) return 1;
+    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_3 && g_bk_byte_b == 15 && g_bk_byte_c == 12 && (g_game.state.flags.bytes[1] & 128)) return 1;
+    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_5 && g_bk_byte_b == 15 && g_bk_byte_c == 12 && (g_game.state.flags.bytes[2] & 64)) return 1;
+    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_10 && g_bk_byte_b == 4 && g_bk_byte_c == 12 && (g_game.state.flags.bytes[2] & 128)) return 1;
+    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_11 && g_bk_byte_b == 15 && g_bk_byte_c == 12 && (g_game.state.flags.bytes[3] & 1)) return 1;
+    if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_15 && g_bk_byte_b == 15 && g_bk_byte_c == 12 && (g_game.state.flags.bytes[3] & 2)) return 1;
     return 0;
 }
 
