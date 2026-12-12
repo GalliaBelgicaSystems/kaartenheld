@@ -122,6 +122,9 @@ static uint8_t sprite_tile_for(uint8_t kind, uint8_t visual,
                                 uint8_t still)
 {
     switch (kind) {
+        case SPRITE_KIND_LOCK:
+            *prop = 5;
+            return LOCK_SPRITE_TILE_ID;
         case SPRITE_KIND_CHEST:
             if (ow_type < g_enemy_type_count) {
                 const EnemyTypeDef *t = g_enemy_types[ow_type];

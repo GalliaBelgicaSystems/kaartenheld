@@ -720,6 +720,7 @@ typedef enum {
     SPRITE_KIND_CHEST = 4,  /* 1-frame pickup chest OBJ sprite (statics) */
     SPRITE_KIND_TILE = 5,   /* background-art actor: cell shows its tileset
                                map tile (NPC art), no OAM sprite */
+    SPRITE_KIND_LOCK = 7,
     SPRITE_KIND_ENEMY = 6   /* per-enemy-type shared OAM sprite (append-only):
                                art comes from the enemy-type row named by
                                ow_type (0xFF = fall back to ASCII glyph) */

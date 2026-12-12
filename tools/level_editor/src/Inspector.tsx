@@ -1633,6 +1633,13 @@ export const Inspector: React.FC<InspectorProps> = ({
                     </select>
                   </div>
                   <div className="form-group">
+                    <label>Small key lock</label>
+                    <select value={selectedExit.lock_id ?? ''} onChange={e =>
+                      onUpdateExit(selectedEntityIndex, { ...selectedExit, lock_id: Number(e.target.value) || undefined })}>
+                      <option value="">Unlocked</option>
+                      {[1,2,3,4,5,6].map(n => <option key={n} value={n}>Door {n}</option>)}
+                    </select>
+                    <small>For a double door, give two adjacent exits to the same room the same lock number. One key opens both.</small>
                     <label>Glyph</label>
                     <input
                       type="text"
@@ -1710,7 +1717,7 @@ export const Inspector: React.FC<InspectorProps> = ({
                     onClick={() => onSelectEntityIndex(idx)}
                   >
                     <span className="item-title">
-                      {ex.tunnel ? '🔗' : '🚪'} ({ex.x},{ex.y}) → <strong>{ex.target_scene}</strong>
+                      {ex.lock_id ? `🔒 ${ex.lock_id}` : ex.tunnel ? '🔗' : '🚪'} ({ex.x},{ex.y}) → <strong>{ex.target_scene}</strong>
                       {ex.tunnel ? <span style={{ color: '#16a085' }}> [{ex.tunnel}]</span> : null}
                     </span>
                     <span className="item-sub">

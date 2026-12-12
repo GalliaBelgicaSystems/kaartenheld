@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_15",
-  "name": "Eagle Dungeon \u2014 Room 15 (Wallmaster)",
+  "name": "Eagle Dungeon — Room 15 (Wallmaster)",
   "map": {
     "width": 16,
     "height": 12,
@@ -258,7 +258,18 @@
       "target_x": 7,
       "target_y": 11,
       "direction": "NORTH",
-      "tile_char": "^"
+      "tile_char": "^",
+      "lock_id": 6
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "target_scene": "dungeon_eagle_room_16",
+      "target_x": 8,
+      "target_y": 11,
+      "direction": "NORTH",
+      "tile_char": "^",
+      "lock_id": 6
     }
   ],
   "neighbors": {
@@ -268,27 +279,6 @@
     "west": ""
   },
   "objects": [
-    {
-      "id": "dungeon_eagle_room_15_door_6",
-      "type": "npc",
-      "position": {
-        "x": 7,
-        "y": 0
-      },
-      "properties": {
-        "entity_id": "ENTITY_ID_DUNGEON_DOOR_6",
-        "display_name": "DOOR",
-        "actor_id": 0,
-        "facing": "DOWN",
-        "flags": [
-          "BLOCKING",
-          "INTERACTABLE"
-        ],
-        "visual": "D",
-        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
-        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_6"
-      }
-    },
     {
       "id": "dungeon_eagle_room_15_key_chest",
       "type": "chest",

@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_4",
-  "name": "Eagle Dungeon \u2014 Room 4 (Stalfos Transit)",
+  "name": "Eagle Dungeon — Room 4 (Stalfos Transit)",
   "map": {
     "width": 16,
     "height": 12,
@@ -259,6 +259,15 @@
       "target_y": 11,
       "direction": "NORTH",
       "tile_char": "^"
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "target_scene": "dungeon_eagle_room_1",
+      "target_x": 7,
+      "target_y": 0,
+      "direction": "SOUTH",
+      "tile_char": "v"
     }
   ],
   "neighbors": {

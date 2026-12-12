@@ -267,6 +267,7 @@ void ic_menu_riders_load(void);
  * match ENEMY_OW_BASE in tools/screen_compiler/battle_compile.py).  The
  * blob holds concatenated per-enemy frames; ids 128+ alias BG tiles. */
 #define ENEMY_OW_BASE            100u
+#define LOCK_SPRITE_TILE_ID      126u /* first OBJ after shared blob */
 #define ENEMY_OW_LIMIT           128u
 
 /* Save-spin indicator: OAM entry 39 (actor slots use 0-37, markers

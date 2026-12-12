@@ -31,6 +31,8 @@
   }
  ],
  "assertions": [
+  {"type": "oam_tile", "entry": 9, "expected": 126},
+  {"type": "oam_tile", "entry": 8, "expected": 126},
   {
    "type": "game_state",
    "expected": "OVERWORLD"

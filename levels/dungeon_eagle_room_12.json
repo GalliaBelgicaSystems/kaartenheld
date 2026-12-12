@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_12",
-  "name": "Eagle Dungeon \u2014 Room 12 (Bow Spike Traps)",
+  "name": "Eagle Dungeon — Room 12 (Bow Spike Traps)",
   "map": {
     "width": 16,
     "height": 12,
@@ -259,6 +259,15 @@
       "target_y": 3,
       "direction": "DOWN",
       "tile_char": "v"
+    },
+    {
+      "x": 15,
+      "y": 6,
+      "target_scene": "dungeon_eagle_room_11",
+      "target_x": 0,
+      "target_y": 5,
+      "direction": "EAST",
+      "tile_char": ">"
     }
   ],
   "neighbors": {

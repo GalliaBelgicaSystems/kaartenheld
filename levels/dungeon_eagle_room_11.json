@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_11",
-  "name": "Eagle Dungeon \u2014 Room 11 (Goriya Key)",
+  "name": "Eagle Dungeon — Room 11 (Goriya Key)",
   "map": {
     "width": 16,
     "height": 12,
@@ -258,7 +258,27 @@
       "target_x": 15,
       "target_y": 5,
       "direction": "WEST",
-      "tile_char": "<"
+      "tile_char": "<",
+      "lock_id": 5
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "target_scene": "dungeon_eagle_room_12",
+      "target_x": 15,
+      "target_y": 6,
+      "direction": "WEST",
+      "tile_char": "<",
+      "lock_id": 5
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "target_scene": "dungeon_eagle_room_10",
+      "target_x": 7,
+      "target_y": 0,
+      "direction": "SOUTH",
+      "tile_char": "v"
     }
   ],
   "neighbors": {
@@ -347,27 +367,6 @@
         "reward_currency": "CURRENCY_ID_GOLD",
         "battle": "BATTLE_KOBOLD",
         "ai": "AI_CHASE"
-      }
-    },
-    {
-      "id": "dungeon_eagle_room_11_door_5",
-      "type": "npc",
-      "position": {
-        "x": 0,
-        "y": 5
-      },
-      "properties": {
-        "entity_id": "ENTITY_ID_DUNGEON_DOOR_5",
-        "display_name": "DOOR",
-        "actor_id": 0,
-        "facing": "DOWN",
-        "flags": [
-          "BLOCKING",
-          "INTERACTABLE"
-        ],
-        "visual": "D",
-        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
-        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_5"
       }
     },
     {

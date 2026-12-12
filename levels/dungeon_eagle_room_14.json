@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_14",
-  "name": "Eagle Dungeon \u2014 Room 14 (Boomerang)",
+  "name": "Eagle Dungeon — Room 14 (Boomerang)",
   "map": {
     "width": 16,
     "height": 12,
@@ -268,6 +268,15 @@
       "target_y": 0,
       "direction": "SOUTH",
       "tile_char": "v"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "target_scene": "dungeon_eagle_room_9",
+      "target_x": 15,
+      "target_y": 5,
+      "direction": "WEST",
+      "tile_char": "<"
     }
   ],
   "neighbors": {

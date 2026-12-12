@@ -249,7 +249,8 @@
       "target_x": 7,
       "target_y": 11,
       "direction": "NORTH",
-      "tile_char": "^"
+      "tile_char": "^",
+      "lock_id": 1
     },
     {
       "x": 0,
@@ -277,6 +278,16 @@
       "target_y": 8,
       "direction": "SOUTH",
       "tile_char": "v"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "target_scene": "dungeon_eagle_room_4",
+      "target_x": 8,
+      "target_y": 11,
+      "direction": "NORTH",
+      "tile_char": "^",
+      "lock_id": 1
     }
   ],
   "neighbors": {
@@ -285,29 +296,7 @@
     "east": "",
     "west": ""
   },
-  "objects": [
-    {
-      "id": "dungeon_eagle_room_1_door_1",
-      "type": "npc",
-      "position": {
-        "x": 7,
-        "y": 0
-      },
-      "properties": {
-        "entity_id": "ENTITY_ID_DUNGEON_DOOR_1",
-        "display_name": "DOOR",
-        "actor_id": 0,
-        "facing": "DOWN",
-        "flags": [
-          "BLOCKING",
-          "INTERACTABLE"
-        ],
-        "visual": "D",
-        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
-        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_1"
-      }
-    }
-  ],
+  "objects": [],
   "regions": [
     {
       "id": "dungeon_eagle_room_1",

@@ -1,7 +1,7 @@
 {
   "act": 1,
   "id": "dungeon_eagle_room_10",
-  "name": "Eagle Dungeon \u2014 Room 10 (Water Walkway)",
+  "name": "Eagle Dungeon — Room 10 (Water Walkway)",
   "map": {
     "width": 16,
     "height": 12,
@@ -258,7 +258,18 @@
       "target_x": 7,
       "target_y": 11,
       "direction": "NORTH",
-      "tile_char": "^"
+      "tile_char": "^",
+      "lock_id": 4
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "target_scene": "dungeon_eagle_room_11",
+      "target_x": 8,
+      "target_y": 11,
+      "direction": "NORTH",
+      "tile_char": "^",
+      "lock_id": 4
     }
   ],
   "neighbors": {
@@ -347,27 +358,6 @@
         "reward_currency": "CURRENCY_ID_GOLD",
         "battle": "BATTLE_KOBOLD",
         "ai": "AI_CHASE"
-      }
-    },
-    {
-      "id": "dungeon_eagle_room_10_door_4",
-      "type": "npc",
-      "position": {
-        "x": 7,
-        "y": 0
-      },
-      "properties": {
-        "entity_id": "ENTITY_ID_DUNGEON_DOOR_4",
-        "display_name": "DOOR",
-        "actor_id": 0,
-        "facing": "DOWN",
-        "flags": [
-          "BLOCKING",
-          "INTERACTABLE"
-        ],
-        "visual": "D",
-        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
-        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_4"
       }
     },
     {

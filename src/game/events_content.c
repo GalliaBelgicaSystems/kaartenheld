@@ -673,13 +673,16 @@ const EventDefinition g_events[] = {
     /* ── Eagle-dungeon small keys + locked doors ───────────────────
      * The dungeon holds six locked doors (Zelda's full set) and six
      * one-use small keys in two chests (rooms 2 and 3, 3 keys each).
-     * Doors are blocking door-actors (one per door, forward side only:
-     * the far side is unreachable until its door opens, so a single
-     * actor gates each door); each door is its own entity type so the
+     * Doors are blocking door-actors (two tiles per door sharing one
+     * lock -- the gate art is double-wide, so each exit pair carries
+     * the same lock_id and compiles to two actors with one entity id;
+     * forward side only: the far side is unreachable until its door
+     * opens, so no actors gate the return side); each door is its own entity type so the
      * shared table can tell the six instances apart without map
      * scoping -- every row below is EVENT_MAP_ANY, which keeps the
      * whole mechanic harness-testable on fixtures.  An opened door
-     * despawns at once (EVENT_ACTION_DESPAWN_ACTOR) and stays gone
+     * despawns both tiles at once (EVENT_ACTION_DESPAWN_ACTOR clears
+     * every static sharing the engaged actor's id) and stays gone
      * via its spawn_flag (actor_load_banked skips flagged actors,
      * zone-independent so leaving/re-entering the dungeon never
      * re-locks a spent door).  Keyless bumps match the LOCKED
