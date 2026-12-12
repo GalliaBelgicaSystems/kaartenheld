@@ -28,7 +28,8 @@ const SceneExit g_all_exits[] = {
     { 12, 11, 12, 10, SCENE_TEST_MOUNTAIN_PASS, '>' },
     {  1,  7, 17,  7, SCENE_TEST_FIELD,    '<' },
     { 10,  4, 10, 10, SCENE_TEST_CASTLE,   '^' },
-    {  9,  8, 17,  7, SCENE_TEST_FIELD,    '>' }
+    {  9,  8, 17,  7, SCENE_TEST_FIELD,    '>' },
+    {  9,  9, 17,  7, SCENE_TEST_FIELD,    '>' }
 };
 
 static const SceneTerrainBlock s_test_field_terrain[] = {
@@ -340,6 +341,7 @@ static const SceneTerrainBlock s_test_dungeon_door_terrain[] = {
     { 1, 17, 18, 1, TILE_UNDERGROUND_07 },
     { 19, 17, 1, 1, TILE_UNDERGROUND_11 },
     { 9, 8, 1, 1, TILE_UNDERGROUND_20 },
+    { 9, 9, 1, 1, TILE_UNDERGROUND_20 },
     { 0, 0, 0, 0, 0 }
 };
 
@@ -353,7 +355,7 @@ const SceneDefinition g_scenes[] = {
     { MAP_TEST_GAMBLE,     MUSIC_TOWN,        20, 18, &g_all_exits[10],    1, WORLD_TILESET_VILLAGE,   s_test_gamble_terrain, 2, 7, DIRECTION_RIGHT, TILE_VILLAGE_06, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_TEST_UNDERGROUND, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[11],    1, WORLD_TILESET_UNDERGROUND, s_test_underground_terrain, 10, 9, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_TEST_ACT2_FIELD, MUSIC_OVERWORLD,   20, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_test_act2_field_terrain, 10, 9, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_TEST_DUNGEON_DOOR, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[12],    1, WORLD_TILESET_UNDERGROUND, s_test_dungeon_door_terrain, 3, 8, DIRECTION_RIGHT, TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
+    { MAP_TEST_DUNGEON_DOOR, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[12],    2, WORLD_TILESET_UNDERGROUND, s_test_dungeon_door_terrain, 3, 8, DIRECTION_RIGHT, TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 4, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
 };
 
 

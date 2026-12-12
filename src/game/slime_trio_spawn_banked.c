@@ -125,7 +125,7 @@ void game_slime_trio_spawn_banked(void)
 void game_static_despawn_banked(void)
 {
     const StaticActorDefinition *actor;
-    int16_t at;
+    EntityId id;
     int16_t k;
     uint8_t *dst;
     const uint8_t *src;
@@ -133,20 +133,25 @@ void game_static_despawn_banked(void)
 
     actor = (const StaticActorDefinition *)g_bk_ptr_a;
     if (actor == NULL) return;
-    at = -1;
-    for (k = 0; k < (int16_t)g_static_actor_count; k++) {
-        if (&g_static_actors[k] == actor) { at = k; break; }
+    /* Paired door tiles share one entity id (two exits, one lock):
+     * unlocking either tile must clear both, so remove every static
+     * carrying the engaged actor's id, not just the engaged slot.
+     * Doors are the only DESPAWN_ACTOR users, so the wider removal
+     * is contained to them. */
+    id = actor->id;
+    for (k = (int16_t)g_static_actor_count - 1; k >= 0; k--) {
+        if (g_static_actors[(uint8_t)k].id != id) continue;
+        /* Byte copy, never a struct assignment: SDCC compiles a
+         * whole-row assignment to `call ___memcpy`, and a fixed-bank
+         * library call from inside a banked body jumps into the
+         * CONTENT bank's window at the fixed address -- the guest
+         * hangs (dead lock, breakpoint never returns) instead of
+         * removing the door.  The loop is inlined. */
+        dst = (uint8_t *)&g_static_actors[(uint8_t)k];
+        src = (const uint8_t *)&g_static_actors[g_static_actor_count - 1u];
+        n = (uint8_t)sizeof(StaticActorDefinition);
+        while (n--) { *dst++ = *src++; }
+        g_static_actor_count--;
     }
-    if (at < 0) return;
-    /* Byte copy, never a struct assignment: SDCC compiles a whole-row
-     * assignment to `call ___memcpy`, and a fixed-bank library call from
-     * inside a banked body jumps into the CONTENT bank's window at the
-     * fixed address -- the guest hangs (dead lock, breakpoint never
-     * returns) instead of removing the door.  The loop is inlined. */
-    dst = (uint8_t *)&g_static_actors[(uint8_t)at];
-    src = (const uint8_t *)&g_static_actors[g_static_actor_count - 1u];
-    n = (uint8_t)sizeof(StaticActorDefinition);
-    while (n--) { *dst++ = *src++; }
-    g_static_actor_count--;
     g_oam_tilecache_valid = 0;
 }

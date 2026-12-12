@@ -2,7 +2,7 @@
   "id": "field_to_village",
   "name": "FIELD ROAD",
   "start": "field",
-  "destination": "act2_town",
+  "destination": "act2_port_town",
   "origin_biome": "forest",
   "destination_biome": "village",
   "dest_x": 2,

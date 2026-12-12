@@ -357,10 +357,11 @@ def emit_palette():
 
     kind_id_map = {"forest": "FOREST", "desolate_landscape": "DESOLATE",
                    "castle": "CASTLE", "village": "VILLAGE",
-                   "underground": "UNDERGROUND", "cryos_dungeon": "DUNGEON"}
+                   "underground": "UNDERGROUND", "cryos_dungeon": "DUNGEON",
+                   "port_city": "PORT_CITY"}
 
     for ts_id in ("forest", "desolate_landscape", "castle", "village",
-                    "underground", "cryos_dungeon"):
+                    "underground", "cryos_dungeon", "port_city"):
         kind = kind_id_map.get(ts_id, ts_id.upper())
 
         manifest = load_palette_manifest(ts_id)
@@ -368,7 +369,7 @@ def emit_palette():
             print(f"generate_tiles: missing manifest generated/tiles/{ts_id}.json "
                   f"(run make manifest)", file=sys.stderr)
             return None
-        # Full VRAM-slot-order array, emitted as-is (lengths 80/64/45/48/36
+        # Full VRAM-slot-order array, emitted as-is (lengths 80/64/45/48/36/64/125
         # must match rpg_tile_lookup.h; SDCC fails loudly otherwise).
         pal_values = manifest["tile_palettes"]
 
@@ -430,14 +431,15 @@ def main(argv):
     # scene.h; 2 = FOREST, 14 = DESOLATE, 15 = CASTLE).
     kind_of = {"forest": "FOREST", "desolate_landscape": "DESOLATE",
                "castle": "CASTLE", "village": "VILLAGE",
-               "underground": "UNDERGROUND"}
+               "underground": "UNDERGROUND", "cryos_dungeon": "DUNGEON",
+               "port_city": "PORT_CITY"}
     exit_idx = {}
     for ts_id, kind in kind_of.items():
         ts = tilesets.get(ts_id, {})
         for e in ts.get("vram_block", {}).get("tiles", []):
             if e.get("exit"):
                 exit_idx[kind] = e["index"]
-    for kind in ("FOREST", "DESOLATE", "CASTLE", "VILLAGE", "UNDERGROUND"):
+    for kind in ("FOREST", "DESOLATE", "CASTLE", "VILLAGE", "UNDERGROUND", "PORT_CITY"):
         if kind not in exit_idx:
             print(f"generate_tiles: no exit marked for {kind}", file=sys.stderr)
             return 1

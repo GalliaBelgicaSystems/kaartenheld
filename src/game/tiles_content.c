@@ -51,7 +51,8 @@ typedef char g_cram_keep_kind_ok[((int)WORLD_TILESET_FOREST < 0x80 &&
                                   (int)WORLD_TILESET_CASTLE < 0x80 &&
                                   (int)WORLD_TILESET_TRAVEL < 0x80 &&
                                   (int)WORLD_TILESET_UNDERGROUND < 0x80 &&
-                                  (int)WORLD_TILESET_DUNGEON < 0x80) ? 1 : -1];
+                                  (int)WORLD_TILESET_DUNGEON < 0x80 &&
+                                  (int)WORLD_TILESET_PORT_CITY < 0x80) ? 1 : -1];
 
 void ui_load_cram_banked(void)
 {
@@ -79,6 +80,9 @@ void ui_load_cram_banked(void)
             break;
         case WORLD_TILESET_DUNGEON:
             pal_data = (const uint8_t *)cgb_bg_palettes_dungeon;
+            break;
+        case WORLD_TILESET_PORT_CITY:
+            pal_data = (const uint8_t *)cgb_bg_palettes_port_city;
             break;
         case WORLD_TILESET_VILLAGE:
             pal_data = (const uint8_t *)cgb_bg_palettes_village;
@@ -219,6 +223,19 @@ void ui_load_tileset_banked(void)
                 src = 0; /* streamed from bank 10 by ui_load_dungeon_tileset_banked */
                 pal_src = g_tile_pal_dungeon;
                 tile_count = 64;
+                /* Stage the second-phase dispatch for the fixed caller
+                 * (ui_load_tileset runs it when g_bk_call_bank != 5):
+                 * data-driven, so a new banked art bundle needs no new
+                 * fixed-bank dispatch bytes. */
+                g_bk_call_bank = 10;
+                g_bk_call_target = (uint16_t)&ui_load_dungeon_tileset_banked;
+                break;
+            case WORLD_TILESET_PORT_CITY:
+                src = 0; /* streamed from bank 13 by ui_load_port_city_tileset_banked */
+                pal_src = g_tile_pal_port_city;
+                tile_count = 125;
+                g_bk_call_bank = 13;
+                g_bk_call_target = (uint16_t)&ui_load_port_city_tileset_banked;
                 break;
             default:
                 src = g_tileset_forest;
@@ -240,10 +257,12 @@ void ui_load_tileset_banked(void)
                 dst++;
             }
         }
-        for (i = 0; i < 80; i++) {
+        for (i = 0; i < 125; i++) {
             /* Nibble-pack into g_active_tile_palette (two 0-7 indices per
-             * byte): even slots assign the low nibble first, odd slots OR
-             * in the high nibble (ascending i guarantees the order). */
+             * byte): the port-city sheet has 125 slots, the largest world
+             * sheet, so the loop sizes to it. Smaller sets zero-fill only
+             * their own prefix (stale tail bytes belong to slots no cell
+             * of the loaded set can address). */
             uint8_t v = (i < tile_count) ? pal_src[i] : 0;
             if ((i & 1) == 0) {
                 g_active_tile_palette[i >> 1] = v;

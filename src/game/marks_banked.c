@@ -211,10 +211,21 @@ static void marks_load_battle_tiles(void)
  * pattern as the battle loader above), so this is safe with the LCD on
  * and under the harness.  No-arg trampoline target behind
  * ui_restore_ow_oam(). */
+/* Locked-door padlock (OAM LOCK_SPRITE_TILE_ID) time-shares with the
+ * battle EXCLAIM mark: battles stream '!' over it, so restore it on
+ * every overworld entry.  Bytes duplicate the boot copy in
+ * ui_card_tiles_load_banked (bank 13, unreadable from this bank);
+ * keep the two in sync. */
+static const uint8_t s_lock_tile[16] = {
+    0x3c, 0x3c, 0x42, 0x66, 0x42, 0x66, 0xff, 0xff,
+    0xff, 0x99, 0xff, 0x99, 0x99, 0xff, 0xff, 0xff
+};
+
 void ow_oam_restore_banked(void)
 {
     uint8_t i;
 
+    ow_oam_stream_cell(LOCK_SPRITE_TILE_ID, s_lock_tile);
     for (i = 0; i < 2; i++) {
         ow_oam_stream_cell((uint8_t)(HERO_IDLE_SPRITE_TILE_ID + i),
                            hero_desolate_sprite_tile + 32 + ((uint16_t)i << 4));

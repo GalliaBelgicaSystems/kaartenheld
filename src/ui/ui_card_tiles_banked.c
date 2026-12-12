@@ -76,12 +76,23 @@ static const uint8_t s_dialogue_continue_tile[16] = {
     0x00, 0x00
 };
 
+/* Boot copy of the locked-door padlock (OAM LOCK_SPRITE_TILE_ID).
+ * Battles stream EXCLAIM over this id; the overworld-entry restore in
+ * marks_banked.c (bank 8) carries its own copy -- keep the two in sync. */
+static const uint8_t padlock[] = {
+    0x3c,0x3c, 0x42,0x66, 0x42,0x66, 0xff,0xff,
+    0xff,0x99, 0xff,0x99, 0x99,0xff, 0xff,0xff
+};
+
 void ui_card_tiles_load_banked(void)
 {
     uint8_t i, j;
     volatile uint8_t *dst;
     const uint8_t *src;
 
+    /* LCD off at boot. OBJ and signed BG slots are separate. */
+    dst = (volatile uint8_t *)(0x8000u + LOCK_SPRITE_TILE_ID * 16u);
+    for (i = 0; i < sizeof(padlock); i++) dst[i] = padlock[i];
     for (i = 0; i < 33; i++) {
         /* Signed BG tile addressing (LCDC.4 = 0, set in ui_init and never
          * restored): BG tile ids < 128 are fetched by the PPU from
@@ -103,4 +114,3 @@ void ui_card_tiles_load_banked(void)
         dst[j] = s_dialogue_continue_tile[j];
     }
 }
-

@@ -157,6 +157,7 @@ TILESET_KIND_MAP = {
     "castle": "WORLD_TILESET_CASTLE",
     "underground": "WORLD_TILESET_UNDERGROUND",
     "cryos_dungeon": "WORLD_TILESET_DUNGEON",
+    "port_city": "WORLD_TILESET_PORT_CITY",
 }
 
 def rom_tile_const(gb_const, t_info):
@@ -492,7 +493,7 @@ OVERFLOW_TERRAIN_BANK = {
     "act2_field": 12,
     # Travel-demo town copy (same 20x18 footprint as town, ~950 B):
     # alongside village_area in bank 11 for the same reason.
-    "act2_town": 11,
+    "act2_port_town": 11,
     # Travel-demo desolate copy (same 26x20 footprint as desolate_field,
     # ~690 B): bank 6 (with desolate_field) overflowed, so it rides the
     # bank-12 release spill bank, whose stamp body already exists (no
@@ -1140,6 +1141,8 @@ def emit_actor_row(obj, enemy_ids, entity_types):
             raise ValueError(
                 f"actor '{obj.get('id')}': unknown spawn_flag '{sflag}'")
     spk = resolve_sprite_kind(obj, entity_types)
+    if obj.get('type') == 'locked_exit':
+        spk = 'SPRITE_KIND_LOCK'
     ow_idx = resolve_enemy_ow(obj, enemy_ids)
     if ow_idx is not None:
         # Type-owned art wins over per-instance sprite names: one shared
@@ -1196,8 +1199,33 @@ def emit_actors_code(levels_by_id, bank=2, registry=None,
     out.append(" * recorded in the zone defeat bitmask and survive scene reloads.")
     out.append(" */\n")
     empty_sids = set()
+    locks = {}
     for sid in ordered:
         rows = []
+        # Lower exit locks to persistent blockers on the exact transition cell.
+        for ex in levels_by_id[sid].get('exits', []):
+            if 'lock_id' not in ex:
+                continue
+            n = ex['lock_id']
+            if type(n) is not int or not 1 <= n <= 6:
+                raise ValueError(f'{sid}: expected lock_id 1..6, got {n}')
+            if n in locks:
+                owner, first = locks[n]
+                axis = 'x' if ex['direction'] in ('NORTH', 'SOUTH') else 'y'
+                if (owner != sid or abs(first[axis] - ex[axis]) != 1 or
+                        any(first[k] != ex[k] for k in ('direction', 'target_scene',
+                            'y' if axis == 'x' else 'x'))):
+                    raise ValueError(f'{sid}: lock {n} must span adjacent exits to the same room')
+                locks[n] = (None, first)  # reject a third tile
+            else:
+                locks[n] = (sid, ex)
+            door = dict(id=f'lock_{n}', type='locked_exit', position=ex, properties={
+                'entity_id': f'ENTITY_ID_DUNGEON_DOOR_{n}',
+                'spawn_flag': f'STORY_FLAG_ID_DUNGEON_DOOR_{n}',
+                'display_name': 'DOOR', 'visual': 'D',
+                'flags': ['BLOCKING', 'INTERACTABLE'],
+            })
+            rows.append(emit_actor_row(door, enemy_ids, entity_types))
         for obj in levels_by_id[sid].get("objects", []):
             props = obj.get("properties", {}) or {}
             if not props.get("entity_id"):

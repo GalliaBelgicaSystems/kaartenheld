@@ -17,6 +17,7 @@
 | village | town4 | town3 | town5 | town6 | town4 | town1 | town2 | town7 |
 | underground | underground1 | underground2 | underground1 | underground1 | underground1 | underground1 | underground1 | underground1 |
 | dungeon | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
+| port_city | portcity6 | portcity2 | portcity3 | portcity1 | portcity1 | portcity4 | portcity7 | portcity5 |
 | travel | fight1 | travel1 | travel2 | travel3 | travel3 | fight4 | travel1 | travel1 |
 | base | fight1 | fight4 | fight6 | fight3 | fight5 | fight2 | fightspider | fightboss |
 | obj | sprites | sprites5 | sprites12 | sprites11 | sprites2 | sprites7 | sprites9 | sprites8 |
@@ -77,6 +78,18 @@
 | ramp (slot) | tiles |
 |---|---|
 | dungeon1 (0) | cryos_dungeon_alcove_bottom_left, cryos_dungeon_alcove_top_left, cryos_dungeon_alcove_top_right, cryos_dungeon_black_emptyness_1, cryos_dungeon_black_emptyness_2, cryos_dungeon_black_emptyness_3, cryos_dungeon_black_emptyness_4, cryos_dungeon_black_emptyness_5, cryos_dungeon_black_emptyness_6, cryos_dungeon_black_emptyness_7, cryos_dungeon_checker_floor_tile, cryos_dungeon_chest_closed_left, cryos_dungeon_chest_closed_right, cryos_dungeon_chest_open_left, cryos_dungeon_chest_open_right, cryos_dungeon_dark_floor_square, cryos_dungeon_dark_niche_bottom, cryos_dungeon_dark_niche_top, cryos_dungeon_dark_pit_corner, cryos_dungeon_dark_pit_framed, cryos_dungeon_dark_void_1, cryos_dungeon_dark_void_2, cryos_dungeon_dark_void_left, cryos_dungeon_dark_void_right, cryos_dungeon_dirt_floor, cryos_dungeon_floor_panel_bottom, cryos_dungeon_floor_panel_bottom_left, cryos_dungeon_floor_panel_bottom_right, cryos_dungeon_floor_panel_left, cryos_dungeon_floor_panel_orange_center, cryos_dungeon_floor_panel_right, cryos_dungeon_floor_panel_top, cryos_dungeon_floor_panel_top_left, cryos_dungeon_floor_panel_top_right, cryos_dungeon_glowing_plate_bottom_left, cryos_dungeon_glowing_plate_bottom_right, cryos_dungeon_glowing_plate_top_left, cryos_dungeon_glowing_plate_top_right, cryos_dungeon_metal_grate_door, cryos_dungeon_orange_block_frame, cryos_dungeon_orange_floor_circle, cryos_dungeon_pillar_base, cryos_dungeon_pillar_middle, cryos_dungeon_pillar_top, cryos_dungeon_red_gem_band_bottom_left, cryos_dungeon_red_gem_band_bottom_right, cryos_dungeon_red_gem_band_top_left, cryos_dungeon_red_gem_band_top_right, cryos_dungeon_rubble_floor_edge, cryos_dungeon_rune_floor_tile, cryos_dungeon_small_chest_closed, cryos_dungeon_small_chest_open, cryos_dungeon_stone_floor_top_left, cryos_dungeon_stone_floor_top_right, cryos_dungeon_wall_ledge_left, cryos_dungeon_wall_ledge_middle, cryos_dungeon_wall_ledge_right, cryos_dungeon_wall_light_glow, cryos_dungeon_wood_frame_corner, cryos_dungeon_wood_frame_left, cryos_dungeon_wooden_plank_left, cryos_dungeon_wooden_plank_middle_1, cryos_dungeon_wooden_plank_middle_2, cryos_dungeon_wooden_plank_right |
+
+### port_city (set `port_city`)
+
+| ramp (slot) | tiles |
+|---|---|
+| portcity1 (3) | port_city_beach_bottom_1 (≈ #dccc43), port_city_beach_bottom_2 (≈ #dccc43), port_city_beach_bottom_left_corner (≈ #dccc43), port_city_beach_bottom_left_sea (≈ #dccc43), port_city_beach_bottom_right_corner (≈ #dccc43), port_city_beach_bottom_right_sea (≈ #dccc43), port_city_beach_floor_1 (≈ #dccc43), port_city_beach_floor_2 (≈ #dccc43), port_city_beach_left (≈ #dccc43), port_city_beach_left_2 (≈ #dccc43), port_city_beach_left_3 (≈ #dccc43), port_city_beach_left_4 (≈ #dccc43), port_city_beach_right (≈ #dccc43), port_city_beach_right_2 (≈ #dccc43), port_city_beach_right_3 (≈ #dccc43), port_city_beach_top_1 (≈ #dccc43), port_city_beach_top_2 (≈ #dccc43), port_city_beach_top_left_corner (≈ #dccc43), port_city_beach_top_left_sea (≈ #dccc43), port_city_beach_top_right_corner (≈ #dccc43), port_city_beach_top_right_sea (≈ #dccc43), port_city_blue_sea |
+| portcity2 (1) | port_city_water_1, port_city_water_2, port_city_wooden_pier_floor_1, port_city_wooden_pier_floor_3, port_city_wooden_pier_floor_water_bottom_1, port_city_wooden_pier_floor_water_bottom_2, port_city_wooden_pier_floor_water_right_1, port_city_wooden_pier_floor_water_right_2, port_city_wooden_pier_floor_water_right_3, port_city_wooden_pier_floor_water_top_1, port_city_wooden_pier_floor_water_top_2, port_city_wooden_pier_leg |
+| portcity3 (2) | port_city_barrel (≈ #8d754a), port_city_barrel_wooden_background (≈ #8d754a), port_city_empty_bottle_horizontal, port_city_empty_bottle_vertical, port_city_ground_floor_1, port_city_ladder_floor (≈ #8d754a), port_city_signpost_grey_background, port_city_signpost_wooden_background, port_city_wooden_pier_floor_dirt_puddle |
+| portcity4 (5) | port_city_boat_down_bottom_center, port_city_boat_left_bottom_center, port_city_boat_right_bottom_center, port_city_boat_up_bottom_center, port_city_bollard_1, port_city_bollard_2, port_city_door, port_city_house_wall, port_city_saloon_door_floor, port_city_window, port_city_wooden_pier_floor_2 |
+| portcity5 (7) | port_city_ladder_beach_floor, port_city_window_with_white_dot |
+| portcity6 (0) | port_city_ground_floor_with_water_puddle, port_city_piss_puddle_floor |
+| portcity7 (6) | port_city_boat_down_bottom2_center (≈ #2672d0), port_city_boat_down_bottom2_left_original (≈ #2672d0), port_city_boat_down_bottom_left_original, port_city_boat_down_center, port_city_boat_down_left_original, port_city_boat_left_bottom2_center (≈ #2672d0), port_city_boat_left_bottom2_left_original (≈ #2672d0), port_city_boat_left_bottom_left_original, port_city_boat_left_center, port_city_boat_left_left_original, port_city_boat_right_bottom2_center (≈ #2672d0), port_city_boat_right_bottom2_left_original (≈ #2672d0), port_city_boat_right_bottom_left_original, port_city_boat_right_center, port_city_boat_right_left_original, port_city_boat_up_bottom2_center (≈ #2672d0), port_city_boat_up_bottom2_left_mirrored (≈ #2672d0), port_city_boat_up_bottom2_left_original (≈ #2672d0), port_city_boat_up_bottom_left_mirrored, port_city_boat_up_bottom_left_original, port_city_boat_up_center, port_city_boat_up_left_mirrored, port_city_boat_up_left_original, port_city_sail_closed_boat_down_bottom_center, port_city_sail_closed_boat_left_bottom_center, port_city_sail_closed_boat_right_bottom_center, port_city_sail_closed_boat_up_bottom_center, port_city_sail_closed_down_bottom_center, port_city_sail_closed_down_bottom_original, port_city_sail_closed_down_center, port_city_sail_closed_down_original, port_city_sail_closed_left_bottom_center, port_city_sail_closed_left_bottom_original, port_city_sail_closed_left_center, port_city_sail_closed_left_original, port_city_sail_closed_right_bottom_center, port_city_sail_closed_right_bottom_original, port_city_sail_closed_right_center, port_city_sail_closed_right_original, port_city_sail_closed_up_bottom_center, port_city_sail_closed_up_bottom_mirrored, port_city_sail_closed_up_bottom_original, port_city_sail_closed_up_center, port_city_sail_closed_up_mirrored, port_city_sail_closed_up_original, port_city_sail_down_bottom_center, port_city_sail_down_bottom_original, port_city_sail_down_center, port_city_sail_down_original, port_city_sail_left_bottom_center, port_city_sail_left_bottom_original, port_city_sail_left_center, port_city_sail_left_original, port_city_sail_right_bottom_center, port_city_sail_right_bottom_original, port_city_sail_right_center, port_city_sail_right_original, port_city_sail_up_bottom_center, port_city_sail_up_bottom_mirrored, port_city_sail_up_bottom_original, port_city_sail_up_center, port_city_sail_up_mirrored, port_city_sail_up_original |
 
 ## Battle sprites (display ramp + draw path)
 
@@ -162,6 +175,39 @@ Frame borders use slot 0 (fight1); the select arrow slot 3 (fight3).  Weapon + u
 
 | sheet | cell | used ramp | off-ramp colors |
 |---|---|---|---|
+| port_city | [0, 2] | portcity1 | #dccc43 |
+| port_city | [0, 4] | portcity7 | #2672d0 |
+| port_city | [1, 2] | portcity1 | #dccc43 |
+| port_city | [1, 4] | portcity7 | #2672d0 |
+| port_city | [2, 2] | portcity1 | #dccc43 |
+| port_city | [2, 4] | portcity7 | #2672d0 |
+| port_city | [3, 2] | portcity1 | #dccc43 |
+| port_city | [3, 4] | portcity7 | #2672d0 |
+| port_city | [4, 0] | portcity3 | #8d754a |
+| port_city | [4, 2] | portcity1 | #dccc43 |
+| port_city | [4, 4] | portcity7 | #2672d0 |
+| port_city | [5, 0] | portcity3 | #8d754a |
+| port_city | [5, 4] | portcity7 | #2672d0 |
+| port_city | [8, 1] | portcity1 | #dccc43 |
+| port_city | [9, 1] | portcity1 | #dccc43 |
+| port_city | [10, 1] | portcity1 | #dccc43 |
+| port_city | [11, 1] | portcity1 | #dccc43 |
+| port_city | [12, 1] | portcity1 | #dccc43 |
+| port_city | [13, 1] | portcity1 | #dccc43 |
+| port_city | [14, 1] | portcity1 | #dccc43 |
+| port_city | [14, 2] | portcity7 | #2672d0 |
+| port_city | [15, 1] | portcity1 | #dccc43 |
+| port_city | [15, 2] | portcity7 | #2672d0 |
+| port_city | [16, 1] | portcity1 | #dccc43 |
+| port_city | [18, 1] | portcity1 | #dccc43 |
+| port_city | [19, 1] | portcity1 | #dccc43 |
+| port_city | [20, 1] | portcity1 | #dccc43 |
+| port_city | [21, 1] | portcity1 | #dccc43 |
+| port_city | [22, 1] | portcity1 | #dccc43 |
+| port_city | [23, 0] | portcity3 | #8d754a |
+| port_city | [23, 1] | portcity1 | #dccc43 |
+| port_city | [24, 1] | portcity1 | #dccc43 |
+| port_city | [24, 3] | portcity7 | #2672d0 |
 | enemy_ow | [0, 10] | sprites7 | #000000 |
 | enemy_ow | [1, 10] | sprites7 | #000000 |
 | enemy_ow | [3, 5] | sprites7 | #b6b6b6 |

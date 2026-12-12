@@ -1097,7 +1097,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
           ctx.font = `bold ${Math.floor(tileSize * 0.55)}px sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          const glyph = ex.tunnel ? '⇄'
+          const glyph = ex.lock_id ? '🔒' : ex.tunnel ? '⇄'
             : ex.direction === 'NORTH' ? '⬆️' : ex.direction === 'SOUTH' ? '⬇️' : ex.direction === 'WEST' ? '⬅️' : '➡️';
           ctx.fillText(glyph, px + tileSize / 2, py + tileSize / 2);
         }

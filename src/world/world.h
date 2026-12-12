@@ -17,7 +17,11 @@ typedef enum {
     /* Journey chrome (travel-demo ROM only): box/labels/markers/floors.
      * Never a map tileset; only the journey screen programs it. */
     WORLD_TILESET_TRAVEL   = 17,
-    WORLD_TILESET_DUNGEON  = 18
+    WORLD_TILESET_DUNGEON  = 18,
+    /* Port City tileset (port_city_tile.png, 16x5).  Art lives in ROM
+     * bank 13 (bank 10, home of the dungeon sheet, is full); the loader
+     * populates the shared slot tables (see tiles_port_city_b13.c). */
+    WORLD_TILESET_PORT_CITY = 19
 } WorldTilesetKind;
 
 /* Hard caps for the tile buffer: a scene may be any size up to these.
@@ -548,6 +552,144 @@ typedef enum {
     TILE_CRYOS_DUNGEON_DARK_VOID_RIGHT = 61,
     TILE_CRYOS_DUNGEON_DARK_PIT_FRAMED = 62,
     TILE_CRYOS_DUNGEON_METAL_GRATE_DOOR = 63,
+    /* Port City tiles (80-tile sheet, VRAM slots 0..79, aliased like
+     * UNDERGROUND/DUNGEON: the u8 TileType space is spent, so each
+     * TILE_PORT_CITY_<slot> reuses a live value whose tile matches
+     * exactly (walkable + glyph; see generate_tiles.py).  Walkable
+     * sand/puddle/deck-edge defs carry an explicit comma glyph to
+     * reach the walkable-comma donor pool (the 19 walkable-dot values
+     * are all spent).  Rendering maps values to VRAM slots through
+     * g_tile_slot_wram (window 8..131) plus g_port_slot_hi (144,145
+     * + 208..211); see ui_load_port_city_tileset_banked (bank 13).
+     * Artist palette set (portcity1-6, assets/palette.txt). */
+    TILE_PORT_CITY_00 = 70,
+    TILE_PORT_CITY_03 = 29,
+    TILE_PORT_CITY_04 = 8,
+    TILE_PORT_CITY_05 = 86,
+    TILE_PORT_CITY_06 = 9,
+    TILE_PORT_CITY_07 = 30,
+    TILE_PORT_CITY_08 = 40,
+    TILE_PORT_CITY_09 = 45,
+    TILE_PORT_CITY_10 = 94,
+    TILE_PORT_CITY_11 = 108,
+    TILE_PORT_CITY_12 = 31,
+    TILE_PORT_CITY_13 = 32,
+    TILE_PORT_CITY_14 = 109,
+    TILE_PORT_CITY_15 = 123,
+    TILE_PORT_CITY_16 = 124,
+    TILE_PORT_CITY_17 = 10,
+    TILE_PORT_CITY_18 = 11,
+    TILE_PORT_CITY_19 = 12,
+    TILE_PORT_CITY_20 = 127,
+    TILE_PORT_CITY_21 = 131,
+    TILE_PORT_CITY_22 = 13,
+    TILE_PORT_CITY_23 = 14,
+    TILE_PORT_CITY_24 = 208,
+    TILE_PORT_CITY_25 = 15,
+    TILE_PORT_CITY_26 = 144,
+    TILE_PORT_CITY_27 = 16,
+    TILE_PORT_CITY_28 = 128,
+    TILE_PORT_CITY_29 = 17,
+    TILE_PORT_CITY_30 = 145,
+    TILE_PORT_CITY_31 = 18,
+    TILE_PORT_CITY_32 = 19,
+    TILE_PORT_CITY_33 = 24,
+    TILE_PORT_CITY_34 = 25,
+    TILE_PORT_CITY_35 = 26,
+    TILE_PORT_CITY_36 = 27,
+    TILE_PORT_CITY_37 = 28,
+    TILE_PORT_CITY_38 = 33,
+    TILE_PORT_CITY_39 = 34,
+    TILE_PORT_CITY_40 = 35,
+    TILE_PORT_CITY_41 = 41,
+    TILE_PORT_CITY_42 = 209,
+    TILE_PORT_CITY_43 = 210,
+    TILE_PORT_CITY_44 = 211,
+    TILE_PORT_CITY_45 = 42,
+    TILE_PORT_CITY_46 = 43,
+    TILE_PORT_CITY_47 = 44,
+    TILE_PORT_CITY_48 = 47,
+    TILE_PORT_CITY_49 = 49,
+    TILE_PORT_CITY_50 = 50,
+    TILE_PORT_CITY_51 = 51,
+    TILE_PORT_CITY_52 = 52,
+    TILE_PORT_CITY_53 = 53,
+    TILE_PORT_CITY_54 = 54,
+    /* Port City boat/sail variants (mirror + right/down/left rotations,
+     * sheet slots 71..122): same alias rule as the base set -- each
+     * reuses a live solid-terrain value with exact (walkable, glyph)
+     * match.  62 donors sit in the 8..131 window (shared
+     * g_tile_slot_wram); 6 ride the extended g_port_slot_hi windows
+     * 142..147 + 206..211 (same shape as the base 144,145/208..211
+     * pair, just wider -- no new fixed-bank branches). */
+    TILE_PORT_CITY_55 = 55,
+    TILE_PORT_CITY_56 = 56,
+    TILE_PORT_CITY_57 = 57,
+    TILE_PORT_CITY_58 = 58,
+    TILE_PORT_CITY_59 = 59,
+    TILE_PORT_CITY_60 = 60,
+    TILE_PORT_CITY_61 = 61,
+    TILE_PORT_CITY_62 = 62,
+    TILE_PORT_CITY_63 = 63,
+    TILE_PORT_CITY_64 = 64,
+    TILE_PORT_CITY_65 = 65,
+    TILE_PORT_CITY_66 = 66,
+    TILE_PORT_CITY_67 = 67,
+    TILE_PORT_CITY_68 = 68,
+    TILE_PORT_CITY_69 = 69,
+    TILE_PORT_CITY_70 = 71,
+    TILE_PORT_CITY_71 = 72,
+    TILE_PORT_CITY_72 = 73,
+    TILE_PORT_CITY_73 = 74,
+    TILE_PORT_CITY_74 = 75,
+    TILE_PORT_CITY_75 = 76,
+    TILE_PORT_CITY_76 = 77,
+    TILE_PORT_CITY_77 = 78,
+    TILE_PORT_CITY_78 = 79,
+    TILE_PORT_CITY_79 = 80,
+    TILE_PORT_CITY_80 = 81,
+    TILE_PORT_CITY_81 = 82,
+    TILE_PORT_CITY_82 = 83,
+    TILE_PORT_CITY_83 = 84,
+    TILE_PORT_CITY_84 = 85,
+    TILE_PORT_CITY_85 = 87,
+    TILE_PORT_CITY_86 = 88,
+    TILE_PORT_CITY_87 = 89,
+    TILE_PORT_CITY_88 = 90,
+    TILE_PORT_CITY_89 = 91,
+    TILE_PORT_CITY_90 = 92,
+    TILE_PORT_CITY_91 = 93,
+    TILE_PORT_CITY_92 = 95,
+    TILE_PORT_CITY_93 = 96,
+    TILE_PORT_CITY_94 = 98,
+    TILE_PORT_CITY_95 = 99,
+    TILE_PORT_CITY_96 = 100,
+    TILE_PORT_CITY_97 = 101,
+    TILE_PORT_CITY_98 = 102,
+    TILE_PORT_CITY_99 = 103,
+    TILE_PORT_CITY_100 = 104,
+    TILE_PORT_CITY_101 = 105,
+    TILE_PORT_CITY_102 = 106,
+    TILE_PORT_CITY_103 = 107,
+    TILE_PORT_CITY_104 = 110,
+    TILE_PORT_CITY_105 = 111,
+    TILE_PORT_CITY_106 = 112,
+    TILE_PORT_CITY_107 = 114,
+    TILE_PORT_CITY_108 = 115,
+    TILE_PORT_CITY_109 = 116,
+    TILE_PORT_CITY_110 = 117,
+    TILE_PORT_CITY_111 = 118,
+    TILE_PORT_CITY_112 = 119,
+    TILE_PORT_CITY_113 = 121,
+    TILE_PORT_CITY_114 = 122,
+    TILE_PORT_CITY_115 = 129,
+    TILE_PORT_CITY_116 = 130,
+    TILE_PORT_CITY_117 = 142,
+    TILE_PORT_CITY_118 = 143,
+    TILE_PORT_CITY_119 = 146,
+    TILE_PORT_CITY_120 = 147,
+    TILE_PORT_CITY_121 = 206,
+    TILE_PORT_CITY_122 = 207,
 } TileType;
 
 /* Tile ids live in uint8_t map arrays with 0xFF reserved as a sentinel
@@ -578,6 +720,7 @@ typedef enum {
     SPRITE_KIND_CHEST = 4,  /* 1-frame pickup chest OBJ sprite (statics) */
     SPRITE_KIND_TILE = 5,   /* background-art actor: cell shows its tileset
                                map tile (NPC art), no OAM sprite */
+    SPRITE_KIND_LOCK = 7,
     SPRITE_KIND_ENEMY = 6   /* per-enemy-type shared OAM sprite (append-only):
                                art comes from the enemy-type row named by
                                ow_type (0xFF = fall back to ASCII glyph) */

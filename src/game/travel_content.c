@@ -146,7 +146,7 @@ const TravelRoute g_travel_routes[] = {
     },
     { /* field_to_village */
         "FIELD ROAD", /* name */
-        25, /* dest_scene (act2_town) */
+        55, /* dest_scene (act2_port_town) */
         2, /* act (road act) */
         2, 7, /* dest_x, dest_y */
         8, /* provisions_price */
@@ -208,7 +208,7 @@ const TravelRoute g_travel_routes[] = {
     },
     { /* field_to_village_act1 */
         "FIELD ROAD", /* name */
-        25, /* dest_scene (act2_town) */
+        55, /* dest_scene (act2_port_town) */
         1, /* act (road act) */
         2, 7, /* dest_x, dest_y */
         8, /* provisions_price */
