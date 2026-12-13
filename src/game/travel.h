@@ -138,9 +138,9 @@
 
 /* Morning menu (MORNING view, g_travel_choice order).  Every dawn
  * opens it: HUNT (+6 ticks, +3 progress, forage) and STUDY (+4 ticks,
- * shortcut) cost ticks; RAID (+4 ticks) storms the route's same-biome
+ * shortcut) cost ticks; RAID storms the route's same-biome
  * arena detour (ruins-like suspend/resume, +1 travel day burned on
- * exit); MARCH (or B anywhere in the menu) resumes walking. */
+ * exit: the raid costs exactly one day); MARCH (or B anywhere in the menu) resumes walking. */
 #define TRAVEL_MORNING_HUNT 0
 #define TRAVEL_MORNING_STUDY 1
 #define TRAVEL_MORNING_RAID 2
@@ -151,7 +151,7 @@
 #define TRAVEL_MORNING_HUNT_PROGRESS 3u
 #define TRAVEL_MORNING_HUNT_PROV_COST 2
 #define TRAVEL_MORNING_STUDY_TICKS 4u
-#define TRAVEL_MORNING_RAID_TICKS 4u
+/* RAID costs no ticks: the whole raid is the +1 day burned on exit. */
 
 /* ── Supply-shop travel gear (travel-demo merchant) ──────────────
  * Ownership is one GameState variable bitmask (VARIABLE_ID_TRAVEL_GEAR,

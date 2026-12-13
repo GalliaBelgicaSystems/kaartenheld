@@ -75,7 +75,7 @@ identical-cost rule). The clock reads 24h time from the 06:00 dawn
   nothing); result floored at 3 |
 | HUNT | spends 6, advances 3, yields provisions, eats 2 |
 | STUDY | spends 4, may shortcut the remaining distance |
-| Morning RAID | spends 4 ticks, suspends into the route's same-biome arena (leave from any map edge once 80% of foes are defeated; +1 day burn on exit, no marker progress) |
+| Morning RAID | suspends into the route's same-biome arena (leave from any map edge once 80% of foes are defeated; +1 day burn on exit -- the raid costs exactly one day, no marker progress) |
 | Camp HUNT | spends 6, forages like the morning hunt (same tables,
   same 1-prov effort) but no marker progress (excursion
   returns) and no ambush/injury; gated on tick + 6 fitting
@@ -135,14 +135,15 @@ with the forecast pointer (`DAY2 T6 SUN M8` + pointer cells):
   shortcut from the route's `study_save` range that shrinks the
   remaining ticks to the marker. No detours, no provisions cost:
   time is the cost now.
-- **RAID** — storm the route's same-biome arena: spend 4 ticks,
-  suspend the journey and load the arena zone at its compiled
+- **RAID** — storm the route's same-biome arena: suspend
+  the journey and load the arena zone at its compiled
   spawn (own music track). Arena fights are ordinary world
   battles (fleeing works, victories pay loot and return to the
   arena). Walk off any map edge to leave; the way out stays shut
   until 80% of the arena's hostiles are defeated (a blip on a
   blocked bump). Leaving resumes the journey with +1 trip day
-  burned (starving parties faint on the way out). No marker
+  burned -- that day is the whole raid cost (no tick spend on
+  entry; starving parties faint on the way out). No marker
   progress either way.
 - **MARCH** — resume walking (B anywhere is the same: one
   micro-step, one tick, identical cost as always).
@@ -220,8 +221,8 @@ seeds, runtime pool forcing as established):
   MAKE CAMP sleeps rough (half heal, trip tally, carryover);
 - morning menu: chrome HUNT/STUDY/RAID buttons + MARCH (cursor
   tiles asserted), hunt (+6 ticks, +3 progress, net food),
-  study (+4 ticks, shortcut), raid (+4 ticks, same-biome arena
-  detour gated on clearing 80% of the camp), march resumes;
+  study (+4 ticks, shortcut), raid (same-biome arena
+  detour gated on clearing 80% of the camp, +1 day on exit), march resumes;
   wake text dismisses into the menu;
 - merchant sometimes: PROV present/absent per marker data
   (trader camps: cursor/quantity/bulk-buy/poor/full/sleep-then-dawn;

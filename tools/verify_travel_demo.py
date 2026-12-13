@@ -3437,9 +3437,9 @@ def test_morning():
     """Dawn menu (HUNT/STUDY/RAID/MARCH chrome buttons): cursor
     cycles and wraps with the highlight following; HUNT spends 6
     ticks, advances 3, and forages (seeded clean); STUDY spends 4
-    ticks and shortcuts the leg (seeded +2); RAID spends 4 ticks and
+    ticks and shortcuts the leg (seeded +2); RAID spends no ticks and
     suspends into the route's same-biome arena detour (edge exits
-    gated on clearing 80%); MARCH (or B) resumes the march; an
+    gated on clearing 80%, +1 day burned on exit); MARCH (or B) resumes the march; an
     action past the day ticks fizzles into a forced rough sleep;
     the raid finale proves the gate (locked bump, full clear,
     walk-out resume)."""
@@ -3552,14 +3552,14 @@ def test_morning():
         assert st["scene_id"] == SCENE_ARENA_MEADOW, st
         assert (st["player_x"], st["player_y"]) == (10, 15), st
         assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
-        assert tbyte(d, "g_travel_tick") == (t0 + 4) & 0xFF, (t0, d.rows())
-        assert d.trip_days() == trip0, d.trip_days()  # entry burns no day
+        assert tbyte(d, "g_travel_tick") == t0, (t0, d.rows())  # entry spends no ticks
+        assert d.trip_days() == trip0, d.trip_days()  # the day burns on exit, not entry
         s_route = d.r.sym.wram("s_route")
         want_music = d.pb.memory[s_route + _SROUTE["raid_music"]]
         assert want_music == MUSIC_OVERWORLD, (want_music, d.rows())
         assert d.pb.memory[d.r.sym.wram("g_audio_current_track")] == want_music, \
             "raid keeps meadow track"
-        print("morning OK: RAID +4 ticks, detour to arena 49")
+        print("morning OK: RAID detour to arena 49, no tick cost")
         # Locked edge: step south to (10,16) and bump the (10,17)
         # border with a full camp.  Blip, no march, detour intact.
         d.press("down", settle=20)

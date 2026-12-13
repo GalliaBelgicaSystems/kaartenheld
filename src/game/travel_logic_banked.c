@@ -1187,12 +1187,13 @@ static void tb_morning_study(void)
     g_bk_byte_a = TRAVEL_MENUUI_MSG;
 }
 
-/* Morning RAID: spend RAID ticks, then suspend the journey into the
+/* Morning RAID: no tick cost -- suspend the journey into the
  * route's same-biome arena (the fixed tail performs the entry).
- * Ticks past the day portion fizzle into a rough sleep. */
+ * The raid costs exactly one day, burned on exit (after the 80%
+ * gate).  An already-past-daylight menu still fizzles into a rough
+ * sleep, like the other actions. */
 static void tb_morning_raid(void)
 {
-    tb_add_ticks(TRAVEL_MORNING_RAID_TICKS);
     if (g_travel_tick > tb_camp_dayticks()) {
         tb_sleep_run(1);
         return;
