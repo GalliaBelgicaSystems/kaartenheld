@@ -7,6 +7,12 @@
 #include "input.h"
 #include "tile_walk.h"
 
+#ifdef TRAVEL_DEMO
+#include "audio.h"
+extern uint8_t g_travel_in_ruins;
+extern uint8_t g_travel_raid_max_left;
+#endif
+
 /* Combined diagonal gate check (bank 12: bank 2, bank 5, and bank 11
  * are tight, fixed is over budget -- AGENTS.md 52.18). Replaces
  * the bank-2 gate check + wall-hug fallback for diagonal moves;
@@ -80,6 +86,36 @@ void diagonal_gate_check_banked(void)
     uint8_t ry;
     g_bk_byte_c = 0;
     if (!w) return;
+#ifdef TRAVEL_DEMO
+    /* Raid-arena border gate (diagonal path): same rule as the cardinal
+     * body -- any border step of a live raid detour stages RAID_EXIT
+     * when cleared, else a no-actor ENCOUNTER that BLOCKEDs.  Fires
+     * before the thumb-roll guard so a diagonal border exit always
+     * works; the fixed decide then re-targets and runs its hostile
+     * check (a real hostile on the border wins, correctly). */
+    if (g_travel_in_ruins == 2 &&
+        (tx == 0 || ty == 0 || tx >= w->width || ty >= w->height ||
+         tx == (uint8_t)(w->width - 1) || ty == (uint8_t)(w->height - 1))) {
+        uint8_t alive = 0;
+        uint8_t k;
+        for (k = 0; k < MAX_WORLD_ACTORS; k++) {
+            if (w->actors[k].active != 0 &&
+                w->actors[k].ai_type != AI_TUTOR) {
+                alive++;
+            }
+        }
+        w->move_target_x = tx;
+        w->move_target_y = ty;
+        if (alive <= g_travel_raid_max_left) {
+            w->move_outcome = MOVE_OUTCOME_RAID_EXIT;
+        } else {
+            w->move_outcome = MOVE_OUTCOME_ENCOUNTER;
+            w->encounter_actor_index = NO_ACTOR_INDEX;
+            g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        }
+        return;
+    }
+#endif
     w->move_outcome = MOVE_OUTCOME_NONE;
     px = w->player.position.x;
     py = w->player.position.y;

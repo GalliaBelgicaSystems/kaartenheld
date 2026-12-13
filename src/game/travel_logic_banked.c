@@ -1206,6 +1206,7 @@ static void tb_morning_raid(void)
     g_travel_event = TRAVEL_EVENT_NONE;
     g_travel_choice = 0;
     g_travel_in_ruins = TRAVEL_DETOUR_RAID;
+    g_travel_raid_max_left = s_route.raid_max_left;
     g_bk_sfx_req = (uint8_t)(SFX_CONFIRM + 1);
     g_bk_byte_a = TRAVEL_MENUUI_RAID;
 }

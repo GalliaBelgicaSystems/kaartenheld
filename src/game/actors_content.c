@@ -1052,13 +1052,6 @@ static const WorldActorDefinition g_dungeon_eagle_room_16_actors[] = {
 
 static const WorldActorDefinition g_arena_meadow_actors[] = {
     {
-        0, ENTITY_ID_SIGNPOST, 10, 16, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        '?', "EXIT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_RAID_LEAVE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_TILE, 0xFF, 0
-    },
-    {
         82, ENTITY_ID_SLIME, 5, 5, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
@@ -1082,13 +1075,6 @@ static const WorldActorDefinition g_arena_meadow_actors[] = {
 };
 
 static const WorldActorDefinition g_arena_thicket_actors[] = {
-    {
-        0, ENTITY_ID_SIGNPOST, 10, 16, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        '?', "EXIT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_RAID_LEAVE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_TILE, 0xFF, 0
-    },
     {
         85, ENTITY_ID_SPIDER, 4, 4, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
@@ -1114,13 +1100,6 @@ static const WorldActorDefinition g_arena_thicket_actors[] = {
 
 static const WorldActorDefinition g_arena_ruins_actors[] = {
     {
-        0, ENTITY_ID_SIGNPOST, 10, 16, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        '?', "EXIT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_RAID_LEAVE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_TILE, 0xFF, 0
-    },
-    {
         88, ENTITY_ID_SLIME, 6, 6, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'E', "SLIME", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME, AI_PATROL_CROSS, 10, 10, 5, CURRENCY_ID_GOLD,
@@ -1144,13 +1123,6 @@ static const WorldActorDefinition g_arena_ruins_actors[] = {
 };
 
 static const WorldActorDefinition g_arena_ashfield_actors[] = {
-    {
-        0, ENTITY_ID_SIGNPOST, 10, 16, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        '?', "EXIT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_RAID_LEAVE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_TILE, 0xFF, 0
-    },
     {
         91, ENTITY_ID_KOBOLD, 5, 5, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
@@ -1176,13 +1148,6 @@ static const WorldActorDefinition g_arena_ashfield_actors[] = {
 
 static const WorldActorDefinition g_arena_crag_actors[] = {
     {
-        0, ENTITY_ID_SIGNPOST, 10, 16, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        '?', "EXIT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_RAID_LEAVE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_TILE, 0xFF, 0
-    },
-    {
         94, ENTITY_ID_SLIME_KNIGHT, 10, 4, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         'S', "SLIME KNIGHT", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_SLIME_KNIGHT, AI_CHASE_FAST, 15, 15, 12, CURRENCY_ID_GOLD,
@@ -1199,13 +1164,6 @@ static const WorldActorDefinition g_arena_crag_actors[] = {
 };
 
 static const WorldActorDefinition g_arena_depths_actors[] = {
-    {
-        0, ENTITY_ID_SIGNPOST, 10, 16, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        '?', "EXIT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_RAID_LEAVE, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_TILE, 0xFF, 0
-    },
     {
         96, ENTITY_ID_SLIME_KNIGHT, 10, 5, DIRECTION_DOWN,
         ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,

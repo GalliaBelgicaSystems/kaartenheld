@@ -1,9 +1,0 @@
-{
-  "id": "raid_leave",
-  "speaker": "",
-  "lines": [
-    "LEAVE ARENA?",
-    "> YES   NO"
-  ],
-  "choice": "yes_no"
-}

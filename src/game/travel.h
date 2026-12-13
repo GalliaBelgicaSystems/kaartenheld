@@ -286,6 +286,9 @@ typedef struct {
     uint8_t raid_x;      /* arena spawn (compiled from the route JSON) */
     uint8_t raid_y;
     uint8_t raid_music;  /* arena track (MUSIC_*, from the arena level) */
+    uint8_t raid_max_left; /* hostiles allowed alive on raid exit
+                            * (floor(20%) of the arena's hostile count;
+                            * the gate counts live hostiles against this) */
     uint8_t provisions_price;  /* gold per provision (supply merchant) */
     uint8_t provisions_per_day;   /* provisions burned per travel day */
     uint8_t hunt_prov_min;  /* forage yield range (provisions found) */
@@ -452,6 +455,9 @@ extern uint8_t g_travel_wrate; /* effective provisions/day, baked by the
 extern uint8_t g_travel_in_ruins; /* suspended in a detour zone: 0 none,
  * 1 Eagle ruins, 2 morning-raid arena (ruins-like suspend/resume;
  * victory/defeat paths treat both as "in ruins"). */
+extern uint8_t g_travel_raid_max_left; /* staged raid survivor allowance
+ * (tb_morning_raid copies s_route.raid_max_left; read by the banked
+ * border gate in scene_load.c) */
 extern uint8_t g_travel_ruins_step; /* step (g_travel_left) to offer ruins, or 0 */
 extern uint8_t g_travel_amount;  /* camp result size (provisions/heal/steps saved) */
 extern uint8_t g_travel_noprov;  /* consecutive zero-provision days (faint at 2) */

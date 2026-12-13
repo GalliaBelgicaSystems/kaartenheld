@@ -84,7 +84,8 @@ typedef enum {
     MOVE_OUTCOME_NORMAL    = 1,
     MOVE_OUTCOME_EXIT      = 2,
     MOVE_OUTCOME_ENCOUNTER = 3,
-    MOVE_OUTCOME_EDGE      = 4
+    MOVE_OUTCOME_EDGE      = 4,
+    MOVE_OUTCOME_RAID_EXIT = 5
 } MoveOutcome;
 
 typedef enum {

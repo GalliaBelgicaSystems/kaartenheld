@@ -38,6 +38,8 @@ uint8_t g_tp_n;
 volatile uint8_t *g_tp_dst;
 char *g_tp_buf;
 uint8_t g_travel_in_ruins;
+uint8_t g_travel_raid_max_left; /* hostiles allowed alive on raid exit
+                                 * (staged from s_route.raid_max_left) */
 uint8_t g_travel_ruins_step;
 uint8_t g_travel_amount;
 uint8_t g_travel_noprov;
@@ -404,11 +406,6 @@ void travel_capture(Game *g)
                 (uint8_t)MUSIC_DESOLATE);
 }
 
-static bool travel_hero_dead(const Game *g)
-{
-    return g->state.party.members[0].hp == 0;
-}
-
 /* Robbery weight bound (no uint8 overflow by construction): the deck
  * holds at most MAX_DECK_CARDS (20) cards and every card weighs at
  * most 10 (power 0; mythril power 9 weighs 1), so the summed total
@@ -540,13 +537,15 @@ static void travel_faint_apply(Game *g)
 /* Any road death -- starve_prov_every turns at zero provisions, event
  * hurt, camp mishap, victory-day toll -- faints.  True when a faint
  * started (the caller must return without further processing). */
+/* (travel_hero_dead was folded in here: one caller, and the fixed
+ * bank sits hard against 0x8000, so even a call frame counts.) */
 static bool travel_check_faint(Game *g)
 {
     uint8_t every;
     if (!g) return false;
     every = s_route.starve_prov_every;
     if (every == 0) every = 2;
-    if (g_travel_noprov >= every || travel_hero_dead(g)) {
+    if (g_travel_noprov >= every || g->state.party.members[0].hp == 0) {
         travel_do_faint(g);
         return true;
     }
@@ -816,7 +815,8 @@ static void travel_advance(Game *g)
  * (tb_morning_raid, incl. the entry blip via the SFX mailbox); this
  * thin fixed tail only performs the window-switching calls.  Arena
  * fights are ordinary world battles (victory returns to the
- * overworld); the arena signpost resumes the journey. */
+ * overworld); walking off any map edge resumes the journey once the
+ * kill gate opens (banked border check in scene_exit_check_banked). */
 static void travel_enter_raid(Game *g)
 {
     scene_load(g, s_route.raid_scene, s_route.raid_x, s_route.raid_y);
@@ -846,19 +846,18 @@ static void travel_resolve_ruins(Game *g, uint8_t explore)
 /* Leave the detour back to the journey.  The Eagle boss burns 1 day on
  * a kill (leaving early restores the dungeon instead); the morning
  * raid always burns its 1 day.  A starving party faints on the way
- * out either way. */
-void travel_resume_from_ruins(Game *g)
+ * out either way.  Arg-less: the journey is global state. */
+void travel_resume_from_ruins(void)
 {
     uint8_t fainted = 0;
-    if (!g) return;
     if (!g_travel_active) {
-        travel_land(g, SCENE_ACT2_FIELD, 5, 7, (uint8_t)MUSIC_OVERWORLD);
+        travel_land(&g_game, SCENE_ACT2_FIELD, 5, 7, (uint8_t)MUSIC_OVERWORLD);
         return;
     }
     if (g_travel_in_ruins == TRAVEL_DETOUR_RAID ||
-        game_flag_is_set(&g->state, (FlagId)STORY_FLAG_ID_EAGLE_BOSS_DEFEATED)) {
-        travel_burn(g, 1);
-        fainted = travel_check_faint(g);
+        game_flag_is_set(&g_game.state, (FlagId)STORY_FLAG_ID_EAGLE_BOSS_DEFEATED)) {
+        travel_burn(&g_game, 1);
+        fainted = travel_check_faint(&g_game);
     } else {
         travel_call17((uint16_t)&travel_restore_dungeon_banked);
     }
@@ -873,7 +872,7 @@ void travel_resume_from_ruins(Game *g)
         audio_play_sfx(SFX_CONFIRM);
         audio_play_music(MUSIC_OVERWORLD);
     }
-    screen_change(g, SCREEN_JOURNEY);
+    screen_change(&g_game, SCREEN_JOURNEY);
 }
 
 bool game_travel_in_ruins(void)

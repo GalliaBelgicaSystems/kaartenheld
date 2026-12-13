@@ -225,7 +225,7 @@ bool game_on_map_changed(Game *g)
 {
 #ifdef TRAVEL_DEMO
     if (game_travel_in_ruins() && g->world.map_id == MAP_ACT2_FIELD) {
-        travel_resume_from_ruins(g);
+        travel_resume_from_ruins();
         return true;
     }
 #else
@@ -239,7 +239,7 @@ bool game_on_dialogue_choice(Game *g, uint8_t code)
 #ifdef TRAVEL_DEMO
     if (code == 12) {
         dialogue_end(&g->dialogue);
-        travel_resume_from_ruins(g);
+        travel_resume_from_ruins();
         return true;
     }
 #else

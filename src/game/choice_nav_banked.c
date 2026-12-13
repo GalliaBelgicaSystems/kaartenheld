@@ -262,18 +262,6 @@ void dialogue_choice_nav_banked(void)
             g_bk_byte_a = 12;
             return;
         }
-        /* Morning-raid arena exit (travel demo): LEAVE ARENA? YES
-         * resumes the journey through the same fixed-wrapper code 12
-         * as the ruins exit (travel_resume_from_ruins settles either
-         * detour by the in_ruins flag); NO closes plainly. */
-        if (g_game.dialogue.id == DIALOGUE_ID_RAID_LEAVE) {
-            if (g_game.dialogue.choice_index == DIALOGUE_CHOICE_NO) {
-                g_bk_byte_a = 2;
-                return;
-            }
-            g_bk_byte_a = 12;
-            return;
-        }
 #endif
         /* Village dog's key trade: YES swaps the bone for the Old Key
          * through the real collection API (fixed wrapper, code 10:

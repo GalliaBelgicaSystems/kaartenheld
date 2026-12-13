@@ -150,53 +150,6 @@ const EventDefinition g_events[] = {
         {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_LEAVE, 0, 0 }}
     },
     {
-        /* Morning-raid arena exits (travel demo): each raid arena's
-         * signpost asks LEAVE ARENA? (YES/NO); YES resumes the journey
-         * through choice code 12 (same as the ruins exit), NO closes
-         * plainly.  One row per raid-capable arena (first-match wins
-         * per map, so order among these rows does not matter). */
-        EVENT_ID_RAID_EXIT, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ARENA_MEADOW,
-        0,
-        {{ EVENT_COND_NONE, 0, 0, false, false }},
-        1,
-        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RAID_LEAVE, 0, 0 }}
-    },
-    {
-        EVENT_ID_RAID_EXIT, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ARENA_THICKET,
-        0,
-        {{ EVENT_COND_NONE, 0, 0, false, false }},
-        1,
-        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RAID_LEAVE, 0, 0 }}
-    },
-    {
-        EVENT_ID_RAID_EXIT, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ARENA_RUINS,
-        0,
-        {{ EVENT_COND_NONE, 0, 0, false, false }},
-        1,
-        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RAID_LEAVE, 0, 0 }}
-    },
-    {
-        EVENT_ID_RAID_EXIT, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ARENA_ASHFIELD,
-        0,
-        {{ EVENT_COND_NONE, 0, 0, false, false }},
-        1,
-        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RAID_LEAVE, 0, 0 }}
-    },
-    {
-        EVENT_ID_RAID_EXIT, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ARENA_CRAG,
-        0,
-        {{ EVENT_COND_NONE, 0, 0, false, false }},
-        1,
-        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RAID_LEAVE, 0, 0 }}
-    },
-    {
-        EVENT_ID_RAID_EXIT, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ARENA_DEPTHS,
-        0,
-        {{ EVENT_COND_NONE, 0, 0, false, false }},
-        1,
-        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RAID_LEAVE, 0, 0 }}
-    },
-    {
         /* Opened ruins chest (travel demo): the relic is gone, so
          * repeats report empty here instead of falling through to
          * the any-map CHEST_LOCKED row (which demands the dog's

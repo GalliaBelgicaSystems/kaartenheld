@@ -75,7 +75,7 @@ identical-cost rule). The clock reads 24h time from the 06:00 dawn
   nothing); result floored at 3 |
 | HUNT | spends 6, advances 3, yields provisions, eats 2 |
 | STUDY | spends 4, may shortcut the remaining distance |
-| Morning RAID | spends 4 ticks, suspends into the route's same-biome arena (exit signpost resumes, +1 day burn on exit, no marker progress) |
+| Morning RAID | spends 4 ticks, suspends into the route's same-biome arena (leave from any map edge once 80% of foes are defeated; +1 day burn on exit, no marker progress) |
 | Camp HUNT | spends 6, forages like the morning hunt (same tables,
   same 1-prov effort) but no marker progress (excursion
   returns) and no ambush/injury; gated on tick + 6 fitting
@@ -139,9 +139,11 @@ with the forecast pointer (`DAY2 T6 SUN M8` + pointer cells):
   suspend the journey and load the arena zone at its compiled
   spawn (own music track). Arena fights are ordinary world
   battles (fleeing works, victories pay loot and return to the
-  arena). The EXIT signpost asks LEAVE ARENA? — YES resumes the
-  journey with +1 trip day burned (starving parties faint on the
-  way out), NO keeps raiding. No marker progress either way.
+  arena). Walk off any map edge to leave; the way out stays shut
+  until 80% of the arena's hostiles are defeated (a blip on a
+  blocked bump). Leaving resumes the journey with +1 trip day
+  burned (starving parties faint on the way out). No marker
+  progress either way.
 - **MARCH** — resume walking (B anywhere is the same: one
   micro-step, one tick, identical cost as always).
 
@@ -219,7 +221,7 @@ seeds, runtime pool forcing as established):
 - morning menu: chrome HUNT/STUDY/RAID buttons + MARCH (cursor
   tiles asserted), hunt (+6 ticks, +3 progress, net food),
   study (+4 ticks, shortcut), raid (+4 ticks, same-biome arena
-  detour, exit signpost resumes +1 day), march resumes;
+  detour gated on clearing 80% of the camp), march resumes;
   wake text dismisses into the menu;
 - merchant sometimes: PROV present/absent per marker data
   (trader camps: cursor/quantity/bulk-buy/poor/full/sleep-then-dawn;

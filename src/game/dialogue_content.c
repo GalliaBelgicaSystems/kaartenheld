@@ -377,14 +377,6 @@ const DialogueDefinition g_dialogues[] = {
         1
     },
     {
-        DIALOGUE_ID_RAID_LEAVE,
-        "",
-        2,
-        {"LEAVE ARENA?", "> YES   NO"},
-        0,
-        1
-    },
-    {
         DIALOGUE_ID_RUINS_CHEST_AP,
         "CHEST:",
         3,

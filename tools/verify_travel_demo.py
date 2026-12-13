@@ -3438,9 +3438,11 @@ def test_morning():
     cycles and wraps with the highlight following; HUNT spends 6
     ticks, advances 3, and forages (seeded clean); STUDY spends 4
     ticks and shortcuts the leg (seeded +2); RAID spends 4 ticks and
-    suspends into the route's same-biome arena detour (exit signpost
-    resumes with +1 trip day); MARCH (or B) resumes the march; an
-    action past the day ticks fizzles into a forced rough sleep."""
+    suspends into the route's same-biome arena detour (edge exits
+    gated on clearing 80%); MARCH (or B) resumes the march; an
+    action past the day ticks fizzles into a forced rough sleep;
+    the raid finale proves the gate (locked bump, full clear,
+    walk-out resume)."""
     d = D()
     try:
         boot_to_journey(d)
@@ -3508,95 +3510,13 @@ def test_morning():
         d.press("a", settle=12)
         assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
         print("morning OK: study +4 ticks, -2 remaining")
-        # RAID: spend 4 ticks, then suspend into the route's
-        # same-biome arena (field road -> Sunlit Meadow, scene 49):
-        # entry burns no day, plays the arena track, parks the
-        # journey; the EXIT signpost resumes it with +1 trip day.
-        menu_goto(d, 2)
-        chrome_cursor(d, 2)
-        t0 = tbyte(d, "g_travel_tick")
-        trip0 = d.trip_days()
-        d.press("a", settle=30)  # RAID
-        for _ in range(4):  # a patroller may intercept: win and carry on
-            if d.screen() == SCREEN_BATTLE:
-                print("raid-entry intercept: winning the staged fight")
-                assert win_fight(d), "raid-entry ambush lost?"
-                assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
-                                  ticks=600), d.rows()
-            elif d.screen() == SCREEN_OVERWORLD:
-                break
-            d.tick(30)
-        st = d.scene()
-        assert st["scene_id"] == SCENE_ARENA_MEADOW, st
-        assert (st["player_x"], st["player_y"]) == (10, 15), st
-        assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
-        assert tbyte(d, "g_travel_tick") == (t0 + 4) & 0xFF, (t0, d.rows())
-        assert d.trip_days() == trip0, d.trip_days()  # entry burns no day
-        # The entry must leave the route's compiled arena track playing
-        # (read from the staged route row, not hard-coded: a wrong scene
-        # or track fails here).  Same-track entries are a designed no-op
-        # inside audio_play_music (it skips already-playing tracks), so
-        # this pins the end state, not the call: the field road's own
-        # track is OVERWORLD too.
-        s_route = d.r.sym.wram("s_route")
-        want_music = d.pb.memory[s_route + _SROUTE["raid_music"]]
-        assert want_music == MUSIC_OVERWORLD, (want_music, d.rows())
-        assert d.pb.memory[d.r.sym.wram("g_audio_current_track")] == want_music, \
-            "raid keeps meadow track"
-        print("morning OK: RAID +4 ticks, detour to arena 49")
-        # Arena EXIT signpost (10,16, just south of spawn): bump to
-        # face it (blocked, hero holds; the walk-up bump itself may
-        # already open the prompt, like the travel signposts), talk
-        # if needed, answer YES, resume.
-        d.press("down", settle=20)
-        st = d.scene()
-        if d.screen() == SCREEN_BATTLE:  # stepped-on patrol: win first
-            assert win_fight(d), "arena patrol bump lost?"
-            assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
-                              ticks=600), d.rows()
-            st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (10, 15), st
-        if not d.text_has("LEAVE ARENA?"):
-            d.press("a", settle=20)  # talk to EXIT
-            assert d.wait_for(lambda: d.text_has("LEAVE ARENA?"), ticks=300), d.rows()
-        # NO leaves the detour open: toggle YES -> NO, close, still raiding.
-        d.press("right", settle=20)
-        assert d.text_has(">NO") and not d.text_has("> YES"), d.rows()
-        d.press("a", settle=20)  # NO: close, no resume
-        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD
-                          and not d.text_has("LEAVE ARENA?"), ticks=300), d.rows()
-        st = d.scene()
-        assert st["scene_id"] == SCENE_ARENA_MEADOW, st
-        assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
-        print("morning OK: NO keeps the raid open")
-        # YES on the re-opened prompt resumes.
-        d.press("a", settle=20)  # talk to EXIT again
-        assert d.wait_for(lambda: d.text_has("LEAVE ARENA?"), ticks=300), d.rows()
-        for _ in range(4):  # YES through the choice rows
-            if d.screen() == SCREEN_JOURNEY:
-                break
-            d.press("a", settle=20)
-        assert d.screen() == SCREEN_JOURNEY, d.screen()
-        assert d.trip_days() == trip0 + 1, d.trip_days()  # exit burns the day
-        assert travel_phase(d) == PHASE_MARCHING, travel_phase(d)
-        print("morning OK: arena exit resumes, +1 trip day")
-        # Pin the leg so the resumed march can't camp mid-block.
-        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
-        # Back to a dawn menu for the MARCH rows below.
-        d.pb.memory[d.r.sym.wram("g_travel_phase")] = PHASE_MORNING
-        d.press("up", settle=12)  # repaint the poked menu state
-        d.tick(20)
-        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
         # MARCH resumes the march (cursor irrelevant afterwards).
         menu_goto(d, 3)
         chrome_cursor(d, 3)
         d.press("a", settle=20)
         assert d.wait_for(lambda: travel_phase(d) == PHASE_MARCHING, ticks=300), d.rows()
         print("morning OK: MARCH resumes the walk")
-        # B anywhere in the menu also marches (reset the clock first:
-        # the RAID outing spent 4 ticks, leaving too little day for
-        # the press overhead below before nightfall).
-        d.pb.memory[d.r.sym.wram("g_travel_tick")] = 0
+        # B anywhere in the menu also marches.
         d.pb.memory[d.r.sym.wram("g_travel_phase")] = PHASE_MORNING
         d.press("up", settle=12)  # repaint the poked menu state
         d.tick(20)
@@ -3619,6 +3539,84 @@ def test_morning():
         d.press("a", settle=12)  # dismiss WAKE
         assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
         print("morning OK: past-daylight action fizzles into rough sleep")
+        # RAID finale: the way out is any map edge, gated on killing
+        # 80% of the camp.  Enter, prove a locked edge holds with a
+        # full camp, clear all three hostiles, walk out north.
+        menu_goto(d, 2)
+        chrome_cursor(d, 2)
+        t0 = tbyte(d, "g_travel_tick")
+        trip0 = d.trip_days()
+        d.press("a", settle=30)  # RAID
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD, ticks=600), d.rows()
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ARENA_MEADOW, st
+        assert (st["player_x"], st["player_y"]) == (10, 15), st
+        assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
+        assert tbyte(d, "g_travel_tick") == (t0 + 4) & 0xFF, (t0, d.rows())
+        assert d.trip_days() == trip0, d.trip_days()  # entry burns no day
+        s_route = d.r.sym.wram("s_route")
+        want_music = d.pb.memory[s_route + _SROUTE["raid_music"]]
+        assert want_music == MUSIC_OVERWORLD, (want_music, d.rows())
+        assert d.pb.memory[d.r.sym.wram("g_audio_current_track")] == want_music, \
+            "raid keeps meadow track"
+        print("morning OK: RAID +4 ticks, detour to arena 49")
+        # Locked edge: step south to (10,16) and bump the (10,17)
+        # border with a full camp.  Blip, no march, detour intact.
+        d.press("down", settle=20)
+        assert (d.scene()["player_x"], d.scene()["player_y"]) == (10, 16), d.scene()
+        d.press("down", settle=20)  # bump the south border
+        assert d.screen() == SCREEN_OVERWORLD, d.screen()
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (10, 16), st
+        assert st["scene_id"] == SCENE_ARENA_MEADOW, st
+        assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
+        print("morning OK: full camp holds the edge, raid intact")
+        # Clear the camp: lawnmower the room, winning every bump.
+        kills = 0
+        waypoints = [(x, y) for y in range(15, 0, -1)
+                     for x in (range(1, 19) if y % 2 == 0 else range(18, 0, -1))]
+        for (tx, ty) in waypoints:
+            for _ in range(40):
+                if d.screen() == SCREEN_BATTLE:
+                    break
+                st = d.scene()
+                if (st["player_x"], st["player_y"]) == (tx, ty):
+                    break
+                x, y = st["player_x"], st["player_y"]
+                if x < tx:
+                    d.press("right", settle=10)
+                elif x > tx:
+                    d.press("left", settle=10)
+                elif y < ty:
+                    d.press("down", settle=10)
+                else:
+                    d.press("up", settle=10)
+            if d.screen() == SCREEN_BATTLE:
+                assert win_fight(d), "raid clear lost?"
+                assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                                  ticks=600), d.rows()
+                kills += 1
+                if kills >= 3:
+                    break
+        assert kills >= 3, (kills, d.scene())
+        print("morning OK: camp cleared (%d kills)" % kills)
+        # Walk out the north edge: the cleared gate resumes the journey.
+        for _ in range(80):
+            if d.screen() == SCREEN_JOURNEY:
+                break
+            st = d.scene()
+            if (st["player_x"], st["player_y"]) == (10, 1):
+                d.press("up", settle=20)  # bump the (10,0) border
+            elif st["player_x"] < 10:
+                d.press("right", settle=14)
+            elif st["player_x"] > 10:
+                d.press("left", settle=14)
+            else:
+                d.press("up", settle=14)
+        assert d.screen() == SCREEN_JOURNEY, d.scene()
+        assert d.trip_days() == trip0 + 1, d.trip_days()  # exit burns the day
+        assert travel_phase(d) == PHASE_MARCHING, travel_phase(d)
+        print("morning OK: cleared edge resumes, +1 trip day")
     finally:
         d.close()
 
@@ -3626,8 +3624,7 @@ def test_morning():
 def test_raid_flee():
     """Fleeing an arena fight (world battle, unlike road ambushes): B
     with an empty combo shows FLED! and returns to the arena with the
-    detour intact (no trip-day burn); the exit signpost still resumes
-    the journey with its +1 day."""
+    detour intact (no trip-day burn, no resume)."""
     d = D()
     try:
         boot_to_journey(d)
@@ -3672,39 +3669,43 @@ def test_raid_flee():
         assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
         assert d.trip_days() == trip0, d.trip_days()  # flee burns no day
         print("raid-flee OK: FLED! returns to the arena, detour intact")
-        # Walk back to the EXIT signpost and resume as usual.
+        # Walk the north border, bumping it: every bump re-checks the
+        # gate.  Walk-up patrols are won (counted); the gate opens iff
+        # the camp falls, so either the journey resumes with +1 trip
+        # day, or the raid is still intact with kills < 3.
+        kills = 0
+        bumped = False
         for _ in range(60):
-            st = d.scene()
-            if (st["player_x"], st["player_y"]) == (10, 15):
-                break
-            if d.screen() == SCREEN_BATTLE:
-                assert win_fight(d), "walkback lost?"
-                assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
-                                  ticks=600), d.rows()
-                continue
-            x, y = st["player_x"], st["player_y"]
-            if x < 10:
-                d.press("right", settle=14)
-            elif x > 10:
-                d.press("left", settle=14)
-            elif y < 15:
-                d.press("down", settle=14)
-            else:
-                d.press("up", settle=14)
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (10, 15), st
-        d.press("down", settle=20)  # bump the EXIT signpost
-        if not d.text_has("LEAVE ARENA?"):
-            d.press("a", settle=20)  # talk to EXIT
-            assert d.wait_for(lambda: d.text_has("LEAVE ARENA?"), ticks=300), d.rows()
-        for _ in range(4):  # YES through the choice rows
             if d.screen() == SCREEN_JOURNEY:
                 break
-            d.press("a", settle=20)
-        assert d.screen() == SCREEN_JOURNEY, d.screen()
-        assert d.trip_days() == trip0 + 1, d.trip_days()
-        assert travel_phase(d) == PHASE_MARCHING, travel_phase(d)
-        print("raid-flee OK: exit after flee resumes, +1 trip day")
+            if d.screen() == SCREEN_BATTLE:
+                assert win_fight(d), "walk-up lost?"
+                assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                                  ticks=600), d.rows()
+                kills += 1
+                continue
+            st = d.scene()
+            if st["player_y"] <= 1:
+                d.press("up", settle=14)  # bump the (x,0) border
+                bumped = True
+            elif st["player_x"] < 10:
+                d.press("right", settle=14)
+            elif st["player_x"] > 10:
+                d.press("left", settle=14)
+            else:
+                d.press("up", settle=14)
+        if d.screen() == SCREEN_JOURNEY:
+            assert kills >= 3, (kills, d.scene())
+            assert d.trip_days() == trip0 + 1, d.trip_days()
+            assert travel_phase(d) == PHASE_MARCHING, travel_phase(d)
+            print("raid-flee OK: cleared edge resumes, +1 trip day")
+        else:
+            assert bumped, d.scene()
+            assert d.screen() == SCREEN_OVERWORLD, d.screen()
+            assert d.scene()["scene_id"] == SCENE_ARENA_MEADOW, d.scene()
+            assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
+            assert kills < 3, (kills, d.scene())
+            print("raid-flee OK: gate holds with %d kills" % kills)
     finally:
         d.close()
 

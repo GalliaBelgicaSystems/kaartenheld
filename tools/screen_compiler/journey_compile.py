@@ -115,6 +115,7 @@ def _pack_layout():
             ("raid_x", 1),
             ("raid_y", 1),
             ("raid_music", 1),
+            ("raid_max_left", 1),
             ("provisions_price", 1),
             ("provisions_per_day", 1),
             ("hunt_prov_min", 1),
@@ -464,10 +465,11 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
             fail("%s: dest (%d,%d) outside %dx%d level"
                  % (rid, doc["dest_x"], doc["dest_y"], w, h))
         # Morning RAID detour (same-biome arena): which arena zone the
-        # raid loads, plus its spawn.  The arena must carry a RAID_LEAVE
-        # exit signpost, the spawn must be free and walkable, and the
-        # arena tileset must match the route's origin biome (raid never
-        # changes biome).
+        # raid loads, plus its spawn.  Exits need no level data: any
+        # border cell of a live raid detour suspends the journey (the
+        # banked gate in scene_load.c), gated on the kill quota below.
+        # The spawn must be free and walkable, and the arena tileset
+        # must match the route's origin biome (raid never changes biome).
         raid = doc.get("raid")
         if not isinstance(raid, dict):
             fail("%s: raid must be an object with scene/x/y" % rid)
@@ -503,23 +505,14 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
         doc["raid_scene"] = scenes[raid["scene"]]
         doc["raid_x"] = raid["x"]
         doc["raid_y"] = raid["y"]
-        # The exit signpost must exist (hand-synced content: level JSON,
-        # actors table, event rows, route spawn).  Without it the raid
-        # has no way back and the player is trapped.  It must be a
-        # signpost entity: any other object type carrying the dialogue
-        # would miscompile or misbehave at runtime.
-        _raid_doors = [o for o in _arena.get("objects", [])
-                       if isinstance(o, dict)
-                       and o.get("properties", {}).get("dialogue")
-                       == "DIALOGUE_ID_RAID_LEAVE"]
-        if not _raid_doors:
-            fail("%s: raid arena '%s' has no RAID_LEAVE exit signpost "
-                 "(morning raid would trap the player)" % (rid, raid["scene"]))
-        for _o in _raid_doors:
-            if _o.get("type") != "signpost":
-                fail("%s: raid arena '%s' object '%s' carries "
-                     "DIALOGUE_ID_RAID_LEAVE but is not a signpost (type '%s')"
-                     % (rid, raid["scene"], _o.get("id"), _o.get("type")))
+        # Raid kill quota: the gate lets the hero leave once at most
+        # floor(20%) of the arena's hostiles remain standing, i.e. at
+        # least ceil(80%) are defeated.  One byte, computed here so the
+        # ROM never divides (AGENTS.md 52.18).
+        _foes = [o for o in _arena.get("objects", [])
+                 if isinstance(o, dict)
+                 and "HOSTILE" in o.get("properties", {}).get("flags", [])]
+        doc["raid_max_left"] = len(_foes) - (4 * len(_foes) + 4) // 5
         # The spawn must be free (no actor stacked on it).
         for _o in _arena.get("objects", []):
             _pos = _o.get("position", {}) if isinstance(_o, dict) else {}
@@ -953,6 +946,8 @@ def emit(routes, events, scenes, battle_ids):
         lines.append("        %d, /* raid_x */" % doc["raid_x"])
         lines.append("        %d, /* raid_y */" % doc["raid_y"])
         lines.append("        %s, /* raid_music (arena track) */" % doc["raid_music"])
+        lines.append("        %d, /* raid_max_left (hostiles allowed alive) */"
+                     % doc["raid_max_left"])
         lines.append("        %d, /* provisions_price */" % doc["supply"]["provisions_price"])
         lines.append("        %d, /* provisions_per_day */" % doc["supply"]["provisions_per_day"])
         lines.append("        %d, /* hunt_prov_min */" % doc["camp"]["hunt"]["provisions_min"])
@@ -1350,61 +1345,34 @@ def run_selftest():
             (tmp / "events").mkdir()
             (tmp / "registry.json").write_text(
                 json.dumps({"scenes": {"SC1": 0, "SC2": 1, "ARENA": 2,
-                                       "BARE": 3, "WRONGTYPE": 4,
-                                       "WEIRD": 5, "GHOST": 6}}),
+                                       "WEIRD": 3, "GHOST": 4}}),
                 encoding="utf-8")
             for sid in ("SC1", "SC2"):
                 (tmp / "levels" / ("%s.json" % sid.lower())).write_text(
                     json.dumps({"id": sid,
                                 "map": {"width": 20, "height": 18}}),
                     encoding="utf-8")
-            # Raid-arena stand-in (forest biome, own track, exit signpost
-            # at (5,5)): the raid block points here in every positive
-            # case below.
+            # Raid-arena stand-in (forest biome, own track, one hostile
+            # blocker at (5,5)): the raid block points here in every
+            # positive case below.
             (tmp / "levels" / "arena.json").write_text(
                 json.dumps({"id": "ARENA",
                             "map": {"width": 20, "height": 18,
                                     "tileset": "forest",
                                     "music": "MUSIC_OVERWORLD"},
                             "objects": [
-                                {"id": "arena_exit",
-                                 "type": "signpost",
+                                {"id": "arena_dummy",
+                                 "type": "enemy",
                                  "position": {"x": 5, "y": 5},
                                  "properties": {
-                                     "dialogue": "DIALOGUE_ID_RAID_LEAVE"}}]}),
-                encoding="utf-8")
-            # Same shape but no exit signpost (negative case: trap).
-            (tmp / "levels" / "bare.json").write_text(
-                json.dumps({"id": "BARE",
-                            "map": {"width": 20, "height": 18,
-                                    "tileset": "forest",
-                                    "music": "MUSIC_OVERWORLD"}}),
-                encoding="utf-8")
-            # Exit dialogue on a non-signpost object (negative case).
-            (tmp / "levels" / "wrongtype.json").write_text(
-                json.dumps({"id": "WRONGTYPE",
-                            "map": {"width": 20, "height": 18,
-                                    "tileset": "forest",
-                                    "music": "MUSIC_OVERWORLD"},
-                            "objects": [
-                                {"id": "wrongtype_exit",
-                                 "type": "npc",
-                                 "position": {"x": 5, "y": 5},
-                                 "properties": {
-                                     "dialogue": "DIALOGUE_ID_RAID_LEAVE"}}]}),
+                                     "flags": ["HOSTILE"]}}]}),
                 encoding="utf-8")
             # Unknown tileset (negative case: no silent empty-table walk).
             (tmp / "levels" / "weird.json").write_text(
                 json.dumps({"id": "WEIRD",
                             "map": {"width": 20, "height": 18,
                                     "tileset": "NOPE",
-                                    "music": "MUSIC_OVERWORLD"},
-                            "objects": [
-                                {"id": "weird_exit",
-                                 "type": "signpost",
-                                 "position": {"x": 5, "y": 5},
-                                 "properties": {
-                                     "dialogue": "DIALOGUE_ID_RAID_LEAVE"}}]}),
+                                    "music": "MUSIC_OVERWORLD"}}),
                 encoding="utf-8")
             for rid, doc in route_docs.items():
                 (tmp / "routes" / (rid + ".json")).write_text(
@@ -1462,7 +1430,7 @@ def run_selftest():
                                [{"event": "bt_ok", "weight": 3}],
                                {"clear": dict(CLEAR)})},
         {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")})
-    assert '"weather_stay": 55' in layout, layout
+    assert '"weather_stay": 56' in layout, layout
     assert '"foot": 0' in layout, layout
     # 2. Stale duration keys are rejected, not silently ignored.
     attempt(
@@ -1612,17 +1580,7 @@ def run_selftest():
                        extra={"raid": {"scene": "SC2", "x": 0, "y": 0}})},
         {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
         expect="has no MUSIC_* track")
-    # 18. Raid arena without a RAID_LEAVE exit signpost: the raid
-    # would have no way back, so the compiler traps it.
-    attempt(
-        "raid-arena-without-exit",
-        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
-                       [{"event": "bt_ok", "weight": 3}],
-                       {"clear": dict(CLEAR)},
-                       extra={"raid": {"scene": "BARE", "x": 1, "y": 1}})},
-        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
-        expect="has no RAID_LEAVE exit signpost")
-    # 19. Raid spawn stacked on the exit signpost.
+    # 18. Raid spawn stacked on another object.
     attempt(
         "raid-spawn-occupied",
         {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
@@ -1632,7 +1590,7 @@ def run_selftest():
                                      "x": 5, "y": 5}})},
         {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
         expect="is occupied by")
-    # 20. Raid arena outside the route's origin biome.
+    # 19. Raid arena outside the route's origin biome.
     attempt(
         "raid-wrong-biome",
         {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
@@ -1643,17 +1601,7 @@ def run_selftest():
                                        "x": 2, "y": 2}})},
         {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
         expect="is not origin biome")
-    # 21. RAID_LEAVE dialogue on a non-signpost object.
-    attempt(
-        "raid-exit-not-a-signpost",
-        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
-                       [{"event": "bt_ok", "weight": 3}],
-                       {"clear": dict(CLEAR)},
-                       extra={"raid": {"scene": "WRONGTYPE",
-                                     "x": 1, "y": 1}})},
-        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
-        expect="is not a signpost")
-    # 22. Raid arena with an unknown tileset (no silent empty-table
+    # 20. Raid arena with an unknown tileset (no silent empty-table
     # walkability).
     attempt(
         "raid-unknown-tileset",
@@ -1664,7 +1612,7 @@ def run_selftest():
                                      "x": 1, "y": 1}})},
         {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
         expect="unknown tileset")
-    # 23. Raid scene in the registry but with no level file.
+    # 21. Raid scene in the registry but with no level file.
     attempt(
         "raid-missing-level-file",
         {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
@@ -1674,7 +1622,7 @@ def run_selftest():
                                      "x": 1, "y": 1}})},
         {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
         expect="not found")
-    # 24. Bool is not an integer coordinate.
+    # 22. Bool is not an integer coordinate.
     attempt(
         "raid-bool-coordinate",
         {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
