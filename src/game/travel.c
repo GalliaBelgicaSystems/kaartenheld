@@ -835,7 +835,7 @@ static void travel_resolve_ruins(Game *g, uint8_t explore)
         g_travel_choice = 0;
         g_travel_in_ruins = TRAVEL_DETOUR_RUINS;
         audio_play_sfx(SFX_CONFIRM);
-        scene_load(g, SCENE_DUNGEON_EAGLE_ROOM_1, 7, 9);
+        scene_load(g, SCENE_DUNGEON_EAGLE_ROOM_1, 9, 16);
         audio_play_music(MUSIC_UNDERGROUND);
         screen_change(g, SCREEN_OVERWORLD);
         return;

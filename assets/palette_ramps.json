@@ -147,10 +147,10 @@
   },
   "dungeon1": {
    "colors": [
-    "#30c1db",
-    "#0993c2",
-    "#13628c",
-    "#011e2b"
+    "#00e8d8",
+    "#008088",
+    "#183c5c",
+    "#000000"
    ],
    "refs": [
     "DUNGEON/dungeon_light",
@@ -160,13 +160,61 @@
    ],
    "slots": [
     "dungeon:0",
-    "dungeon:1",
-    "dungeon:2",
-    "dungeon:3",
     "dungeon:4",
     "dungeon:5",
     "dungeon:6",
     "dungeon:7"
+   ]
+  },
+  "dungeon2": {
+   "colors": [
+    "#00e8d8",
+    "#008088",
+    "#2038ec",
+    "#183c5c"
+   ],
+   "refs": [
+    "DUNGEON/dungeon_light",
+    "DUNGEON/dungeon_cyan",
+    "DUNGEON/dungeon_water",
+    "DUNGEON/dungeon_deep"
+   ],
+   "slots": [
+    "dungeon:1"
+   ]
+  },
+  "dungeon3": {
+   "colors": [
+    "#fcfcfc",
+    "#bcbcbc",
+    "#747474",
+    "#000000"
+   ],
+   "refs": [
+    "DUNGEON/dungeon_white",
+    "DUNGEON/dungeon_gray_light",
+    "DUNGEON/dungeon_gray_dark",
+    "DUNGEON/dungeon_navy"
+   ],
+   "slots": [
+    "dungeon:2"
+   ]
+  },
+  "dungeon4": {
+   "colors": [
+    "#00e8d8",
+    "#008088",
+    "#2038ec",
+    "#000000"
+   ],
+   "refs": [
+    "DUNGEON/dungeon_light",
+    "DUNGEON/dungeon_cyan",
+    "DUNGEON/dungeon_water",
+    "DUNGEON/dungeon_navy"
+   ],
+   "slots": [
+    "dungeon:3"
    ]
   },
   "field1": {
@@ -1226,9 +1274,9 @@
   },
   "dungeon": {
    "0": "dungeon1",
-   "1": "dungeon1",
-   "2": "dungeon1",
-   "3": "dungeon1",
+   "1": "dungeon2",
+   "2": "dungeon3",
+   "3": "dungeon4",
    "4": "dungeon1",
    "5": "dungeon1",
    "6": "dungeon1",

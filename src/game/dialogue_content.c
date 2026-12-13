@@ -97,6 +97,22 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
+        DIALOGUE_ID_DUNGEON_AP_CHEST,
+        "CHEST:",
+        3,
+        {"EAGLE RELIC! +1 AP", "Your energy pool", "grows stronger."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_DUNGEON_BOW_CHEST,
+        "CHEST:",
+        3,
+        {"MYTHRIL ICE BOW!", "Frost arrows chill", "any foe it hits."},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_DUNGEON_DOOR_LOCKED,
         "",
         3,

@@ -259,15 +259,16 @@ const EventDefinition g_events[] = {
         {{ EVENT_ACTION_SET_VARIABLE, VARIABLE_ID_ENDING_SHOWN, 1, 0 }}
     },
     /* ── Castle mimic reward ─────────────────────────────────────────
-     * Felling the mimic (a solo miniboss with a persistent actor_id,
-     * so this fires exactly once like the knight split) grants +1
-     * battle AP (ENERGY_POOL), the same uniform ADD 1 as the
+     * Felling the castle mimic (a solo miniboss with a persistent
+     * actor_id, so this fires exactly once like the knight split)
+     * grants +1 battle AP (ENERGY_POOL), the same uniform ADD 1 as the
      * tutorial/chest/Monster Hunt milestones, and narrates the next step
      * (speakerless box, like FOUND SHOP KEYS: the dead mimic gives no
-     * speech).  The grant is observable through VARIABLE_SET plus
-     * the snapshot. */
+     * speech).  Scoped to MAP_CASTLE (which also matches TEST_CASTLE)
+     * so Eagle dungeon's boss (MAP_DUNGEON_EAGLE_ROOM_16) does NOT
+     * grant AP on defeat. */
     {
-        EVENT_ID_MIMIC_REWARD, EVENT_TRIGGER_ACTOR_DEFEATED, ENTITY_ID_MIMIC, EVENT_MAP_ANY,
+        EVENT_ID_MIMIC_REWARD, EVENT_TRIGGER_ACTOR_DEFEATED, ENTITY_ID_MIMIC, MAP_CASTLE,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         3,
@@ -752,6 +753,44 @@ const EventDefinition g_events[] = {
             { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R15, 0, 0 },
             { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
         }
+    },
+    {
+        EVENT_ID_DUNGEON_BOW_CHEST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_13,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_BOW_CHEST, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_BOW_CHEST, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, 0xFA, 1, 0 }, /* Mythril Ice Bow */
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_BOW_CHEST, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_CHEST_EMPTY, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_13,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_BOW_CHEST, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_CHEST_EMPTY, 0, 0 }}
+    },
+    {
+        EVENT_ID_DUNGEON_AP_CHEST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_17,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_AP_CHEST, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_AP_CHEST, 0, 0 },
+            { EVENT_ACTION_ADD_VARIABLE, VARIABLE_ID_ENERGY_POOL, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_AP_CHEST, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_CHEST_EMPTY, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_17,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_AP_CHEST, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_CHEST_EMPTY, 0, 0 }}
     },
     {
         EVENT_ID_DUNGEON_KEY_WEST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, EVENT_MAP_ANY,

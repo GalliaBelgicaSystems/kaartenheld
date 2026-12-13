@@ -3278,9 +3278,9 @@ def test_ruins():
             d = None
         assert d is not None, "never rolled ruins in 5 boots?"
         day0 = d.day()
-        # South exit of room 1 ((7,11) -> field) resumes the journey
+        # South exit of room 1 ((9,17) -> field) resumes the journey
         # (dungeon restored, no boss kill, no extra day).
-        assert _walk_ruins_to(d, 7, 10), d.scene()
+        assert _walk_ruins_to(d, 9, 16), d.scene()
         d.press("down", settle=20)
         assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY,
                           ticks=600), "no journey resume (screen=%d)" % d.screen()

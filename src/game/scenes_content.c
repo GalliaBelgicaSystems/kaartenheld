@@ -30,55 +30,24 @@ const SceneExit g_all_exits[] = {
     { 15,  6,  3,  6, SCENE_ACT2_WAKE_CACHE, '>' },
     {  3,  6, 15,  6, SCENE_ACT2_WAKE_HALL, '<' },
     { 10, 12,  5,  7, SCENE_ACT2_FIELD,    '>' },
-    { 10,  0,  9, 17, SCENE_DUNGEON_EAGLE_ROOM_4, '^' },
-    {  0,  8, 19,  8, SCENE_DUNGEON_EAGLE_ROOM_2, '<' },
-    { 19,  8,  0,  8, SCENE_DUNGEON_EAGLE_ROOM_3, '>' },
+    {  9,  0,  9, 16, SCENE_DUNGEON_EAGLE_ROOM_4, '^' },
+    { 10,  0, 10, 16, SCENE_DUNGEON_EAGLE_ROOM_4, '^' },
     {  9, 17,  1,  8, SCENE_ACT2_FIELD,    'v' },
-    {  9,  0, 10, 17, SCENE_DUNGEON_EAGLE_ROOM_4, '^' },
-    { 19,  8,  0,  8, SCENE_DUNGEON_EAGLE_ROOM_1, '>' },
-    {  0,  8, 19,  8, SCENE_DUNGEON_EAGLE_ROOM_1, '<' },
-    {  9, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_1, 'v' },
-    {  9,  0,  9, 17, SCENE_DUNGEON_EAGLE_ROOM_5, '^' },
-    { 10, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_1, 'v' },
-    {  9, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_4, 'v' },
-    {  0,  8, 19,  8, SCENE_DUNGEON_EAGLE_ROOM_7, '<' },
-    { 19,  8,  0,  8, SCENE_DUNGEON_EAGLE_ROOM_6, '>' },
-    {  9,  0,  9, 17, SCENE_DUNGEON_EAGLE_ROOM_9, '^' },
-    {  0,  8, 19,  8, SCENE_DUNGEON_EAGLE_ROOM_5, '<' },
-    {  9,  0,  9, 17, SCENE_DUNGEON_EAGLE_ROOM_14, '^' },
-    { 19,  8,  0,  8, SCENE_DUNGEON_EAGLE_ROOM_5, '>' },
-    {  9,  0,  9, 17, SCENE_DUNGEON_EAGLE_ROOM_8, '^' },
-    { 10,  0, 10, 17, SCENE_DUNGEON_EAGLE_ROOM_8, '^' },
-    {  9, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_7, 'v' },
-    { 19,  8,  0,  8, SCENE_DUNGEON_EAGLE_ROOM_9, '>' },
-    { 10, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_7, 'v' },
-    {  0,  8, 19,  8, SCENE_DUNGEON_EAGLE_ROOM_8, '<' },
-    {  9,  0,  9, 17, SCENE_DUNGEON_EAGLE_ROOM_10, '^' },
-    { 19,  8,  0,  8, SCENE_DUNGEON_EAGLE_ROOM_14, '>' },
-    {  9, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_5, 'v' },
-    { 19,  9,  0,  9, SCENE_DUNGEON_EAGLE_ROOM_14, '>' },
-    {  9, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_9, 'v' },
-    {  9,  0,  9, 17, SCENE_DUNGEON_EAGLE_ROOM_11, '^' },
-    { 10,  0, 10, 17, SCENE_DUNGEON_EAGLE_ROOM_11, '^' },
-    {  9, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_10, 'v' },
-    {  0,  8, 19,  8, SCENE_DUNGEON_EAGLE_ROOM_12, '<' },
-    {  0,  9, 19,  9, SCENE_DUNGEON_EAGLE_ROOM_12, '<' },
-    { 10, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_10, 'v' },
-    { 19,  8,  0,  8, SCENE_DUNGEON_EAGLE_ROOM_11, '>' },
-    {  9, 12,  9,  6, SCENE_DUNGEON_EAGLE_ROOM_13, 'v' },
-    { 19,  9,  0,  8, SCENE_DUNGEON_EAGLE_ROOM_11, '>' },
-    {  9,  4,  9, 12, SCENE_DUNGEON_EAGLE_ROOM_12, '^' },
-    {  0,  8, 19,  8, SCENE_DUNGEON_EAGLE_ROOM_9, '<' },
-    { 19,  8,  0,  8, SCENE_DUNGEON_EAGLE_ROOM_15, '>' },
-    {  9, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_6, 'v' },
-    {  0,  9, 19,  8, SCENE_DUNGEON_EAGLE_ROOM_9, '<' },
-    {  0,  8, 19,  8, SCENE_DUNGEON_EAGLE_ROOM_14, '<' },
-    {  9,  0,  9, 17, SCENE_DUNGEON_EAGLE_ROOM_16, '^' },
-    { 10,  0, 10, 17, SCENE_DUNGEON_EAGLE_ROOM_16, '^' },
-    {  9, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_15, 'v' },
-    { 19,  8,  0,  8, SCENE_DUNGEON_EAGLE_ROOM_17, '>' },
-    { 10, 17,  9,  0, SCENE_DUNGEON_EAGLE_ROOM_15, 'v' },
-    {  0,  8, 19,  8, SCENE_DUNGEON_EAGLE_ROOM_16, '<' }
+    { 10, 17,  1,  8, SCENE_ACT2_FIELD,    'v' },
+    {  9,  0,  9, 16, SCENE_DUNGEON_EAGLE_ROOM_8, '^' },
+    { 10,  0, 10, 16, SCENE_DUNGEON_EAGLE_ROOM_8, '^' },
+    { 19,  8,  1,  8, SCENE_DUNGEON_EAGLE_ROOM_14, '>' },
+    { 19,  9,  1,  9, SCENE_DUNGEON_EAGLE_ROOM_14, '>' },
+    {  9,  0,  9, 16, SCENE_DUNGEON_EAGLE_ROOM_11, '^' },
+    { 10,  0, 10, 16, SCENE_DUNGEON_EAGLE_ROOM_11, '^' },
+    {  0,  8, 18,  8, SCENE_DUNGEON_EAGLE_ROOM_12, '<' },
+    {  0,  9, 18,  9, SCENE_DUNGEON_EAGLE_ROOM_12, '<' },
+    {  9,  9,  4,  1, SCENE_DUNGEON_EAGLE_ROOM_13, 'v' },
+    { 10,  9,  5,  1, SCENE_DUNGEON_EAGLE_ROOM_13, 'v' },
+    {  4,  0,  9, 10, SCENE_DUNGEON_EAGLE_ROOM_12, '^' },
+    {  5,  0, 10, 10, SCENE_DUNGEON_EAGLE_ROOM_12, '^' },
+    {  9,  0,  9, 16, SCENE_DUNGEON_EAGLE_ROOM_16, '^' },
+    { 10,  0, 10, 16, SCENE_DUNGEON_EAGLE_ROOM_16, '^' }
 };
 
 static const SceneTerrainBlock s_town_terrain[] = {
@@ -633,19 +602,6 @@ static const SceneTerrainBlock s_act2_kobold_camp_terrain[] = {
 };
 
 extern const SceneTerrainBlock s_desolate_field_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_1_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_2_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_3_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_4_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_5_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_6_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_7_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_8_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_9_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_10_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_11_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_12_terrain[];
-extern const SceneTerrainBlock s_dungeon_eagle_room_13_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_14_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_15_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_16_terrain[];
@@ -674,6 +630,19 @@ extern const SceneTerrainBlock s_act2_field_terrain[];
 extern const SceneTerrainBlock s_act2_wake_hall_terrain[];
 extern const SceneTerrainBlock s_act2_wake_cache_terrain[];
 extern const SceneTerrainBlock s_act2_desolate_field_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_9_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_10_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_11_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_12_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_13_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_1_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_2_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_3_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_4_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_5_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_6_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_7_terrain[];
+extern const SceneTerrainBlock s_dungeon_eagle_room_8_terrain[];
 const SceneDefinition g_scenes[] = {
     { MAP_FIELD,           MUSIC_OVERWORLD,   24, 18, &g_all_exits[0],     1, WORLD_TILESET_FOREST,    s_field_terrain,     17, 7, DIRECTION_LEFT,  TILE_FOREST_62, MAP_NONE,            MAP_NONE,            MAP_TOWN,            MAP_WAKE_GROVE, 9, 0, 0, 0xFF, 0, 0, 0xFF, 22, 8, DIRECTION_LEFT, 1, 8, DIRECTION_RIGHT },
     { MAP_TOWN,            MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_VILLAGE,   s_town_terrain,      2, 7, DIRECTION_RIGHT, TILE_VILLAGE_06, MAP_FOREST,          MAP_NONE,            MAP_VILLAGE_AREA,    MAP_FIELD, 5, 9, 1, DIRECTION_DOWN, 0, 0, 0xFF, 18, 7, DIRECTION_LEFT, 1, 9, DIRECTION_RIGHT },
@@ -707,23 +676,23 @@ const SceneDefinition g_scenes[] = {
     { MAP_ACT2_DESOLATE_FIELD, MUSIC_DESOLATE,    26, 20, 0,                   0, WORLD_TILESET_DESOLATE,  s_act2_desolate_field_terrain, 5, 17, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 5, 18, DIRECTION_UP, 24, 7, DIRECTION_LEFT, 0, 0, 0xFF },
     { MAP_END_WAKE_SCENE,  MUSIC_UNDERGROUND, 24, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_end_wake_scene_terrain, 12, 10, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_KOBOLD_CAMP, MUSIC_DESOLATE,    20, 14, &g_all_exits[13],    1, WORLD_TILESET_DESOLATE,  s_act2_kobold_camp_terrain, 10, 7, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 5, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_1, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[14],    5, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_1_terrain, 9, 16, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_2, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[19],    1, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_2_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_3, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[20],    1, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_3_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_4, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[21],    3, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_4_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_5, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[24],    4, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_5_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_6, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[28],    2, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_6_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_7, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[30],    3, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_7_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_8, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[33],    3, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_8_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_9, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[36],    5, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_9_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_10, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[41],    3, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_10_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_11, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[44],    4, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_11_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_12, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[48],    3, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_12_terrain, 11, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_13, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[51],    1, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_13_terrain, 9, 6, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_14, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[52],    4, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_14_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_15, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[56],    3, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_15_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_16, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[59],    3, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_16_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_DUNGEON_EAGLE_ROOM_17, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[62],    1, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_17_terrain, 9, 12, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_DUNGEON_EAGLE_ROOM_1, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[14],    4, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_1_terrain, 9, 16, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_DUNGEON_EAGLE_ROOM_4, MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_3, MAP_DUNGEON_EAGLE_ROOM_2, 15, 9, 1, DIRECTION_DOWN, 0, 0, 0xFF, 18, 8, DIRECTION_LEFT, 1, 8, DIRECTION_RIGHT },
+    { MAP_DUNGEON_EAGLE_ROOM_2, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_2_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_1, MAP_NONE, 15, 0, 0, 0xFF, 0, 0, 0xFF, 18, 8, DIRECTION_LEFT, 0, 0, 0xFF },
+    { MAP_DUNGEON_EAGLE_ROOM_3, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_3_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_1, 15, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 1, 8, DIRECTION_RIGHT },
+    { MAP_DUNGEON_EAGLE_ROOM_4, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_4_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_DUNGEON_EAGLE_ROOM_5, MAP_DUNGEON_EAGLE_ROOM_1, MAP_NONE,            MAP_NONE, 15, 9, 1, DIRECTION_DOWN, 9, 16, DIRECTION_UP, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_DUNGEON_EAGLE_ROOM_5, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_5_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_DUNGEON_EAGLE_ROOM_9, MAP_DUNGEON_EAGLE_ROOM_4, MAP_DUNGEON_EAGLE_ROOM_6, MAP_DUNGEON_EAGLE_ROOM_7, 15, 9, 1, DIRECTION_DOWN, 9, 16, DIRECTION_UP, 18, 8, DIRECTION_LEFT, 1, 8, DIRECTION_RIGHT },
+    { MAP_DUNGEON_EAGLE_ROOM_6, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_6_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_DUNGEON_EAGLE_ROOM_14, MAP_NONE,            MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_5, 15, 9, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 1, 8, DIRECTION_RIGHT },
+    { MAP_DUNGEON_EAGLE_ROOM_7, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[18],    2, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_7_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_DUNGEON_EAGLE_ROOM_8, MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_5, MAP_NONE, 15, 9, 1, DIRECTION_DOWN, 0, 0, 0xFF, 18, 8, DIRECTION_LEFT, 0, 0, 0xFF },
+    { MAP_DUNGEON_EAGLE_ROOM_8, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_8_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_7, MAP_DUNGEON_EAGLE_ROOM_9, MAP_NONE, 15, 0, 0, 0xFF, 9, 16, DIRECTION_UP, 18, 8, DIRECTION_LEFT, 0, 0, 0xFF },
+    { MAP_DUNGEON_EAGLE_ROOM_9, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[20],    2, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_9_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_DUNGEON_EAGLE_ROOM_10, MAP_DUNGEON_EAGLE_ROOM_5, MAP_DUNGEON_EAGLE_ROOM_14, MAP_DUNGEON_EAGLE_ROOM_8, 12, 9, 1, DIRECTION_DOWN, 9, 16, DIRECTION_UP, 18, 8, DIRECTION_LEFT, 1, 8, DIRECTION_RIGHT },
+    { MAP_DUNGEON_EAGLE_ROOM_10, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[22],    2, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_10_terrain, 9, 15, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_DUNGEON_EAGLE_ROOM_11, MAP_DUNGEON_EAGLE_ROOM_9, MAP_NONE,            MAP_NONE, 12, 9, 1, DIRECTION_DOWN, 9, 16, DIRECTION_UP, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_DUNGEON_EAGLE_ROOM_11, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[24],    2, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_11_terrain, 9, 15, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_10, MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_12, 12, 0, 0, 0xFF, 9, 16, DIRECTION_UP, 0, 0, 0xFF, 1, 8, DIRECTION_RIGHT },
+    { MAP_DUNGEON_EAGLE_ROOM_12, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[26],    2, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_12_terrain, 9, 10, DIRECTION_DOWN,  TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_11, MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 18, 8, DIRECTION_LEFT, 0, 0, 0xFF },
+    { MAP_DUNGEON_EAGLE_ROOM_13, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[28],    2, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_13_terrain, 4, 1, DIRECTION_DOWN,  TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_DUNGEON_EAGLE_ROOM_14, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_14_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_6, MAP_DUNGEON_EAGLE_ROOM_15, MAP_DUNGEON_EAGLE_ROOM_9, 8, 0, 0, 0xFF, 9, 16, DIRECTION_UP, 18, 8, DIRECTION_LEFT, 1, 8, DIRECTION_RIGHT },
+    { MAP_DUNGEON_EAGLE_ROOM_15, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[30],    2, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_15_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_DUNGEON_EAGLE_ROOM_16, MAP_NONE,            MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_14, 8, 9, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 1, 8, DIRECTION_RIGHT },
+    { MAP_DUNGEON_EAGLE_ROOM_16, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_16_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_15, MAP_DUNGEON_EAGLE_ROOM_17, MAP_NONE, 8, 0, 0, 0xFF, 9, 16, DIRECTION_UP, 18, 8, DIRECTION_LEFT, 0, 0, 0xFF },
+    { MAP_DUNGEON_EAGLE_ROOM_17, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_17_terrain, 4, 8, DIRECTION_RIGHT, TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_16, 8, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 1, 8, DIRECTION_RIGHT },
     { MAP_ARENA_MEADOW,    MUSIC_OVERWORLD,   20, 18, 0,                   0, WORLD_TILESET_FOREST,    s_arena_meadow_terrain, 10, 15, DIRECTION_UP,    TILE_FOREST_62, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ARENA_THICKET,   MUSIC_FOREST,      20, 18, 0,                   0, WORLD_TILESET_FOREST,    s_arena_thicket_terrain, 10, 15, DIRECTION_UP,    TILE_FOREST_62, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ARENA_RUINS,     MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_VILLAGE,   s_arena_ruins_terrain, 10, 15, DIRECTION_UP,    TILE_VILLAGE_06, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },

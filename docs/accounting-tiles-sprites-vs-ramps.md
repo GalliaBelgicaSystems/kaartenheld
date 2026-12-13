@@ -16,7 +16,7 @@
 | castle | castle4 | castle3 | castle1 | castle4 | castle1 | castle2 | castle3 | castle4 |
 | village | town4 | town3 | town5 | town6 | town4 | town1 | town2 | town7 |
 | underground | underground1 | underground2 | underground1 | underground1 | underground1 | underground1 | underground1 | underground1 |
-| dungeon | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
+| dungeon | dungeon1 | dungeon2 | dungeon3 | dungeon4 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
 | port_city | portcity6 | portcity2 | portcity3 | portcity1 | portcity1 | portcity4 | portcity7 | portcity5 |
 | travel | fight1 | travel1 | travel2 | travel3 | travel3 | fight4 | travel1 | travel1 |
 | base | fight1 | fight4 | fight6 | fight3 | fight5 | fight2 | fightspider | fightboss |
@@ -77,7 +77,10 @@
 
 | ramp (slot) | tiles |
 |---|---|
-| dungeon1 (0) | cryos_dungeon_alcove_bottom_left, cryos_dungeon_alcove_top_left, cryos_dungeon_alcove_top_right, cryos_dungeon_black_emptyness_1, cryos_dungeon_black_emptyness_2, cryos_dungeon_black_emptyness_3, cryos_dungeon_black_emptyness_4, cryos_dungeon_black_emptyness_5, cryos_dungeon_black_emptyness_6, cryos_dungeon_black_emptyness_7, cryos_dungeon_checker_floor_tile, cryos_dungeon_chest_closed_left, cryos_dungeon_chest_closed_right, cryos_dungeon_chest_open_left, cryos_dungeon_chest_open_right, cryos_dungeon_dark_floor_square, cryos_dungeon_dark_niche_bottom, cryos_dungeon_dark_niche_top, cryos_dungeon_dark_pit_corner, cryos_dungeon_dark_pit_framed, cryos_dungeon_dark_void_1, cryos_dungeon_dark_void_2, cryos_dungeon_dark_void_left, cryos_dungeon_dark_void_right, cryos_dungeon_dirt_floor, cryos_dungeon_floor_panel_bottom, cryos_dungeon_floor_panel_bottom_left, cryos_dungeon_floor_panel_bottom_right, cryos_dungeon_floor_panel_left, cryos_dungeon_floor_panel_orange_center, cryos_dungeon_floor_panel_right, cryos_dungeon_floor_panel_top, cryos_dungeon_floor_panel_top_left, cryos_dungeon_floor_panel_top_right, cryos_dungeon_glowing_plate_bottom_left, cryos_dungeon_glowing_plate_bottom_right, cryos_dungeon_glowing_plate_top_left, cryos_dungeon_glowing_plate_top_right, cryos_dungeon_metal_grate_door, cryos_dungeon_orange_block_frame, cryos_dungeon_orange_floor_circle, cryos_dungeon_pillar_base, cryos_dungeon_pillar_middle, cryos_dungeon_pillar_top, cryos_dungeon_red_gem_band_bottom_left, cryos_dungeon_red_gem_band_bottom_right, cryos_dungeon_red_gem_band_top_left, cryos_dungeon_red_gem_band_top_right, cryos_dungeon_rubble_floor_edge, cryos_dungeon_rune_floor_tile, cryos_dungeon_small_chest_closed, cryos_dungeon_small_chest_open, cryos_dungeon_stone_floor_top_left, cryos_dungeon_stone_floor_top_right, cryos_dungeon_wall_ledge_left, cryos_dungeon_wall_ledge_middle, cryos_dungeon_wall_ledge_right, cryos_dungeon_wall_light_glow, cryos_dungeon_wood_frame_corner, cryos_dungeon_wood_frame_left, cryos_dungeon_wooden_plank_left, cryos_dungeon_wooden_plank_middle_1, cryos_dungeon_wooden_plank_middle_2, cryos_dungeon_wooden_plank_right |
+| dungeon1 (0) | zd_block_bl, zd_block_br, zd_block_tl, zd_block_tr, zd_dark_statue_l_bl, zd_dark_statue_l_br, zd_dark_statue_l_tl, zd_dark_statue_l_tr, zd_dark_statue_r_bl, zd_dark_statue_r_br, zd_dark_statue_r_tl, zd_dark_statue_r_tr, zd_door_threshold, zd_floor_bl, zd_floor_br, zd_floor_plain, zd_floor_tl, zd_floor_tr, zd_jamb_e_b_in, zd_jamb_e_b_out, zd_jamb_e_t_in, zd_jamb_e_t_out, zd_jamb_n_l_in, zd_jamb_n_l_out, zd_jamb_n_r_in, zd_jamb_n_r_out, zd_jamb_s_l_in, zd_jamb_s_l_out, zd_jamb_s_r_in, zd_jamb_s_r_out, zd_jamb_w_b_in, zd_jamb_w_b_out, zd_jamb_w_t_in, zd_jamb_w_t_out, zd_spare_2, zd_spare_3, zd_spare_obj, zd_stairs_bl, zd_stairs_br, zd_stairs_tl, zd_stairs_tr, zd_wall_bl, zd_wall_bottom, zd_wall_br, zd_wall_brick, zd_wall_left, zd_wall_right, zd_wall_tl, zd_wall_top, zd_wall_tr |
+| dungeon2 (1) | zd_floor_sand, zd_water |
+| dungeon3 (2) | zd_brick_floor, zd_brick_wall, zd_ladder, zd_void_black |
+| dungeon4 (3) | zd_statue_l_bl, zd_statue_l_br, zd_statue_l_tl, zd_statue_l_tr, zd_statue_r_bl, zd_statue_r_br, zd_statue_r_tl, zd_statue_r_tr |
 
 ### port_city (set `port_city`)
 

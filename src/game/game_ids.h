@@ -97,6 +97,9 @@
 #define EVENT_ID_RUINS_CHEST_EMPTY (EVENT_ID_FIRST_GAME + 46)
 #define EVENT_ID_EAGLE_BOSS_DEFEATED (EVENT_ID_FIRST_GAME + 47)
 #endif
+#define EVENT_ID_DUNGEON_BOW_CHEST (EVENT_ID_FIRST_GAME + 48)
+#define EVENT_ID_DUNGEON_AP_CHEST  (EVENT_ID_FIRST_GAME + 49)
+#define EVENT_ID_DUNGEON_CHEST_EMPTY (EVENT_ID_FIRST_GAME + 50)
 
 /* ── Dialogues (engine range: NONE=0; game range >= 0x80) ──
  * Values come from the generated dialogue_ids_generated.h (single source
@@ -167,10 +170,10 @@ typedef enum {
 #ifdef TRAVEL_DEMO
     STORY_FLAG_ID_RUINS_CHEST = 27, /* sunken-ruins AP chest (demo only) */
     STORY_FLAG_ID_EAGLE_BOSS_DEFEATED = 28, /* Eagle dungeon boss defeated */
-    STORY_FLAG_ID_COUNT        = 29
-#else
-    STORY_FLAG_ID_COUNT        = 27
 #endif
+    STORY_FLAG_ID_DUNGEON_BOW_CHEST = 29, /* Eagle room-13 Mythril Ice Bow chest opened */
+    STORY_FLAG_ID_DUNGEON_AP_CHEST  = 30, /* Eagle room-17 +1 AP chest opened */
+    STORY_FLAG_ID_COUNT        = 31
 } StoryFlagId;
 
 /* Named variables.  VARIABLE_ID_x - 1 indexes VariableState.values[]. */
@@ -263,9 +266,9 @@ typedef enum {
  * in-bank). */
 #define GAME_EVENT_BANK  11
 #ifdef TRAVEL_DEMO
-#define GAME_EVENT_COUNT 61
+#define GAME_EVENT_COUNT 65
 #else
-#define GAME_EVENT_COUNT 44
+#define GAME_EVENT_COUNT 48
 #endif
 /* GAME_DIALOGUE_COUNT lives in the generated dialogue_ids_generated.h
  * (emitted by dialogue_compile.py from the screens/dialogue files). */

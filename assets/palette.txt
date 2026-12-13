@@ -46,10 +46,14 @@ under_lightshade2: #dbaf6c
 under_bones: #ffffff
 
 DUNGEON
-dungeon_light: #30C1DB
-dungeon_cyan: #0993C2
-dungeon_deep: #13628C
-dungeon_navy: #011E2B
+dungeon_light: #00E8D8
+dungeon_cyan: #008088
+dungeon_deep: #183C5C
+dungeon_navy: #000000
+dungeon_water: #2038EC
+dungeon_white: #FCFCFC
+dungeon_gray_light: #BCBCBC
+dungeon_gray_dark: #747474
 
 TOWN
 ground: #b6a27e
@@ -174,6 +178,9 @@ castle4: CASTLE/ground, CASTLE/wall_light, CASTLE/wall_dark, CASTLE/window_frame
 underground1: UNDERGROUND/under_void, UNDERGROUND/under_ground, UNDERGROUND/under_border, UNDERGROUND/under_bones
 underground2: UNDERGROUND/under_lightshade2, UNDERGROUND/under_lightshade1, UNDERGROUND/under_ground, UNDERGROUND/under_border
 dungeon1: DUNGEON/dungeon_light, DUNGEON/dungeon_cyan, DUNGEON/dungeon_deep, DUNGEON/dungeon_navy
+dungeon2: DUNGEON/dungeon_light, DUNGEON/dungeon_cyan, DUNGEON/dungeon_water, DUNGEON/dungeon_deep
+dungeon3: DUNGEON/dungeon_white, DUNGEON/dungeon_gray_light, DUNGEON/dungeon_gray_dark, DUNGEON/dungeon_navy
+dungeon4: DUNGEON/dungeon_light, DUNGEON/dungeon_cyan, DUNGEON/dungeon_water, DUNGEON/dungeon_navy
 town1: TOWN/ground, TOWN/barrel_wood_fence, TOWN/fence_light, TOWN/wood_outlines_rubble
 town2: TOWN/ground, TOWN/house_wall, TOWN/house_roof_shade, TOWN/wood_outlines_rubble
 town3: TOWN/ground, TOWN/fire_light, TOWN/fire_dark, TOWN/fire_base
