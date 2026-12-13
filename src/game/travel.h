@@ -134,13 +134,16 @@
 #define TRAVEL_MENUUI_QTY 5
 #define TRAVEL_MENUUI_BUY 6
 #define TRAVEL_MENUUI_FAINT 7
+#define TRAVEL_MENUUI_RAID 8
 
 /* Morning menu (MORNING view, g_travel_choice order).  Every dawn
- * opens it: HUNT and STUDY cost ticks, SLEEP passes one tick, MARCH
- * (or B anywhere in the menu) resumes walking. */
+ * opens it: HUNT (+6 ticks, +3 progress, forage) and STUDY (+4 ticks,
+ * shortcut) cost ticks; RAID (+4 ticks) storms the route's same-biome
+ * arena detour (ruins-like suspend/resume, +1 travel day burned on
+ * exit); MARCH (or B anywhere in the menu) resumes walking. */
 #define TRAVEL_MORNING_HUNT 0
 #define TRAVEL_MORNING_STUDY 1
-#define TRAVEL_MORNING_SLEEP 2
+#define TRAVEL_MORNING_RAID 2
 #define TRAVEL_MORNING_MARCH 3
 #define TRAVEL_MORNING_MAX 3
 /* Morning action tick costs (docs/new-travel-experiment.md §3). */
@@ -148,7 +151,7 @@
 #define TRAVEL_MORNING_HUNT_PROGRESS 3u
 #define TRAVEL_MORNING_HUNT_PROV_COST 2
 #define TRAVEL_MORNING_STUDY_TICKS 4u
-#define TRAVEL_MORNING_SLEEP_TICKS 1u
+#define TRAVEL_MORNING_RAID_TICKS 4u
 
 /* ── Supply-shop travel gear (travel-demo merchant) ──────────────
  * Ownership is one GameState variable bitmask (VARIABLE_ID_TRAVEL_GEAR,
@@ -279,6 +282,10 @@ typedef struct {
     uint8_t act;         /* road act (pools admit only matching events) */
     uint8_t dest_x;
     uint8_t dest_y;
+    uint8_t raid_scene;  /* morning-RAID arena (same biome as origin) */
+    uint8_t raid_x;      /* arena spawn (compiled from the route JSON) */
+    uint8_t raid_y;
+    uint8_t raid_music;  /* arena track (MUSIC_*, from the arena level) */
     uint8_t provisions_price;  /* gold per provision (supply merchant) */
     uint8_t provisions_per_day;   /* provisions burned per travel day */
     uint8_t hunt_prov_min;  /* forage yield range (provisions found) */
@@ -435,7 +442,16 @@ extern uint8_t g_travel_wrate; /* effective provisions/day, baked by the
                                 * forecast peek every frame (bank 17) for
                                 * the journey HUD row -- one source of
                                 * truth with the burn path. */
-extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=boss alive, 2=boss dead) */
+/* Detour flag values (g_travel_in_ruins): which suspended zone the
+ * journey is parked in, if any.  Victory/defeat paths treat every
+ * non-zero value as "in a detour" (ordinary world battles, return to
+ * the overworld); only the resume path branches on the kind. */
+#define TRAVEL_DETOUR_NONE 0
+#define TRAVEL_DETOUR_RUINS 1
+#define TRAVEL_DETOUR_RAID 2
+extern uint8_t g_travel_in_ruins; /* suspended in a detour zone: 0 none,
+ * 1 Eagle ruins, 2 morning-raid arena (ruins-like suspend/resume;
+ * victory/defeat paths treat both as "in ruins"). */
 extern uint8_t g_travel_ruins_step; /* step (g_travel_left) to offer ruins, or 0 */
 extern uint8_t g_travel_amount;  /* camp result size (provisions/heal/steps saved) */
 extern uint8_t g_travel_noprov;  /* consecutive zero-provision days (faint at 2) */

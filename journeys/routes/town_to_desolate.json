@@ -7,6 +7,11 @@
   "destination_biome": "desolate",
   "dest_x": 5,
   "dest_y": 17,
+  "raid": {
+    "scene": "arena_ruins",
+    "x": 10,
+    "y": 15
+  },
   "supply": {
     "provisions_price": 8,
     "provisions_per_day": 4,

@@ -818,7 +818,7 @@ void travel_clear_state_banked(void)
     g_travel_shop_msg = TRAVEL_SHOP_MSG_NONE;
     g_travel_wrate = 0;
     g_travel_faint = TRAVEL_FAINT_NONE;
-    g_travel_in_ruins = 0;
+    g_travel_in_ruins = TRAVEL_DETOUR_NONE;
     g_travel_ruins_step = 0;
     g_travel_amount = 0;
     g_travel_noprov = 0;
@@ -1187,17 +1187,27 @@ static void tb_morning_study(void)
     g_bk_byte_a = TRAVEL_MENUUI_MSG;
 }
 
-/* Morning SLEEP: pass one tick, or fizzle into rough sleep past dusk. */
-static void tb_morning_sleep(void)
+/* Morning RAID: spend RAID ticks, then suspend the journey into the
+ * route's same-biome arena (the fixed tail performs the entry).
+ * Ticks past the day portion fizzle into a rough sleep. */
+static void tb_morning_raid(void)
 {
-    g_bk_byte_c = SFX_CONFIRM;
-    g_travel_msg = TRAVEL_MSG_NONE;
-    tb_add_ticks(TRAVEL_MORNING_SLEEP_TICKS);
+    tb_add_ticks(TRAVEL_MORNING_RAID_TICKS);
     if (g_travel_tick > tb_camp_dayticks()) {
         tb_sleep_run(1);
         return;
     }
-    g_bk_byte_a = TRAVEL_MENUUI_MSG;
+    /* Stage the ruins-like suspend here (banked WRAM writes, no fixed
+     * cost): the fixed tail only performs the window-switching calls
+     * (scene_load + music + screen_change).  The entry blip goes
+     * through the same-frame SFX mailbox (52.28), not a fixed call. */
+    g_travel_failed = 0;
+    g_travel_msg = TRAVEL_MSG_NONE;
+    g_travel_event = TRAVEL_EVENT_NONE;
+    g_travel_choice = 0;
+    g_travel_in_ruins = TRAVEL_DETOUR_RAID;
+    g_bk_sfx_req = (uint8_t)(SFX_CONFIRM + 1);
+    g_bk_byte_a = TRAVEL_MENUUI_RAID;
 }
 
 static void tb_begin_march(uint8_t phase)
@@ -1250,7 +1260,7 @@ static void tb_morning_update(void)
         } else if (g_travel_choice == TRAVEL_MORNING_STUDY) {
             tb_morning_study();
         } else {
-            tb_morning_sleep();
+            tb_morning_raid();
         }
     }
 }

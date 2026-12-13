@@ -35,9 +35,10 @@
 const uint8_t g_tp_strip_slots[3] = { 4, 6, 7 };
 
 /* Compact 2D chrome button layouts (TCHROME_* indices, 1 byte/cell).
- * The morning menu stamps HUNT / STUDY / SLEEP (bed = the old REST
- * art) plus the wide MARCH button; the cursor cell highlights the
- * selected row's button (tile 8) and rests as border (tile 7). */
+ * The morning menu stamps HUNT / STUDY / RAID (icon + R/AI/D letter
+ * tiles: the sheet's old REST art now spells RAID) plus the wide
+ * MARCH button; the cursor cell highlights the selected row's
+ * button (tile 8) and rests as border (tile 7). */
 static const uint8_t s_hunt_tiles[20] = {
      0,  1,  1,  1,  2,
      3,  4, 10,  4,  5,
@@ -45,7 +46,7 @@ static const uint8_t s_hunt_tiles[20] = {
      6,  7, CHROME_CURSOR_CELL, 7, 9
 };
 
-static const uint8_t s_rest_tiles[20] = {
+static const uint8_t s_raid_tiles[20] = {
      0,  1,  1,  1,  2,
      3,  4, 11,  4,  5,
      3, 17, 18, 19,  5,
@@ -809,7 +810,7 @@ static void tp_night_menu(void)
     tp_clock(13);
 }
 
-/* Dawn menu: HUNT / STUDY / SLEEP chrome buttons (rows 9-12) plus
+/* Dawn menu: HUNT / STUDY / RAID chrome buttons (rows 9-12) plus
  * the wide MARCH button (rows 13-15); the cursor cell highlights
  * the selected button.  Cursor order left-to-right matches the
  * menu order; the clock lives on row 16 (tp_wx_pointer). */
@@ -824,8 +825,8 @@ static void tp_morning_menu(void)
                   (uint8_t)(g_travel_choice == TRAVEL_MORNING_HUNT));
     tp_chrome_box(7, 9, 6, 4, s_study_tiles,
                   (uint8_t)(g_travel_choice == TRAVEL_MORNING_STUDY));
-    tp_chrome_box(13, 9, 5, 4, s_rest_tiles,
-                  (uint8_t)(g_travel_choice == TRAVEL_MORNING_SLEEP));
+    tp_chrome_box(13, 9, 5, 4, s_raid_tiles,
+                  (uint8_t)(g_travel_choice == TRAVEL_MORNING_RAID));
     for (y = 13; y <= 15; y++) {
         tp_blank_span(0, 6, y);
         tp_blank_span(14, 20, y);

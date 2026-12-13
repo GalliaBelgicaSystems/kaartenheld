@@ -1815,14 +1815,16 @@ def walk_sweep(planner, checks):
             continue
         if name in ("act2_field", "act2_port_town", "act2_ruins",
                       "act2_desolate_field", "act2_kobold_camp") or \
-                name.startswith("dungeon_eagle_room_"):
+                name.startswith("dungeon_eagle_room_") or \
+                name.startswith("arena_"):
             # Travel-demo maps (journeys/ + travel ROM only): no portal
             # targets them by design, so the sweep cannot walk there.
             # Same explicit-SKIP contract as the opener above; the
             # travel-demo driver (tools/verify_travel_demo.py) covers
             # their boot/merchant/signpost paths instead (ruins entry,
             # chest and exit ride the travel events, not portals; the
-            # camp rides capture/escape, not portals).  The Eagle
+            # camp rides capture/escape, not portals; the raid arenas
+            # ride the morning-RAID detour, not portals).  The Eagle
             # dungeon (dungeon_eagle_room_1..17) is travel-demo-only the
             # same way: reachable only through the travel ROM's
             # act2_field west edge (ACT2_FIELD_WEST_LINK compiles to a

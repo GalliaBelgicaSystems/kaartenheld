@@ -437,6 +437,30 @@
   },
   "objects": [
     {
+      "id": "arena_ashfield_exit",
+      "type": "signpost",
+      "position": {
+        "x": 10,
+        "y": 16
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_SIGNPOST",
+        "display_name": "EXIT",
+        "dialogue": "DIALOGUE_ID_RAID_LEAVE",
+        "actor_id": 0,
+        "facing": "DOWN",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "?",
+        "hp": 0,
+        "max_hp": 0,
+        "gold_reward": 0,
+        "ai": "AI_NONE"
+      }
+    },
+    {
       "id": "arena_ashfield_kobold_0",
       "type": "enemy",
       "position": {

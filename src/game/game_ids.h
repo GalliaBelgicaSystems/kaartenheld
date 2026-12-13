@@ -96,6 +96,7 @@
 #define EVENT_ID_RUINS_EXIT     (EVENT_ID_FIRST_GAME + 45)
 #define EVENT_ID_RUINS_CHEST_EMPTY (EVENT_ID_FIRST_GAME + 46)
 #define EVENT_ID_EAGLE_BOSS_DEFEATED (EVENT_ID_FIRST_GAME + 47)
+#define EVENT_ID_RAID_EXIT (EVENT_ID_FIRST_GAME + 48)
 #endif
 
 /* ── Dialogues (engine range: NONE=0; game range >= 0x80) ──

@@ -22,7 +22,7 @@ global Convergence countdown once, at arrival.
 
 ```text
 DAWN:   "You wake up, what are you going to do?" -> A ->
-        morning menu (HUNT / STUDY / SLEEP / MARCH chrome
+        morning menu (HUNT / STUDY / RAID / MARCH chrome
         buttons). The next marker's distance is rolled
         (random per leg, §3).
 MARCH:  auto-march or B, 1 tick per micro-step, hero strides
@@ -75,7 +75,7 @@ identical-cost rule). The clock reads 24h time from the 06:00 dawn
   nothing); result floored at 3 |
 | HUNT | spends 6, advances 3, yields provisions, eats 2 |
 | STUDY | spends 4, may shortcut the remaining distance |
-| Morning SLEEP | spends 1, nothing else (placeholder) |
+| Morning RAID | spends 4 ticks, suspends into the route's same-biome arena (exit signpost resumes, +1 day burn on exit, no marker progress) |
 | Camp HUNT | spends 6, forages like the morning hunt (same tables,
   same 1-prov effort) but no marker progress (excursion
   returns) and no ambush/injury; gated on tick + 6 fitting
@@ -123,7 +123,7 @@ the camp decision menu:
 
 ### Morning (every dawn, safe or rough)
 
-HUNT / STUDY / SLEEP / MARCH as chrome tile buttons (left to
+HUNT / STUDY / RAID / MARCH as chrome tile buttons (left to
 right, in that order), cursor-highlighted; the clock shares row 16
 with the forecast pointer (`DAY2 T6 SUN M8` + pointer cells):
 
@@ -135,8 +135,13 @@ with the forecast pointer (`DAY2 T6 SUN M8` + pointer cells):
   shortcut from the route's `study_save` range that shrinks the
   remaining ticks to the marker. No detours, no provisions cost:
   time is the cost now.
-- **SLEEP** — kept for now though it makes little sense in the
-  morning: rest 1 tick, nothing else.
+- **RAID** — storm the route's same-biome arena: spend 4 ticks,
+  suspend the journey and load the arena zone at its compiled
+  spawn (own music track). Arena fights are ordinary world
+  battles (fleeing works, victories pay loot and return to the
+  arena). The EXIT signpost asks LEAVE ARENA? — YES resumes the
+  journey with +1 trip day burned (starving parties faint on the
+  way out), NO keeps raiding. No marker progress either way.
 - **MARCH** — resume walking (B anywhere is the same: one
   micro-step, one tick, identical cost as always).
 
@@ -211,9 +216,10 @@ seeds, runtime pool forcing as established):
 - night choice: past tick 16 the march stops with THE SUN IS
   DOWN + N MORE HOURS; PRESS ON marches through (seeded ambush),
   MAKE CAMP sleeps rough (half heal, trip tally, carryover);
-- morning menu: chrome HUNT/STUDY/SLEEP buttons + MARCH (cursor
+- morning menu: chrome HUNT/STUDY/RAID buttons + MARCH (cursor
   tiles asserted), hunt (+6 ticks, +3 progress, net food),
-  study (+4 ticks, shortcut), sleep (1 tick), march resumes;
+  study (+4 ticks, shortcut), raid (+4 ticks, same-biome arena
+  detour, exit signpost resumes +1 day), march resumes;
   wake text dismisses into the menu;
 - merchant sometimes: PROV present/absent per marker data
   (trader camps: cursor/quantity/bulk-buy/poor/full/sleep-then-dawn;
@@ -239,7 +245,8 @@ NEED preview, saves. None of that moves.
    MARCH (or B). Tested via the `morning` verifier mode; full
    `validate` gate green. (Later reworked: chrome buttons in §4,
    mid-leg nightfall fizzle replaced by the night choice; morning
-   actions past dusk still sleep rough.)
+   actions past dusk still sleep rough. SLEEP later replaced by
+   the RAID arena detour; see §3.)
 3. DONE — per-marker quartermasters (see §4). Tested via the
    `merchant` verifier mode; full `validate` gate green.
 4. DONE — the §1–§2 redesign: dots ARE camps (one dot per

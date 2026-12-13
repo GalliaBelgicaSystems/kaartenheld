@@ -7,6 +7,11 @@
   "destination_biome": "village",
   "dest_x": 2,
   "dest_y": 7,
+  "raid": {
+    "scene": "arena_meadow",
+    "x": 10,
+    "y": 15
+  },
   "supply": {
     "provisions_price": 8,
     "provisions_per_day": 4,

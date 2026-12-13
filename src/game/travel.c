@@ -811,6 +811,19 @@ static void travel_advance(Game *g)
     g->render_cache.valid = false;
 }
 
+/* Raid entry (morning RAID): load the route's same-biome arena at its
+ * compiled spawn + track.  Journey-state staging runs banked-side
+ * (tb_morning_raid, incl. the entry blip via the SFX mailbox); this
+ * thin fixed tail only performs the window-switching calls.  Arena
+ * fights are ordinary world battles (victory returns to the
+ * overworld); the arena signpost resumes the journey. */
+static void travel_enter_raid(Game *g)
+{
+    scene_load(g, s_route.raid_scene, s_route.raid_x, s_route.raid_y);
+    audio_play_music((MusicTrack)s_route.raid_music);
+    screen_change(g, SCREEN_OVERWORLD);
+}
+
 /* Resolve the staged ruins choice. */
 static void travel_resolve_ruins(Game *g, uint8_t explore)
 {
@@ -820,7 +833,7 @@ static void travel_resolve_ruins(Game *g, uint8_t explore)
         g_travel_msg = TRAVEL_MSG_NONE;
         g_travel_event = TRAVEL_EVENT_NONE;
         g_travel_choice = 0;
-        g_travel_in_ruins = 1;
+        g_travel_in_ruins = TRAVEL_DETOUR_RUINS;
         audio_play_sfx(SFX_CONFIRM);
         scene_load(g, SCENE_DUNGEON_EAGLE_ROOM_1, 7, 9);
         audio_play_music(MUSIC_UNDERGROUND);
@@ -830,8 +843,10 @@ static void travel_resolve_ruins(Game *g, uint8_t explore)
     travel_show_msg(g, TRAVEL_MSG_IGNORED, SFX_CONFIRM);
 }
 
-/* Leave the Eagle dungeon back to the journey (defeating the boss burns 1 day;
- * leaving without killing the boss restores the dungeon). */
+/* Leave the detour back to the journey.  The Eagle boss burns 1 day on
+ * a kill (leaving early restores the dungeon instead); the morning
+ * raid always burns its 1 day.  A starving party faints on the way
+ * out either way. */
 void travel_resume_from_ruins(Game *g)
 {
     uint8_t fainted = 0;
@@ -840,13 +855,14 @@ void travel_resume_from_ruins(Game *g)
         travel_land(g, SCENE_ACT2_FIELD, 5, 7, (uint8_t)MUSIC_OVERWORLD);
         return;
     }
-    if (game_flag_is_set(&g->state, (FlagId)STORY_FLAG_ID_EAGLE_BOSS_DEFEATED)) {
+    if (g_travel_in_ruins == TRAVEL_DETOUR_RAID ||
+        game_flag_is_set(&g->state, (FlagId)STORY_FLAG_ID_EAGLE_BOSS_DEFEATED)) {
         travel_burn(g, 1);
         fainted = travel_check_faint(g);
     } else {
         travel_call17((uint16_t)&travel_restore_dungeon_banked);
     }
-    g_travel_in_ruins = 0;
+    g_travel_in_ruins = TRAVEL_DETOUR_NONE;
     g_travel_event = TRAVEL_EVENT_NONE;
     g_travel_choice = 0;
     g_travel_failed = 0;
@@ -1029,6 +1045,10 @@ void travel_update(Game *g)
         }
         if (res == TRAVEL_MENUUI_FAINT) {
             travel_do_faint(g);
+            return;
+        }
+        if (res == TRAVEL_MENUUI_RAID) {
+            travel_enter_raid(g);
             return;
         }
         if (travel_check_faint(g)) {
