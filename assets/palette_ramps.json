@@ -335,8 +335,7 @@
    ],
    "slots": [
     "base:0",
-    "menu:0",
-    "travel:0"
+    "menu:0"
    ]
   },
   "fight2": {
@@ -372,7 +371,8 @@
    ],
    "slots": [
     "base:3",
-    "menu:3"
+    "menu:3",
+    "travel:0"
    ]
   },
   "fight4": {
@@ -1133,13 +1133,13 @@
    "colors": [
     "#ffffff",
     "#755930",
-    "#a98655",
+    "#906e3f",
     "#dfbd8d"
    ],
    "refs": [
     "TRAVEL/background",
     "TRAVEL/outlines",
-    "TRAVEL/dirt_ground",
+    "TRAVEL/dirt_rubble",
     "TRAVEL/cards_bg"
    ],
    "slots": [
@@ -1327,7 +1327,7 @@
    "1": "title_logo"
   },
   "travel": {
-   "0": "fight1",
+   "0": "fight3",
    "1": "travel1",
    "2": "travel2",
    "3": "travel3",

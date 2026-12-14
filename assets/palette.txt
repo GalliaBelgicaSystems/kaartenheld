@@ -230,6 +230,6 @@ inventory2: COMBAT/background, COMBAT/iron_light, COMBAT/iron_dark, UNUSED
 inventory3: COMBAT/background, COMBAT/mithril_light, COMBAT/mithril_dark, UNUSED
 inventory4: COMBAT/background, COMBAT/wood_light, COMBAT/wood_mid, COMBAT/wood_dark
 inventory5: COMBAT/background, COMBAT/steel_light, COMBAT/steel_dark, UNUSED
-travel1: TRAVEL/background, TRAVEL/outlines, TRAVEL/dirt_ground, TRAVEL/cards_bg
+travel1: TRAVEL/background, TRAVEL/outlines, TRAVEL/dirt_rubble, TRAVEL/cards_bg
 travel2: TRAVEL/dirt_ground, TRAVEL/dirt_rubble, UNUSED, UNUSED
 travel3: TRAVEL/background, TRAVEL/flag, TRAVEL/black, UNUSED

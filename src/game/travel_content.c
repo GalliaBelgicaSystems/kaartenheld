@@ -138,7 +138,7 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
-                0, /* danger (0..5 skulls, compiled) */
+                0, /* danger (0..4 skulls, compiled) */
             },
             { /* foot */
                 "FOOT", /* name */
@@ -151,7 +151,7 @@ const TravelRoute g_travel_routes[] = {
                 14, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 47, 17, 3, 38, 0, 45, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
-                4, /* danger (0..5 skulls, compiled) */
+                3, /* danger (0..4 skulls, compiled) */
             },
         },
         0x0002, /* camp_merchants bitmask */
@@ -208,7 +208,7 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
-                0, /* danger (0..5 skulls, compiled) */
+                0, /* danger (0..4 skulls, compiled) */
             },
             { /* foot */
                 "FOOT", /* name */
@@ -221,7 +221,7 @@ const TravelRoute g_travel_routes[] = {
                 15, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 47, 44, 17, 3, 38, 0, 45, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
-                3, /* danger (0..5 skulls, compiled) */
+                2, /* danger (0..4 skulls, compiled) */
             },
         },
         0x0010, /* camp_merchants bitmask */
@@ -278,7 +278,7 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
-                0, /* danger (0..5 skulls, compiled) */
+                0, /* danger (0..4 skulls, compiled) */
             },
             { /* foot */
                 "FOOT", /* name */
@@ -291,7 +291,7 @@ const TravelRoute g_travel_routes[] = {
                 9, /* surprise_count */
                 { 2, 40, 47, 44, 17, 3, 38, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 6, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
-                2, /* danger (0..5 skulls, compiled) */
+                1, /* danger (0..4 skulls, compiled) */
             },
         },
         0x0001, /* camp_merchants bitmask */
@@ -348,7 +348,7 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
-                0, /* danger (0..5 skulls, compiled) */
+                0, /* danger (0..4 skulls, compiled) */
             },
             { /* foot */
                 "FOOT", /* name */
@@ -361,7 +361,7 @@ const TravelRoute g_travel_routes[] = {
                 11, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 17, 3, 38, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 9, 9, 9, 9, 9, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
-                5, /* danger (0..5 skulls, compiled) */
+                4, /* danger (0..4 skulls, compiled) */
             },
         },
         0x0001, /* camp_merchants bitmask */

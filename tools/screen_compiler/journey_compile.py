@@ -90,7 +90,7 @@ TRAVEL_NAME_LEN = 11
 TRAVEL_OPT_LEN = 8
 TRAVEL_DEST_LEN = 8
 TRAVEL_METHODS_MAX = 2
-TRAVEL_DANGER_MAX = 5
+TRAVEL_DANGER_MAX = 4
 TRAVEL_DOT_MAX = 16
 TRAVEL_MARKER_FLOOR = 3
 TRAVEL_BANK = 14
@@ -964,14 +964,12 @@ def _compute_method_danger(doc, m, events_by_id):
     if doc["camp"]["starve"]["provisions_every"] <= 1:
         attrition += 2.0
     raw = eff_combat * 0.22 + night_risk * 1.0 + max(0.0, attrition - 3.5) * 0.35
-    if raw < 1.5:
+    if raw < 2.2:
         return 1
-    if raw < 2.5:
+    if raw < 3.0:
         return 2
-    if raw < 3.2:
+    if raw < 4.0:
         return 3
-    if raw < 4.2:
-        return 4
     return TRAVEL_DANGER_MAX
 
 

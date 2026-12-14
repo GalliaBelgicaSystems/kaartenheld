@@ -31,8 +31,8 @@
 #define TRAVEL_OPT_LEN 8
 #define TRAVEL_DEST_LEN 8
 #define TRAVEL_METHODS_MAX 2
-#define TRAVEL_DANGER_MAX 5
-#define TRAVEL_WX_FORECAST_MAX 8
+#define TRAVEL_DANGER_MAX 4
+#define TRAVEL_WX_FORECAST_MAX 5
 #define TRAVEL_BOARD_ROUTES_MAX 4
 
 /* Fixed weather vocabulary (shared by route tables and event

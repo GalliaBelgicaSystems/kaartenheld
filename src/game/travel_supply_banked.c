@@ -276,7 +276,6 @@ static void sp_board_details(void)
     uint8_t tens;
     uint8_t ones;
     uint8_t i;
-    uint8_t n;
     uint8_t icon;
     uint8_t skulls;
     steps = sp_preview_steps();
@@ -321,16 +320,15 @@ static void sp_board_details(void)
         tp_cell(9, 7, TCHROME_RE_ICON);
         tp_cell(10, 7, TCHROME_CAS_ICON);
         tp_cell(11, 7, TCHROME_T_ICON);
-        n = s_route.est_days;
-        if (n > TRAVEL_WX_FORECAST_MAX) n = TRAVEL_WX_FORECAST_MAX;
         for (i = 0; i < TRAVEL_WX_FORECAST_MAX; i++) {
-            icon = (i < n) ? tp_wx_icon(g_travel_wx_future[i]) : 0xFF;
+            icon = tp_wx_icon(g_travel_wx_future[i]);
             if (icon == 0xFF) {
                 tp_blank_span((uint8_t)(12 + i), (uint8_t)(13 + i), 7);
             } else {
                 tp_cell((uint8_t)(12 + i), 7, icon);
             }
         }
+        tp_blank_span((uint8_t)(12 + TRAVEL_WX_FORECAST_MAX), 20, 7);
     }
 
     tp_blank_span(3, 8, 8);
@@ -346,7 +344,7 @@ static void sp_board_details(void)
             tp_blank_span((uint8_t)(12 + i), (uint8_t)(13 + i), 8);
         }
     }
-    tp_blank_span(17, 20, 8);
+    tp_blank_span((uint8_t)(12 + TRAVEL_DANGER_MAX), 20, 8);
 }
 
 /* Rounded confirm box (rows 10-12, cols 6-18): [START] TRAVEL. */

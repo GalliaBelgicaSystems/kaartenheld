@@ -2213,11 +2213,10 @@ def test_shop_limits():
         assert d.row_attrs(15) == [0] * 20, d.row_attrs(15)
         assert d.row_attrs(16) == [0] * 20, d.row_attrs(16)
         # Row 7: signpost pole (col 2, slot 1), FORECAST (cols 8-11, slot 1),
-        # data-driven est_days forecast icons (cols 12.., slot 1).
-        est_days = d.pb.memory[d.r.sym.wram("s_route") + _SROUTE["est_days"]]
-        exp_r7 = [0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1] + [1] * est_days + [0] * (8 - est_days)
+        # 5-day weather forecast icons (cols 12-16, slot 1), cols 17-19 blank.
+        exp_r7 = [0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0]
         assert d.row_attrs(7) == exp_r7, d.row_attrs(7)
-        # Row 8: pole (col 2), DANGER (cols 8-10), data-driven skulls (cols 12..16).
+        # Row 8: pole (col 2), DANGER (cols 8-10), compiled skulls (0..4, cols 12..15).
         danger = d.pb.memory[d.r.sym.wram("s_route") + _foot_base(d) + _SMETHOD["danger"]]
         exp_r8 = [0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0] + [1] * danger + [0] * (8 - danger)
         assert d.row_attrs(8) == exp_r8, (danger, d.row_attrs(8))
@@ -2364,25 +2363,25 @@ def test_board_forecast():
         assert not d.text_has("PROV"), d.rows()
         assert not d.text_has("BOOTS"), d.rows()
         assert not d.text_has("UMBRELLA"), d.rows()
-        # Forecast ids straight from WRAM staging + VRAM tilemap icons on row 7 cols 12..19.
-        # Data-driven: shows est_days icons (past est_days stays blank).
+        # Forecast ids straight from WRAM staging + VRAM tilemap icons on row 7 cols 12..19:
+        # always shows a 5-day weather forecast (cols 12..16; cols 17..19 blank).
         fut = d.r.sym.wram("g_travel_wx_future")
-        wx_ids = [d.pb.memory[fut + i] for i in range(8)]
+        wx_ids = [d.pb.memory[fut + i] for i in range(5)]
         assert all(0 <= w <= 7 for w in wx_ids), (wx_ids, rows)
-        expected_tiles = [208 + (38 if w in (0, 3) else 39) for w in wx_ids[:days]] + [0] * (8 - days)
+        expected_tiles = [208 + (38 if w in (0, 3) else 39) for w in wx_ids] + [0] * 3
         vram_row7 = [d.pb.memory[0x9800 + 7 * 32 + 12 + i] for i in range(8)]
         assert vram_row7 == expected_tiles, (vram_row7, expected_tiles, wx_ids)
-        # DANGER skulls (tile 58 -> VRAM 166) on row 8 cols 12-16: data-driven
-        # from compiled TravelMethod.danger (0..5; field_to_village_act1 = 2).
+        # DANGER skulls (tile 58 -> VRAM 166) on row 8 cols 12-15: compiled
+        # TravelMethod.danger (0..4; field_to_village_act1 = 1).
         danger = d.pb.memory[d.r.sym.wram("s_route") + _foot_base(d) + _SMETHOD["danger"]]
-        assert danger == 2, danger
+        assert danger == 1, danger
         skulls = [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)]
         assert skulls == [166] * danger + [0] * (5 - danger), skulls
         # [START] pill (VRAM 178..180) + TRAVEL inside rounded box on row 11.
         start_pill = [d.pb.memory[0x9800 + 11 * 32 + 7 + i] for i in range(3)]
         assert start_pill == [178, 179, 180], start_pill
         assert "TRAVEL" in rows[11], rows[11]
-        print("board OK: mockup layout, %d forecast icons, %d skulls, START pill" % (days, danger))
+        print("board OK: mockup layout, 5 forecast icons, %d skulls, START pill" % (danger,))
         # Switching FOOT -> CARRIAGE shows INSTANT 250G and clears row 7 icons
         # & row 8 skulls; returning to FOOT restores them.
         board_set_method(d, BOARD_CARRIAGE)
@@ -2393,21 +2392,21 @@ def test_board_forecast():
         assert [d.pb.memory[0x9800 + 7 * 32 + 12 + i] for i in range(8)] == expected_tiles
         assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166] * danger + [0] * (5 - danger)
         # Flexible multi-destination cycling on TO: poke 2 routes into the
-        # board's route list and verify RIGHT/LEFT cycles destination + forecast count + skulls.
+        # board's route list and verify RIGHT/LEFT cycles destination + skulls.
         br_addr = d.r.sym.wram("g_travel_board_routes")
-        d.pb.memory[br_addr] = 2      # field_to_village_act1 (VILLAGE, 2 days, 2 skulls)
-        d.pb.memory[br_addr + 1] = 3  # town_to_desolate (DESOLATE, 3 days, 5 skulls)
+        d.pb.memory[br_addr] = 2      # field_to_village_act1 (VILLAGE, 2 days, 1 skull)
+        d.pb.memory[br_addr + 1] = 3  # town_to_desolate (DESOLATE, 3 days, 4 skulls)
         d.pb.memory[d.r.sym.wram("g_travel_board_route_count")] = 2
         d.pb.memory[d.r.sym.wram("g_travel_board_route_idx")] = 0
         board_goto(d, BOARD_DEST)
         d.press("right", settle=20)
         assert d.wait_for(lambda: d.text_has("TO: DESOLATE"), ticks=120), d.rows()
         assert int(d.rows()[6][8]) == 3, d.rows()[6]
-        assert d.row_attrs(7)[12:15] == [1, 1, 1] and d.row_attrs(7)[15] == 0, d.row_attrs(7)
-        assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166] * 5
+        assert d.row_attrs(7)[12:17] == [1] * 5 and d.row_attrs(7)[17:20] == [0] * 3, d.row_attrs(7)
+        assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166, 166, 166, 166, 0]
         d.press("left", settle=20)
         assert d.wait_for(lambda: d.text_has("TO: VILLAGE"), ticks=120), d.rows()
-        assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166, 166, 0, 0, 0]
+        assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166, 0, 0, 0, 0]
         d.pb.memory[d.r.sym.wram("g_travel_board_route_count")] = 1
         print("board OK: multi-destination TO: cycling VILLAGE <-> DESOLATE")
         order = ["clear", "rain", "storm", "heat", "cold", "wind", "snow", "fog"]
@@ -2439,7 +2438,7 @@ def test_board_forecast():
         d.press("a", settle=20)  # bump the signpost again
         wait_board(d)
         fut2 = [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
-                for i in range(8)]
+                for i in range(5)]
         assert fut2 == wx_ids, (fut2, wx_ids)
         d.press("b", settle=20)
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
@@ -2447,7 +2446,7 @@ def test_board_forecast():
         d.press("a", settle=20)  # third open, same map and day
         wait_board(d)
         fut3 = [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
-                for i in range(8)]
+                for i in range(5)]
         assert fut3 == wx_ids, (fut3, wx_ids)
         print("board OK: 3 consecutive opens replay the same forecast")
         day_addr = d.r.state + OFF_VARIABLES + 2 * (10 - 1)  # VARIABLE_ID_DAY
@@ -2458,7 +2457,7 @@ def test_board_forecast():
         d.press("a", settle=20)
         wait_board(d)
         fut_day177 = [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
-                      for i in range(8)]
+                      for i in range(5)]
         assert fut_day177 != wx_ids, (fut_day177, wx_ids)
         d.press("b", settle=20)
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
@@ -2467,7 +2466,7 @@ def test_board_forecast():
         d.press("a", settle=20)
         wait_board(d)
         assert [d.pb.memory[d.r.sym.wram("g_travel_wx_future") + i]
-                for i in range(8)] == wx_ids
+                for i in range(5)] == wx_ids
         print("board OK: reopen stable on day 180, shifts on day 177")
         # Live gear update + snow double-burn on the board (staged in
         # WRAM, then restored before GO): boots never shave est_days
