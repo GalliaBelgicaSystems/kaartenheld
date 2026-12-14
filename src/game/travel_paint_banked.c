@@ -26,7 +26,54 @@
 #pragma bank 16
 
 #define CHROME_CURSOR_CELL 0xFEu
-#define TP_HEART_MARK      ((char)0xBFu)
+#define TP_HEART_MARK      ((char)0xD8u)
+
+/* 84-tile journey chrome sheet + voyage-board arrow & START pill
+ * (bank 16, freeing bank 14 for journey tables). */
+static const uint8_t s_travel_chrome_tiles[1344] = {
+#include "gfx/travel_chrome_tiles.inc"
+};
+
+static const uint8_t s_travel_arrow_tile[16] = {
+#include "gfx/travel_arrow_tile.inc"
+};
+
+static const uint8_t s_travel_start_tiles[48] = {
+#include "gfx/travel_start_tiles.inc"
+};
+
+static void tp_stream_tiles(uint8_t vram_base, const uint8_t *src, uint8_t count)
+{
+    uint8_t i;
+    uint8_t n;
+    volatile uint8_t *dst;
+    dst = (volatile uint8_t *)(0x8000u + ((uint16_t)vram_base << 4));
+    for (i = 0; i < count; i++) {
+        for (n = 0; n < 16; n++) {
+            BANKED_VRAM_WRITE(dst, *src);
+            dst++;
+            src++;
+        }
+    }
+}
+
+void tp_chrome_tiles_load(void)
+{
+    tp_stream_tiles(UI_TILE_TRAVEL_CHROME_BASE,
+                    &s_travel_chrome_tiles[0],
+                    UI_TILE_TRAVEL_CHROME_COUNT);
+    tp_stream_tiles(UI_TILE_TRAVEL_LABEL_BASE,
+                    &s_travel_chrome_tiles[(uint16_t)40u << 4],
+                    UI_TILE_TRAVEL_LABEL_COUNT);
+    tp_stream_tiles(UI_TILE_TRAVEL_BOARD_BASE,
+                    &s_travel_chrome_tiles[(uint16_t)50u << 4],
+                    UI_TILE_TRAVEL_BOARD_COUNT);
+    tp_stream_tiles(UI_TILE_TRAVEL_SIGN_BASE,
+                    &s_travel_chrome_tiles[(uint16_t)70u << 4],
+                    UI_TILE_TRAVEL_SIGN_COUNT);
+    tp_stream_tiles(UI_TILE_BUTTON_START_1, s_travel_start_tiles, 3u);
+    tp_stream_tiles(UI_TILE_TRAVEL_ARROW, s_travel_arrow_tile, 1u);
+}
 
 /* Shared paint scratch lives in travel.c (g_tp_*, one set for both
  * bank-16 paint TUs). */
@@ -179,10 +226,9 @@ static void tp_chrome_box(uint8_t x0, uint8_t y0, uint8_t w, uint8_t h,
     }
 }
 
-/* Single chrome/label cell stamp (two VRAM windows: chrome 0-39 at
- * UI_TILE_TRAVEL_CHROME_BASE, label slices 40-49 at
- * UI_TILE_TRAVEL_LABEL_BASE).  Mark 0x80+idx keeps diff-skip unique
- * per tile. */
+/* Single chrome/label/board cell stamp (four VRAM windows: 0-39 at
+ * 208-247, 40-49 at 198-207, 50-69 at 158-177, 70-83 at 181-194).
+ * Mark 0x80+idx (0x80..0xD3) keeps diff-skip unique per tile. */
 void tp_cell(uint8_t x, uint8_t y, uint8_t idx)
 {
     uint8_t tile;
@@ -190,7 +236,11 @@ void tp_cell(uint8_t x, uint8_t y, uint8_t idx)
     if (y >= 18 || x >= 20) return;
     g_tp_row_used[y] = 1;
     mark = (char)(0x80u + idx);
-    if (idx >= 40) {
+    if (idx >= 70) {
+        tile = (uint8_t)(UI_TILE_TRAVEL_SIGN_BASE + (uint8_t)(idx - 70));
+    } else if (idx >= 50) {
+        tile = (uint8_t)(UI_TILE_TRAVEL_BOARD_BASE + (uint8_t)(idx - 50));
+    } else if (idx >= 40) {
         tile = (uint8_t)(UI_TILE_TRAVEL_LABEL_BASE + (uint8_t)(idx - 40));
     } else {
         tile = (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx);
@@ -205,8 +255,24 @@ void tp_cell(uint8_t x, uint8_t y, uint8_t idx)
     }
 }
 
+/* Stamp an arbitrary non-ASCII VRAM tile with explicit mark (>= 0x80)
+ * and CGB palette slot (used for START pill, arrow, and heart). */
+void tp_raw_tile(uint8_t x, uint8_t y, uint8_t vram_tile, char mark, uint8_t pal)
+{
+    if (y >= 18 || x >= 20) return;
+    g_tp_row_used[y] = 1;
+    VBK_REG = 0;
+    g_tp_dst = (volatile uint8_t *)(0x9800 + ((uint16_t)y << 5) + x);
+    g_tp_buf = &g_ui_screen_buf[y][x];
+    if (*g_tp_buf != mark) {
+        tp_sync_write(g_tp_dst, vram_tile);
+        *g_tp_buf = mark;
+        tp_attr_write(g_tp_dst, pal);
+    }
+}
+
 /* Single font char cell with diff-skip (marks stay ASCII text). */
-static void tp_digit(uint8_t x, uint8_t y, char ch)
+void tp_digit(uint8_t x, uint8_t y, char ch)
 {
     uint8_t old;
     if (y >= 18 || x >= 20) return;
@@ -320,7 +386,7 @@ void tp_strip_load(void)
     }
 }
 
-/* Stamp the route strip over rows 2-3 (cols 2-17); mark 0xC0+tile. */
+/* Stamp the route strip over rows 2-3 (cols 2-17); mark 0xE0+tile. */
 static void tp_strip_cells(void)
 {
     uint8_t r;
@@ -340,7 +406,7 @@ static void tp_strip_cells(void)
             pal = g_travel_strip_pals[i];
             if (pal <= 2) {
                 tile = g_travel_strip_cells[i];
-                mark = (char)(0xC0u + tile);
+                mark = (char)(0xE0u + tile);
                 if (*g_tp_buf != mark) {
                     tp_sync_write(g_tp_dst, (uint8_t)(TP_STRIP_VRAM_BASE + tile));
                     *g_tp_buf = mark;
@@ -959,6 +1025,7 @@ void travel_paint_banked(void)
     }
     view = tp_current_view(e);
     if (!same_screen) {
+        tp_chrome_tiles_load();
         tp_frame_init("TRAVELING...");
         tp_strip_load();
     } else {

@@ -1,6 +1,7 @@
 {
   "id": "town_to_desolate",
   "name": "DESOLATE ROAD",
+  "destination_name": "DESOLATE",
   "start": "act2_port_town",
   "destination": "act2_desolate_field",
   "origin_biome": "village",
@@ -120,7 +121,7 @@
     },
     {
       "id": "foot",
-      "name": "WALK",
+      "name": "FOOT",
       "cost_gold": 0,
       "steps": 2,
       "frequency": 16,

@@ -1,6 +1,7 @@
 {
   "id": "field_to_village_act1",
   "name": "FIELD ROAD",
+  "destination_name": "VILLAGE",
   "start": "field",
   "destination": "act2_port_town",
   "origin_biome": "forest",
@@ -120,7 +121,7 @@
     },
     {
       "id": "foot",
-      "name": "WALK",
+      "name": "FOOT",
       "cost_gold": 0,
       "steps": 2,
       "frequency": 16,

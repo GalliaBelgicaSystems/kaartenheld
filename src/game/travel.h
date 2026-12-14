@@ -29,7 +29,10 @@
 #define TRAVEL_TEXT_LEN 20
 #define TRAVEL_NAME_LEN 11
 #define TRAVEL_OPT_LEN 8
+#define TRAVEL_DEST_LEN 8
 #define TRAVEL_METHODS_MAX 2
+#define TRAVEL_WX_FORECAST_MAX 8
+#define TRAVEL_BOARD_ROUTES_MAX 4
 
 /* Fixed weather vocabulary (shared by route tables and event
  * interactions; the compiler resolves names to these ids). */
@@ -212,22 +215,19 @@
 #define TRAVEL_LANTERN_KEEPMASK 0xE7u
 #define TRAVEL_LANTERN_PACK(keep, t, d) ((int16_t)(((int16_t)((uint8_t)(keep) & TRAVEL_LANTERN_KEEPMASK)) | ((int16_t)((uint8_t)(((uint8_t)(t) & TRAVEL_GEAR_LANTERN_TIER_MASK) << TRAVEL_GEAR_LANTERN_TIER_SHIFT))) | ((int16_t)(((uint16_t)(d)) << 8))))
 
-/* Voyage-plan board rows (g_travel_choice order).  The signpost
- * opens the overview: rows 0/1 pick the voyage method (carriage
- * instant, walk slog -- carriage stays a peer row), the detail
- * block previews it, row 6 leaves.  The roadside merchant opens the
- * same screen in shop mode (g_travel_shop): the voyage rows hide and
- * the cursor cycles rows 2..6 (PROV/BOOTS/UMBRELLA/LANTERN/LEAVE).
- * The detail block follows g_travel_method (the previewed method),
- * set whenever the cursor sits on a voyage row. */
-#define TRAVEL_PLAN_CARRIAGE 0
-#define TRAVEL_PLAN_WALK     1
+/* Voyage-plan board & shop rows (g_travel_choice order).
+ * Signpost board (TRAVEL_PHASE_BOARD) cycles DEST (TO: selector),
+ * METHOD (BY: selector), and GO ([START] TRAVEL); B exits.
+ * Roadside merchant shop (TRAVEL_PHASE_SHOP) keeps PROV..LEAVE (2..6). */
+#define TRAVEL_PLAN_DEST     0
+#define TRAVEL_PLAN_METHOD   1
 #define TRAVEL_PLAN_PROV     2
 #define TRAVEL_PLAN_BOOTS    3
 #define TRAVEL_PLAN_UMBRELLA 4
 #define TRAVEL_PLAN_LANTERN  5
 #define TRAVEL_PLAN_LEAVE    6
-#define TRAVEL_PLAN_MAX      6
+#define TRAVEL_PLAN_GO       7
+#define TRAVEL_PLAN_MAX      7
 
 /* Voyage-shop message (g_travel_shop_msg, row 17 like the main shop). */
 #define TRAVEL_SHOP_MSG_NONE    0
@@ -353,6 +353,8 @@ typedef struct {
      * strand the march outdoors. */
     uint8_t marker_min;
     uint8_t marker_max;
+    /* Short destination label for the voyage-board TO: selector. */
+    char dest_name[TRAVEL_DEST_LEN + 1];
 } TravelRoute;
 
 /* One choice outcome branch (shared by success and failure paths). */
@@ -534,7 +536,13 @@ extern uint8_t g_travel_weather_shifts;
  * The strip re-derives from live state every paint, so no
  * explicit recompute runs on length changes. */
 extern uint8_t g_travel_wx_hist[4];
-extern uint8_t g_travel_wx_future[4];
+extern uint8_t g_travel_wx_future[TRAVEL_WX_FORECAST_MAX];
+/* Multi-destination signpost route list (WRAM BSS, travel.c): populated
+ * on board open (default 1 route; signposts with multiple destinations
+ * populate up to TRAVEL_BOARD_ROUTES_MAX entries for TO: cycling). */
+extern uint8_t g_travel_board_routes[TRAVEL_BOARD_ROUTES_MAX];
+extern uint8_t g_travel_board_route_count;
+extern uint8_t g_travel_board_route_idx;
 
 /* Staged table rows (travel.c WRAM, copied from bank 14 on stage,
  * read by logic and render from WRAM -- never map a ROM window
@@ -578,6 +586,7 @@ void travel_board_seed_banked(void);
 #define TRAVEL_PLAN_RES_NONE  0
 #define TRAVEL_PLAN_RES_START 3
 #define TRAVEL_PLAN_RES_EXIT  4
+#define TRAVEL_PLAN_RES_ROUTE 5
 
 /* Shared paint scratch (WRAM BSS, defined once in travel.c).  Both
  * journey paint (travel_paint_banked.c) and voyage-board/shop paint
@@ -656,6 +665,15 @@ extern uint8_t g_travel_strip_valid;
 #define UI_TILE_TRAVEL_LABEL_BASE 198u
 #define UI_TILE_TRAVEL_LABEL_COUNT 10u
 
+/* Voyage-board chrome windows (travel-tile.png rows 2..4, tiles 50..83)
+ * streamed into the free 158..195 gap (clear of strip art 128..157,
+ * START pill 178..180, labels 198..207, and chrome 208..247). */
+#define UI_TILE_TRAVEL_BOARD_BASE 158u
+#define UI_TILE_TRAVEL_BOARD_COUNT 20u
+#define UI_TILE_TRAVEL_SIGN_BASE  181u
+#define UI_TILE_TRAVEL_SIGN_COUNT 14u
+#define UI_TILE_TRAVEL_ARROW      195u
+
 /* Boot-loaded combat HP (heart) icon: streamed by the bank-3 card-tile
  * loader at boot and never clobbered on the journey screen (world and
  * battle art live at 128+, UI chrome at 96-127 is boot-stable). The
@@ -714,6 +732,41 @@ extern uint8_t g_travel_strip_valid;
 #define TCHROME_YS_ICON 47u
 #define TCHROME_SLASH_D_ICON 48u
 #define TCHROME_AY_ICON 49u
+#define TCHROME_BOX_TL 50u
+#define TCHROME_BOX_T 51u
+#define TCHROME_BOX_TR 52u
+#define TCHROME_BOX_L 53u
+#define TCHROME_BOX_R 54u
+#define TCHROME_BOX_BL 55u
+#define TCHROME_BOX_B 56u
+#define TCHROME_BOX_BR 57u
+#define TCHROME_SKULL 58u
+#define TCHROME_MID_POLE 59u
+#define TCHROME_FO_ICON 60u
+#define TCHROME_RE_ICON 61u
+#define TCHROME_CAS_ICON 62u
+#define TCHROME_T_ICON 63u
+#define TCHROME_DA_DANGER_ICON 64u
+#define TCHROME_NG_ICON 65u
+#define TCHROME_ER_ICON 66u
+#define TCHROME_SIGN_1 67u
+#define TCHROME_SIGN_2 68u
+#define TCHROME_SIGN_3 69u
+#define TCHROME_SIGN_4 70u
+#define TCHROME_SIGN_5 71u
+#define TCHROME_SIGN_6 72u
+#define TCHROME_SIGN_7 73u
+#define TCHROME_SIGN_8 74u
+#define TCHROME_SIGN_9 75u
+#define TCHROME_SIGN_10 76u
+#define TCHROME_SIGN_11 77u
+#define TCHROME_SIGN_12 78u
+#define TCHROME_BOTTOM_POLE 79u
+#define TCHROME_SIGN_13 80u
+#define TCHROME_SIGN_14 81u
+#define TCHROME_SIGN_15 82u
+#define TCHROME_MOON_ICON 83u
+#define TCHROME_TOTAL_COUNT 84u
 
 /* Journey scenery strip VRAM window (shared tile pool streamed by the
  * bank-14 chrome loader; per-route CRAM ramps painted by bank 13). */

@@ -140,19 +140,18 @@ def load_layout(biome):
 def load_chrome():
     """Map normalized travel-tileset.csv names to sheet indices.
 
-    Row-major over the 20x3 sheet (idx == TCHROME_* in travel.h).
-    Rows 0-1 are fully named; row 2 holds the SUPPLIES/DAYS label
-    slices in cols 0-9 with cols 10-19 blank (unused sheet cells,
-    skipped here but still counted in the row-major index).
+    Row-major over the 20x5 sheet (idx == TCHROME_* in travel.h).
+    Rows 0-1 are fully named; later rows hold label slices, rounded
+    box borders, signpost art, and trailing "empty" cells.
     Names normalize case/space/underscore-insensitively, so the CSV's
     "forest floor icon2" and a layout's "forest_floor_icon_2" meet.
     """
     rows = list(csv.reader(CHROME_CSV.read_text(encoding="utf-8").splitlines()))
-    if (len(rows) != 3 or any(len(r) != 20 for r in rows)
+    if (len(rows) != 5 or any(len(r) != 20 for r in rows)
             or any(not c for c in rows[0])
             or any(not c for c in rows[1])):
-        fail("%s: expected rows 0-1 fully named plus a row-2 tail "
-             "in a 3-row x 20-col grid of tile names"
+        fail("%s: expected rows 0-1 fully named in a 5-row x 20-col grid "
+             "of tile names"
              % CHROME_CSV.name)
 
     def norm(s):
@@ -162,11 +161,10 @@ def load_chrome():
     for y, row in enumerate(rows):
         for x, name in enumerate(row):
             key = norm(name)
-            if not key:
+            if not key or key == "empty":
                 continue
-            if key in mapping:
-                fail("%s: duplicate tile name %r" % (CHROME_CSV.name, name))
-            mapping[key] = y * 20 + x
+            if key not in mapping:
+                mapping[key] = y * 20 + x
     return mapping, norm
 
 

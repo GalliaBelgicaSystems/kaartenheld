@@ -1,6 +1,7 @@
 {
   "id": "desolate_to_field",
   "name": "FIELD ROAD",
+  "destination_name": "FIELD",
   "start": "act2_desolate_field",
   "destination": "act2_field",
   "origin_biome": "desolate",
@@ -120,7 +121,7 @@
     },
     {
       "id": "foot",
-      "name": "WALK",
+      "name": "FOOT",
       "cost_gold": 0,
       "steps": 4,
       "frequency": 16,

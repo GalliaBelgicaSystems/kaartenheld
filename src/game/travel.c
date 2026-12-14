@@ -54,7 +54,10 @@ uint8_t g_travel_weather;
 uint8_t g_travel_weather_held;
 uint8_t g_travel_weather_shifts;
 uint8_t g_travel_wx_hist[4];
-uint8_t g_travel_wx_future[4];
+uint8_t g_travel_wx_future[TRAVEL_WX_FORECAST_MAX];
+uint8_t g_travel_board_routes[TRAVEL_BOARD_ROUTES_MAX];
+uint8_t g_travel_board_route_count;
+uint8_t g_travel_board_route_idx;
 uint8_t g_travel_mpos[TRAVEL_DOT_MAX];
 uint8_t g_travel_mcount;
 uint8_t g_travel_warn;       /* starving-blink repaint request (paint-armed) */
@@ -159,15 +162,15 @@ static void travel_load_route(uint8_t route)
     banked_copy(14, (uint8_t *)&s_route.methods[1],
                 (const uint8_t *)&g_travel_routes[route].methods[1],
                 (uint8_t)sizeof(TravelMethod));
-    /* Quartermaster bitmask + indicative days + marker range live
-     * past the methods array: stage them on their own (5 bytes, no
-     * offset shift for anything else). */
+    /* Quartermaster bitmask + indicative days + marker range + short
+     * destination label live past the methods array: stage them together. */
     banked_copy(14, (uint8_t *)&s_route.camp_merchants,
                 (const uint8_t *)&g_travel_routes[route].camp_merchants,
                 (uint8_t)(sizeof(s_route.camp_merchants) +
                           sizeof(s_route.est_days) +
                           sizeof(s_route.marker_min) +
-                          sizeof(s_route.marker_max)));
+                          sizeof(s_route.marker_max) +
+                          sizeof(s_route.dest_name)));
     /* Stage the active route's strip cells/pals/ramps in bank 14. */
     g_bk_byte_a = route;
     travel_call14((uint16_t)&travel_stage_strip_banked);
@@ -288,16 +291,11 @@ void travel_open_supply(uint8_t route, uint8_t shop)
     travel_load_route(route);
     travel_clear_state();
     g_travel_route = route;
-    g_travel_method = 1;
-    if (g_travel_method >= s_route.method_count) g_travel_method = 0;
-    g_travel_phase = shop ? TRAVEL_PHASE_SHOP : TRAVEL_PHASE_BOARD;
-    g_travel_choice = shop ? TRAVEL_PLAN_PROV : g_travel_method;
-    /* Deterministic board weather seed (bank 17, no shared-RNG draw):
-     * the previewed forecast replays identically until the hero moves
-     * or a day burns, and GO continues g_travel_wxrng 1:1. */
-    if (!shop) {
-        travel_call17((uint16_t)&travel_board_seed_banked);
-    }
+    /* Bank-17 init configures phase/method/choice, seeds the board
+     * route list (single route default, flexible for multi-destination
+     * signposts), and deterministically seeds g_travel_wxrng. */
+    g_bk_byte_a = shop;
+    travel_call17((uint16_t)&travel_board_seed_banked);
     g_travel_active = 1;
     screen_change(&g_game, SCREEN_JOURNEY);
 }
@@ -311,10 +309,9 @@ static void travel_exit_to_overworld(Game *g)
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Voyage-board update (bank-16 body): all board input runs there
+/* Voyage-board update (bank-17 body): all board input runs there
  * (same bank as the buy bodies, so no cross-bank calls); the fixed
- * side only acts on START (go) and EXIT (back out).  Buys, cursor
- * moves, and messages never leave the banked body. */
+ * side only acts on START (go), EXIT (back out), and ROUTE (cycle). */
 static void travel_update_plan(Game *g)
 {
     if (!g) return;
@@ -323,6 +320,10 @@ static void travel_update_plan(Game *g)
         travel_start_loaded(g_travel_route, g_bk_byte_b);
     } else if (g_bk_byte_a == TRAVEL_PLAN_RES_EXIT) {
         travel_exit_to_overworld(g);
+    } else if (g_bk_byte_a == TRAVEL_PLAN_RES_ROUTE) {
+        travel_load_route(g_travel_route);
+        g_bk_byte_a = 2;
+        travel_call17((uint16_t)&travel_board_seed_banked);
     }
 }
 

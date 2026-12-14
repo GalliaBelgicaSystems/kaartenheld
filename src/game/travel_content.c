@@ -58,6 +58,7 @@ typedef char travel_layout_ck_TravelRoute_camp_merchants[offsetof(TravelRoute, c
 typedef char travel_layout_ck_TravelRoute_est_days[offsetof(TravelRoute, est_days) == 513 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_marker_min[offsetof(TravelRoute, marker_min) == 514 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_marker_max[offsetof(TravelRoute, marker_max) == 515 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_dest_name[offsetof(TravelRoute, dest_name) == 516 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_name[offsetof(TravelMethod, name) == 0 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_cost_gold[offsetof(TravelMethod, cost_gold) == 12 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_steps[offsetof(TravelMethod, steps) == 14 ? 1 : -1];
@@ -81,7 +82,7 @@ typedef char travel_layout_ck_TravelEvent_weather_mask[offsetof(TravelEvent, wea
 typedef char travel_layout_ck_TravelEvent_opt_label[offsetof(TravelEvent, opt_label) == 42 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_risk[offsetof(TravelEvent, opt_risk) == 60 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_ok[offsetof(TravelEvent, opt_ok) == 62 ? 1 : -1];
-typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 516 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 525 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelMethod[sizeof(TravelMethod) == 210 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelEvent[sizeof(TravelEvent) == 122 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelOutcome[sizeof(TravelOutcome) == 30 ? 1 : -1];
@@ -138,7 +139,7 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
             { /* foot */
-                "WALK", /* name */
+                "FOOT", /* name */
                 0, /* cost_gold */
                 4, /* steps (0 = instant) */
                 16, /* frequency (open-road event rolls) */
@@ -154,6 +155,7 @@ const TravelRoute g_travel_routes[] = {
         4, /* est_days (indicative board estimate) */
         10, /* marker_min (dawn roll range) */
         18, /* marker_max (dawn roll range) */
+        "FIELD", /* dest_name (voyage-board TO: label) */
     },
     { /* field_to_village */
         "FIELD ROAD", /* name */
@@ -205,7 +207,7 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
             { /* foot */
-                "WALK", /* name */
+                "FOOT", /* name */
                 0, /* cost_gold */
                 10, /* steps (0 = instant) */
                 16, /* frequency (open-road event rolls) */
@@ -221,6 +223,7 @@ const TravelRoute g_travel_routes[] = {
         5, /* est_days (indicative board estimate) */
         5, /* marker_min (dawn roll range) */
         12, /* marker_max (dawn roll range) */
+        "VILLAGE", /* dest_name (voyage-board TO: label) */
     },
     { /* field_to_village_act1 */
         "FIELD ROAD", /* name */
@@ -272,7 +275,7 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
             { /* foot */
-                "WALK", /* name */
+                "FOOT", /* name */
                 0, /* cost_gold */
                 2, /* steps (0 = instant) */
                 16, /* frequency (open-road event rolls) */
@@ -288,6 +291,7 @@ const TravelRoute g_travel_routes[] = {
         2, /* est_days (indicative board estimate) */
         10, /* marker_min (dawn roll range) */
         18, /* marker_max (dawn roll range) */
+        "VILLAGE", /* dest_name (voyage-board TO: label) */
     },
     { /* town_to_desolate */
         "DESOLATE ROAD", /* name */
@@ -339,7 +343,7 @@ const TravelRoute g_travel_routes[] = {
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
             },
             { /* foot */
-                "WALK", /* name */
+                "FOOT", /* name */
                 0, /* cost_gold */
                 2, /* steps (0 = instant) */
                 16, /* frequency (open-road event rolls) */
@@ -355,6 +359,7 @@ const TravelRoute g_travel_routes[] = {
         3, /* est_days (indicative board estimate) */
         12, /* marker_min (dawn roll range) */
         20, /* marker_max (dawn roll range) */
+        "DESOLATE", /* dest_name (voyage-board TO: label) */
     },
 };
 

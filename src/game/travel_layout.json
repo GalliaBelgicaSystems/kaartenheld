@@ -41,7 +41,8 @@
       "camp_merchants": 511,
       "est_days": 513,
       "marker_min": 514,
-      "marker_max": 515
+      "marker_max": 515,
+      "dest_name": 516
     },
     "TravelMethod": {
       "name": 0,
@@ -72,7 +73,7 @@
     }
   },
   "sizes": {
-    "TravelRoute": 516,
+    "TravelRoute": 525,
     "TravelMethod": 210,
     "TravelEvent": 122,
     "TravelOutcome": 30,

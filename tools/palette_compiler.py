@@ -702,8 +702,9 @@ def main():
                   require_slot=False)
     compile_sheet("menu_cursor", {(0, 0): "fight3", (1, 0): "fight3"},
                   require_slot=False)
-    # Journey chrome (travel-tile.png, 20x3: box/icons/labels row plus
-    # floors + progress markers row plus the SUPPLIES/DAYS label slices).
+    # Journey chrome (travel-tile.png, 20x5: box/icons/labels row plus
+    # floors + progress markers row plus SUPPLIES/DAYS/box/skull/pole
+    # row plus FORECAST/DANGER/signpost rows + moon icon).
     # Row 0 is all box chrome
     # (travel1: corners/edges/fill, icons, label slices, B button);
     # row 1 cols 0-8 repeat the STUDY/CONTINUE label tail (travel1),
@@ -711,14 +712,19 @@ def main():
     # cols 12-15 the black progress markers (travel3: white glyphs,
     # flag red, black), cols 16-19 the supplies icon, weather pointer,
     # sun and rain (travel1: brown line art on white);
-    # row 2 cols 0-9 are the SUPPLIES LEFT / DAYS LEFT label slices and
-    # the /DAY cost tail (travel1), cols 10-19 are blank.
+    # row 2 cols 0-9 are SUPPLIES LEFT / DAYS / /DAY slices, cols 10-17
+    # rounded box border, col 18 skull, col 19 mid pole (all travel1);
+    # row 3 cols 0-6 FORECAST/DANGER, cols 7-18 sign 1-12, col 19 bottom
+    # pole (all travel1); row 4 cols 0-2 sign 13-15, col 3 moon icon,
+    # cols 4-19 blank (all travel1).
     travel_declared = {(x, 0): "travel1" for x in range(20)}
     travel_declared.update({(x, 1): "travel1" for x in range(9)})
     travel_declared.update({(x, 1): "travel2" for x in range(9, 12)})
     travel_declared.update({(x, 1): "travel3" for x in range(12, 16)})
     travel_declared.update({(x, 1): "travel1" for x in range(16, 20)})
     travel_declared.update({(x, 2): "travel1" for x in range(20)})
+    travel_declared.update({(x, 3): "travel1" for x in range(20)})
+    travel_declared.update({(x, 4): "travel1" for x in range(20)})
     compile_sheet("travel_chrome", travel_declared)
     # Menu chrome (menus-tile.png, 16x4: 12 single-cell UI icons on row 0,
     # cols 0-11, plus the 4x4 hero-status portrait at cols 12-15, rows 0-3

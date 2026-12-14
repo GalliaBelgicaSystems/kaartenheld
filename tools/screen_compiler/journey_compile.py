@@ -88,6 +88,7 @@ TRAVEL_SURPRISE_MAX = 32
 TRAVEL_TEXT_LEN = 20
 TRAVEL_NAME_LEN = 11
 TRAVEL_OPT_LEN = 8
+TRAVEL_DEST_LEN = 8
 TRAVEL_METHODS_MAX = 2
 TRAVEL_DOT_MAX = 16
 TRAVEL_MARKER_FLOOR = 3
@@ -147,6 +148,7 @@ def _pack_layout():
             ("est_days", 1),
             ("marker_min", 1),
             ("marker_max", 1),
+            ("dest_name", TRAVEL_DEST_LEN + 1),
         ]),
         ("TravelMethod", [
             ("name", TRAVEL_NAME_LEN + 1),
@@ -653,6 +655,18 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
                  % (rid, mmin, mmax))
         doc["marker_min"] = mmin
         doc["marker_max"] = mmax
+        # Short destination label for the voyage-board TO: row (optional;
+        # defaults to the first word of the route name, <= 8 ASCII chars).
+        dname = doc.get("destination_name", None)
+        if dname is None:
+            dname = doc["name"].split()[0][:TRAVEL_DEST_LEN]
+        if not isinstance(dname, str) or not (1 <= len(dname) <= TRAVEL_DEST_LEN):
+            fail("%s: destination_name must be 1..%d chars (got %r)"
+                 % (rid, TRAVEL_DEST_LEN, dname))
+        if any(ord(ch) < 0x20 or ord(ch) > 0x7E for ch in dname):
+            fail("%s: destination_name must be printable ASCII (got %r)"
+                 % (rid, dname))
+        doc["dest_name"] = dname
         # Ambient weather table (optional; absent = no weather system
         # on this road).  Per-weather roll weight + stay/decay fifths
         # (chance the condition holds tomorrow, minus decay per
@@ -1028,6 +1042,8 @@ def emit(routes, events, scenes, battle_ids):
                      % doc["marker_min"])
         lines.append("        %d, /* marker_max (dawn roll range) */"
                      % doc["marker_max"])
+        lines.append("        %s, /* dest_name (voyage-board TO: label) */"
+                     % c_str(doc["dest_name"]))
         lines.append("    },")
     lines.append("};")
     lines.append("")

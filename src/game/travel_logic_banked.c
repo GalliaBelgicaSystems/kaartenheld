@@ -699,10 +699,10 @@ void travel_restore_dungeon_banked(void)
     }
 }
 
-/* Clone the weather stream + latch, roll 4 days ahead into
- * g_travel_wx_future[], then restore the live state so looks never
- * consume the live stream. */
-static void tb_wx_peek4(void)
+/* Clone the weather stream + latch, roll TRAVEL_WX_FORECAST_MAX days
+ * ahead into g_travel_wx_future[], then restore the live state so
+ * looks never consume the live stream. */
+static void tb_wx_peek(void)
 {
     uint8_t sv_w;
     uint8_t sv_h;
@@ -713,7 +713,7 @@ static void tb_wx_peek4(void)
     sv_h = g_travel_weather_held;
     sv_s = g_travel_weather_shifts;
     sv_rng = g_travel_wxrng;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < TRAVEL_WX_FORECAST_MAX; i++) {
         tb_weather_roll();
         g_travel_wx_future[i] = g_travel_weather;
     }
@@ -729,7 +729,7 @@ static void tb_wx_peek4(void)
 void travel_wx_peek_banked(void)
 {
     int16_t rate;
-    tb_wx_peek4();
+    tb_wx_peek();
     rate = tb_step_rate();
     g_travel_wrate = (uint8_t)(rate > 9 ? 9 : rate);
 }
@@ -848,6 +848,8 @@ void travel_clear_state_banked(void)
     }
     for (i = 0; i < 4; i++) {
         g_travel_wx_hist[i] = TRAVEL_WEATHER_NONE;
+    }
+    for (i = 0; i < TRAVEL_WX_FORECAST_MAX; i++) {
         g_travel_wx_future[i] = TRAVEL_WEATHER_NONE;
     }
 }
@@ -1502,15 +1504,41 @@ static int16_t tp_need_for(uint8_t w)
     return rate;
 }
 
-/* Deterministic voyage-board weather seed (bank 17, no shared-RNG
- * draw): mixes origin scene, route, and Convergence day with one
- * xorshift round into g_travel_wxrng.  Reopening the board replays the
- * identical forecast until the hero moves to another area or a day
- * burns, while GO seeds g_travel_rng freshly from rng_next(). */
+/* Voyage-board / shop init + deterministic weather seed (bank 17).
+ * In g_bk_byte_a:
+ *   0 = open voyage board (phase BOARD, default FOOT, cursor TO:,
+ *       single-route list initialized for flexible signpost cycling,
+ *       deterministic weather seed).
+ *   1 = open roadside merchant shop (phase SHOP, cursor PROV).
+ *   2 = destination cycled on voyage board (preserve route list,
+ *       reset markers/message, reseed weather for the new route). */
 void travel_board_seed_banked(void)
 {
     uint16_t s;
     int16_t day;
+    uint8_t mode;
+    mode = g_bk_byte_a;
+    if (mode == 1) {
+        g_travel_method = 1;
+        if (g_travel_method >= s_route.method_count) g_travel_method = 0;
+        g_travel_phase = TRAVEL_PHASE_SHOP;
+        g_travel_choice = TRAVEL_PLAN_PROV;
+        return;
+    }
+    if (mode == 0) {
+        g_travel_method = 1;
+        if (g_travel_method >= s_route.method_count) g_travel_method = 0;
+        g_travel_phase = TRAVEL_PHASE_BOARD;
+        g_travel_choice = TRAVEL_PLAN_DEST;
+        g_travel_board_routes[0] = g_travel_route;
+        g_travel_board_route_count = 1;
+        g_travel_board_route_idx = 0;
+    } else {
+        if (g_travel_method >= s_route.method_count) g_travel_method = 0;
+        g_travel_mcount = 0;
+        g_travel_shop_msg = TRAVEL_SHOP_MSG_NONE;
+        g_game.render_cache.valid = false;
+    }
     s = (uint16_t)(((uint16_t)g_game.state.scene.scene_id << 8) |
                    (uint16_t)(g_travel_route + 1));
     day = tb_get(VARIABLE_ID_DAY);
@@ -1549,7 +1577,7 @@ void travel_plan_preview_banked(void)
         steps = s_route.methods[1].steps;
     }
     days = steps;
-    tb_wx_peek4();
+    tb_wx_peek();
     /* Likeliest weather (max weight, ties to the first; stays NONE on
      * climateless roads where all weights are 0): the burn rate for
      * days past the peeked window. */
@@ -1563,10 +1591,11 @@ void travel_plan_preview_banked(void)
         }
     }
     /* NEED preview: provisions over the indicative authored days
-     * (first 4 at the peeked forecast rates, the rest at the modal
-     * rate), staged into the board's total/left scratch. */
+     * (first TRAVEL_WX_FORECAST_MAX at the peeked forecast rates, the
+     * rest at the modal rate), staged into the board's total/left scratch. */
     need = 0;
-    k = (s_route.est_days < 4) ? s_route.est_days : 4;
+    k = (s_route.est_days < TRAVEL_WX_FORECAST_MAX)
+        ? s_route.est_days : TRAVEL_WX_FORECAST_MAX;
     for (i = 0; i < k; i++) {
         need = (int16_t)(need + tp_need_for(g_travel_wx_future[i]));
     }
@@ -1797,7 +1826,7 @@ void travel_supply_gear_banked(void)
 static void tb_plan_cycle(uint8_t down)
 {
     uint8_t i;
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i <= TRAVEL_PLAN_MAX; i++) {
         if (down) {
             g_travel_choice = (g_travel_choice >= TRAVEL_PLAN_MAX)
                 ? 0 : (uint8_t)(g_travel_choice + 1);
@@ -1806,14 +1835,13 @@ static void tb_plan_cycle(uint8_t down)
                 ? TRAVEL_PLAN_MAX : (uint8_t)(g_travel_choice - 1);
         }
         if (g_travel_phase == TRAVEL_PHASE_BOARD) {
-            if (g_travel_choice <= TRAVEL_PLAN_WALK ||
-                g_travel_choice == TRAVEL_PLAN_LEAVE) break;
+            if (g_travel_choice == TRAVEL_PLAN_DEST ||
+                g_travel_choice == TRAVEL_PLAN_METHOD ||
+                g_travel_choice == TRAVEL_PLAN_GO) break;
         } else {
-            if (g_travel_choice >= TRAVEL_PLAN_PROV) break;
+            if (g_travel_choice >= TRAVEL_PLAN_PROV &&
+                g_travel_choice <= TRAVEL_PLAN_LEAVE) break;
         }
-    }
-    if (g_travel_choice <= TRAVEL_PLAN_WALK) {
-        g_travel_method = g_travel_choice;
     }
     g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
     g_game.render_cache.valid = false;
@@ -1826,22 +1854,98 @@ static void tb_plan_note(uint8_t msg)
     g_game.render_cache.valid = false;
 }
 
-void travel_plan_update_banked(void)
+/* Cycle destination on TO: when the signpost exposes >1 route. */
+static uint8_t tb_board_cycle_dest(uint8_t next)
 {
-    uint8_t edges;
+    uint8_t cnt;
+    uint8_t idx;
+    cnt = g_travel_board_route_count;
+    if (cnt <= 1 || cnt > TRAVEL_BOARD_ROUTES_MAX) {
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        return 0;
+    }
+    idx = g_travel_board_route_idx;
+    if (next) {
+        idx = (uint8_t)(idx + 1);
+        if (idx >= cnt) idx = 0;
+    } else {
+        idx = (idx == 0) ? (uint8_t)(cnt - 1) : (uint8_t)(idx - 1);
+    }
+    g_travel_board_route_idx = idx;
+    g_travel_route = g_travel_board_routes[idx];
+    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    return 1;
+}
+
+/* Cycle travel method on BY: (CARRIAGE <-> FOOT). */
+static void tb_board_cycle_method(uint8_t next)
+{
+    if (s_route.method_count <= 1) {
+        g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
+        return;
+    }
+    if (next) {
+        g_travel_method = (uint8_t)(g_travel_method + 1);
+        if (g_travel_method >= s_route.method_count) g_travel_method = 0;
+    } else {
+        g_travel_method = (g_travel_method == 0)
+            ? (uint8_t)(s_route.method_count - 1)
+            : (uint8_t)(g_travel_method - 1);
+    }
+    g_travel_shop_msg = TRAVEL_SHOP_MSG_NONE;
+    g_bk_sfx_req = (uint8_t)(SFX_CURSOR + 1);
+    g_game.render_cache.valid = false;
+}
+
+/* Validate & launch the selected method from the voyage board. */
+static void tb_board_try_start(void)
+{
     uint8_t m;
     int16_t cost;
     uint8_t steps;
     int16_t gold;
     int16_t prov;
+    m = g_travel_method;
+    if (m >= s_route.method_count) m = 0;
+    if (m == 0) {
+        cost = s_route.methods[0].cost_gold;
+        steps = s_route.methods[0].steps;
+    } else {
+        cost = s_route.methods[1].cost_gold;
+        steps = s_route.methods[1].steps;
+    }
+    if (cost > 0) {
+        gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
+        if (gold < cost) {
+            tb_plan_note(TRAVEL_SHOP_MSG_POOR);
+            return;
+        }
+    }
+    if (steps > 0) {
+        prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
+        if (prov < (int16_t)TRAVEL_MIN_PROVISIONS) {
+            tb_plan_note(TRAVEL_SHOP_MSG_NEEDPROV);
+            return;
+        }
+    }
+    g_travel_method = m;
+    g_bk_byte_a = TRAVEL_PLAN_RES_START;
+    g_bk_byte_b = m;
+}
+
+void travel_plan_update_banked(void)
+{
+    uint8_t edges;
+    uint8_t m;
     if (g_travel_phase == TRAVEL_PHASE_BOARD) {
-        if (g_travel_choice != TRAVEL_PLAN_CARRIAGE &&
-            g_travel_choice != TRAVEL_PLAN_WALK &&
-            g_travel_choice != TRAVEL_PLAN_LEAVE) {
-            g_travel_choice = TRAVEL_PLAN_WALK;
+        if (g_travel_choice != TRAVEL_PLAN_DEST &&
+            g_travel_choice != TRAVEL_PLAN_METHOD &&
+            g_travel_choice != TRAVEL_PLAN_GO) {
+            g_travel_choice = TRAVEL_PLAN_DEST;
             g_game.render_cache.valid = false;
         }
-    } else if (g_travel_choice < TRAVEL_PLAN_PROV) {
+    } else if (g_travel_choice < TRAVEL_PLAN_PROV ||
+               g_travel_choice > TRAVEL_PLAN_LEAVE) {
         g_travel_choice = TRAVEL_PLAN_PROV;
         g_game.render_cache.valid = false;
     }
@@ -1855,6 +1959,43 @@ void travel_plan_update_banked(void)
         tb_plan_cycle(1);
         return;
     }
+    if (edges & (uint8_t)(1u << INPUT_B)) {
+        g_bk_byte_a = TRAVEL_PLAN_RES_EXIT;
+        return;
+    }
+    if (g_travel_phase == TRAVEL_PHASE_BOARD) {
+        if (edges & (uint8_t)(1u << INPUT_START)) {
+            tb_board_try_start();
+            return;
+        }
+        if (edges & (uint8_t)(1u << INPUT_LEFT)) {
+            if (g_travel_choice == TRAVEL_PLAN_DEST) {
+                if (tb_board_cycle_dest(0)) g_bk_byte_a = TRAVEL_PLAN_RES_ROUTE;
+            } else if (g_travel_choice == TRAVEL_PLAN_METHOD) {
+                tb_board_cycle_method(0);
+            }
+            return;
+        }
+        if (edges & (uint8_t)(1u << INPUT_RIGHT)) {
+            if (g_travel_choice == TRAVEL_PLAN_DEST) {
+                if (tb_board_cycle_dest(1)) g_bk_byte_a = TRAVEL_PLAN_RES_ROUTE;
+            } else if (g_travel_choice == TRAVEL_PLAN_METHOD) {
+                tb_board_cycle_method(1);
+            }
+            return;
+        }
+        if (edges & (uint8_t)(1u << INPUT_A)) {
+            if (g_travel_choice == TRAVEL_PLAN_DEST) {
+                if (tb_board_cycle_dest(1)) g_bk_byte_a = TRAVEL_PLAN_RES_ROUTE;
+            } else if (g_travel_choice == TRAVEL_PLAN_METHOD) {
+                tb_board_cycle_method(1);
+            } else {
+                tb_board_try_start();
+            }
+        }
+        return;
+    }
+    /* Roadside merchant shop (TRAVEL_PHASE_SHOP). */
     if (edges & (uint8_t)(1u << INPUT_LEFT)) {
         if (g_travel_choice == TRAVEL_PLAN_PROV) {
             g_bk_byte_a = 0;
@@ -1875,39 +2016,8 @@ void travel_plan_update_banked(void)
         }
         return;
     }
-    if (edges & (uint8_t)(1u << INPUT_B)) {
-        g_bk_byte_a = TRAVEL_PLAN_RES_EXIT;
-        return;
-    }
     if (edges & (uint8_t)((1u << INPUT_A) | (1u << INPUT_START))) {
         m = g_travel_choice;
-        if (m <= TRAVEL_PLAN_WALK) {
-            if (m == 0) {
-                cost = s_route.methods[0].cost_gold;
-                steps = s_route.methods[0].steps;
-            } else {
-                cost = s_route.methods[1].cost_gold;
-                steps = s_route.methods[1].steps;
-            }
-            if (cost > 0) {
-                gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
-                if (gold < cost) {
-                    tb_plan_note(TRAVEL_SHOP_MSG_POOR);
-                    return;
-                }
-            }
-            if (steps > 0) {
-                prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
-                if (prov < (int16_t)TRAVEL_MIN_PROVISIONS) {
-                    tb_plan_note(TRAVEL_SHOP_MSG_NEEDPROV);
-                    return;
-                }
-            }
-            g_travel_method = m;
-            g_bk_byte_a = TRAVEL_PLAN_RES_START;
-            g_bk_byte_b = m;
-            return;
-        }
         if (m == TRAVEL_PLAN_LEAVE) {
             g_bk_byte_a = TRAVEL_PLAN_RES_EXIT;
             return;

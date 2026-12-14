@@ -408,20 +408,27 @@ gfx: manifest
 	@mkdir -p tools/level_editor/public/tiles/title
 	@cp assets/title-red.png tools/level_editor/public/tiles/title/logo.png
 	@echo "Title logo: src/gfx/title_logo_tiles.inc + public/tiles/title/logo.png"
-	# ── Travel chrome (assets/travel-tile.png, 20 cols × 3 rows) ────────
+	# ── Travel chrome (assets/travel-tile.png, 20 cols × 5 rows) ────────
 	# Ramps come from assets/palette.txt (TRAVEL set) via
-	# tools/palette_compiler.py (make manifest): box/labels travel1,
-	# floors travel2, brown markers travel3.
+	# tools/palette_compiler.py (make manifest): box/labels/signpost
+	# travel1, floors travel2, brown markers travel3.
 	# Sheet order is row-major = assets/travel-tileset.csv order =
 	# TCHROME_* order.
 	@python3 tools/png2gb.py assets/travel-tile.png --name travel_chrome_tiles \
 		--shade-map generated/tiles/shades/travel_chrome.json --raw \
 		-o $(GFX_OUT_DIR)/travel_chrome_tiles.tmp
-	# Row-2 cols 10-19 are 10 blank sheet cells the loader never reads
-	# (tiles 50-59: bank-14 budget).  The guard fails loudly if art ever
-	# lands there; only the used 50 tiles reach the array.
-	@python3 -c 'import re; p="$(GFX_OUT_DIR)/travel_chrome_tiles.tmp"; s=open(p).read(); blocks=re.split(r"/\* tile \d+ \*/", s); assert len(blocks) == 61, len(blocks); vals=[int(x,16) for x in re.findall(r"0x([0-9A-Fa-f]+)", "".join(blocks[51:]))]; assert len(vals) == 160 and all(v == 0 for v in vals), "travel chrome tiles 50-59 must stay blank"; s = s[:s.index("/* tile 50 */")]; s = s.replace("(60 tiles)", "(50 tiles, blanks trimmed)"); open("$(GFX_OUT_DIR)/travel_chrome_tiles.inc","w").write(s)'
+	# Row-4 cols 4-19 are 16 blank sheet cells the loader never reads
+	# (tiles 84-99).  The guard fails loudly if art ever lands there;
+	# only the used 84 tiles reach the array.
+	@python3 -c 'import re; p="$(GFX_OUT_DIR)/travel_chrome_tiles.tmp"; s=open(p).read(); blocks=re.split(r"/\* tile \d+ \*/", s); assert len(blocks) == 101, len(blocks); vals=[int(x,16) for x in re.findall(r"0x([0-9A-Fa-f]+)", "".join(blocks[85:]))]; assert len(vals) == 256 and all(v == 0 for v in vals), "travel chrome tiles 84-99 must stay blank"; s = s[:s.index("/* tile 84 */")]; s = s.replace("(100 tiles)", "(84 tiles, blanks trimmed)"); open("$(GFX_OUT_DIR)/travel_chrome_tiles.inc","w").write(s)'
 	@rm $(GFX_OUT_DIR)/travel_chrome_tiles.tmp
+	# Travel selector triangle ("arrow hour time", assets/sprites.png cell 8,3)
+	# encoded as shade-1 (travel1 #755930 outlines on white paper) for the
+	# voyage-board TO:/BY: rows.
+	@python3 -c 'from PIL import Image; im=Image.open("assets/sprites.png").convert("RGB"); bs=[]; [bs.extend([sum(((0 if im.getpixel((64+x,24+y))==(241,235,3) else 1)<<(7-x)) for x in range(8)), 0]) for y in range(8)]; assert any(bs), "arrow hour time blank"; open("$(GFX_OUT_DIR)/travel_arrow_tile.inc","w").write("/* Generated from assets/sprites.png (8,3) arrow hour time (1 tile). */\n    " + ", ".join(f"0x{b:02X}" for b in bs[:8]) + ",\n    " + ", ".join(f"0x{b:02X}" for b in bs[8:]) + "\n")'
+	# Travel START button pill (tiles 34-36 of menus_tile_tiles.h, converted
+	# to shade-1 for travel1 #755930 dark brown inside the voyage-board box).
+	@python3 -c 'import re; s=open("$(GFX_OUT_DIR)/menus_tile_tiles.h").read(); blocks=re.split(r"/\* tile \d+ \*/", s); out=["/* Generated from menus_tile_tiles.h tiles 34-36 (START pill, travel1 shade 1). */"]; [out.append("    " + ", ".join(f"0x{int(h,16):02X}, 0x00" for h in re.findall(r"0x([0-9A-Fa-f]+)", blocks[i+1])[::2]) + ",") for i in (34,35,36)]; open("$(GFX_OUT_DIR)/travel_start_tiles.inc","w").write("\n".join(out) + "\n")'
 	# ── Studio splash logo (assets/gallia_belgica_systems.png, 13x5) ──────
 	# Fixed global shade map -> one CGB palette [white, red, blue, black]
 	# rendered by the bank-11 splash body.  LLM-only content (no editor view).
@@ -793,9 +800,8 @@ src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard a
 
 $(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/travel_routes_generated.h src/game/travel_bank14_logic.inc
 $(BUILD_DIR)/travel/game/events_content.o: src/game/travel_routes_generated.h
-$(BUILD_DIR)/travel/game/travel_chrome_content.o: $(GFX_OUT_DIR)/travel_chrome_tiles.inc
 $(BUILD_DIR)/travel/game/travel_supply_banked.o: src/game/gear_shop_generated.h src/game/gear_tiers_generated.h src/game/travel_paint_b16.h
-$(BUILD_DIR)/travel/game/travel_paint_banked.o: src/game/travel_paint_b16.h
+$(BUILD_DIR)/travel/game/travel_paint_banked.o: src/game/travel_paint_b16.h $(GFX_OUT_DIR)/travel_chrome_tiles.inc $(GFX_OUT_DIR)/travel_arrow_tile.inc $(GFX_OUT_DIR)/travel_start_tiles.inc
 $(BUILD_DIR)/travel/game/travel_logic_banked.o: src/game/gear_logic_generated.h src/game/gear_shop_generated.h src/game/gear_tiers_generated.h
 $(BUILD_DIR)/travel/game/travel_gear_status_banked.o: src/game/gear_names_generated.h src/game/gear_tiers_generated.h
 $(BUILD_DIR)/travel/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
