@@ -675,6 +675,12 @@ extern uint8_t g_travel_strip_valid;
 #define UI_TILE_TRAVEL_SIGN_BASE  181u
 #define UI_TILE_TRAVEL_SIGN_COUNT 14u
 #define UI_TILE_TRAVEL_ARROW      195u
+#define UI_TILE_TRAVEL_ARROW_OBJ  196u
+/* Sliding time-of-day indicator OAM entry (37, right before hero 38 and
+ * spinner 39) and CGB OBJ palette slot 6 (sprites10: shade 3 = #755930
+ * SPRITES/indicator, restored on overworld return by ui_restore_ow_oam). */
+#define TRAVEL_CLOCK_SPRITE_NUM   37u
+#define TRAVEL_CLOCK_OBJ_PAL      6u
 
 /* Boot-loaded combat HP (heart) icon: streamed by the bank-3 card-tile
  * loader at boot and never clobbered on the journey screen (world and

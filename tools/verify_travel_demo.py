@@ -4228,26 +4228,45 @@ def test_tick():
         assert d.day() == day0 and d.prov() == prov0, (day0, d.day())
         print("tick OK: B advances exactly 1 tick, no day/prov burn")
         # 1px-per-frame OAM stride & walk-tile toggle between ticks,
-        # plus 20-column clock format fit check ("DAY NN HH:00 MNN").
+        # plus smooth vertical time-of-day gauge (sun/track/moon on col 19,
+        # sliding arrow on shadow_OAM[37], no old digital ":00" clock text).
         d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
         d.pb.memory[d.r.sym.wram("g_travel_tick")] = 0
+        d.tick(2)
         oam_x = d.r.sym.wram("shadow_OAM") + PLAYER_OAM_X
         oam_t = oam_x + 1
+        clk_oam = d.r.sym.wram("shadow_OAM") + 37 * 4
         xs = []
         tiles = []
+        clk_ys = []
         for _ in range(40):
             xs.append(d.pb.memory[oam_x])
             tiles.append(d.pb.memory[oam_t])
+            clk_ys.append(d.pb.memory[clk_oam])
             d.tick(1)
         assert max(xs) > min(xs), xs
         assert {98, 99}.issubset(set(tiles)), tiles
+        # Arrow slides smoothly down (monotonically increasing Y in 88..128).
+        assert clk_ys[0] >= 88 and max(clk_ys) > min(clk_ys), clk_ys
+        assert all(clk_ys[i] <= clk_ys[i + 1] for i in range(len(clk_ys) - 1)), clk_ys
+        assert d.pb.memory[clk_oam + 1] == 156, d.pb.memory[clk_oam + 1]
+        assert d.pb.memory[clk_oam + 2] == 196, d.pb.memory[clk_oam + 2]
+        # Vertical gauge tiles on col 19: sun (246), track (161), moon (194).
+        assert d.pb.memory[0x9800 + 8 * 32 + 19] == 246, d.pb.memory[0x9800 + 8 * 32 + 19]
+        for r in range(9, 15):
+            assert d.pb.memory[0x9800 + r * 32 + 19] == 161, (r, d.pb.memory[0x9800 + r * 32 + 19])
+        assert d.pb.memory[0x9800 + 15 * 32 + 19] == 194, d.pb.memory[0x9800 + 15 * 32 + 19]
+        # No old digital clock text on screen.
+        assert not d.text_has(":00"), d.rows()
         d.pb.memory[d.r.sym.wram("g_travel_phase")] = PHASE_NIGHT_CHOICE
         d.pb.memory[d.r.sym.wram("g_travel_trip_days")] = 12
         d.pb.memory[d.r.sym.wram("g_travel_tick")] = 16
         d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 18
         d.press("down", settle=10)
-        assert d.wait_for(lambda: d.text_has("DAY 12 22:00 M18"), ticks=120), d.rows()
-        print("tick OK: smooth OAM stride, walk toggle, and 17-char clock line fit")
+        assert d.wait_for(lambda: d.text_has("THE SUN IS DOWN."), ticks=120), d.rows()
+        assert not d.text_has(":00"), d.rows()
+        assert d.pb.memory[clk_oam] == 128, d.pb.memory[clk_oam]
+        print("tick OK: smooth OAM stride, walk toggle, and smooth time-of-day gauge")
     finally:
         d.close()
 

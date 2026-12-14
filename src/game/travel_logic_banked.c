@@ -744,13 +744,46 @@ static uint8_t s_hero_last; /* marker countdown at the last stride */
 static uint8_t s_hero_step; /* this tick's pixel share */
 static uint8_t s_hero_acc;  /* frame-fraction accumulator (px per 16) */
 
+/* Compute vertical pixel offset (0..40) for the right-edge time-of-day
+ * arrow beside the 6-tile track (rows 9-14, y=72..119): OAM y = 88 + px
+ * puts the arrow at screen y=73..78 at dawn (just below the sun) and
+ * y=113..118 at nightfall (just above the moon).  Smoothly interpolated
+ * across TRAVEL_MARCH_FRAMES (16) while marching; pure shifts/adds. */
+static uint8_t tb_clock_arrow_px(uint8_t marching)
+{
+    uint8_t dt;
+    uint8_t t;
+    uint8_t mt;
+    uint16_t u;
+    uint8_t px;
+    dt = (g_travel_weather == TRAVEL_WEATHER_SNOW)
+         ? TRAVEL_SNOW_DAY_TICKS : TRAVEL_DAY_TICKS;
+    t = g_travel_tick;
+    if (t >= dt) {
+        return 40u;
+    }
+    mt = marching ? g_travel_march_tick : 0u;
+    if (dt == TRAVEL_SNOW_DAY_TICKS) {
+        u = (uint16_t)(((uint16_t)t << 5) + ((uint16_t)mt << 1));
+    } else {
+        u = (uint16_t)(((uint16_t)t << 4) + (uint16_t)mt);
+    }
+    /* (u * 40) / 256 == (u * 5) >> 5, zero multiply/divide. */
+    px = (uint8_t)((uint16_t)(u + (uint16_t)(u << 2)) >> 5);
+    if (px > 40u) px = 40u;
+    return px;
+}
+
 void travel_hero_step_banked(void)
 {
     uint8_t target;
     uint8_t marching;
+    uint8_t show_clock;
     if (g_travel_phase <= TRAVEL_PHASE_SHOP) {
         shadow_OAM[PLAYER_SPRITE_NUM].x = 0;
         shadow_OAM[PLAYER_SPRITE_NUM].y = 0;
+        shadow_OAM[TRAVEL_CLOCK_SPRITE_NUM].x = 0;
+        shadow_OAM[TRAVEL_CLOCK_SPRITE_NUM].y = 0;
         return;
     }
     marching = (uint8_t)((g_travel_phase == TRAVEL_PHASE_MARCHING ||
@@ -801,6 +834,18 @@ void travel_hero_step_banked(void)
             (uint8_t)(HERO_DESOLATE_SPRITE_TILE_ID + ((g_travel_march_tick >> 2) & 1u));
     } else {
         shadow_OAM[PLAYER_SPRITE_NUM].tile = HERO_IDLE_SPRITE_TILE_ID;
+    }
+    show_clock = (uint8_t)(g_travel_total > 0 &&
+                           g_travel_event == TRAVEL_EVENT_NONE &&
+                           g_travel_msg == TRAVEL_MSG_NONE);
+    if (show_clock) {
+        shadow_OAM[TRAVEL_CLOCK_SPRITE_NUM].tile = UI_TILE_TRAVEL_ARROW_OBJ;
+        shadow_OAM[TRAVEL_CLOCK_SPRITE_NUM].prop = g_is_cgb ? TRAVEL_CLOCK_OBJ_PAL : 0u;
+        shadow_OAM[TRAVEL_CLOCK_SPRITE_NUM].x = 156u;
+        shadow_OAM[TRAVEL_CLOCK_SPRITE_NUM].y = (uint8_t)(88u + tb_clock_arrow_px(marching));
+    } else {
+        shadow_OAM[TRAVEL_CLOCK_SPRITE_NUM].x = 0;
+        shadow_OAM[TRAVEL_CLOCK_SPRITE_NUM].y = 0;
     }
 }
 
