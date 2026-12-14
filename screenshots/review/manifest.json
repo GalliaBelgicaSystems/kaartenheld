@@ -152,12 +152,12 @@
     },
     {
       "file": "travel-selection-board.png",
-      "description": "Travel selection board (field signpost): signpost chrome, TRAVEL header, TO: VILLAGE / BY: FOOT selectors, 2 DAYS 4/DAY, 2-day FORECAST icons, 3 DANGER skulls, [START] TRAVEL button, row-17 HP/gold/provisions status bar",
+      "description": "Travel selection board (field signpost): signpost chrome, TRAVEL header, TO: VILLAGE / BY: FOOT selectors, 2 DAYS 4/DAY, 2-day FORECAST icons, 2 DANGER skulls (compiled 0-5 rating), [START] TRAVEL button, row-17 HP/gold/provisions status bar",
       "taken_from": "0307da4d"
     },
     {
       "file": "travel-selection-desolate.png",
-      "description": "Travel selection board cycled to DESOLATE (3 DAYS 5/DAY, 3-day FORECAST icons, 3 DANGER skulls)",
+      "description": "Travel selection board cycled to DESOLATE (3 DAYS 5/DAY, 3-day FORECAST icons, 5 DANGER skulls)",
       "taken_from": "0307da4d"
     },
     {

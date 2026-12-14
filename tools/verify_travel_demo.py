@@ -1201,9 +1201,9 @@ def test_premium():
         board_set_method(d, BOARD_CARRIAGE)
         assert d.wait_for(lambda: d.text_has("BY: CARRIAGE"), ticks=120), d.rows()
         assert d.text_has("INSTANT 250G"), d.rows()
-        # Instant carriage has 0 danger skulls on row 8 cols 12-14.
-        skulls = [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(3)]
-        assert skulls == [0, 0, 0], skulls
+        # Instant carriage has 0 danger skulls on row 8 cols 12-16.
+        skulls = [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)]
+        assert skulls == [0, 0, 0, 0, 0], skulls
         d.press("start", settle=30)  # START launches carriage: pay and arrive
         assert d.wait_for(lambda: d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN,
                           ticks=600), d.scene()
@@ -2217,8 +2217,10 @@ def test_shop_limits():
         est_days = d.pb.memory[d.r.sym.wram("s_route") + _SROUTE["est_days"]]
         exp_r7 = [0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1] + [1] * est_days + [0] * (8 - est_days)
         assert d.row_attrs(7) == exp_r7, d.row_attrs(7)
-        # Row 8: pole (col 2), DANGER (cols 8-10), 3 skulls (cols 12-14).
-        assert d.row_attrs(8) == [0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0], d.row_attrs(8)
+        # Row 8: pole (col 2), DANGER (cols 8-10), data-driven skulls (cols 12..16).
+        danger = d.pb.memory[d.r.sym.wram("s_route") + _foot_base(d) + _SMETHOD["danger"]]
+        exp_r8 = [0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0] + [1] * danger + [0] * (8 - danger)
+        assert d.row_attrs(8) == exp_r8, (danger, d.row_attrs(8))
         # Rows 10-12: pole + [START] TRAVEL rounded box chrome.
         assert d.row_attrs(10) == [0, 0, 1, 0, 0, 0] + [1] * 13 + [0], d.row_attrs(10)
         assert d.row_attrs(11) == [0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], d.row_attrs(11)
@@ -2370,28 +2372,31 @@ def test_board_forecast():
         expected_tiles = [208 + (38 if w in (0, 3) else 39) for w in wx_ids[:days]] + [0] * (8 - days)
         vram_row7 = [d.pb.memory[0x9800 + 7 * 32 + 12 + i] for i in range(8)]
         assert vram_row7 == expected_tiles, (vram_row7, expected_tiles, wx_ids)
-        # DANGER skulls (tile 58 -> VRAM 166) on row 8 cols 12-14.
-        skulls = [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(3)]
-        assert skulls == [166, 166, 166], skulls
+        # DANGER skulls (tile 58 -> VRAM 166) on row 8 cols 12-16: data-driven
+        # from compiled TravelMethod.danger (0..5; field_to_village_act1 = 2).
+        danger = d.pb.memory[d.r.sym.wram("s_route") + _foot_base(d) + _SMETHOD["danger"]]
+        assert danger == 2, danger
+        skulls = [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)]
+        assert skulls == [166] * danger + [0] * (5 - danger), skulls
         # [START] pill (VRAM 178..180) + TRAVEL inside rounded box on row 11.
         start_pill = [d.pb.memory[0x9800 + 11 * 32 + 7 + i] for i in range(3)]
         assert start_pill == [178, 179, 180], start_pill
         assert "TRAVEL" in rows[11], rows[11]
-        print("board OK: mockup layout, %d forecast icons, 3 skulls, START pill" % days)
+        print("board OK: mockup layout, %d forecast icons, %d skulls, START pill" % (days, danger))
         # Switching FOOT -> CARRIAGE shows INSTANT 250G and clears row 7 icons
         # & row 8 skulls; returning to FOOT restores them.
         board_set_method(d, BOARD_CARRIAGE)
         assert d.wait_for(lambda: d.text_has("INSTANT 250G"), ticks=120), d.rows()
         assert [d.pb.memory[0x9800 + 7 * 32 + 12 + i] for i in range(8)] == [0] * 8
-        assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(3)] == [0, 0, 0]
+        assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [0] * 5
         board_set_method(d, BOARD_WALK)
         assert [d.pb.memory[0x9800 + 7 * 32 + 12 + i] for i in range(8)] == expected_tiles
-        assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(3)] == [166, 166, 166]
+        assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166] * danger + [0] * (5 - danger)
         # Flexible multi-destination cycling on TO: poke 2 routes into the
-        # board's route list and verify RIGHT/LEFT cycles destination + forecast count.
+        # board's route list and verify RIGHT/LEFT cycles destination + forecast count + skulls.
         br_addr = d.r.sym.wram("g_travel_board_routes")
-        d.pb.memory[br_addr] = 2      # field_to_village_act1 (VILLAGE, 2 days)
-        d.pb.memory[br_addr + 1] = 3  # town_to_desolate (DESOLATE, 3 days)
+        d.pb.memory[br_addr] = 2      # field_to_village_act1 (VILLAGE, 2 days, 2 skulls)
+        d.pb.memory[br_addr + 1] = 3  # town_to_desolate (DESOLATE, 3 days, 5 skulls)
         d.pb.memory[d.r.sym.wram("g_travel_board_route_count")] = 2
         d.pb.memory[d.r.sym.wram("g_travel_board_route_idx")] = 0
         board_goto(d, BOARD_DEST)
@@ -2399,8 +2404,10 @@ def test_board_forecast():
         assert d.wait_for(lambda: d.text_has("TO: DESOLATE"), ticks=120), d.rows()
         assert int(d.rows()[6][8]) == 3, d.rows()[6]
         assert d.row_attrs(7)[12:15] == [1, 1, 1] and d.row_attrs(7)[15] == 0, d.row_attrs(7)
+        assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166] * 5
         d.press("left", settle=20)
         assert d.wait_for(lambda: d.text_has("TO: VILLAGE"), ticks=120), d.rows()
+        assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166, 166, 0, 0, 0]
         d.pb.memory[d.r.sym.wram("g_travel_board_route_count")] = 1
         print("board OK: multi-destination TO: cycling VILLAGE <-> DESOLATE")
         order = ["clear", "rain", "storm", "heat", "cold", "wind", "snow", "fog"]

@@ -31,6 +31,7 @@
 #define TRAVEL_OPT_LEN 8
 #define TRAVEL_DEST_LEN 8
 #define TRAVEL_METHODS_MAX 2
+#define TRAVEL_DANGER_MAX 5
 #define TRAVEL_WX_FORECAST_MAX 8
 #define TRAVEL_BOARD_ROUTES_MAX 4
 
@@ -274,6 +275,7 @@ typedef struct {
     uint8_t surprise_count; /* surprise pool (rare rolls) */
     uint8_t surprise_event[TRAVEL_SURPRISE_MAX];
     uint8_t surprise_weight[TRAVEL_SURPRISE_MAX];
+    uint8_t danger;         /* compile-time danger rating (0..TRAVEL_DANGER_MAX skulls) */
 } TravelMethod;
 
 typedef struct {

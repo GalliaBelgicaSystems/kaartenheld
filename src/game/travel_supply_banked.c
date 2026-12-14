@@ -178,9 +178,11 @@ static int16_t sp_preview_cost(void)
     return (c < 0) ? 0 : c;
 }
 
-static uint8_t sp_preview_freq(void)
+static uint8_t sp_preview_danger(void)
 {
-    return (g_travel_method == 0) ? s_route.methods[0].frequency : s_route.methods[1].frequency;
+    uint8_t d;
+    d = (g_travel_method == 0) ? s_route.methods[0].danger : s_route.methods[1].danger;
+    return (d > TRAVEL_DANGER_MAX) ? TRAVEL_DANGER_MAX : d;
 }
 
 static const char *sp_preview_name(void)
@@ -276,7 +278,6 @@ static void sp_board_details(void)
     uint8_t i;
     uint8_t n;
     uint8_t icon;
-    uint8_t freq;
     uint8_t skulls;
     steps = sp_preview_steps();
     if (steps == 0) {
@@ -337,24 +338,15 @@ static void sp_board_details(void)
     tp_cell(9, 8, TCHROME_NG_ICON);
     tp_cell(10, 8, TCHROME_ER_ICON);
     tp_blank_span(11, 12, 8);
-    freq = sp_preview_freq();
-    if (freq == 0) {
-        skulls = 0;
-    } else if (freq <= 6) {
-        skulls = 1;
-    } else if (freq <= 12) {
-        skulls = 2;
-    } else {
-        skulls = 3;
-    }
-    for (i = 0; i < 3; i++) {
+    skulls = sp_preview_danger();
+    for (i = 0; i < TRAVEL_DANGER_MAX; i++) {
         if (i < skulls) {
             tp_cell((uint8_t)(12 + i), 8, TCHROME_SKULL);
         } else {
             tp_blank_span((uint8_t)(12 + i), (uint8_t)(13 + i), 8);
         }
     }
-    tp_blank_span(15, 20, 8);
+    tp_blank_span(17, 20, 8);
 }
 
 /* Rounded confirm box (rows 10-12, cols 6-18): [START] TRAVEL. */

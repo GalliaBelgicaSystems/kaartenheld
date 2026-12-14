@@ -54,11 +54,11 @@ typedef char travel_layout_ck_TravelRoute_weather_max_shifts[offsetof(TravelRout
 typedef char travel_layout_ck_TravelRoute_method_count[offsetof(TravelRoute, method_count) == 89 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_gear_tier[offsetof(TravelRoute, gear_tier) == 90 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_methods[offsetof(TravelRoute, methods) == 91 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_camp_merchants[offsetof(TravelRoute, camp_merchants) == 511 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_est_days[offsetof(TravelRoute, est_days) == 513 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_marker_min[offsetof(TravelRoute, marker_min) == 514 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_marker_max[offsetof(TravelRoute, marker_max) == 515 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_dest_name[offsetof(TravelRoute, dest_name) == 516 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_camp_merchants[offsetof(TravelRoute, camp_merchants) == 513 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_est_days[offsetof(TravelRoute, est_days) == 515 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_marker_min[offsetof(TravelRoute, marker_min) == 516 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_marker_max[offsetof(TravelRoute, marker_max) == 517 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_dest_name[offsetof(TravelRoute, dest_name) == 518 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_name[offsetof(TravelMethod, name) == 0 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_cost_gold[offsetof(TravelMethod, cost_gold) == 12 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_steps[offsetof(TravelMethod, steps) == 14 ? 1 : -1];
@@ -69,6 +69,7 @@ typedef char travel_layout_ck_TravelMethod_pool_weight[offsetof(TravelMethod, po
 typedef char travel_layout_ck_TravelMethod_surprise_count[offsetof(TravelMethod, surprise_count) == 145 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_surprise_event[offsetof(TravelMethod, surprise_event) == 146 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_surprise_weight[offsetof(TravelMethod, surprise_weight) == 178 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_danger[offsetof(TravelMethod, danger) == 210 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_kind[offsetof(TravelEvent, kind) == 0 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_battle[offsetof(TravelEvent, battle) == 1 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_enemy_name[offsetof(TravelEvent, enemy_name) == 2 ? 1 : -1];
@@ -82,8 +83,8 @@ typedef char travel_layout_ck_TravelEvent_weather_mask[offsetof(TravelEvent, wea
 typedef char travel_layout_ck_TravelEvent_opt_label[offsetof(TravelEvent, opt_label) == 42 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_risk[offsetof(TravelEvent, opt_risk) == 60 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_ok[offsetof(TravelEvent, opt_ok) == 62 ? 1 : -1];
-typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 525 ? 1 : -1];
-typedef char travel_layout_ck_sizeof_TravelMethod[sizeof(TravelMethod) == 210 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 527 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelMethod[sizeof(TravelMethod) == 211 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelEvent[sizeof(TravelEvent) == 122 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelOutcome[sizeof(TravelOutcome) == 30 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelWxMod[sizeof(TravelWxMod) == 8 ? 1 : -1];
@@ -137,6 +138,7 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                0, /* danger (0..5 skulls, compiled) */
             },
             { /* foot */
                 "FOOT", /* name */
@@ -149,6 +151,7 @@ const TravelRoute g_travel_routes[] = {
                 14, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 47, 17, 3, 38, 0, 45, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                4, /* danger (0..5 skulls, compiled) */
             },
         },
         0x0002, /* camp_merchants bitmask */
@@ -205,6 +208,7 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                0, /* danger (0..5 skulls, compiled) */
             },
             { /* foot */
                 "FOOT", /* name */
@@ -217,6 +221,7 @@ const TravelRoute g_travel_routes[] = {
                 15, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 47, 44, 17, 3, 38, 0, 45, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                3, /* danger (0..5 skulls, compiled) */
             },
         },
         0x0010, /* camp_merchants bitmask */
@@ -273,6 +278,7 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                0, /* danger (0..5 skulls, compiled) */
             },
             { /* foot */
                 "FOOT", /* name */
@@ -285,6 +291,7 @@ const TravelRoute g_travel_routes[] = {
                 9, /* surprise_count */
                 { 2, 40, 47, 44, 17, 3, 38, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 6, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                2, /* danger (0..5 skulls, compiled) */
             },
         },
         0x0001, /* camp_merchants bitmask */
@@ -341,6 +348,7 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                0, /* danger (0..5 skulls, compiled) */
             },
             { /* foot */
                 "FOOT", /* name */
@@ -353,6 +361,7 @@ const TravelRoute g_travel_routes[] = {
                 11, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 17, 3, 38, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 9, 9, 9, 9, 9, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                5, /* danger (0..5 skulls, compiled) */
             },
         },
         0x0001, /* camp_merchants bitmask */

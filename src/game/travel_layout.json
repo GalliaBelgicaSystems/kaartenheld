@@ -38,11 +38,11 @@
       "method_count": 89,
       "gear_tier": 90,
       "methods": 91,
-      "camp_merchants": 511,
-      "est_days": 513,
-      "marker_min": 514,
-      "marker_max": 515,
-      "dest_name": 516
+      "camp_merchants": 513,
+      "est_days": 515,
+      "marker_min": 516,
+      "marker_max": 517,
+      "dest_name": 518
     },
     "TravelMethod": {
       "name": 0,
@@ -54,7 +54,8 @@
       "pool_weight": 81,
       "surprise_count": 145,
       "surprise_event": 146,
-      "surprise_weight": 178
+      "surprise_weight": 178,
+      "danger": 210
     },
     "TravelEvent": {
       "kind": 0,
@@ -73,8 +74,8 @@
     }
   },
   "sizes": {
-    "TravelRoute": 525,
-    "TravelMethod": 210,
+    "TravelRoute": 527,
+    "TravelMethod": 211,
     "TravelEvent": 122,
     "TravelOutcome": 30,
     "TravelWxMod": 8
