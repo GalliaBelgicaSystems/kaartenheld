@@ -103,6 +103,7 @@ boss_eyes_scepter: #c34e1b
 merchant_coin: #8f591f
 poison_icon: #7136c1
 ice_icon: #7ae3f3
+indicator: #755930
 
 COMBAT
 background: #ffffff
@@ -202,7 +203,7 @@ sprites6: SPRITES/background, SPRITES/wood_dog, SPRITES/chest_outline, SPRITES/n
 sprites7: SPRITES/background, SPRITES/white, SPRITES/mage_cloth, SPRITES/npc
 sprites8: SPRITES/background, SPRITES/npc_beard, SPRITES/boss_eyes_scepter, SPRITES/npc
 sprites9: SPRITES/background, SPRITES/wood_dog, SPRITES/merchant_coin, SPRITES/npc
-sprites10: SPRITES/background, SPRITES/wood_dog, SPRITES/boss_eyes_scepter, UNUSED
+sprites10: SPRITES/background, SPRITES/wood_dog, SPRITES/boss_eyes_scepter, SPRITES/indicator
 sprites11: SPRITES/background, SPRITES/slime_light, SPRITES/slime_outline, SPRITES/slime_dark
 sprites12: SPRITES/background, SPRITES/npc_beard, SPRITES/ice_icon, SPRITES/poison_icon
 fight1: COMBAT/background, COMBAT/card_background, COMBAT/card_gold, COMBAT/card_outline
@@ -229,6 +230,6 @@ inventory2: COMBAT/background, COMBAT/iron_light, COMBAT/iron_dark, UNUSED
 inventory3: COMBAT/background, COMBAT/mithril_light, COMBAT/mithril_dark, UNUSED
 inventory4: COMBAT/background, COMBAT/wood_light, COMBAT/wood_mid, COMBAT/wood_dark
 inventory5: COMBAT/background, COMBAT/steel_light, COMBAT/steel_dark, UNUSED
-travel1: TRAVEL/background, TRAVEL/outlines, TRAVEL/cards_bg, UNUSED
+travel1: TRAVEL/background, TRAVEL/outlines, TRAVEL/dirt_ground, TRAVEL/cards_bg
 travel2: TRAVEL/dirt_ground, TRAVEL/dirt_rubble, UNUSED, UNUSED
 travel3: TRAVEL/background, TRAVEL/flag, TRAVEL/black, UNUSED

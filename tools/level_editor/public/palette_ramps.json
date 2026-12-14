@@ -829,13 +829,13 @@
     "#f1eb03",
     "#8d754a",
     "#c34e1b",
-    "#c34e1b"
+    "#755930"
    ],
    "refs": [
     "SPRITES/background",
     "SPRITES/wood_dog",
     "SPRITES/boss_eyes_scepter",
-    "SPRITES/boss_eyes_scepter"
+    "SPRITES/indicator"
    ],
    "slots": [
     "obj:6"
@@ -1133,13 +1133,13 @@
    "colors": [
     "#ffffff",
     "#755930",
-    "#dfbd8d",
+    "#a98655",
     "#dfbd8d"
    ],
    "refs": [
     "TRAVEL/background",
     "TRAVEL/outlines",
-    "TRAVEL/cards_bg",
+    "TRAVEL/dirt_ground",
     "TRAVEL/cards_bg"
    ],
    "slots": [
