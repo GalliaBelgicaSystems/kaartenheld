@@ -975,6 +975,36 @@
     "obj:6"
    ]
   },
+  "swamp1": {
+   "colors": [
+    "#756855",
+    "#5d4e37",
+    "#4c3e2a",
+    "#3b2e1a"
+   ],
+   "refs": [
+    "SWAMP/ground",
+    "SWAMP/mud",
+    "SWAMP/mud_border",
+    "SWAMP/dark_wood"
+   ],
+   "slots": []
+  },
+  "swamp2": {
+   "colors": [
+    "#756855",
+    "#706c65",
+    "#4c4841",
+    "#4c4841"
+   ],
+   "refs": [
+    "SWAMP/ground",
+    "SWAMP/rock_light",
+    "SWAMP/rock_dark",
+    "SWAMP/rock_dark"
+   ],
+   "slots": []
+  },
   "title": {
    "colors": [
     "#ffffff",

@@ -161,6 +161,15 @@ dirt_ground: #a98655
 dirt_rubble: #906e3f
 
 
+SWAMP
+ground: #756855
+mud: #5d4e37
+mud_border: #4c3e2a
+dark_wood: #3b2e1a
+rock_light: #706c65
+rock_dark: #4c4841
+
+
 field1: FOREST/grass, FOREST/tree_leaves_terrain_outline_big_grass, FOREST/tree_ladder_and_dirt, FOREST/void_holes
 field2: FOREST/grass, FOREST/tree_leaves_terrain_outline_big_grass, FOREST/dark_tree_leaves, FOREST/tree_ladder_and_dirt
 field3: FOREST/grass, FOREST/tree_stump_light, FOREST/tree_stump_dark, FOREST/tree_ladder_and_dirt
@@ -233,3 +242,5 @@ inventory5: COMBAT/background, COMBAT/steel_light, COMBAT/steel_dark, UNUSED
 travel1: TRAVEL/background, TRAVEL/outlines, TRAVEL/dirt_rubble, TRAVEL/cards_bg
 travel2: TRAVEL/dirt_ground, TRAVEL/dirt_rubble, UNUSED, UNUSED
 travel3: TRAVEL/background, TRAVEL/flag, TRAVEL/black, UNUSED
+swamp1: SWAMP/ground, SWAMP/mud, SWAMP/mud_border, SWAMP/dark_wood
+swamp2: SWAMP/ground, SWAMP/rock_light, SWAMP/rock_dark, UNUSED
