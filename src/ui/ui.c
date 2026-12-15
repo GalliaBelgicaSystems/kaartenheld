@@ -655,19 +655,22 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
             /* Row-1 walls/furniture + debris (VRAM slots 9..16). */
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + 9 + (t - TILE_CASTLE_09));
         } else if (world->tileset_kind == WORLD_TILESET_DUNGEON ||
-                   world->tileset_kind == WORLD_TILESET_PORT_CITY) {
-            /* Slot-table artist rendering (dungeon + port city alias live
-             * values, so VRAM slots ride tables, not arithmetic): runs
-             * BEFORE the gateless castle extension range below because
-             * port city aliases 142..147 inside 141..156.  The 8..131
-             * donor window shares g_tile_slot_wram (repopulated per
-             * tileset load, so sharing is safe); values outside it are
-             * per-kind extras below.  Dungeon hardcodes 219/226 (never
-             * port values); port reads g_port_slot_hi for 142..147 +
-             * 206..211 (never dungeon values; base set and boat/sail
-             * variants share the wider windows).  The shared 37 default
-             * (void art) only fires for values no map of either kind can
-             * contain, so sharing it changes no reachable render. */
+                   world->tileset_kind == WORLD_TILESET_PORT_CITY ||
+                   world->tileset_kind == WORLD_TILESET_SWAMP) {
+            /* Slot-table artist rendering (dungeon + port city + swamp
+             * alias live values, so VRAM slots ride tables, not
+             * arithmetic): runs BEFORE the gateless castle extension
+             * range below because port city aliases 142..147 inside
+             * 141..156.  The 8..131 donor window shares
+             * g_tile_slot_wram (repopulated per tileset load, so sharing
+             * is safe); values outside it are per-kind extras below.
+             * Dungeon hardcodes 219/226 (never port/swamp values); port
+             * reads g_port_slot_hi for 142..147 + 206..211 (never
+             * dungeon/swamp values; base set and boat/sail variants share
+             * the wider windows); swamp keeps all donors in 8..131.  The
+             * shared 37 default (void art) only fires for values no map of
+             * these kinds can contain, so sharing it changes no reachable
+             * render. */
             uint8_t slot = 37;
             if ((uint8_t)(t - TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT) <= 123) {
                 slot = g_tile_slot_wram[(uint8_t)(t - TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT)];

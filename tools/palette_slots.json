@@ -78,6 +78,17 @@
    "7": "portcity5",
    "_why": "Port City artist set: 0 rock-gray=portcity6; 1 water=portcity2; 2 wood=portcity3; 3 sand=portcity1; 5 dark-wood=portcity4; 6 boat/sail=portcity7; 7 sand-dark=portcity5; 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it (enforced by tools/verify_palette_manifest.py); it holds portcity1 as an inert placeholder"
   },
+  "swamp": {
+   "0": "swamp1",
+   "1": "swamp2",
+   "2": "swamp1",
+   "3": "swamp1",
+   "4": "swamp1",
+   "5": "swamp1",
+   "6": "swamp1",
+   "7": "swamp1",
+   "_why": "Swamp artist set: 0 mud/water/wood=swamp1 (ground/mud/mud_border/dark_wood); 1 rock/ruin=swamp2 (ground/rock_light/rock_dark); 2/3/5/6/7 unused swamp1 duplicates (nothing stamps them); 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it (enforced by tools/verify_palette_manifest.py); it holds swamp1 as an inert placeholder"
+  },
   "base": {
    "0": "fight1",
    "1": "fight4",

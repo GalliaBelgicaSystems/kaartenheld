@@ -23,7 +23,7 @@
     "act2_field": 24,
     "act2_port_town": 55,
     "act2_ruins": 26,
-    "act2_desolate_field": 29,
+    "act2_swamp": 56,
     "end_wake_scene": 30,
     "act2_kobold_camp": 31,
     "dungeon_eagle_room_1": 32,
@@ -51,6 +51,7 @@
     "arena_depths": 54
   },
   "_retired": {
+    "act2_desolate_field": 29,
     "act2_town": 25,
     "forest2": 6,
     "forestbis": 7,

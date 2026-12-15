@@ -158,6 +158,7 @@ TILESET_KIND_MAP = {
     "underground": "WORLD_TILESET_UNDERGROUND",
     "cryos_dungeon": "WORLD_TILESET_DUNGEON",
     "port_city": "WORLD_TILESET_PORT_CITY",
+    "swamp": "WORLD_TILESET_SWAMP",
 }
 
 def rom_tile_const(gb_const, t_info):
@@ -494,11 +495,11 @@ OVERFLOW_TERRAIN_BANK = {
     # Travel-demo town copy (same 20x18 footprint as town, ~950 B):
     # alongside village_area in bank 11 for the same reason.
     "act2_port_town": 11,
-    # Travel-demo desolate copy (same 26x20 footprint as desolate_field,
+    # Travel-demo swamp copy (same 26x20 footprint as desolate_field,
     # ~690 B): bank 6 (with desolate_field) overflowed, so it rides the
     # bank-12 release spill bank, whose stamp body already exists (no
     # scene.c dispatch change needed).
-    "act2_desolate_field": 12,
+    "act2_swamp": 12,
     # Finale wake scene (teleport-only like the Act 2 opener): bank 9
     # overflowed in the merge (act-2 rooms + repaint growth), and the
     # travel-demo ROM's bank 12 is tight (travel event table), so it

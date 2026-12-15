@@ -1744,7 +1744,7 @@ def _hostile_floor(level):
 
 
 _TILESET_KIND = {"forest": 2, "village": 12, "desolate_landscape": 14,
-                 "desolate": 14, "castle": 15}
+                 "desolate": 14, "castle": 15, "swamp": 20}
 
 
 def _tileset_kind(level):
@@ -1814,7 +1814,7 @@ def walk_sweep(planner, checks):
             s.close()
             continue
         if name in ("act2_field", "act2_port_town", "act2_ruins",
-                      "act2_desolate_field", "act2_kobold_camp") or \
+                      "act2_swamp", "act2_kobold_camp") or \
                 name.startswith("dungeon_eagle_room_") or \
                 name.startswith("arena_"):
             # Travel-demo maps (journeys/ + travel ROM only): no portal

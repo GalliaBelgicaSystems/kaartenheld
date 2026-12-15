@@ -440,6 +440,7 @@ void ui_load_cram_banked(void);
 void ui_load_tileset_banked(void);
 void ui_load_dungeon_tileset_banked(void);
 void ui_load_port_city_tileset_banked(void);
+void ui_load_swamp_tileset_banked(void);
 extern uint8_t g_tile_slot_wram[124];
 /* Port City high-donor slot table (12 WRAM bytes): VRAM slots for the
  * alias values outside the 8..131 window -- 144..147 + 206..211, shared

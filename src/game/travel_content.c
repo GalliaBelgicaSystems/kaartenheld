@@ -301,8 +301,8 @@ const TravelRoute g_travel_routes[] = {
         "VILLAGE", /* dest_name (voyage-board TO: label) */
     },
     { /* town_to_desolate */
-        "DESOLATE ROAD", /* name */
-        29, /* dest_scene (act2_desolate_field) */
+        "SWAMP ROAD", /* name */
+        56, /* dest_scene (act2_swamp) */
         2, /* act (road act) */
         5, 17, /* dest_x, dest_y */
         51, /* raid_scene (arena_ruins) */
@@ -368,7 +368,7 @@ const TravelRoute g_travel_routes[] = {
         3, /* est_days (indicative board estimate) */
         12, /* marker_min (dawn roll range) */
         20, /* marker_max (dawn roll range) */
-        "DESOLATE", /* dest_name (voyage-board TO: label) */
+        "SWAMP", /* dest_name (voyage-board TO: label) */
     },
 };
 

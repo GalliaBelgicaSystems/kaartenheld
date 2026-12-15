@@ -83,7 +83,7 @@ def load_world_enums():
     """Parse TILE_* = N and WORLD_TILESET_* = N out of world.h."""
     text = WORLD_H.read_text(encoding="utf-8")
     tiles = {}
-    for m in re.finditer(r"^\s*(TILE_[A-Z0-9_]+)\s*=\s*(\d+)\s*,?\s*$",
+    for m in re.finditer(r"^\s*(TILE_[A-Z0-9_]+)\s*=\s*(\d+)\s*,?(?:\s*/\*.*\*/)?\s*$",
                          text, re.MULTILINE):
         tiles[m.group(1)] = int(m.group(2))
     if not tiles:
@@ -178,6 +178,7 @@ TILESET_GFX = {
     "forest": ("rpg_forest_world_tiles.inc", 80),
     "village": ("rpg_village_world_tiles.inc", 48),
     "desolate_landscape": ("rpg_desolate_world_tiles.inc", 64),
+    "swamp": ("rpg_swamp_tiles.inc", 40),
 }
 
 # Max distinct world ramps one strip may need.  The journey screen
@@ -275,6 +276,13 @@ def resolve_slot_and_ramp(ts, tile_id, id_to_const, world_tiles, meta,
         slot = v - world_tiles["TILE_VILLAGE_00"]
     elif ts == "desolate_landscape":
         slot = v - world_tiles["TILE_DESOLATE_LANDSCAPE_00"]
+    elif ts == "swamp":
+        # Aliased TileType values: TILE_SWAMP_<slot> is numbered directly by
+        # VRAM scan-order slot (0..39, matching generated/tiles/swamp.json).
+        m_slot = re.match(r"^TILE_SWAMP_(\d+)$", sym)
+        if not m_slot:
+            fail("%s: %s: unexpected swamp symbol %s" % (biome, where, sym))
+        slot = int(m_slot.group(1))
     else:
         fail("no renderer slot mapping for tileset %r" % ts)
     if not 0 <= slot < TILESET_GFX[ts][1]:

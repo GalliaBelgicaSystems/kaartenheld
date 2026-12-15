@@ -281,7 +281,7 @@ def emit_glyph(ranges, exit_idx, const_by_value):
 
 # WORLD_TILESET_* numbering (src/world/world.h). Only sets listed here
 # participate in background animation.
-ANIM_KIND = {"forest": 2, "village": 12, "desolate_landscape": 14}
+ANIM_KIND = {"forest": 2, "village": 12, "desolate_landscape": 14, "swamp": 20}
 
 
 def emit_anim_pairs(tilesets):
@@ -305,7 +305,7 @@ def emit_anim_pairs(tilesets):
     out.append("#include <stdint.h>")
     out.append("")
     pairs = []
-    for ts_id in ("forest", "village", "desolate_landscape"):
+    for ts_id in ("forest", "village", "desolate_landscape", "swamp"):
         ts = tilesets.get(ts_id, {})
         by_tile = {}
         for e in ts.get("vram_block", {}).get("tiles", []):
@@ -358,10 +358,10 @@ def emit_palette():
     kind_id_map = {"forest": "FOREST", "desolate_landscape": "DESOLATE",
                    "castle": "CASTLE", "village": "VILLAGE",
                    "underground": "UNDERGROUND", "cryos_dungeon": "DUNGEON",
-                   "port_city": "PORT_CITY"}
+                   "port_city": "PORT_CITY", "swamp": "SWAMP"}
 
     for ts_id in ("forest", "desolate_landscape", "castle", "village",
-                    "underground", "cryos_dungeon", "port_city"):
+                    "underground", "cryos_dungeon", "port_city", "swamp"):
         kind = kind_id_map.get(ts_id, ts_id.upper())
 
         manifest = load_palette_manifest(ts_id)
@@ -432,14 +432,14 @@ def main(argv):
     kind_of = {"forest": "FOREST", "desolate_landscape": "DESOLATE",
                "castle": "CASTLE", "village": "VILLAGE",
                "underground": "UNDERGROUND", "cryos_dungeon": "DUNGEON",
-               "port_city": "PORT_CITY"}
+               "port_city": "PORT_CITY", "swamp": "SWAMP"}
     exit_idx = {}
     for ts_id, kind in kind_of.items():
         ts = tilesets.get(ts_id, {})
         for e in ts.get("vram_block", {}).get("tiles", []):
             if e.get("exit"):
                 exit_idx[kind] = e["index"]
-    for kind in ("FOREST", "DESOLATE", "CASTLE", "VILLAGE", "UNDERGROUND", "PORT_CITY"):
+    for kind in ("FOREST", "DESOLATE", "CASTLE", "VILLAGE", "UNDERGROUND", "PORT_CITY", "SWAMP"):
         if kind not in exit_idx:
             print(f"generate_tiles: no exit marked for {kind}", file=sys.stderr)
             return 1

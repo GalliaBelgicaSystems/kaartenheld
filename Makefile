@@ -313,6 +313,13 @@ gfx: manifest
 	@python3 tools/png2gb.py assets/port_city_tile.png --name rpg_port_city_tiles \
 		--shade-map generated/tiles/shades/port_city.json \
 		--raw -o $(GFX_OUT_DIR)/rpg_port_city_tiles.inc
+	# ── Swamp tileset (assets/swamp-tile.png, 20 cols × 2 rows) ──
+	# Full 40-tile world sheet (g_tileset_swamp, bank 13): scan order,
+	# VRAM slot == scan index; aliases live in world.h and the slot table
+	# in tiles_swamp_b13.c.  Artist palette set (swamp1/swamp2).
+	@python3 tools/png2gb.py assets/swamp-tile.png --name rpg_swamp_tiles \
+		--shade-map generated/tiles/shades/swamp.json \
+		--raw -o $(GFX_OUT_DIR)/rpg_swamp_tiles.inc
 	# ── Battle hand-card frame (assets/card_frames.png, 3 cols × 10 rows) ──
 	# 9 border/background tiles for the boxed battle-hand cards (TL TM TR /
 	# L C R / BL BM BR); loaded to VRAM at UI_TILE_CARD_FRAME_BASE (118).
@@ -648,11 +655,18 @@ extract-tiles:
 		--gb-tileset-kind WORLD_TILESET_PORT_CITY \
 		--output-dir tools/level_editor/public/tiles/port_city \
 		--output-json tools/level_editor/tilesets/port_city.json
+	@python3 tools/level_editor/import_tileset.py \
+		--sheet assets/swamp-tile.png --csv assets/swamp-tileset-description.csv \
+		--tileset-id swamp --label "Swamp" \
+		--gb-tileset-kind WORLD_TILESET_SWAMP \
+		--output-dir tools/level_editor/public/tiles/swamp \
+		--output-json tools/level_editor/tilesets/swamp.json
 # NOTE: extract-tiles output is the RAW import (flat defs, slug constants).
-# The committed port_city.json is curated on top of it (numeric positional
-# TILE_PORT_CITY_<slot> constants, vram_block, exit marking, palette tags,
-# comma glyphs) -- see tools/level_editor/merge_tileset.py.  Re-running
-# this stanza overwrites that curation; re-apply it or use merge instead.
+# The committed port_city.json and swamp.json are curated on top of it
+# (numeric positional TILE_PORT_CITY_<slot> / TILE_SWAMP_<slot> constants,
+# vram_block, exit marking, palette tags, comma glyphs) -- see
+# tools/level_editor/merge_tileset.py.  Re-running this stanza overwrites
+# that curation; re-apply it or use merge instead.
 # NOTE: no actors stanza: assets/actor-sprites.png was removed (commit
 # "removed unneeded actors"); the actors tileset is curated-source now and
 # its boss cells reload from assets/sprites.png via reload-boss-tiles below.
@@ -688,7 +702,7 @@ tiles-check:
 # Ramps always win (every tile gets an existing artist ramp); wrongness is
 # reported in generated/tiles/ramp_mismatches.json, never a build failure.
 # See tools/palette_compiler.py.
-manifest: tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_editor/tilesets/cryos_dungeon.json tools/level_editor/tilesets/port_city.json tools/palette_parse.py tools/palette_compiler.py tools/palette_slots.json assets/palette.txt screens/combat_art/*.json screens/enemy_types/*.json screens/hero.json screens/cards_skin.json screens/battle_hud.json levels/*.json tools/scenarios/fixtures/levels/*.json | $(GENERATED_TILES_DIR)
+manifest: tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_editor/tilesets/cryos_dungeon.json tools/level_editor/tilesets/port_city.json tools/level_editor/tilesets/swamp.json tools/palette_parse.py tools/palette_compiler.py tools/palette_slots.json assets/palette.txt screens/combat_art/*.json screens/enemy_types/*.json screens/hero.json screens/cards_skin.json screens/battle_hud.json levels/*.json tools/scenarios/fixtures/levels/*.json | $(GENERATED_TILES_DIR)
 	@python3 tools/compose_battle_sprites.py
 	@python3 tools/compose_enemy_sprites.py
 	@python3 tools/compose_hero_sprites.py
@@ -729,7 +743,7 @@ GENERATED_TILE_PALETTE = $(GENERATED_TILES_DIR)/tile_palette.h
 GENERATED_TILE_ANIM = $(GENERATED_TILES_DIR)/anim_pairs.h
 tiles: manifest $(GENERATED_TILE_WALK) $(GENERATED_TILE_GLYPH) $(GENERATED_TILE_PALETTE) $(GENERATED_TILE_ANIM)
 
-$(GENERATED_TILE_WALK) $(GENERATED_TILE_GLYPH) $(GENERATED_TILE_PALETTE) $(GENERATED_TILE_ANIM): manifest tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_editor/tilesets/port_city.json tools/level_compiler/generate_tiles.py | $(GENERATED_TILES_DIR)
+$(GENERATED_TILE_WALK) $(GENERATED_TILE_GLYPH) $(GENERATED_TILE_PALETTE) $(GENERATED_TILE_ANIM): manifest tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_editor/tilesets/port_city.json tools/level_editor/tilesets/swamp.json tools/level_compiler/generate_tiles.py | $(GENERATED_TILES_DIR)
 	python3 tools/level_compiler/generate_tiles.py --out "$(GENERATED_TILES_DIR)"
 
 $(GENERATED_TILES_DIR):
@@ -795,7 +809,7 @@ src/game/travel_content.c src/game/travel_routes_generated.h src/game/travel_lay
 
 # File-timestamp rule for travel strip art so travel_art_content.o only
 # recompiles when routes, biome layouts or the compiler change.
-src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard assets/travels/*.json) $(wildcard $(GFX_OUT_DIR)/rpg_*_world_tiles.inc) $(wildcard $(GENERATED_TILES_DIR)/*.json) tools/screen_compiler/travel_art_compile.py
+src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard assets/travels/*.json) $(wildcard $(GFX_OUT_DIR)/rpg_*_world_tiles.inc) $(GFX_OUT_DIR)/rpg_swamp_tiles.inc $(wildcard $(GENERATED_TILES_DIR)/*.json) tools/screen_compiler/travel_art_compile.py
 	@python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_content.c
 
 $(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/travel_routes_generated.h src/game/travel_bank14_logic.inc

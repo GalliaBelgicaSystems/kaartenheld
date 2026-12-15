@@ -18,6 +18,7 @@
 | underground | underground1 | underground2 | underground1 | underground1 | underground1 | underground1 | underground1 | underground1 |
 | dungeon | dungeon1 | dungeon2 | dungeon3 | dungeon4 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
 | port_city | portcity6 | portcity2 | portcity3 | portcity1 | portcity1 | portcity4 | portcity7 | portcity5 |
+| swamp | swamp1 | swamp2 | swamp1 | swamp1 | swamp1 | swamp1 | swamp1 | swamp1 |
 | travel | fight3 | travel1 | travel2 | travel3 | travel3 | fight4 | travel1 | travel1 |
 | base | fight1 | fight4 | fight6 | fight3 | fight5 | fight2 | fightspider | fightboss |
 | obj | sprites | sprites5 | sprites12 | sprites11 | sprites2 | sprites7 | sprites9 | sprites8 |
@@ -93,6 +94,13 @@
 | portcity5 (7) | port_city_ladder_beach_floor, port_city_window_with_white_dot |
 | portcity6 (0) | port_city_ground_floor_with_water_puddle, port_city_piss_puddle_floor |
 | portcity7 (6) | port_city_boat_down_bottom2_center (≈ #2672d0), port_city_boat_down_bottom2_left_original (≈ #2672d0), port_city_boat_down_bottom_left_original, port_city_boat_down_center, port_city_boat_down_left_original, port_city_boat_left_bottom2_center (≈ #2672d0), port_city_boat_left_bottom2_left_original (≈ #2672d0), port_city_boat_left_bottom_left_original, port_city_boat_left_center, port_city_boat_left_left_original, port_city_boat_right_bottom2_center (≈ #2672d0), port_city_boat_right_bottom2_left_original (≈ #2672d0), port_city_boat_right_bottom_left_original, port_city_boat_right_center, port_city_boat_right_left_original, port_city_boat_up_bottom2_center (≈ #2672d0), port_city_boat_up_bottom2_left_mirrored (≈ #2672d0), port_city_boat_up_bottom2_left_original (≈ #2672d0), port_city_boat_up_bottom_left_mirrored, port_city_boat_up_bottom_left_original, port_city_boat_up_center, port_city_boat_up_left_mirrored, port_city_boat_up_left_original, port_city_sail_closed_boat_down_bottom_center, port_city_sail_closed_boat_left_bottom_center, port_city_sail_closed_boat_right_bottom_center, port_city_sail_closed_boat_up_bottom_center, port_city_sail_closed_down_bottom_center, port_city_sail_closed_down_bottom_original, port_city_sail_closed_down_center, port_city_sail_closed_down_original, port_city_sail_closed_left_bottom_center, port_city_sail_closed_left_bottom_original, port_city_sail_closed_left_center, port_city_sail_closed_left_original, port_city_sail_closed_right_bottom_center, port_city_sail_closed_right_bottom_original, port_city_sail_closed_right_center, port_city_sail_closed_right_original, port_city_sail_closed_up_bottom_center, port_city_sail_closed_up_bottom_mirrored, port_city_sail_closed_up_bottom_original, port_city_sail_closed_up_center, port_city_sail_closed_up_mirrored, port_city_sail_closed_up_original, port_city_sail_down_bottom_center, port_city_sail_down_bottom_original, port_city_sail_down_center, port_city_sail_down_original, port_city_sail_left_bottom_center, port_city_sail_left_bottom_original, port_city_sail_left_center, port_city_sail_left_original, port_city_sail_right_bottom_center, port_city_sail_right_bottom_original, port_city_sail_right_center, port_city_sail_right_original, port_city_sail_up_bottom_center, port_city_sail_up_bottom_mirrored, port_city_sail_up_bottom_original, port_city_sail_up_center, port_city_sail_up_mirrored, port_city_sail_up_original |
+
+### swamp (set `swamp`)
+
+| ramp (slot) | tiles |
+|---|---|
+| swamp1 (0) | swamp_bottom_left_treetrunk, swamp_bottom_right_tree_trunk, swamp_exit, swamp_floor_with_puddle_walkable, swamp_floor_with_stuff_walkable_1, swamp_left_log, swamp_plain_floor_1, swamp_plain_floor_2, swamp_plain_floor_3, swamp_plain_floor_4, swamp_plain_water, swamp_right_log, swamp_signpost, swamp_top_left_treetop, swamp_top_right_tree_top, swamp_water_bottom_left_corner_wall, swamp_water_bottom_right_corner_wall, swamp_water_bottom_wall_1, swamp_water_bottom_wall_2, swamp_water_bottom_wall_3, swamp_water_frame_1, swamp_water_frame_2, swamp_water_left_wall_1, swamp_water_left_wall_2, swamp_water_left_wall_3, swamp_water_right_wall_1, swamp_water_right_wall_2, swamp_water_right_wall_3, swamp_water_top_left_corner_wall, swamp_water_top_right_corner_wall, swamp_water_top_wall_1, swamp_water_top_wall_2, swamp_water_top_wall_3, swamp_water_with_stuff_1, swamp_water_with_stuff_2, swamp_water_with_stuff_3 |
+| swamp2 (1) | swamp_crumbled_wall_1, swamp_crumbled_wall_2, swamp_floor_with_stuff_walkable_2, swamp_rock |
 
 ## Battle sprites (display ramp + draw path)
 
@@ -260,4 +268,4 @@ Frame borders use slot 0 (fight1); the select arrow slot 3 (fight3).  Weapon + u
 | materials | [2, 0] | inventory2 | #967139, #b09266 |
 | materials | [3, 0] | inventory3 | #967139, #b09266 |
 
-Unslotted ramps (parsed, no hardware slot, info only): fight7, fightbat, fightboss2, fightboss3, fightgoblin, fightmimic, fightslime, fightslime_knight, sprites6, swamp1, swamp2.
+Unslotted ramps (parsed, no hardware slot, info only): fight7, fightbat, fightboss2, fightboss3, fightgoblin, fightmimic, fightslime, fightslime_knight, sprites6.

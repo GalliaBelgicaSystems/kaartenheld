@@ -21,7 +21,11 @@ typedef enum {
     /* Port City tileset (port_city_tile.png, 16x5).  Art lives in ROM
      * bank 13 (bank 10, home of the dungeon sheet, is full); the loader
      * populates the shared slot tables (see tiles_port_city_b13.c). */
-    WORLD_TILESET_PORT_CITY = 19
+    WORLD_TILESET_PORT_CITY = 19,
+    /* Swamp tileset (swamp-tile.png, 20x2).  Art lives in ROM bank 13
+     * (bank 13 also hosts the port-city sheet); the loader populates the
+     * shared g_tile_slot_wram window (see tiles_swamp_b13.c). */
+    WORLD_TILESET_SWAMP = 20
 } WorldTilesetKind;
 
 /* Hard caps for the tile buffer: a scene may be any size up to these.
@@ -702,6 +706,53 @@ typedef enum {
     TILE_PORT_CITY_120 = 147,
     TILE_PORT_CITY_121 = 206,
     TILE_PORT_CITY_122 = 207,
+    /* Swamp tiles (40-tile sheet, VRAM slots 0..39, aliased like
+     * UNDERGROUND/DUNGEON/PORT_CITY: the u8 TileType space is spent, so
+     * each TILE_SWAMP_<slot> reuses a live value whose tile matches
+     * exactly (walkable + glyph; see generate_tiles.py).  Every donor sits
+     * in the shared 8..131 g_tile_slot_wram window, so the renderer's
+     * slot-table branch needs no extra high-window handling.  Artist
+     * palette set (swamp1/swamp2, assets/palette.txt). */
+    TILE_SWAMP_00 = 8, /* water top left corner wall */
+    TILE_SWAMP_01 = 9, /* water top wall */
+    TILE_SWAMP_02 = 10, /* water top wall */
+    TILE_SWAMP_03 = 11, /* water top wall */
+    TILE_SWAMP_04 = 12, /* water top right corner wall */
+    TILE_SWAMP_05 = 13, /* water left wall */
+    TILE_SWAMP_06 = 14, /* water frame 1 */
+    TILE_SWAMP_07 = 15, /* water frame 2 */
+    TILE_SWAMP_08 = 16, /* plain water */
+    TILE_SWAMP_09 = 17, /* water right wall */
+    TILE_SWAMP_10 = 18, /* water left wall */
+    TILE_SWAMP_11 = 19, /* water with stuff */
+    TILE_SWAMP_12 = 24, /* water right wall */
+    TILE_SWAMP_13 = 25, /* water left wall */
+    TILE_SWAMP_14 = 26, /* water with stuff */
+    TILE_SWAMP_15 = 27, /* water with stuff */
+    TILE_SWAMP_16 = 28, /* water right wall */
+    TILE_SWAMP_17 = 70, /* floor with stuff walkable */
+    TILE_SWAMP_18 = 86, /* floor with puddle walkable */
+    TILE_SWAMP_19 = 94, /* plain floor */
+    TILE_SWAMP_20 = 33, /* water bottom left corner wall */
+    TILE_SWAMP_21 = 34, /* water bottom wall */
+    TILE_SWAMP_22 = 35, /* water bottom wall */
+    TILE_SWAMP_23 = 41, /* water bottom wall */
+    TILE_SWAMP_24 = 42, /* water bottom right corner wall */
+    TILE_SWAMP_25 = 48, /* exit */
+    TILE_SWAMP_26 = 108, /* floor with stuff walkable */
+    TILE_SWAMP_27 = 43, /* rock */
+    TILE_SWAMP_28 = 44, /* signpost */
+    TILE_SWAMP_29 = 47, /* crumbled wall 1 */
+    TILE_SWAMP_30 = 49, /* crumbled wall 2 */
+    TILE_SWAMP_31 = 50, /* left log */
+    TILE_SWAMP_32 = 51, /* right log */
+    TILE_SWAMP_33 = 52, /* top left treetop */
+    TILE_SWAMP_34 = 53, /* top right tree top */
+    TILE_SWAMP_35 = 54, /* bottom left treetrunk */
+    TILE_SWAMP_36 = 55, /* bottom right tree trunk */
+    TILE_SWAMP_37 = 109, /* plain floor */
+    TILE_SWAMP_38 = 123, /* plain floor */
+    TILE_SWAMP_39 = 124, /* plain floor */
 } TileType;
 
 /* Tile ids live in uint8_t map arrays with 0xFF reserved as a sentinel

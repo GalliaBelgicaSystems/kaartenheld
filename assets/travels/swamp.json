@@ -1,0 +1,14 @@
+{
+  "biome": "swamp",
+  "tileset": "swamp",
+  "grove": [
+    ["swamp.swamp_top_left_treetop", "swamp.swamp_top_right_tree_top", "swamp.swamp_plain_floor_1", "swamp.swamp_plain_floor_1", "swamp.swamp_top_left_treetop", "swamp.swamp_top_right_tree_top", "swamp.swamp_plain_floor_1", "swamp.swamp_plain_floor_1"],
+    ["swamp.swamp_bottom_left_treetrunk", "swamp.swamp_bottom_right_tree_trunk", "swamp.swamp_left_log", "swamp.swamp_right_log", "swamp.swamp_bottom_left_treetrunk", "swamp.swamp_bottom_right_tree_trunk", "swamp.swamp_signpost", "swamp.swamp_plain_floor_1"],
+    ["travel.forest_floor_icon_1", "travel.forest_floor_icon_2", "travel.forest_floor_icon_3", "travel.forest_floor_icon_1", "travel.forest_floor_icon_2", "travel.forest_floor_icon_3", "travel.forest_floor_icon_1", "travel.forest_floor_icon_2"]
+  ],
+  "vista": [
+    ["swamp.swamp_plain_floor_1", "swamp.swamp_top_left_treetop", "swamp.swamp_top_right_tree_top", "swamp.swamp_plain_floor_1", "swamp.swamp_plain_floor_1", "swamp.swamp_top_left_treetop", "swamp.swamp_top_right_tree_top", "swamp.swamp_plain_floor_1"],
+    ["swamp.swamp_floor_with_puddle_walkable", "swamp.swamp_bottom_left_treetrunk", "swamp.swamp_bottom_right_tree_trunk", "swamp.swamp_left_log", "swamp.swamp_right_log", "swamp.swamp_bottom_left_treetrunk", "swamp.swamp_bottom_right_tree_trunk", "swamp.swamp_signpost"],
+    ["travel.forest_floor_icon_1", "travel.forest_floor_icon_2", "travel.forest_floor_icon_3", "travel.forest_floor_icon_1", "travel.forest_floor_icon_2", "travel.forest_floor_icon_3", "travel.forest_floor_icon_1", "travel.forest_floor_icon_2"]
+  ]
+}

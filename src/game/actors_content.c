@@ -579,23 +579,6 @@ static const WorldActorDefinition g_act2_wake_cache_actors[] = {
     },
 };
 
-static const WorldActorDefinition g_act2_desolate_field_actors[] = {
-    {
-        0, ENTITY_ID_SIGNPOST, 5, 15, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        '?', "SIGNPOST", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_DESOLATE_SIGNPOST, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_ASCII, 0xFF, 0
-    },
-    {
-        0, ENTITY_ID_MERCHANT, 4, 16, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        'C', "MERCHANT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_FIELD_MERCHANT, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_ENEMY, 7, 0
-    },
-};
-
 static const WorldActorDefinition g_act2_kobold_camp_actors[] = {
     {
         79, ENTITY_ID_KOBOLD, 7, 6, DIRECTION_DOWN,
@@ -1221,6 +1204,23 @@ static const WorldActorDefinition g_act2_port_town_actors[] = {
     },
 };
 
+static const WorldActorDefinition g_act2_swamp_actors[] = {
+    {
+        0, ENTITY_ID_SIGNPOST, 5, 15, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        '?', "SIGNPOST", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_DESOLATE_SIGNPOST, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_TILE, 0xFF, 0
+    },
+    {
+        0, ENTITY_ID_MERCHANT, 4, 16, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'C', "MERCHANT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_FIELD_MERCHANT, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 7, 0
+    },
+};
+
 const WorldActorTable g_actor_tables[] = {
     { MAP_FIELD,           g_field_actors,
         (uint8_t)(sizeof(g_field_actors) / sizeof(g_field_actors[0])), 1 },
@@ -1264,8 +1264,6 @@ const WorldActorTable g_actor_tables[] = {
         0, 2 },
     { MAP_ACT2_WAKE_CACHE, g_act2_wake_cache_actors,
         (uint8_t)(sizeof(g_act2_wake_cache_actors) / sizeof(g_act2_wake_cache_actors[0])), 2 },
-    { MAP_ACT2_DESOLATE_FIELD, g_act2_desolate_field_actors,
-        (uint8_t)(sizeof(g_act2_desolate_field_actors) / sizeof(g_act2_desolate_field_actors[0])), 2 },
     { MAP_END_WAKE_SCENE,  0,
         0, 1 },
     { MAP_ACT2_KOBOLD_CAMP, g_act2_kobold_camp_actors,
@@ -1318,6 +1316,8 @@ const WorldActorTable g_actor_tables[] = {
         (uint8_t)(sizeof(g_arena_depths_actors) / sizeof(g_arena_depths_actors[0])), 2 },
     { MAP_ACT2_PORT_TOWN,  g_act2_port_town_actors,
         (uint8_t)(sizeof(g_act2_port_town_actors) / sizeof(g_act2_port_town_actors[0])), 2 },
+    { MAP_ACT2_SWAMP,      g_act2_swamp_actors,
+        (uint8_t)(sizeof(g_act2_swamp_actors) / sizeof(g_act2_swamp_actors[0])), 2 },
 };
 
 #include "game.h"

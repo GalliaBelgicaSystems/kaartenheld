@@ -988,7 +988,15 @@
     "SWAMP/mud_border",
     "SWAMP/dark_wood"
    ],
-   "slots": []
+   "slots": [
+    "swamp:0",
+    "swamp:2",
+    "swamp:3",
+    "swamp:4",
+    "swamp:5",
+    "swamp:6",
+    "swamp:7"
+   ]
   },
   "swamp2": {
    "colors": [
@@ -1003,7 +1011,9 @@
     "SWAMP/rock_dark",
     "SWAMP/rock_dark"
    ],
-   "slots": []
+   "slots": [
+    "swamp:1"
+   ]
   },
   "title": {
    "colors": [
@@ -1351,6 +1361,16 @@
    "5": "portcity4",
    "6": "portcity7",
    "7": "portcity5"
+  },
+  "swamp": {
+   "0": "swamp1",
+   "1": "swamp2",
+   "2": "swamp1",
+   "3": "swamp1",
+   "4": "swamp1",
+   "5": "swamp1",
+   "6": "swamp1",
+   "7": "swamp1"
   },
   "title": {
    "0": "title",

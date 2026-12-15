@@ -1,11 +1,11 @@
 {
   "id": "town_to_desolate",
-  "name": "DESOLATE ROAD",
-  "destination_name": "DESOLATE",
+  "name": "SWAMP ROAD",
+  "destination_name": "SWAMP",
   "start": "act2_port_town",
-  "destination": "act2_desolate_field",
+  "destination": "act2_swamp",
   "origin_biome": "village",
-  "destination_biome": "desolate",
+  "destination_biome": "swamp",
   "dest_x": 5,
   "dest_y": 17,
   "raid": {

@@ -52,7 +52,8 @@ typedef char g_cram_keep_kind_ok[((int)WORLD_TILESET_FOREST < 0x80 &&
                                   (int)WORLD_TILESET_TRAVEL < 0x80 &&
                                   (int)WORLD_TILESET_UNDERGROUND < 0x80 &&
                                   (int)WORLD_TILESET_DUNGEON < 0x80 &&
-                                  (int)WORLD_TILESET_PORT_CITY < 0x80) ? 1 : -1];
+                                  (int)WORLD_TILESET_PORT_CITY < 0x80 &&
+                                  (int)WORLD_TILESET_SWAMP < 0x80) ? 1 : -1];
 
 void ui_load_cram_banked(void)
 {
@@ -83,6 +84,9 @@ void ui_load_cram_banked(void)
             break;
         case WORLD_TILESET_PORT_CITY:
             pal_data = (const uint8_t *)cgb_bg_palettes_port_city;
+            break;
+        case WORLD_TILESET_SWAMP:
+            pal_data = (const uint8_t *)cgb_bg_palettes_swamp;
             break;
         case WORLD_TILESET_VILLAGE:
             pal_data = (const uint8_t *)cgb_bg_palettes_village;
@@ -236,6 +240,13 @@ void ui_load_tileset_banked(void)
                 tile_count = 125;
                 g_bk_call_bank = 13;
                 g_bk_call_target = (uint16_t)&ui_load_port_city_tileset_banked;
+                break;
+            case WORLD_TILESET_SWAMP:
+                src = 0; /* streamed from bank 13 by ui_load_swamp_tileset_banked */
+                pal_src = g_tile_pal_swamp;
+                tile_count = 40;
+                g_bk_call_bank = 13;
+                g_bk_call_target = (uint16_t)&ui_load_swamp_tileset_banked;
                 break;
             default:
                 src = g_tileset_forest;

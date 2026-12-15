@@ -26,7 +26,6 @@
 #define MAP_ACT2_RUINS 26
 #define MAP_ACT2_WAKE_HALL 27
 #define MAP_ACT2_WAKE_CACHE 28
-#define MAP_ACT2_DESOLATE_FIELD 29
 #define MAP_END_WAKE_SCENE 30
 #define MAP_ACT2_KOBOLD_CAMP 31
 #define MAP_DUNGEON_EAGLE_ROOM_1 32
@@ -53,6 +52,7 @@
 #define MAP_ARENA_CRAG 53
 #define MAP_ARENA_DEPTHS 54
 #define MAP_ACT2_PORT_TOWN 55
+#define MAP_ACT2_SWAMP 56
 
 /* No neighbor on an edge (SceneDefinition neighbor_n/s/e/w). */
 #define MAP_NONE 0xFF
@@ -62,7 +62,7 @@
  * count: after a delete, ids are sparse and the old len(scenes)
  * would reject the highest live id at runtime (NULL scene def).
  * Engine guards MUST use this, never a named max id. */
-#define MAP_REAL_COUNT 56
+#define MAP_REAL_COUNT 57
 
 #define SCENE_FIELD 0
 #define SCENE_TOWN 1
@@ -85,7 +85,6 @@
 #define SCENE_ACT2_RUINS 26
 #define SCENE_ACT2_WAKE_HALL 27
 #define SCENE_ACT2_WAKE_CACHE 28
-#define SCENE_ACT2_DESOLATE_FIELD 29
 #define SCENE_END_WAKE_SCENE 30
 #define SCENE_ACT2_KOBOLD_CAMP 31
 #define SCENE_DUNGEON_EAGLE_ROOM_1 32
@@ -112,6 +111,7 @@
 #define SCENE_ARENA_CRAG 53
 #define SCENE_ARENA_DEPTHS 54
 #define SCENE_ACT2_PORT_TOWN 55
+#define SCENE_ACT2_SWAMP 56
 
 /* Frozen harness-test fixtures (debug build only). Fixed block,
  * never moves: real ids grow upward from 0 and can never reach it. */

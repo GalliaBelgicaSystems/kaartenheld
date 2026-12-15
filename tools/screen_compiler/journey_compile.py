@@ -210,7 +210,7 @@ WEATHER_ID = {n: i for i, n in enumerate(WEATHER_NAMES)}
 # Journey scenery biomes.  Each route declares origin_biome/destination_biome
 # from this set; the travel art pipeline fetches assets/travels/<biome>.png
 # for each side (see assets/travel-screen.tiles.json "scenery").
-TRAVEL_BIOMES = {"forest", "village", "desolate", "snow"}
+TRAVEL_BIOMES = {"forest", "village", "desolate", "snow", "swamp"}
 
 WX_MOD_KEYS = ("hurt", "delay", "save", "days", "provisions")
 
@@ -537,14 +537,18 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
             fail("%s: raid spawn (%d,%d) is not walkable in '%s'"
                  % (rid, raid["x"], raid["y"], raid["scene"]))
         # Same-biome check (fail closed: unknown origins fail, never skip).
-        _BIOME_TILESET = {"forest": "forest", "village": "village",
-                          "desolate": "desolate_landscape", "snow": "snow"}
+        # Swamp shares the desolate raid arena (arena_ashfield) until a
+        # dedicated swamp arena exists.
+        _BIOME_TILESET = {"forest": ("forest",), "village": ("village",),
+                          "desolate": ("desolate_landscape",),
+                          "swamp": ("swamp", "desolate_landscape"),
+                          "snow": ("snow",)}
         if doc["origin_biome"] not in _BIOME_TILESET:
             fail("%s: origin_biome '%s' has no raid-biome mapping"
                  % (rid, doc["origin_biome"]))
         _want = _BIOME_TILESET[doc["origin_biome"]]
         _arena_tileset = _arena.get("map", {}).get("tileset")
-        if _arena_tileset != _want:
+        if _arena_tileset not in _want:
             fail("%s: raid arena '%s' tileset '%s' is not origin biome '%s'"
                  % (rid, raid["scene"], _arena_tileset, doc["origin_biome"]))
         supply = doc.get("supply")

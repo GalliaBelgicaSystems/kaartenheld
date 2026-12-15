@@ -153,7 +153,7 @@ SCENE_ARENA_MEADOW = _scene_id("arena_meadow")
 MUSIC_OVERWORLD = _music_id("MUSIC_OVERWORLD")
 # Detour flag (g_travel_in_ruins, src/game/travel.h): raid arena.
 TRAVEL_DETOUR_RAID = _travel_const("TRAVEL_DETOUR_RAID")
-SCENE_ACT2_DESOLATE = 29
+SCENE_ACT2_SWAMP = _scene_id("act2_swamp")
 SCENE_ACT2_KOBOLD_CAMP = 31
 # Named game variable ids (mirror src/game/game_ids.h: 1-based slots).
 VARIABLE_ID_PROVISIONS = 12
@@ -1499,7 +1499,7 @@ def test_gear():
         open_board_go(d)
         assert d.wait_for(lambda: d.text_has("TRAVEL"), ticks=300), d.rows()
         select_foot(d)
-        st = _walk_leg_econ(d, SCENE_ACT2_DESOLATE, "town->desolate")
+        st = _walk_leg_econ(d, SCENE_ACT2_SWAMP, "town->desolate")
         assert (st["player_x"], st["player_y"]) == (5, 17), st
         print("gear OK: reached desolate")
         # Desolate merchant (4,16): up from (5,17), then left-bump.
@@ -2395,12 +2395,12 @@ def test_board_forecast():
         # board's route list and verify RIGHT/LEFT cycles destination + skulls.
         br_addr = d.r.sym.wram("g_travel_board_routes")
         d.pb.memory[br_addr] = 2      # field_to_village_act1 (VILLAGE, 2 days, 1 skull)
-        d.pb.memory[br_addr + 1] = 3  # town_to_desolate (DESOLATE, 3 days, 4 skulls)
+        d.pb.memory[br_addr + 1] = 3  # town_to_desolate (SWAMP, 3 days, 4 skulls)
         d.pb.memory[d.r.sym.wram("g_travel_board_route_count")] = 2
         d.pb.memory[d.r.sym.wram("g_travel_board_route_idx")] = 0
         board_goto(d, BOARD_DEST)
         d.press("right", settle=20)
-        assert d.wait_for(lambda: d.text_has("TO: DESOLATE"), ticks=120), d.rows()
+        assert d.wait_for(lambda: d.text_has("TO: SWAMP"), ticks=120), d.rows()
         assert int(d.rows()[6][8]) == 3, d.rows()[6]
         assert d.row_attrs(7)[12:17] == [1] * 5 and d.row_attrs(7)[17:20] == [0] * 3, d.row_attrs(7)
         assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166, 166, 166, 166, 0]
@@ -2408,7 +2408,7 @@ def test_board_forecast():
         assert d.wait_for(lambda: d.text_has("TO: VILLAGE"), ticks=120), d.rows()
         assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166, 0, 0, 0, 0]
         d.pb.memory[d.r.sym.wram("g_travel_board_route_count")] = 1
-        print("board OK: multi-destination TO: cycling VILLAGE <-> DESOLATE")
+        print("board OK: multi-destination TO: cycling VILLAGE <-> SWAMP")
         order = ["clear", "rain", "storm", "heat", "cold", "wind", "snow", "fog"]
         names = [order[w] for w in wx_ids[:4]]
         # Host-side expectation from the route JSON (no gear at boot:
@@ -4397,7 +4397,7 @@ def test_acts():
         d.pb.memory[addr + 1] = raw[1]
         d.tick(2)
         assert d.prov() == 100, d.prov()
-        st = _walk_until_scene(d, SCENE_ACT2_DESOLATE, "town->desolate")
+        st = _walk_until_scene(d, SCENE_ACT2_SWAMP, "town->desolate")
         assert (st["player_x"], st["player_y"]) == (5, 17), st
         print("desolate trip OK: arrived at the desolate field")
         # Loop closer from the desolate signpost: 4 steps to the field.
@@ -5103,7 +5103,7 @@ def test_loop_economy():
         wait_board(d)
         board_go_walk(d)
         wait_idle(d)
-        st = _walk_leg_econ(d, SCENE_ACT2_DESOLATE, "town->desolate")
+        st = _walk_leg_econ(d, SCENE_ACT2_SWAMP, "town->desolate")
         assert (st["player_x"], st["player_y"]) == (5, 17), st
         print("loop-econ: reached desolate with %d prov %dG" % (d.prov(), d.gold()))
         # Desolate merchant at (4,16): stock up, then the signpost GO.

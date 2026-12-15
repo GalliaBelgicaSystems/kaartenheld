@@ -604,7 +604,7 @@ const DialogueDefinition g_dialogues[] = {
         DIALOGUE_ID_VILLAGE_SIGNPOST_TRAVEL,
         "",
         9,
-        {"South: Qorim", "desert, 2 days", "travel.", "East: Tagavorate", "of Kavasar, 1 day", "travel.", "With right prep,", "I could travel.", "< DESOLATE ROAD >"},
+        {"South: Qorim", "desert, 2 days", "travel.", "East: Tagavorate", "of Kavasar, 1 day", "travel.", "With right prep,", "I could travel.", "< SWAMP ROAD >"},
         0,
         2
     },

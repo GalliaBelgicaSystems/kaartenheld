@@ -1,0 +1,695 @@
+{
+  "id": "swamp",
+  "label": "Swamp",
+  "gb_tileset_kind": "WORLD_TILESET_SWAMP",
+  "indexed": true,
+  "tiles": [
+    {
+      "id": "swamp_water_top_left_corner_wall",
+      "palette": "swamp1",
+      "label": "water top left corner wall",
+      "gb_constant": "TILE_SWAMP_00",
+      "walkable": false,
+      "color": "#61523d",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_top_left_corner_wall.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_top_wall_1",
+      "palette": "swamp1",
+      "label": "water top wall",
+      "gb_constant": "TILE_SWAMP_01",
+      "walkable": false,
+      "color": "#5c4e37",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_top_wall_1.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_top_wall_2",
+      "palette": "swamp1",
+      "label": "water top wall",
+      "gb_constant": "TILE_SWAMP_02",
+      "walkable": false,
+      "color": "#5f503b",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_top_wall_2.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_top_wall_3",
+      "palette": "swamp1",
+      "label": "water top wall",
+      "gb_constant": "TILE_SWAMP_03",
+      "walkable": false,
+      "color": "#5f503b",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_top_wall_3.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_top_right_corner_wall",
+      "palette": "swamp1",
+      "label": "water top right corner wall",
+      "gb_constant": "TILE_SWAMP_04",
+      "walkable": false,
+      "color": "#61523d",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_top_right_corner_wall.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_left_wall_1",
+      "palette": "swamp1",
+      "label": "water left wall",
+      "gb_constant": "TILE_SWAMP_05",
+      "walkable": false,
+      "color": "#60523c",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_left_wall_1.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_frame_1",
+      "palette": "swamp1",
+      "label": "water frame 1",
+      "gb_constant": "TILE_SWAMP_06",
+      "walkable": false,
+      "color": "#5b4c35",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_frame_1.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_water_frame_2",
+      "palette": "swamp1",
+      "label": "water frame 2",
+      "gb_constant": "TILE_SWAMP_07",
+      "walkable": false,
+      "color": "#5b4c35",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_frame_2.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_plain_water",
+      "palette": "swamp1",
+      "label": "plain water",
+      "gb_constant": "TILE_SWAMP_08",
+      "walkable": false,
+      "color": "#5d4e37",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_plain_water.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_water_right_wall_1",
+      "palette": "swamp1",
+      "label": "water right wall",
+      "gb_constant": "TILE_SWAMP_09",
+      "walkable": false,
+      "color": "#5f503a",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_right_wall_1.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_left_wall_2",
+      "palette": "swamp1",
+      "label": "water left wall",
+      "gb_constant": "TILE_SWAMP_10",
+      "walkable": false,
+      "color": "#62543f",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_left_wall_2.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_with_stuff_1",
+      "palette": "swamp1",
+      "label": "water with stuff",
+      "gb_constant": "TILE_SWAMP_11",
+      "walkable": false,
+      "color": "#5c4d38",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_with_stuff_1.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_water_right_wall_2",
+      "palette": "swamp1",
+      "label": "water right wall",
+      "gb_constant": "TILE_SWAMP_12",
+      "walkable": false,
+      "color": "#5f513b",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_right_wall_2.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_left_wall_3",
+      "palette": "swamp1",
+      "label": "water left wall",
+      "gb_constant": "TILE_SWAMP_13",
+      "walkable": false,
+      "color": "#61533d",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_left_wall_3.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_with_stuff_2",
+      "palette": "swamp1",
+      "label": "water with stuff",
+      "gb_constant": "TILE_SWAMP_14",
+      "walkable": false,
+      "color": "#594a34",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_with_stuff_2.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_water_with_stuff_3",
+      "palette": "swamp1",
+      "label": "water with stuff",
+      "gb_constant": "TILE_SWAMP_15",
+      "walkable": false,
+      "color": "#594a34",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_with_stuff_3.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_water_right_wall_3",
+      "palette": "swamp1",
+      "label": "water right wall",
+      "gb_constant": "TILE_SWAMP_16",
+      "walkable": false,
+      "color": "#61523d",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_right_wall_3.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_floor_with_stuff_walkable_1",
+      "palette": "swamp1",
+      "label": "floor with stuff walkable",
+      "gb_constant": "TILE_SWAMP_17",
+      "walkable": true,
+      "color": "#6e614e",
+      "ascii": ".",
+      "image_url": "/tiles/swamp/swamp_floor_with_stuff_walkable_1.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_floor_with_puddle_walkable",
+      "palette": "swamp1",
+      "label": "floor with puddle walkable",
+      "gb_constant": "TILE_SWAMP_18",
+      "walkable": true,
+      "color": "#6c5e4b",
+      "ascii": ".",
+      "image_url": "/tiles/swamp/swamp_floor_with_puddle_walkable.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_plain_floor_1",
+      "palette": "swamp1",
+      "label": "plain floor",
+      "gb_constant": "TILE_SWAMP_19",
+      "walkable": true,
+      "color": "#756855",
+      "ascii": ".",
+      "image_url": "/tiles/swamp/swamp_plain_floor_1.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_water_bottom_left_corner_wall",
+      "palette": "swamp1",
+      "label": "water bottom left corner wall",
+      "gb_constant": "TILE_SWAMP_20",
+      "walkable": false,
+      "color": "#675945",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_bottom_left_corner_wall.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_bottom_wall_1",
+      "palette": "swamp1",
+      "label": "water bottom wall",
+      "gb_constant": "TILE_SWAMP_21",
+      "walkable": false,
+      "color": "#61533d",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_bottom_wall_1.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_bottom_wall_2",
+      "palette": "swamp1",
+      "label": "water bottom wall",
+      "gb_constant": "TILE_SWAMP_22",
+      "walkable": false,
+      "color": "#61523d",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_bottom_wall_2.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_bottom_wall_3",
+      "palette": "swamp1",
+      "label": "water bottom wall",
+      "gb_constant": "TILE_SWAMP_23",
+      "walkable": false,
+      "color": "#5f513b",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_bottom_wall_3.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_water_bottom_right_corner_wall",
+      "palette": "swamp1",
+      "label": "water bottom right corner wall",
+      "gb_constant": "TILE_SWAMP_24",
+      "walkable": false,
+      "color": "#62543f",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_water_bottom_right_corner_wall.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_exit",
+      "palette": "swamp1",
+      "label": "exit",
+      "gb_constant": "TILE_SWAMP_25",
+      "walkable": true,
+      "color": "#50432f",
+      "ascii": ".",
+      "image_url": "/tiles/swamp/swamp_exit.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_floor_with_stuff_walkable_2",
+      "palette": "swamp2",
+      "label": "floor with stuff walkable",
+      "gb_constant": "TILE_SWAMP_26",
+      "walkable": true,
+      "color": "#716553",
+      "ascii": ".",
+      "image_url": "/tiles/swamp/swamp_floor_with_stuff_walkable_2.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_rock",
+      "palette": "swamp2",
+      "label": "rock",
+      "gb_constant": "TILE_SWAMP_27",
+      "walkable": false,
+      "color": "#696053",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_rock.png",
+      "category": "nature"
+    },
+    {
+      "id": "swamp_signpost",
+      "palette": "swamp1",
+      "label": "signpost",
+      "gb_constant": "TILE_SWAMP_28",
+      "walkable": false,
+      "color": "#655743",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_signpost.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_crumbled_wall_1",
+      "palette": "swamp2",
+      "label": "crumbled wall 1",
+      "gb_constant": "TILE_SWAMP_29",
+      "walkable": false,
+      "color": "#6a6153",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_crumbled_wall_1.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_crumbled_wall_2",
+      "palette": "swamp2",
+      "label": "crumbled wall 2",
+      "gb_constant": "TILE_SWAMP_30",
+      "walkable": false,
+      "color": "#655e53",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_crumbled_wall_2.png",
+      "category": "wall"
+    },
+    {
+      "id": "swamp_left_log",
+      "palette": "swamp1",
+      "label": "left log",
+      "gb_constant": "TILE_SWAMP_31",
+      "walkable": false,
+      "color": "#635641",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_left_log.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_right_log",
+      "palette": "swamp1",
+      "label": "right log",
+      "gb_constant": "TILE_SWAMP_32",
+      "walkable": false,
+      "color": "#5e513c",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_right_log.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_top_left_treetop",
+      "palette": "swamp1",
+      "label": "top left treetop",
+      "gb_constant": "TILE_SWAMP_33",
+      "walkable": false,
+      "color": "#645744",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_top_left_treetop.png",
+      "category": "nature"
+    },
+    {
+      "id": "swamp_top_right_tree_top",
+      "palette": "swamp1",
+      "label": "top right tree top",
+      "gb_constant": "TILE_SWAMP_34",
+      "walkable": false,
+      "color": "#645744",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_top_right_tree_top.png",
+      "category": "nature"
+    },
+    {
+      "id": "swamp_bottom_left_treetrunk",
+      "palette": "swamp1",
+      "label": "bottom left treetrunk",
+      "gb_constant": "TILE_SWAMP_35",
+      "walkable": false,
+      "color": "#6b5e4a",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_bottom_left_treetrunk.png",
+      "category": "nature"
+    },
+    {
+      "id": "swamp_bottom_right_tree_trunk",
+      "palette": "swamp1",
+      "label": "bottom right tree trunk",
+      "gb_constant": "TILE_SWAMP_36",
+      "walkable": false,
+      "color": "#665946",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_bottom_right_tree_trunk.png",
+      "category": "nature"
+    },
+    {
+      "id": "swamp_plain_floor_2",
+      "palette": "swamp1",
+      "label": "plain floor",
+      "gb_constant": "TILE_SWAMP_37",
+      "walkable": true,
+      "color": "#756855",
+      "ascii": ".",
+      "image_url": "/tiles/swamp/swamp_plain_floor_2.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_plain_floor_3",
+      "palette": "swamp1",
+      "label": "plain floor",
+      "gb_constant": "TILE_SWAMP_38",
+      "walkable": true,
+      "color": "#756855",
+      "ascii": ".",
+      "image_url": "/tiles/swamp/swamp_plain_floor_3.png",
+      "category": "terrain"
+    },
+    {
+      "id": "swamp_plain_floor_4",
+      "palette": "swamp1",
+      "label": "plain floor",
+      "gb_constant": "TILE_SWAMP_39",
+      "walkable": true,
+      "color": "#756855",
+      "ascii": ".",
+      "image_url": "/tiles/swamp/swamp_plain_floor_4.png",
+      "category": "terrain"
+    }
+  ],
+  "vram_block": {
+    "palette": "auto",
+    "source_sheet": "assets/swamp-tile.png",
+    "tiles": [
+      {
+        "x": 0,
+        "y": 0,
+        "index": 0,
+        "tile": "swamp_water_top_left_corner_wall"
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "index": 1,
+        "tile": "swamp_water_top_wall_1"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "index": 2,
+        "tile": "swamp_water_top_wall_2"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "index": 3,
+        "tile": "swamp_water_top_wall_3"
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "index": 4,
+        "tile": "swamp_water_top_right_corner_wall"
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "index": 5,
+        "tile": "swamp_water_left_wall_1"
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "index": 6,
+        "tile": "swamp_water_frame_1"
+      },
+      {
+        "x": 7,
+        "y": 0,
+        "index": 7,
+        "tile": "swamp_water_frame_2"
+      },
+      {
+        "x": 8,
+        "y": 0,
+        "index": 8,
+        "tile": "swamp_plain_water"
+      },
+      {
+        "x": 9,
+        "y": 0,
+        "index": 9,
+        "tile": "swamp_water_right_wall_1"
+      },
+      {
+        "x": 10,
+        "y": 0,
+        "index": 10,
+        "tile": "swamp_water_left_wall_2"
+      },
+      {
+        "x": 11,
+        "y": 0,
+        "index": 11,
+        "tile": "swamp_water_with_stuff_1"
+      },
+      {
+        "x": 12,
+        "y": 0,
+        "index": 12,
+        "tile": "swamp_water_right_wall_2"
+      },
+      {
+        "x": 13,
+        "y": 0,
+        "index": 13,
+        "tile": "swamp_water_left_wall_3"
+      },
+      {
+        "x": 14,
+        "y": 0,
+        "index": 14,
+        "tile": "swamp_water_with_stuff_2"
+      },
+      {
+        "x": 15,
+        "y": 0,
+        "index": 15,
+        "tile": "swamp_water_with_stuff_3"
+      },
+      {
+        "x": 16,
+        "y": 0,
+        "index": 16,
+        "tile": "swamp_water_right_wall_3"
+      },
+      {
+        "x": 17,
+        "y": 0,
+        "index": 17,
+        "tile": "swamp_floor_with_stuff_walkable_1"
+      },
+      {
+        "x": 18,
+        "y": 0,
+        "index": 18,
+        "tile": "swamp_floor_with_puddle_walkable"
+      },
+      {
+        "x": 19,
+        "y": 0,
+        "index": 19,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "index": 20,
+        "tile": "swamp_water_bottom_left_corner_wall"
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "index": 21,
+        "tile": "swamp_water_bottom_wall_1"
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "index": 22,
+        "tile": "swamp_water_bottom_wall_2"
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "index": 23,
+        "tile": "swamp_water_bottom_wall_3"
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "index": 24,
+        "tile": "swamp_water_bottom_right_corner_wall"
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "index": 25,
+        "tile": "swamp_exit",
+        "exit": true
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "index": 26,
+        "tile": "swamp_floor_with_stuff_walkable_2"
+      },
+      {
+        "x": 7,
+        "y": 1,
+        "index": 27,
+        "tile": "swamp_rock"
+      },
+      {
+        "x": 8,
+        "y": 1,
+        "index": 28,
+        "tile": "swamp_signpost"
+      },
+      {
+        "x": 9,
+        "y": 1,
+        "index": 29,
+        "tile": "swamp_crumbled_wall_1"
+      },
+      {
+        "x": 10,
+        "y": 1,
+        "index": 30,
+        "tile": "swamp_crumbled_wall_2"
+      },
+      {
+        "x": 11,
+        "y": 1,
+        "index": 31,
+        "tile": "swamp_left_log"
+      },
+      {
+        "x": 12,
+        "y": 1,
+        "index": 32,
+        "tile": "swamp_right_log"
+      },
+      {
+        "x": 13,
+        "y": 1,
+        "index": 33,
+        "tile": "swamp_top_left_treetop"
+      },
+      {
+        "x": 14,
+        "y": 1,
+        "index": 34,
+        "tile": "swamp_top_right_tree_top"
+      },
+      {
+        "x": 15,
+        "y": 1,
+        "index": 35,
+        "tile": "swamp_bottom_left_treetrunk"
+      },
+      {
+        "x": 16,
+        "y": 1,
+        "index": 36,
+        "tile": "swamp_bottom_right_tree_trunk"
+      },
+      {
+        "x": 17,
+        "y": 1,
+        "index": 37,
+        "tile": "swamp_plain_floor_2"
+      },
+      {
+        "x": 18,
+        "y": 1,
+        "index": 38,
+        "tile": "swamp_plain_floor_3"
+      },
+      {
+        "x": 19,
+        "y": 1,
+        "index": 39,
+        "tile": "swamp_plain_floor_4"
+      }
+    ]
+  }
+}
