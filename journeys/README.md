@@ -164,7 +164,8 @@ identical forecast until the hero moves to another area or a day
 burns (the preview seed mixes origin scene, route, and the
 Convergence day counter; opening the board draws no RNG itself).
 `GO` on a voyage row starts it (the board blocks poor carriages
-with `NEED GOLD!` and under-provisioned walks with `NEED PROV!`);
+with `NEED GOLD!`; walks start immediately into the day-1 morning
+menu with no minimum provisions gate);
 `B`/`LEAVE` backs out unmoved.  The board never sells anything.
 
 Each map's merchant opens the roadside shop instead: a `SUPPLY`

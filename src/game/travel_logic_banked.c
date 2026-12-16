@@ -996,15 +996,11 @@ static void tb_roll_next_leg(void)
 
 /* Dawn: roll the forecasted day (one weather-stream draw per day, so
  * the board preview stays exact), reset the clock, count the day,
- * record it for the forecast strip, and roll the next marker if the
- * previous one was reached (mdist == 0); after a rough sleep the
- * remaining ticks carry over.
- * In: g_bk_byte_a = march-through (1 starts marching at once, as on
- * journey start; 0 opens the morning menu). */
+ * record it for the forecast strip, roll the next marker if the
+ * previous one was reached (mdist == 0; after a rough sleep the
+ * remaining ticks carry over), and open the morning menu. */
 void travel_dawn_banked(void)
 {
-    uint8_t march;
-    march = g_bk_byte_a;
     tb_weather_roll();
     g_travel_tick = 0;
     if (g_travel_day < 255) g_travel_day++;
@@ -1013,7 +1009,7 @@ void travel_dawn_banked(void)
         tb_roll_next_leg();
     }
     g_travel_choice = 0;
-    g_travel_phase = march ? TRAVEL_PHASE_MARCHING : TRAVEL_PHASE_MORNING;
+    g_travel_phase = TRAVEL_PHASE_MORNING;
     g_travel_march_tick = 0;
     /* Dawn always repaints: new weather, new clock, new menu. */
     g_game.render_cache.valid = false;
@@ -1040,7 +1036,6 @@ static void tb_sleep_complete(uint8_t rough)
         g_bk_byte_a = TRAVEL_MENUUI_FAINT;
         return;
     }
-    g_bk_byte_a = 0;
     travel_dawn_banked();
     g_travel_msg = TRAVEL_MSG_WAKE;
     g_bk_byte_a = TRAVEL_MENUUI_MSG;
@@ -1095,7 +1090,6 @@ void travel_sleep_after_ambush_banked(void)
         g_bk_byte_a = TRAVEL_MENUUI_FAINT;
         return;
     }
-    g_bk_byte_a = 0;
     travel_dawn_banked();
     g_bk_byte_a = TRAVEL_MENUUI_NONE;
 }
@@ -1112,7 +1106,6 @@ void travel_wrap_dawn_banked(void)
         g_bk_byte_a = TRAVEL_MENUUI_FAINT;
         return;
     }
-    g_bk_byte_a = 0;
     travel_dawn_banked();
     g_travel_msg = TRAVEL_MSG_WAKE;
     g_bk_byte_a = TRAVEL_MENUUI_MSG;
@@ -1947,29 +1940,18 @@ static void tb_board_try_start(void)
 {
     uint8_t m;
     int16_t cost;
-    uint8_t steps;
     int16_t gold;
-    int16_t prov;
     m = g_travel_method;
     if (m >= s_route.method_count) m = 0;
     if (m == 0) {
         cost = s_route.methods[0].cost_gold;
-        steps = s_route.methods[0].steps;
     } else {
         cost = s_route.methods[1].cost_gold;
-        steps = s_route.methods[1].steps;
     }
     if (cost > 0) {
         gold = g_game.state.currency.amount[CURRENCY_ID_GOLD - 1];
         if (gold < cost) {
             tb_plan_note(TRAVEL_SHOP_MSG_POOR);
-            return;
-        }
-    }
-    if (steps > 0) {
-        prov = g_game.state.variables.values[VARIABLE_ID_PROVISIONS - 1];
-        if (prov < (int16_t)TRAVEL_MIN_PROVISIONS) {
-            tb_plan_note(TRAVEL_SHOP_MSG_NEEDPROV);
             return;
         }
     }

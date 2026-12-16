@@ -442,8 +442,6 @@ static void sp_plan_msg(void)
         msg = "OWNED!";
     } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_FULL) {
         msg = "FULL!";
-    } else if (g_travel_shop_msg == TRAVEL_SHOP_MSG_NEEDPROV) {
-        msg = "NEED PROV!";
     } else {
         msg = "";
     }

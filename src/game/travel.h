@@ -91,11 +91,6 @@
 #define TRAVEL_FAINT_ORIGIN_ROLL 218u
 #define TRAVEL_FAINT_BAD_HP 5u
 #define TRAVEL_FAINT_ROB_COUNT 3u
-/* Walking the road with fewer provisions refuses to start (the
- * signpost turns the hero away with a dialogue box).  The gate sits
- * at 8: an empty pack cannot walk, a near-empty one walks hungry.
- * Preparation before travel: stock up at the merchant first. */
-#define TRAVEL_MIN_PROVISIONS 8u
 
 /* Pending faint outcome (g_travel_faint, NONE when no faint waits).
  * BSS boots 0 (SAFE), never NONE: only read when
@@ -236,7 +231,6 @@
 #define TRAVEL_SHOP_MSG_POOR    2
 #define TRAVEL_SHOP_MSG_OWNED   3
 #define TRAVEL_SHOP_MSG_FULL    4
-#define TRAVEL_SHOP_MSG_NEEDPROV 5
 
 /* Auto-march cadence (frames per micro-step) and contextual
  * open-road roll odds (out of 256 per micro-step tick). */

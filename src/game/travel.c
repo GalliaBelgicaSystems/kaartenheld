@@ -201,18 +201,6 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     g = &g_game;
     gold = currency_get(&g->state, CURRENCY_ID_GOLD);
     if (gold < m->cost_gold) return;
-    /* Under-provisioned walkers never leave (board already blocks this;
-     * backstop abandons board state cleanly before showing dialogue). */
-    if (m->steps > 0 &&
-        game_variable_get(&g->state, VARIABLE_ID_PROVISIONS) <
-        (int16_t)TRAVEL_MIN_PROVISIONS) {
-        travel_abandon(g);
-        dialogue_start_def(&g->dialogue,
-                           (DialogueId)DIALOGUE_ID_TRAVEL_UNPREPARED);
-        audio_play_sfx(SFX_BACK);
-        screen_change(g, SCREEN_DIALOGUE);
-        return;
-    }
     if (m->cost_gold > 0) {
         currency_add(&g->state, CURRENCY_ID_GOLD,
                      (int16_t)(0 - m->cost_gold));
@@ -251,11 +239,10 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     if (!g_travel_rng) g_travel_rng = 0xACE1;
     /* markers_gen seeds the weather stream (board continuity) and
      * schedules ruins + strip dots; dawn rolls day 1 (weather +
-     * marker distance).  The opening dawn marches straight off
-     * (no morning menu on day 1); every later dawn opens it. */
+     * marker distance) and opens the morning menu (HUNT / STUDY /
+     * RAID / CONTINUE) before marching starts. */
     g_bk_byte_a = from_board;
     travel_call17((uint16_t)&travel_markers_gen_banked);
-    g_bk_byte_a = 1;
     travel_call17((uint16_t)&travel_dawn_banked);
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_active = 1;

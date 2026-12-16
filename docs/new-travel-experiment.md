@@ -64,8 +64,9 @@ identical-cost rule). The clock reads 24h time from the 06:00 dawn
   per-route range (field road 10–18 in 2 legs: usually camps by
   day, sometimes strands; desolate road 12–20 in 2 legs: long
   legs strand the march outdoors) |
-| Rations | hero starts with **4** provisions (below the 8-provision
-  walk gate: stock up first); every road burns **4-5/day** by leg
+| Rations | hero starts with **4** provisions (no minimum gate to walk;
+  day 1 opens the morning menu so you can HUNT, STUDY, or RAID
+  immediately before choosing CONTINUE); every road burns **4-5/day** by leg
   (field legs 4, town-desolate 5, snow doubles); the quartermaster
   and the signpost both sell at the leg price (**8G** field legs,
   **10G** past town) |

@@ -36,8 +36,9 @@ inside `nix develop` for PyBoy)
   ignore:  same tuning; ignore keeps the schedule
   defeat:  lose on purpose: captured by kobolds (never a game over
             on the road -- full HP, all cards, wake in the camp)
-  unprepared: walking with <8 provisions is refused with NEED PROV!
-            on the board; 8 starts the journey
+  unprepared: walking with 0 provisions starts immediately into the
+            day-1 morning menu (HUNT/STUDY/RAID/CONTINUE); CONTINUE
+            starts marching
   robbed_dup: duplicate-heavy deck, forced robbed roll: exactly 3
             distinct cards leave
   faint:   all four faint outcomes via forced rolls (safe/robbed arrive,
@@ -484,13 +485,15 @@ def board_set_method(d, method):
 
 
 def board_go_walk(d):
-    """Select FOOT (default on board open) and start the journey via START."""
+    """Select FOOT (default on board open) and start the journey via START.
+    Day 1 opens directly into the morning menu (HUNT/STUDY/RAID/CONTINUE)."""
     if tbyte(d, "g_travel_method") != BOARD_WALK:
         board_set_method(d, BOARD_WALK)
     d.press("start", settle=30)
     assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY
-                      and travel_phase(d) > PHASE_SHOP,
-                      ticks=300), (d.screen(), d.rows())
+                      and travel_phase(d) == PHASE_MORNING
+                      and tbyte(d, "g_travel_msg") == 0,
+                      ticks=300), (d.screen(), travel_phase(d), d.rows())
 
 
 def open_board_go(d):
@@ -502,9 +505,9 @@ def open_board_go(d):
     assert d.text_has("TO:"), d.rows()
     assert d.text_has("BY:"), d.rows()
     assert d.text_has("FOOT"), d.rows()
-    # Walk gate is 8 (the boot pack holds 4): stock the test pack so
-    # GO exercises the road, not the refusal. Tests that need a lean
-    # or dry pack poke their own value after this.
+    # Stock the test pack so road-mechanic tests exercise the road
+    # rather than starving immediately; tests that need a lean or dry
+    # pack poke their own value after this.
     _poke_provisions(d, 100)
     board_go_walk(d)
 
@@ -570,8 +573,11 @@ def boot_to_journey(d):
 
 
 def select_foot(d):
-    # board GO confirmed WALK: hero auto-marches to the first white
-    # checkpoint and stops indefinitely at the camp decision menu.
+    # board GO opens the day-1 morning menu: march out so the hero
+    # auto-marches to the first white checkpoint and stops at the camp
+    # decision menu.
+    if travel_phase(d) == PHASE_MORNING:
+        march_out(d)
     wait_idle(d)
     assert travel_choice(d) == 0, travel_choice(d)  # STAY default
     print("foot selected OK")
@@ -728,38 +734,88 @@ def _force_starve_ambush(d):
 
 
 def test_unprepared():
-    """Walking with fewer than 8 provisions refuses to start: the board
-    answers NEED PROV! with no journey marching (boundary at 7, fare
-    untouched).  LEAVE backs out unmoved; restocking to 8 then walks
-    normally."""
+    """No minimum provisions gate: walking with 0 provisions starts
+    immediately into the day-1 morning menu (HUNT/STUDY/RAID/CONTINUE)
+    instead of refusing or marching straight off.  On day 1 the hero
+    can immediately HUNT (foraging provisions from 0), STUDY, or RAID,
+    and choosing CONTINUE starts marching."""
     d = D()
     try:
         boot_to_signpost(d)
         gold0 = d.gold()
-        _poke_provisions(d, 7)  # boundary: one short still refuses
+        _poke_provisions(d, 0)
         d.press("a", settle=20)  # bump the signpost: board opens at once
         wait_board(d)
         board_set_method(d, BOARD_WALK)
         board_goto(d, BOARD_GO)
-        d.press("a", settle=30)  # GO on FOOT with 7 prov: refused
-        assert d.wait_for(lambda: d.text_has("NEED PROV!"),
-                          ticks=300), d.rows()
-        assert d.screen() == SCREEN_JOURNEY, d.screen()
-        assert travel_phase(d) == PHASE_BOARD, "board closed on refusal"
-        assert d.gold() == gold0, "refusal cost gold"
+        d.press("a", settle=30)  # GO on FOOT with 0 prov: starts immediately
+        assert d.wait_for(lambda: d.screen() == SCREEN_JOURNEY
+                          and menu_open(d), ticks=300), d.rows()
+        assert tbyte(d, "g_travel_day") == 1, tbyte(d, "g_travel_day")
+        assert tbyte(d, "g_travel_tick") == 0, tbyte(d, "g_travel_tick")
+        assert not is_marching(d), "started marching instead of day-1 morning menu"
+        assert d.gold() == gold0, "foot start cost gold"
         assert d.day() == 180, d.day()
-        print("unprepared OK: NEED PROV!, no march, no fare")
-        d.press("b", settle=20)  # B backs out to the field unmoved
-        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
-                          ticks=300), d.screen()
-        st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
-        print("unprepared OK: B backs out unmoved")
-        _poke_provisions(d, 8)
-        d.press("down", settle=12)  # bump the signpost again
+        chrome_cursor(d, 0)  # HUNT highlighted by default
+        print("unprepared OK: 0 prov enters day-1 morning menu (not marching)")
+        # Silence open-road pool and give plenty of distance so HUNT/STUDY
+        # stay on day 1 cleanly.
+        d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
+        _fq, _, _, _ = _foot_offsets(d)
+        d.pb.memory[_fq] = 0
+        d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 20
+        d.pb.memory[d.r.sym.wram("g_travel_weather")] = 0  # CLEAR (16 day ticks)
+        # Immediate HUNT from 0 provisions (seed 32 rolls 41 > 40 hungry hurt cut).
+        _poke_u16(d, "g_travel_rng", 32)
+        d.tick(2)
+        d.press("a", settle=30)  # HUNT
+        d.tick(30)
+        assert d.text_has("YOU HUNT DEER."), d.rows()
+        got = tbyte(d, "g_travel_amount")
+        assert d.prov() == max(0, got - 2), (d.prov(), got)
+        assert tbyte(d, "g_travel_tick") == 6, tbyte(d, "g_travel_tick")
+        assert tbyte(d, "g_travel_mdist") == 17, tbyte(d, "g_travel_mdist")
+        d.press("a", settle=12)  # dismiss, back to day-1 morning menu
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        print("unprepared OK: immediate day-1 HUNT (+%d prov, -2 cost)" % got)
+        # Immediate STUDY on day 1 (seed 2 saves 2 hours).
+        menu_goto(d, 1)  # STUDY
+        chrome_cursor(d, 1)
+        _poke_u16(d, "g_travel_rng", 2)
+        d.tick(2)
+        d.press("a", settle=30)  # STUDY
+        d.tick(30)
+        assert d.text_has("YOU STUDY MAP."), d.rows()
+        assert tbyte(d, "g_travel_tick") == 10, tbyte(d, "g_travel_tick")
+        assert tbyte(d, "g_travel_mdist") == 15, tbyte(d, "g_travel_mdist")
+        d.press("a", settle=12)  # dismiss, back to day-1 morning menu
+        assert d.wait_for(lambda: menu_open(d), ticks=300), d.rows()
+        print("unprepared OK: immediate day-1 STUDY")
+        # Choosing CONTINUE actually starts marching.
+        menu_goto(d, 3)  # CONTINUE
+        chrome_cursor(d, 3)
+        d.press("a", settle=20)
+        assert d.wait_for(lambda: travel_phase(d) == PHASE_MARCHING,
+                          ticks=300), (travel_phase(d), d.rows())
+        print("unprepared OK: CONTINUE starts marching")
+    finally:
+        d.close()
+    # Second pass: immediate day-1 RAID from 0 provisions enters the arena.
+    d = D()
+    try:
+        boot_to_signpost(d)
+        _poke_provisions(d, 0)
+        d.press("a", settle=20)
         wait_board(d)
-        board_go_walk(d)  # 8 provisions starts the journey
-        print("unprepared OK: 8 provisions starts the journey")
+        board_go_walk(d)
+        menu_goto(d, 2)  # RAID
+        chrome_cursor(d, 2)
+        d.press("a", settle=30)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
+                          ticks=600), d.rows()
+        assert d.scene()["scene_id"] == SCENE_ARENA_MEADOW, d.scene()
+        assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID
+        print("unprepared OK: immediate day-1 RAID enters arena")
     finally:
         d.close()
 
@@ -2558,6 +2614,7 @@ def test_board_forecast():
         # Short road (2 camps): extend so 3 sleeps fit.
         d.pb.memory[d.r.sym.wram("g_travel_left")] = 10
         d.pb.memory[d.r.sym.wram("g_travel_total")] = 10
+        march_out(d)
         for _ in range(3):
             assert _march_to_camp(d), d.rows()
             assert camp_sleep(d) == "dawned", d.rows()
@@ -4183,8 +4240,8 @@ def test_tick():
     d = D()
     try:
         boot_to_journey(d)
-        # Marching already (journey starts marching): silence the
-        # road, disarm ruins, and stock up so nothing stages mid-count.
+        # Journey opens on the day-1 morning menu: silence the road,
+        # disarm ruins, and stock up before marching out.
         _poke_provisions(d, 100)
         d.pb.memory[d.r.sym.wram("g_travel_ruins_step")] = 0
         _fq, _, _, _ = _foot_offsets(d)
@@ -4193,6 +4250,7 @@ def test_tick():
         d.pb.memory[d.r.sym.wram("g_travel_mdist")] = 60
         d.pb.memory[d.r.sym.wram("g_travel_tick")] = 0
         d.tick(2)
+        march_out(d)
         # Sync to a step boundary, then measure four consecutive
         # cadences. PyBoy host frames don't map 1:1 to game frames,
         # so steadiness (a tight band around the calibrated cadence)
