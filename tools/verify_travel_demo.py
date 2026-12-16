@@ -570,7 +570,7 @@ def wait_idle(d, ticks=400):
 
 
 def _unlock_smuggler_travel(d):
-    byte_idx, bit = flag_bit(STORY_FLAG_SMUGGLER_RESCUED)
+    byte_idx, bit = flag_bit(STORY_FLAG_SMUGGLER_DONE)
     d.pb.memory[d.r.state + OFF_FLAGS + byte_idx] |= (1 << bit)
 
 
@@ -5290,7 +5290,7 @@ def test_port_town():
         walk_to(d, 4, 7)
         d.press("right", settle=18)
         txt = read_dialogue(d)
-        assert "Roads are sealed" in txt and "Free the smuggler" in txt, txt
+        assert "Roads are sealed" in txt and "Docks wizard" in txt, txt
         assert d.screen() == SCREEN_OVERWORLD, d.screen()
         assert d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN, d.scene()
         assert not d.r.flag(STORY_FLAG_SMUGGLER_RESCUED)
@@ -5370,21 +5370,16 @@ def test_port_town():
         d.press("right", settle=18)
         txt = read_dialogue(d)
         assert "Ships still sneak" in txt, txt
-        # Part B: Smuggler Wizard & floor stairs quest
+        # Part B: Smuggler Wizard stands on top of floor stairs (2,14) until talked to
         walk_to(d, 10, 14)
         walk_to(d, 3, 14)
         assert not d.r.flag(STORY_FLAG_SMUGGLER_ACCEPTED)
-        # Floor stairs at (2,14) are blocked until speaking to Old Wizard
+        # Bumping (2,14) talks to Old Wizard on the stairs and moves him to (3,13)
         d.press("left", settle=18)
-        txt = read_dialogue(d)
-        assert "Talk to me" in txt and "floor stairs" in txt, txt
-        assert d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN_DOCKS
-        # Talk to Old Smuggler Wizard at (3,13)
-        d.press("up", settle=18)
         txt = read_dialogue(d)
         assert "Kobold" in txt and "liquor" in txt and "smuggler" in txt, txt
         assert d.r.flag(STORY_FLAG_SMUGGLER_ACCEPTED)
-        # Enter unlocked floor stairs at (2,14) -> Smuggler Tunnel (scene 60)
+        # Enter uncovered floor stairs at (2,14) -> Smuggler Tunnel (scene 60)
         scene_tunnel = _scene_id("act2_port_tunnel")
         scene_camp = _scene_id("act2_port_kobold_camp")
         for _ in range(4):
@@ -5425,10 +5420,9 @@ def test_port_town():
         walk_to(d, 5, 3)
         d.press("left", settle=18)
         txt = read_dialogue(d)
-        assert "saved me" in txt and "teach travel!" in txt, txt
-        assert "Buy PROV" in txt and "plan & START" in txt, txt
-        assert "HUNT for food" in txt and "STUDY, RAID" in txt, txt
+        assert "saved me" in txt and "to town safely!" in txt, txt
         assert d.r.flag(STORY_FLAG_SMUGGLER_RESCUED)
+        assert not d.r.flag(STORY_FLAG_SMUGGLER_DONE)
         # Step away and verify OAM slot 0 trails behind with mayor sprite (tile 117)
         walk_to(d, 5, 4)
         walk_to(d, 6, 4)
@@ -5464,6 +5458,10 @@ def test_port_town():
         d.press("up", settle=18)
         txt = read_dialogue(d)
         assert "My buddy AND real" in txt and "100G" in txt, txt
+        assert "SMUGGLER:" in txt, txt
+        assert "Now we're safe" in txt and "teach you" in txt, txt
+        assert "Buy PROV" in txt and "Harbor" in txt, txt
+        assert "HUNT for food" in txt and "STUDY, RAID" in txt, txt
         assert d.r.flag(STORY_FLAG_SMUGGLER_DONE)
         assert d.gold() == gold_before + 100, (gold_before, d.gold())
         # After completion, buddy stands reunited beside the Wizard in OAM[0]

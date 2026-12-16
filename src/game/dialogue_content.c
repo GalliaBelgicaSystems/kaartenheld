@@ -428,7 +428,7 @@ const DialogueDefinition g_dialogues[] = {
         DIALOGUE_ID_PORT_SIGNPOST_LOCKED,
         "SIGNPOST:",
         6,
-        {"Roads are sealed", "by the siege!", "Free the smuggler", "beyond North Docks", "to learn how to", "travel past it."},
+        {"Roads are sealed", "by the siege!", "Bring the smuggler", "safely back to the", "Docks wizard to", "learn travel!"},
         0,
         0
     },
@@ -555,16 +555,16 @@ const DialogueDefinition g_dialogues[] = {
     {
         DIALOGUE_ID_SMUGGLER_BUDDY_JOIN,
         "SMUGGLER:",
-        11,
-        {"You saved me! My", "wizard buddy sent", "you? I'll join up", "and teach travel!", "1. Buy PROV and", "gear at shops.", "2. Use a signpost", "to plan & START.", "3. HUNT for food,", "STUDY, RAID, and", "camp before dark!"},
+        5,
+        {"You saved me! My", "wizard buddy sent", "you? Get us back", "through the tunnel", "to town safely!"},
         0,
         0
     },
     {
-        DIALOGUE_ID_SMUGGLER_STAIRS_LOCKED,
-        "WIZARD:",
-        3,
-        {"Hey! Talk to me", "before using my", "floor stairs!"},
+        DIALOGUE_ID_SMUGGLER_TEACH_TRAVEL,
+        "SMUGGLER:",
+        11,
+        {"Now we're safe", "back in town, let", "me teach you", "how to travel!", "1. Buy PROV and", "gear at shops.", "2. Check Harbor", "Signpost & START.", "3. HUNT for food,", "STUDY, RAID, and", "camp before dark!"},
         0,
         0
     },

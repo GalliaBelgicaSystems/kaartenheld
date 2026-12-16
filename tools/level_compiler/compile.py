@@ -1143,7 +1143,14 @@ def emit_actor_row(obj, enemy_ids, entity_types):
     svar = props.get("quest_var", "0")
     sval = props.get("quest_val", 0)
     sflag = props.get("spawn_flag", "0")
-    if sflag and sflag != "0":
+    rflag = props.get("require_flag", "")
+    if rflag and rflag != "0":
+        sflags, _ = load_game_ids()
+        if rflag not in sflags:
+            raise ValueError(
+                f"actor '{obj.get('id')}': unknown require_flag '{rflag}'")
+        sflag = f"({rflag} | 0x80)"
+    elif sflag and sflag != "0":
         sflags, _ = load_game_ids()
         if sflag not in sflags:
             raise ValueError(

@@ -133,6 +133,17 @@ void game_static_despawn_banked(void)
 
     actor = (const StaticActorDefinition *)g_bk_ptr_a;
     if (actor == NULL) return;
+    if (g_bk_byte_a != 0 || g_bk_byte_b != 0) {
+        for (k = 0; k < (int16_t)g_static_actor_count; k++) {
+            if (&g_static_actors[(uint8_t)k] == actor) {
+                g_static_actors[(uint8_t)k].x = g_bk_byte_a;
+                g_static_actors[(uint8_t)k].y = g_bk_byte_b;
+                g_oam_tilecache_valid = 0;
+                break;
+            }
+        }
+        return;
+    }
     /* Paired door tiles share one entity id (two exits, one lock):
      * unlocking either tile must clear both, so remove every static
      * carrying the engaged actor's id, not just the engaged slot.

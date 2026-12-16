@@ -505,13 +505,14 @@
       "id": "port_smuggler_wizard",
       "type": "npc",
       "position": {
-        "x": 3,
-        "y": 13
+        "x": 2,
+        "y": 14
       },
       "properties": {
         "entity_id": "ENTITY_ID_NPC_WIZARD",
         "display_name": "WIZARD",
         "dialogue": "DIALOGUE_ID_SMUGGLER_WIZARD_OFFER",
+        "spawn_flag": "STORY_FLAG_ID_SMUGGLER_ACCEPTED",
         "actor_id": 0,
         "facing": "DOWN",
         "flags": [
@@ -527,28 +528,29 @@
       }
     },
     {
-      "id": "port_smuggler_stairs",
-      "type": "signpost",
+      "id": "port_smuggler_wizard_side",
+      "type": "npc",
       "position": {
-        "x": 2,
-        "y": 14
+        "x": 3,
+        "y": 13
       },
       "properties": {
-        "entity_id": "ENTITY_ID_STAIRS",
-        "display_name": "STAIRS",
-        "dialogue": "DIALOGUE_ID_SMUGGLER_STAIRS_LOCKED",
-        "spawn_flag": "STORY_FLAG_ID_SMUGGLER_ACCEPTED",
+        "entity_id": "ENTITY_ID_NPC_WIZARD",
+        "display_name": "WIZARD",
+        "dialogue": "DIALOGUE_ID_SMUGGLER_WIZARD_REMIND",
+        "require_flag": "STORY_FLAG_ID_SMUGGLER_ACCEPTED",
         "actor_id": 0,
         "facing": "DOWN",
         "flags": [
           "BLOCKING",
           "INTERACTABLE"
         ],
-        "visual": ">",
+        "visual": "W",
         "hp": 0,
         "max_hp": 0,
         "gold_reward": 0,
-        "ai": "AI_NONE"
+        "ai": "AI_NONE",
+        "enemy_type": "npc_wizard"
       }
     }
   ],

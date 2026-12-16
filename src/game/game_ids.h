@@ -102,8 +102,6 @@
 #define EVENT_ID_DUNGEON_BOW_CHEST (EVENT_ID_FIRST_GAME + 48)
 #define EVENT_ID_DUNGEON_AP_CHEST  (EVENT_ID_FIRST_GAME + 49)
 #define EVENT_ID_DUNGEON_CHEST_EMPTY (EVENT_ID_FIRST_GAME + 50)
-#define EVENT_ID_SMUGGLER_STAIRS_OPEN   (EVENT_ID_FIRST_GAME + 51)
-#define EVENT_ID_SMUGGLER_STAIRS_LOCKED (EVENT_ID_FIRST_GAME + 52)
 #define EVENT_ID_SMUGGLER_DONE          (EVENT_ID_FIRST_GAME + 53)
 #define EVENT_ID_SMUGGLER_COMPLETE      (EVENT_ID_FIRST_GAME + 54)
 #define EVENT_ID_SMUGGLER_REMIND        (EVENT_ID_FIRST_GAME + 55)
@@ -281,9 +279,9 @@ typedef enum {
  * in-bank). */
 #define GAME_EVENT_BANK  11
 #ifdef TRAVEL_DEMO
-#define GAME_EVENT_COUNT 76
+#define GAME_EVENT_COUNT 74
 #else
-#define GAME_EVENT_COUNT 57
+#define GAME_EVENT_COUNT 55
 #endif
 /* GAME_DIALOGUE_COUNT lives in the generated dialogue_ids_generated.h
  * (emitted by dialogue_compile.py from the screens/dialogue files). */

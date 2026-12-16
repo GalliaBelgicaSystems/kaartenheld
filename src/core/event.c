@@ -157,9 +157,10 @@ static void event_execute_actions(Game *g, const EventDefinition *def,
                 g_bk_call_bank = g_event_bank;
                 g_bk_call_target = (uint16_t)&game_static_despawn_banked;
                 g_bk_ptr_a = (void *)actor;
+                g_bk_byte_a = (uint8_t)a0;
+                g_bk_byte_b = (uint8_t)a1;
                 banked_call_run();
             }
-            (void)a0; (void)a1;
         } else if (t == EVENT_ACTION_AUTOSAVE) {
             /* Stage an autosave (game_update flushes once, on canonical
              * state).  Generic mechanism; the game rows decide when. */
