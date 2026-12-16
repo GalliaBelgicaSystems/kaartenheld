@@ -6,7 +6,6 @@
 
 #ifdef TRAVEL_DEMO
 #include "actor.h"
-#include "audio.h"
 /* Morning-raid arena exits (travel demo only): game-layer journey state.
  * Engine files must not include game-layer headers (AGENTS.md 55.1);
  * the game layer (travel.c, tb_morning_raid) is the sole writer.
@@ -59,9 +58,10 @@ void world_gate_check_banked(void)
     /* Raid-arena border gate (cardinal path): any border step of a live
      * raid detour never walks there.  Counts live hostiles (tutor
      * excluded); cleared stages RAID_EXIT (fixed commit resumes the
-     * journey), otherwise a no-actor ENCOUNTER (fixed commit BLOCKEDs
-     * cleanly, even onto walkable archway art).  Fires before the
-     * walkability gate so wall borders also exit. */
+     * journey), otherwise leaves MOVE_OUTCOME_NONE so the hero stops
+     * cleanly at the wall with no walk-in/push-back animation, just like
+     * any other wall.  Fires before the walkability gate so wall borders
+     * also exit once cleared, and locked doorway art still blocks. */
     if (g_travel_in_ruins == 2 &&
         (tx == 0 || ty == 0 || tx >= w->width || ty >= w->height ||
          tx == (uint8_t)(w->width - 1) || ty == (uint8_t)(w->height - 1))) {
@@ -73,14 +73,10 @@ void world_gate_check_banked(void)
                 alive++;
             }
         }
-        w->move_target_x = tx;
-        w->move_target_y = ty;
         if (alive <= g_travel_raid_max_left) {
+            w->move_target_x = tx;
+            w->move_target_y = ty;
             w->move_outcome = MOVE_OUTCOME_RAID_EXIT;
-        } else {
-            w->move_outcome = MOVE_OUTCOME_ENCOUNTER;
-            w->encounter_actor_index = NO_ACTOR_INDEX;
-            g_bk_sfx_req = (uint8_t)(SFX_BACK + 1);
         }
         return;
     }

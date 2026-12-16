@@ -1813,8 +1813,9 @@ def walk_sweep(planner, checks):
                            "skipped: teleport-only"))
             s.close()
             continue
-        if name in ("act2_field", "act2_port_town", "act2_ruins",
+        if name in ("act2_field", "act2_ruins",
                       "act2_swamp", "act2_kobold_camp") or \
+                name.startswith("act2_port_") or \
                 name.startswith("dungeon_eagle_room_") or \
                 name.startswith("arena_"):
             # Travel-demo maps (journeys/ + travel ROM only): no portal

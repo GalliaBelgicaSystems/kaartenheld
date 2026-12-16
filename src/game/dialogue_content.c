@@ -49,6 +49,14 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
+        DIALOGUE_ID_DEMO_COMPLETE,
+        "MAYOR:",
+        6,
+        {"You escaped Port", "Town and braved", "the Swamp to reach", "our Village!", "Well done, hero!", "Demo complete!"},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_DESOLATE_SIGNPOST,
         "",
         4,
@@ -289,6 +297,14 @@ const DialogueDefinition g_dialogues[] = {
         1
     },
     {
+        DIALOGUE_ID_KOBOLD_LIQUOR_FOUND,
+        "TREASURE:",
+        4,
+        {"Found the Kobold", "Hard Liquor! Only", "they know the", "secret recipe!"},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_KOBOLD_PRIZE,
         "Nis:",
         4,
@@ -357,6 +373,70 @@ const DialogueDefinition g_dialogues[] = {
         "",
         4,
         {"You have killed", "many monsters,", "return to the", "mayor!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_DOCKMASTER,
+        "SAILOR:",
+        3,
+        {"Ships still sneak", "food past the", "siege every night."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_DOG,
+        "DOG:",
+        3,
+        {"Woof! Woof!", "(Chasing crabs on", "the warm sand.)"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_GATE_GUARDS,
+        "GUARD:",
+        7,
+        {"We cannot let you", "pass. The town is", "under siege by the", "Kobold", "Revolutionary", "Guard, it's too", "dangerous."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_HEALER,
+        "HEAL MAGE:",
+        3,
+        {"Rest easy here.", "Our sea walls hold", "back the Kobolds."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_MAYOR,
+        "MAYOR:",
+        4,
+        {"Welcome to Port", "Town! The north", "gate stays shut,", "so travel south."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_PIER_WATCH,
+        "GUARD:",
+        4,
+        {"Explore west and", "north up the pier!", "The Main Gate is", "sealed for now."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_SIGNPOST_LOCKED,
+        "SIGNPOST:",
+        6,
+        {"Roads are sealed", "by the siege!", "Free the smuggler", "beyond North Docks", "to learn how to", "travel past it."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_WIZARD,
+        "WIZARD:",
+        3,
+        {"The Kobold siege", "stopped my ink", "shipments! Bah!"},
         0,
         0
     },
@@ -473,6 +553,54 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
+        DIALOGUE_ID_SMUGGLER_BUDDY_JOIN,
+        "SMUGGLER:",
+        11,
+        {"You saved me! My", "wizard buddy sent", "you? I'll join up", "and teach travel!", "1. Buy PROV and", "gear at shops.", "2. Use a signpost", "to plan & START.", "3. HUNT for food,", "STUDY, RAID, and", "camp before dark!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_SMUGGLER_STAIRS_LOCKED,
+        "WIZARD:",
+        3,
+        {"Hey! Talk to me", "before using my", "floor stairs!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_SMUGGLER_WIZARD_COMPLETE,
+        "WIZARD:",
+        4,
+        {"My buddy AND real", "Kobold hard", "liquor! Cheers!", "Take 100G, friend!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_SMUGGLER_WIZARD_DONE,
+        "WIZARD:",
+        3,
+        {"Cheers! Best drink", "with my old buddy", "back at my side!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_SMUGGLER_WIZARD_OFFER,
+        "WIZARD:",
+        11,
+        {"Psst! Need out", "past the siege?", "My floor stairs", "lead to a Kobold", "camp. Two deals:", "1. Bring me their", "secret-recipe", "hard liquor.", "2. Rescue my", "drinking buddy,", "the smuggler!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_SMUGGLER_WIZARD_REMIND,
+        "WIZARD:",
+        4,
+        {"Bring BOTH the", "Kobold hard liquor", "AND my drinking", "buddy back!"},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_STRANGE_WAKE,
         "",
         2,
@@ -581,6 +709,14 @@ const DialogueDefinition g_dialogues[] = {
         "GUARD:",
         6,
         {"Careful! North of", "here you'll find", "the castle of the", "Lord of Slimes and", "its desolate", "surroundings!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_VILLAGE_MAYOR,
+        "MAYOR:",
+        2,
+        {"Welcome to the", "East Gate plaza!"},
         0,
         0
     },

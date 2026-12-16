@@ -1141,6 +1141,28 @@ const SceneTerrainBlock s_grassy_forest_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
+const SceneTerrainBlock s_act2_port_tunnel_terrain[] = {
+    { 0, 0, 20, 1, TILE_UNDERGROUND_29 },
+    { 0, 1, 11, 3, TILE_UNDERGROUND_29 },
+    { 11, 1, 7, 1, TILE_UNDERGROUND_01 },
+    { 18, 1, 2, 15, TILE_UNDERGROUND_29 },
+    { 17, 2, 1, 1, TILE_UNDERGROUND_21 },
+    { 0, 4, 7, 5, TILE_UNDERGROUND_29 },
+    { 7, 4, 4, 1, TILE_UNDERGROUND_01 },
+    { 14, 4, 1, 1, TILE_UNDERGROUND_22 },
+    { 13, 7, 5, 1, TILE_UNDERGROUND_07 },
+    { 9, 8, 1, 1, TILE_UNDERGROUND_22 },
+    { 13, 8, 5, 8, TILE_UNDERGROUND_29 },
+    { 0, 9, 2, 7, TILE_UNDERGROUND_29 },
+    { 2, 9, 5, 1, TILE_UNDERGROUND_01 },
+    { 5, 12, 1, 1, TILE_UNDERGROUND_22 },
+    { 9, 12, 4, 1, TILE_UNDERGROUND_07 },
+    { 2, 13, 1, 1, TILE_UNDERGROUND_21 },
+    { 9, 13, 4, 3, TILE_UNDERGROUND_29 },
+    { 2, 15, 7, 1, TILE_UNDERGROUND_07 },
+    { 0, 0, 0, 0, 0 }
+};
+
 /* Terrain stamp body for bank 9: array address arrives
  * in g_bk_ptr_b, the World in g_bk_ptr_a. Self-contained:
  * no fixed-bank calls (same rule as scene_load_tiles_banked).

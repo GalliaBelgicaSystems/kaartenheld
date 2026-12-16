@@ -47,7 +47,11 @@ const SceneExit g_all_exits[] = {
     {  4,  0,  9, 10, SCENE_DUNGEON_EAGLE_ROOM_12, '^' },
     {  5,  0, 10, 10, SCENE_DUNGEON_EAGLE_ROOM_12, '^' },
     {  9,  0,  9, 16, SCENE_DUNGEON_EAGLE_ROOM_16, '^' },
-    { 10,  0, 10, 16, SCENE_DUNGEON_EAGLE_ROOM_16, '^' }
+    { 10,  0, 10, 16, SCENE_DUNGEON_EAGLE_ROOM_16, '^' },
+    {  2, 14,  2, 13, SCENE_ACT2_PORT_TUNNEL, '>' },
+    {  2, 13,  2, 14, SCENE_ACT2_PORT_TOWN_DOCKS, '<' },
+    { 17,  2,  2, 14, SCENE_ACT2_PORT_KOBOLD_CAMP, '>' },
+    {  2, 14, 17,  2, SCENE_ACT2_PORT_TUNNEL, '<' }
 };
 
 static const SceneTerrainBlock s_town_terrain[] = {
@@ -612,15 +616,19 @@ extern const SceneTerrainBlock s_arena_ruins_terrain[];
 extern const SceneTerrainBlock s_arena_ashfield_terrain[];
 extern const SceneTerrainBlock s_arena_crag_terrain[];
 extern const SceneTerrainBlock s_arena_depths_terrain[];
+extern const SceneTerrainBlock s_act2_port_town_west_terrain[];
+extern const SceneTerrainBlock s_act2_port_town_gate_terrain[];
 extern const SceneTerrainBlock s_field_terrain[];
 extern const SceneTerrainBlock s_forest_terrain[];
 extern const SceneTerrainBlock s_mountain_pass_terrain[];
 extern const SceneTerrainBlock s_south_ridge_terrain[];
 extern const SceneTerrainBlock s_grassy_forest_terrain[];
+extern const SceneTerrainBlock s_act2_port_tunnel_terrain[];
 extern const SceneTerrainBlock s_south_field_terrain[];
 extern const SceneTerrainBlock s_village_area_terrain[];
 extern const SceneTerrainBlock s_end_wake_scene_terrain[];
 extern const SceneTerrainBlock s_act2_port_town_terrain[];
+extern const SceneTerrainBlock s_act2_port_kobold_camp_terrain[];
 extern const SceneTerrainBlock s_castle_terrain[];
 extern const SceneTerrainBlock s_castle_entry_terrain[];
 extern const SceneTerrainBlock s_castle_hall_terrain[];
@@ -635,6 +643,7 @@ extern const SceneTerrainBlock s_dungeon_eagle_room_11_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_12_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_13_terrain[];
 extern const SceneTerrainBlock s_act2_swamp_terrain[];
+extern const SceneTerrainBlock s_act2_port_town_docks_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_1_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_2_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_3_terrain[];
@@ -699,6 +708,11 @@ const SceneDefinition g_scenes[] = {
     { MAP_ARENA_ASHFIELD,  MUSIC_DESOLATE,    20, 18, 0,                   0, WORLD_TILESET_DESOLATE,  s_arena_ashfield_terrain, 10, 15, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ARENA_CRAG,      MUSIC_DESOLATE,    20, 18, 0,                   0, WORLD_TILESET_DESOLATE,  s_arena_crag_terrain, 10, 15, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ARENA_DEPTHS,    MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_arena_depths_terrain, 10, 15, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_ACT2_PORT_TOWN,  MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_PORT_CITY, s_act2_port_town_terrain, 2, 7, DIRECTION_RIGHT, TILE_PORT_CITY_00, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_ACT2_SWAMP,      MUSIC_DESOLATE,    26, 20, 0,                   0, WORLD_TILESET_SWAMP,     s_act2_swamp_terrain, 5, 17, DIRECTION_UP,    TILE_SWAMP_19, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
+    { MAP_ACT2_PORT_TOWN,  MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_PORT_CITY, s_act2_port_town_terrain, 2, 7, DIRECTION_RIGHT, TILE_PORT_CITY_00, MAP_ACT2_PORT_TOWN_DOCKS, MAP_NONE,            MAP_NONE,            MAP_ACT2_PORT_TOWN_WEST, 11, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 1, 6, DIRECTION_RIGHT },
+    { MAP_ACT2_SWAMP,      MUSIC_DESOLATE,    26, 20, 0,                   0, WORLD_TILESET_SWAMP,     s_act2_swamp_terrain, 5, 17, DIRECTION_UP,    TILE_SWAMP_19, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ACT2_PORT_TOWN_WEST, MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_PORT_CITY, s_act2_port_town_west_terrain, 18, 6, DIRECTION_LEFT,  TILE_PORT_CITY_00, MAP_ACT2_PORT_TOWN_GATE, MAP_NONE,            MAP_ACT2_PORT_TOWN,  MAP_NONE, 8, 8, 1, DIRECTION_DOWN, 0, 0, 0xFF, 18, 6, DIRECTION_LEFT, 0, 0, 0xFF },
+    { MAP_ACT2_PORT_TOWN_GATE, MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_PORT_CITY, s_act2_port_town_gate_terrain, 8, 16, DIRECTION_UP,    TILE_PORT_CITY_00, MAP_NONE,            MAP_ACT2_PORT_TOWN_WEST, MAP_ACT2_PORT_TOWN_DOCKS, MAP_NONE, 8, 0, 0, 0xFF, 8, 16, DIRECTION_UP, 18, 9, DIRECTION_LEFT, 0, 0, 0xFF },
+    { MAP_ACT2_PORT_TOWN_DOCKS, MUSIC_TOWN,        20, 18, &g_all_exits[32],    1, WORLD_TILESET_PORT_CITY, s_act2_port_town_docks_terrain, 10, 16, DIRECTION_UP,    TILE_PORT_CITY_00, MAP_NONE,            MAP_ACT2_PORT_TOWN,  MAP_NONE,            MAP_ACT2_PORT_TOWN_GATE, 12, 0, 0, 0xFF, 10, 16, DIRECTION_UP, 0, 0, 0xFF, 1, 9, DIRECTION_RIGHT },
+    { MAP_ACT2_PORT_TUNNEL, MUSIC_UNDERGROUND, 20, 16, &g_all_exits[33],    2, WORLD_TILESET_UNDERGROUND, s_act2_port_tunnel_terrain, 3, 13, DIRECTION_RIGHT, TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 9, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ACT2_PORT_KOBOLD_CAMP, MUSIC_DESOLATE,    20, 18, &g_all_exits[35],    1, WORLD_TILESET_DESOLATE,  s_act2_port_kobold_camp_terrain, 3, 14, DIRECTION_RIGHT, TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
 };

@@ -495,6 +495,13 @@ OVERFLOW_TERRAIN_BANK = {
     # Travel-demo town copy (same 20x18 footprint as town, ~950 B):
     # alongside village_area in bank 11 for the same reason.
     "act2_port_town": 11,
+    # Extended Port Town (2x2 harbor town + smuggler tunnel + kobold camp):
+    # terrain rides roomy overflow banks whose stamp bodies already exist.
+    "act2_port_town_west": 8,
+    "act2_port_town_gate": 8,
+    "act2_port_town_docks": 12,
+    "act2_port_tunnel": 9,
+    "act2_port_kobold_camp": 11,
     # Travel-demo swamp copy (same 26x20 footprint as desolate_field,
     # ~690 B): bank 6 (with desolate_field) overflowed, so it rides the
     # bank-12 release spill bank, whose stamp body already exists (no

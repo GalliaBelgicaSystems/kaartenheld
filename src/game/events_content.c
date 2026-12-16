@@ -106,6 +106,13 @@ const EventDefinition g_events[] = {
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 0, 0 }}
     },
     {
+        EVENT_ID_PORT_SIGNPOST_LOCKED, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_PORT_TOWN,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_RESCUED, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_PORT_SIGNPOST_LOCKED, 0, 0 }}
+    },
+    {
         EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_PORT_TOWN,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
@@ -118,6 +125,13 @@ const EventDefinition g_events[] = {
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         1,
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_DESOLATE_TO_FIELD, 0, 0 }}
+    },
+    {
+        EVENT_ID_DEMO_COMPLETE, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_MAYOR, MAP_VILLAGE_AREA,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DEMO_COMPLETE, 0, 0 }}
     },
     /* Signpost picker (travel demo): the SIGNPOST-kind dialogues stay
      * compiled but no travel signpost reaches them anymore (the rows
@@ -178,6 +192,93 @@ const EventDefinition g_events[] = {
             { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_ACT2_WAKE_CHEST, 0, 0 },
             { EVENT_ACTION_ADD_VARIABLE, VARIABLE_ID_ENERGY_POOL, 1, 0 },
             { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_WAKE_CHEST, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    /* ── Port Town Smuggler Wizard & Captured Buddy quest ────────── */
+    {
+        EVENT_ID_SMUGGLER_STAIRS_OPEN, EVENT_TRIGGER_INTERACT, ENTITY_ID_STAIRS, MAP_ACT2_PORT_TOWN_DOCKS,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_ACCEPTED, 0, true, false }},
+        2,
+        {
+            { EVENT_ACTION_DESPAWN_ACTOR, 0, 0, 0 },
+            { EVENT_ACTION_SCENE_CHANGE, SCENE_ACT2_PORT_TUNNEL, 2, 13 }
+        }
+    },
+    {
+        EVENT_ID_SMUGGLER_STAIRS_LOCKED, EVENT_TRIGGER_INTERACT, ENTITY_ID_STAIRS, MAP_ACT2_PORT_TOWN_DOCKS,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_STAIRS_LOCKED, 0, 0 }}
+    },
+    {
+        EVENT_ID_SMUGGLER_DONE, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_WIZARD, MAP_ACT2_PORT_TOWN_DOCKS,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_DONE, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_WIZARD_DONE, 0, 0 }}
+    },
+    {
+        EVENT_ID_SMUGGLER_COMPLETE, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_WIZARD, MAP_ACT2_PORT_TOWN_DOCKS,
+        2,
+        {
+            { EVENT_COND_FLAG, STORY_FLAG_ID_KOBOLD_LIQUOR, 0, true, false },
+            { EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_RESCUED, 0, true, false }
+        },
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_WIZARD_COMPLETE, 0, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_SMUGGLER_DONE, 0, 0 },
+            { EVENT_ACTION_ADD_CURRENCY, CURRENCY_ID_GOLD, 100, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_SMUGGLER_REMIND, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_WIZARD, MAP_ACT2_PORT_TOWN_DOCKS,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_ACCEPTED, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_WIZARD_REMIND, 0, 0 }}
+    },
+    {
+        EVENT_ID_SMUGGLER_OFFER, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_WIZARD, MAP_ACT2_PORT_TOWN_DOCKS,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        2,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_WIZARD_OFFER, 0, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_SMUGGLER_ACCEPTED, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_KOBOLD_LIQUOR_EMPTY, EVENT_TRIGGER_INTERACT, ENTITY_ID_CHEST, MAP_ACT2_PORT_KOBOLD_CAMP,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_KOBOLD_LIQUOR, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_CHEST_EMPTY, 0, 0 }}
+    },
+    {
+        EVENT_ID_KOBOLD_LIQUOR_TAKE, EVENT_TRIGGER_INTERACT, ENTITY_ID_CHEST, MAP_ACT2_PORT_KOBOLD_CAMP,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        3,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_KOBOLD_LIQUOR_FOUND, 0, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_KOBOLD_LIQUOR, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_SMUGGLER_RESCUE, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_MAYOR, MAP_ACT2_PORT_KOBOLD_CAMP,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_RESCUED, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_BUDDY_JOIN, 0, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_SMUGGLER_RESCUED, 0, 0 },
+            { EVENT_ACTION_DESPAWN_ACTOR, 0, 0, 0 },
             { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
         }
     },

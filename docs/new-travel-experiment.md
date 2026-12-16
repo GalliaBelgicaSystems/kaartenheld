@@ -141,8 +141,8 @@ with the forecast pointer (`DAY2 T6 SUN M8` + pointer cells):
   spawn (own music track). Arena fights are ordinary world
   battles (fleeing works, victories pay loot and return to the
   arena). Walk off any map edge to leave; the way out stays shut
-  until 80% of the arena's hostiles are defeated (a blip on a
-  blocked bump). Leaving resumes the journey with +1 trip day
+  until 80% of the arena's hostiles are defeated (borders act as
+  solid walls until cleared). Leaving resumes the journey with +1 trip day
   burned -- that day is the whole raid cost (no tick spend on
   entry; starving parties faint on the way out). No marker
   progress either way.

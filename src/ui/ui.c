@@ -825,14 +825,14 @@ static void ui_draw_world_rect(const World *world, uint8_t c0, uint8_t c1,
 #ifdef DEBUG_BUILD
 void ui_refill_semantic_banked(void);
 
-/* DEBUG-only semantic refill lives in bank 10 (see ui_refill_banked.c);
+/* DEBUG-only semantic refill lives in bank 14 (see ui_refill_banked.c);
  * thin fixed wrapper stages the World pointer and runs it through the
  * WRAM banked-call trampoline (same pattern as the scenario loader
  * bodies).  Called on every full world redraw. */
 static void ui_refill_semantic(const World *world)
 {
     g_bk_ptr_a = (void *)world;
-    g_bk_call_bank = 10;
+    g_bk_call_bank = 14;
     g_bk_call_target = (uint16_t)&ui_refill_semantic_banked;
     banked_call_run();
 }

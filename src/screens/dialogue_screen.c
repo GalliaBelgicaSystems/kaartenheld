@@ -159,6 +159,12 @@ void dialogue_screen_update(Game *g)
             game_slime_despair_wake();
             return;
         }
+#ifdef TRAVEL_DEMO
+        if (closing_id == DIALOGUE_ID_DEMO_COMPLETE) {
+            screen_change(g, SCREEN_ENDING);
+            return;
+        }
+#endif
         /* Mid-battle Carl box (msg 9 parked by the banked tick when it
          * staged the box, and by nothing else): return to the fight --
          * never restart it through the stashed-slot path below.  This

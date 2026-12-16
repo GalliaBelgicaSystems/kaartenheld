@@ -91,10 +91,10 @@ typedef char travel_layout_ck_sizeof_TravelWxMod[sizeof(TravelWxMod) == 8 ? 1 : 
 
 const TravelRoute g_travel_routes[] = {
     { /* desolate_to_field */
-        "FIELD ROAD", /* name */
-        24, /* dest_scene (act2_field) */
+        "VILLAGE ROAD", /* name */
+        17, /* dest_scene (village_area) */
         2, /* act (road act) */
-        5, 7, /* dest_x, dest_y */
+        6, 16, /* dest_x, dest_y */
         52, /* raid_scene (arena_ashfield) */
         10, /* raid_x */
         15, /* raid_y */
@@ -158,7 +158,7 @@ const TravelRoute g_travel_routes[] = {
         4, /* est_days (indicative board estimate) */
         10, /* marker_min (dawn roll range) */
         18, /* marker_max (dawn roll range) */
-        "FIELD", /* dest_name (voyage-board TO: label) */
+        "VILLAGE", /* dest_name (voyage-board TO: label) */
     },
     { /* field_to_village */
         "FIELD ROAD", /* name */

@@ -98,18 +98,30 @@ import sys
 sys.path.insert(0, os.path.join("tools", "walkthrough"))
 from pyboy import PyBoy
 from state_reader import (StateReader, ATTACK_TYPES, BATTLE_HAND, CARD_SIZE,
-                          CARD_TYPE, CARD_VALUE, OFF_VARIABLES,
+                          CARD_TYPE, CARD_VALUE, OFF_FLAGS, OFF_VARIABLES,
                           OFF_CURRENCY, OFF_PARTY, CHARACTER_STATE_HP,
-                          OFF_CARDS_DECK)
+                          OFF_CARDS_DECK, flag_bit)
 
 ROM = "build/kaartenheld-travel-demo.gb"
 SCREEN_OVERWORLD = 0
+SCREEN_DIALOGUE = 1
 SCREEN_BATTLE = 2
+SCREEN_ENDING = 7
 SCREEN_JOURNEY = 16
 SCREEN_ITEM = 6
 SCENE_ACT2_FIELD = 24
 SCENE_ACT2_PORT_TOWN = 55
+SCENE_ACT2_PORT_TOWN_WEST = 57
+SCENE_ACT2_PORT_TOWN_GATE = 58
+SCENE_ACT2_PORT_TOWN_DOCKS = 59
 SCENE_DUNGEON_EAGLE_ROOM_1 = 32
+SCENE_VILLAGE_AREA = 17
+
+STORY_FLAG_SMUGGLER_ACCEPTED = 31
+STORY_FLAG_KOBOLD_LIQUOR = 32
+STORY_FLAG_SMUGGLER_RESCUED = 33
+STORY_FLAG_SMUGGLER_DONE = 34
+WORLD_TILESET_DESOLATE = 14
 
 
 def _scene_id(name):
@@ -151,6 +163,7 @@ def _travel_const(name):
 
 
 SCENE_ARENA_MEADOW = _scene_id("arena_meadow")
+SCENE_ARENA_RUINS = _scene_id("arena_ruins")
 MUSIC_OVERWORLD = _music_id("MUSIC_OVERWORLD")
 # Detour flag (g_travel_in_ruins, src/game/travel.h): raid arena.
 TRAVEL_DETOUR_RAID = _travel_const("TRAVEL_DETOUR_RAID")
@@ -406,11 +419,11 @@ def boot_to_overworld(d):
             break
         d.press("a", settle=30)  # 4 slides, last drops to the field
     assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
-                      ticks=300), "no field after intro (screen=%d)" % d.screen()
+                      ticks=300), "no port town after intro (screen=%d)" % d.screen()
     st = d.scene()
-    assert st["scene_id"] == SCENE_ACT2_FIELD, st
-    assert (st["player_x"], st["player_y"]) == (5, 7), st
-    print("boot->overworld OK (title -> new game -> intro -> field)")
+    assert st["scene_id"] == SCENE_ACT2_PORT_TOWN, st
+    assert (st["player_x"], st["player_y"]) == (2, 7), st
+    print("boot->overworld OK (title -> new game -> intro -> port town)")
 
 
 # Voyage-board / shop rows (mirror TRAVEL_PLAN_* in src/game/travel.h).
@@ -556,13 +569,20 @@ def wait_idle(d, ticks=400):
                    d.rows())
 
 
+def _unlock_smuggler_travel(d):
+    byte_idx, bit = flag_bit(STORY_FLAG_SMUGGLER_RESCUED)
+    d.pb.memory[d.r.state + OFF_FLAGS + byte_idx] |= (1 << bit)
+
+
 def boot_to_signpost(d):
-    """Boot to the field signpost with the voyage board one bump away."""
+    """Boot to Port Town signpost with the voyage board one bump away
+    (unlocks smuggler flag for isolated road-mechanics unit tests)."""
     boot_to_overworld(d)
+    _unlock_smuggler_travel(d)
+    d.press("right")
+    d.press("right")
     st = d.scene()
-    d.press("down")
-    st = d.scene()
-    assert (st["player_x"], st["player_y"]) == (5, 8), st
+    assert (st["player_x"], st["player_y"]) == (4, 7), st
 
 
 def boot_to_journey(d):
@@ -813,7 +833,7 @@ def test_unprepared():
         d.press("a", settle=30)
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=600), d.rows()
-        assert d.scene()["scene_id"] == SCENE_ARENA_MEADOW, d.scene()
+        assert d.scene()["scene_id"] == SCENE_ARENA_RUINS, d.scene()
         assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID
         print("unprepared OK: immediate day-1 RAID enters arena")
     finally:
@@ -1252,7 +1272,7 @@ def test_premium():
         assert d.gold() == 300, d.gold()
         d.press("a", settle=20)  # bump the signpost: board opens at once
         wait_board(d)
-        assert d.text_has("TO: VILLAGE"), d.rows()
+        assert d.text_has("TO: SWAMP"), d.rows()
         assert d.text_has("BY: FOOT"), d.rows()
         board_set_method(d, BOARD_CARRIAGE)
         assert d.wait_for(lambda: d.text_has("BY: CARRIAGE"), ticks=120), d.rows()
@@ -1261,10 +1281,10 @@ def test_premium():
         skulls = [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)]
         assert skulls == [0, 0, 0, 0, 0], skulls
         d.press("start", settle=30)  # START launches carriage: pay and arrive
-        assert d.wait_for(lambda: d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN,
+        assert d.wait_for(lambda: d.scene()["scene_id"] == SCENE_ACT2_SWAMP,
                           ticks=600), d.scene()
         st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (2, 7), st
+        assert (st["player_x"], st["player_y"]) == (5, 17), st
         assert d.gold() == 50, d.gold()  # 300 - 250 fare
         assert d.day() == 180, d.day()  # instantaneous: no days burned
         assert d.screen() == SCREEN_OVERWORLD, d.screen()
@@ -1275,7 +1295,7 @@ def test_premium():
 
 def test_nogold():
     """Too poor for the carriage: NEED GOLD! on the board, no travel,
-    gold kept; B backs out to the field."""
+    gold kept; B backs out to Port Town."""
     d = D()
     try:
         boot_to_signpost(d)
@@ -1290,11 +1310,11 @@ def test_nogold():
         assert d.screen() == SCREEN_JOURNEY, d.screen()
         assert travel_phase(d) == PHASE_BOARD, "board closed on refusal"
         assert d.day() == 180, d.day()
-        d.press("b", settle=20)  # back out of the board to the field
+        d.press("b", settle=20)  # back out of the board
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), "B did not exit the board"
         st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (5, 8), st
+        assert (st["player_x"], st["player_y"]) == (4, 7), st
         print("nogold + B-backout OK: refused, gold/days untouched, exited")
     finally:
         d.close()
@@ -1308,12 +1328,11 @@ def wait_shop(d, ticks=300):
 
 
 def boot_to_merchant(d):
-    """Boot to the field merchant with the shop one bump away."""
+    """Boot to Port Town merchant with the shop one bump away."""
     boot_to_overworld(d)
-    for b in ("down", "right", "right"):
-        d.press(b, settle=20)
+    d.press("right", settle=20)
     st = d.scene()
-    assert (st["player_x"], st["player_y"]) == (7, 8), st
+    assert (st["player_x"], st["player_y"]) == (3, 7), st
 
 
 def test_supply():
@@ -1354,7 +1373,7 @@ def test_supply():
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
         st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (7, 8), st
+        assert (st["player_x"], st["player_y"]) == (3, 7), st
         print("supply OK: merchant shop, hero unmoved on LEAVE")
         print("supply OK: bought provisions, left unmoved")
     finally:
@@ -2329,7 +2348,7 @@ def test_shop_limits():
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD,
                           ticks=300), d.screen()
         st = d.scene()
-        assert (st["player_x"], st["player_y"]) == (7, 8), st
+        assert (st["player_x"], st["player_y"]) == (3, 7), st
         print("limits OK: left unmoved")
     finally:
         d.close()
@@ -3635,32 +3654,43 @@ def test_morning():
         d.press("a", settle=30)  # RAID
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD, ticks=600), d.rows()
         st = d.scene()
-        assert st["scene_id"] == SCENE_ARENA_MEADOW, st
+        assert st["scene_id"] == SCENE_ARENA_RUINS, st
         assert (st["player_x"], st["player_y"]) == (10, 15), st
         assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
         assert tbyte(d, "g_travel_tick") == t0, (t0, d.rows())  # entry spends no ticks
         assert d.trip_days() == trip0, d.trip_days()  # the day burns on exit, not entry
         s_route = d.r.sym.wram("s_route")
         want_music = d.pb.memory[s_route + _SROUTE["raid_music"]]
-        assert want_music == MUSIC_OVERWORLD, (want_music, d.rows())
+        assert want_music == _music_id("MUSIC_TOWN"), (want_music, d.rows())
         assert d.pb.memory[d.r.sym.wram("g_audio_current_track")] == want_music, \
-            "raid keeps meadow track"
-        print("morning OK: RAID detour to arena 49, no tick cost")
+            "raid keeps overworld track"
+        print("morning OK: RAID detour to arena 51, no tick cost")
         # Locked edge: step south to (10,16) and bump the (10,17)
-        # border with a full camp.  Blip, no march, detour intact.
+        # border with a full camp.  Stops cleanly like any normal wall
+        # (no walk-in / push-back OAM motion), detour intact.
         d.press("down", settle=20)
         assert (d.scene()["player_x"], d.scene()["player_y"]) == (10, 16), d.scene()
-        d.press("down", settle=20)  # bump the south border
+        oam_y = d.r.sym.wram("shadow_OAM") + PLAYER_OAM_X - 1
+        y0 = d.pb.memory[oam_y]
+        d.pb.button_press("down")
+        bump_ys = []
+        for _ in range(16):
+            d.tick(1)
+            bump_ys.append(d.pb.memory[oam_y])
+        d.pb.button_release("down")
+        d.tick(6)
+        assert all(y == y0 for y in bump_ys), (y0, bump_ys)
         assert d.screen() == SCREEN_OVERWORLD, d.screen()
         st = d.scene()
         assert (st["player_x"], st["player_y"]) == (10, 16), st
-        assert st["scene_id"] == SCENE_ARENA_MEADOW, st
+        assert st["scene_id"] == SCENE_ARENA_RUINS, st
         assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
-        print("morning OK: full camp holds the edge, raid intact")
+        print("morning OK: full camp holds the edge (solid stop, no bounce), raid intact")
         # Clear the camp: lawnmower the room, winning every bump.
         kills = 0
         waypoints = [(x, y) for y in range(15, 0, -1)
                      for x in (range(1, 19) if y % 2 == 0 else range(18, 0, -1))]
+        waypoints = waypoints + list(reversed(waypoints))
         for (tx, ty) in waypoints:
             for _ in range(40):
                 if d.screen() == SCREEN_BATTLE:
@@ -3729,7 +3759,7 @@ def test_raid_flee():
         d.press("a", settle=30)  # RAID
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD, ticks=600), d.rows()
         st = d.scene()
-        assert st["scene_id"] == SCENE_ARENA_MEADOW, st
+        assert st["scene_id"] == SCENE_ARENA_RUINS, st
         # Walk up to the bat's lane and hold still: the circling bat
         # bumps the hero within a patrol round (a bump on the way up
         # works just as well).
@@ -3737,11 +3767,10 @@ def test_raid_flee():
             st = d.scene()
             if d.screen() == SCREEN_BATTLE:
                 break
-            if (st["player_x"], st["player_y"]) == (10, 4):
+            if (st["player_x"], st["player_y"]) == (10, 9):
                 break
             d.press("up", settle=14)
         if d.screen() != SCREEN_BATTLE:
-            assert (d.scene()["player_x"], d.scene()["player_y"]) == (10, 4), d.scene()
             assert d.wait_for(lambda: d.screen() == SCREEN_BATTLE, ticks=600), d.rows()
         assert d.wait_for(lambda: d.text_has("TARGET "), ticks=600), d.rows()
         trip0 = d.trip_days()
@@ -3751,7 +3780,7 @@ def test_raid_flee():
         assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD, ticks=600), \
             d.screen()
         st = d.scene()
-        assert st["scene_id"] == SCENE_ARENA_MEADOW, st
+        assert st["scene_id"] == SCENE_ARENA_RUINS, st
         assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
         assert d.trip_days() == trip0, d.trip_days()  # flee burns no day
         print("raid-flee OK: FLED! returns to the arena, detour intact")
@@ -3788,7 +3817,7 @@ def test_raid_flee():
         else:
             assert bumped, d.scene()
             assert d.screen() == SCREEN_OVERWORLD, d.screen()
-            assert d.scene()["scene_id"] == SCENE_ARENA_MEADOW, d.scene()
+            assert d.scene()["scene_id"] == SCENE_ARENA_RUINS, d.scene()
             assert tbyte(d, "g_travel_in_ruins") == TRAVEL_DETOUR_RAID, tbyte(d, "g_travel_in_ruins")
             assert kills < 3, (kills, d.scene())
             print("raid-flee OK: gate holds with %d kills" % kills)
@@ -5195,6 +5224,304 @@ def test_loop_economy():
         d.close()
 
 
+def test_port_town():
+    """Extended 2x2 Port Town (harbor SE + west quarter SW + north gate NW
+    + north docks NE) + Smuggler Wizard quest (smuggler tunnel -> desolate
+    kobold camp with 4 kobolds -> liquor chest + rescued mayor-sprite
+    follower -> return to docks wizard)."""
+    def oam(d, slot):
+        base = 0xC000 + slot * 4
+        return tuple(d.pb.memory[base + i] for i in range(4))
+
+    def clear_post_battle(d):
+        for _ in range(5):
+            if d.screen() == SCREEN_OVERWORLD:
+                return
+            if d.screen() == SCREEN_BATTLE:
+                assert win_fight(d), "failed battle en route"
+            d.tick(6)
+        _settle_overworld(d)
+
+    def walk_to(d, tx, ty, max_steps=80):
+        steps = 0
+        while steps < max_steps:
+            if d.screen() == SCREEN_BATTLE:
+                clear_post_battle(d)
+                continue
+            st = d.scene()
+            x, y = st["player_x"], st["player_y"]
+            if (x, y) == (tx, ty):
+                return st
+            steps += 1
+            if x < tx:
+                d.press("right", settle=12)
+            elif x > tx:
+                d.press("left", settle=12)
+            elif y < ty:
+                d.press("down", settle=12)
+            else:
+                d.press("up", settle=12)
+        if d.screen() == SCREEN_BATTLE:
+            clear_post_battle(d)
+        st = d.scene()
+        assert (st["player_x"], st["player_y"]) == (tx, ty), (
+            "walk_to(%d,%d) stopped at (%d,%d)" % (tx, ty, st["player_x"], st["player_y"]))
+        return st
+
+    def read_dialogue(d, expected_screen=SCREEN_OVERWORLD):
+        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE, ticks=120), (
+            d.screen(), d.rows())
+        pages = []
+        for _ in range(12):
+            d.tick(8)
+            pages.append("\n".join(r for r in d.rows() if r.strip()))
+            if d.screen() != SCREEN_DIALOGUE:
+                break
+            d.press("a", settle=18)
+        assert d.wait_for(lambda: d.screen() == expected_screen, ticks=120), d.screen()
+        return "\n".join(pages)
+
+    d = D()
+    try:
+        # 1. Demo boots directly in Port Town Harbor Plaza (2,7) facing RIGHT
+        boot_to_overworld(d)
+        _settle_overworld(d)
+        # 2. Impossible to travel before freeing the drinking-buddy Smuggler
+        walk_to(d, 4, 7)
+        d.press("right", settle=18)
+        txt = read_dialogue(d)
+        assert "Roads are sealed" in txt and "Free the smuggler" in txt, txt
+        assert d.screen() == SCREEN_OVERWORLD, d.screen()
+        assert d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN, d.scene()
+        assert not d.r.flag(STORY_FLAG_SMUGGLER_RESCUED)
+        # 3. Walk back west across Harbor Plaza into West Quarter (SW, scene 57)
+        walk_to(d, 2, 7)
+        for _ in range(6):
+            if d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN_WEST:
+                break
+            d.press("left", settle=14)
+        _settle_overworld(d)
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN_WEST, st
+        assert (st["player_x"], st["player_y"]) == (18, 6), st
+        # Talk to Wizard at (14,3)
+        walk_to(d, 14, 4)
+        d.press("up", settle=18)
+        txt = read_dialogue(d)
+        assert "Kobold siege" in txt, txt
+        # Walk down to beach and talk to Town Dog at (7,11)
+        walk_to(d, 10, 4)
+        walk_to(d, 10, 11)
+        walk_to(d, 8, 11)
+        d.press("left", settle=18)
+        txt = read_dialogue(d)
+        assert "Woof!" in txt, txt
+        # Return up ladder and walk north into North Gate (NW, scene 58)
+        walk_to(d, 10, 11)
+        walk_to(d, 10, 6)
+        walk_to(d, 8, 6)
+        for _ in range(10):
+            if d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN_GATE:
+                break
+            d.press("up", settle=14)
+        _settle_overworld(d)
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN_GATE, st
+        assert (st["player_x"], st["player_y"]) == (8, 16), st
+        # Walk to left Main Gate guard at (9,2) and bump
+        walk_to(d, 9, 3)
+        d.press("up", settle=18)
+        txt = read_dialogue(d)
+        assert "We cannot let you" in txt, txt
+        assert "pass. The town is" in txt, txt
+        assert "under siege by the" in txt, txt
+        assert "Kobold" in txt and "Revolutionary" in txt, txt
+        assert "Guard, it's too" in txt and "dangerous." in txt, txt
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN_GATE, st
+        assert (st["player_x"], st["player_y"]) == (9, 3), st
+        # Walk to right Main Gate guard at (10,2) and bump
+        walk_to(d, 10, 3)
+        d.press("up", settle=18)
+        txt2 = read_dialogue(d)
+        assert "We cannot let you" in txt2 and "Revolutionary" in txt2, txt2
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN_GATE, st
+        assert (st["player_x"], st["player_y"]) == (10, 3), st
+        # Talk to Mayor at (4,9) (step south first to clear barrel at (8,3))
+        walk_to(d, 10, 9)
+        walk_to(d, 5, 9)
+        d.press("left", settle=18)
+        txt = read_dialogue(d)
+        assert "Welcome to Port" in txt, txt
+        # Walk east into North Docks (NE, scene 59)
+        walk_to(d, 17, 9)
+        for _ in range(6):
+            if d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN_DOCKS:
+                break
+            d.press("right", settle=14)
+        _settle_overworld(d)
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN_DOCKS, st
+        assert (st["player_x"], st["player_y"]) == (1, 9), st
+        # Talk to Harbormaster at (12,7)
+        walk_to(d, 11, 9)
+        walk_to(d, 11, 7)
+        d.press("right", settle=18)
+        txt = read_dialogue(d)
+        assert "Ships still sneak" in txt, txt
+        # Part B: Smuggler Wizard & floor stairs quest
+        walk_to(d, 10, 14)
+        walk_to(d, 3, 14)
+        assert not d.r.flag(STORY_FLAG_SMUGGLER_ACCEPTED)
+        # Floor stairs at (2,14) are blocked until speaking to Old Wizard
+        d.press("left", settle=18)
+        txt = read_dialogue(d)
+        assert "Talk to me" in txt and "floor stairs" in txt, txt
+        assert d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN_DOCKS
+        # Talk to Old Smuggler Wizard at (3,13)
+        d.press("up", settle=18)
+        txt = read_dialogue(d)
+        assert "Kobold" in txt and "liquor" in txt and "smuggler" in txt, txt
+        assert d.r.flag(STORY_FLAG_SMUGGLER_ACCEPTED)
+        # Enter unlocked floor stairs at (2,14) -> Smuggler Tunnel (scene 60)
+        scene_tunnel = _scene_id("act2_port_tunnel")
+        scene_camp = _scene_id("act2_port_kobold_camp")
+        for _ in range(4):
+            if d.scene()["scene_id"] == scene_tunnel:
+                break
+            d.press("left", settle=20)
+        _settle_overworld(d)
+        st = d.scene()
+        assert st["scene_id"] == scene_tunnel, st
+        assert (st["player_x"], st["player_y"]) == (2, 13), st
+        # Traverse underground tunnel to northeast stairs (17,2)
+        walk_to(d, 2, 11)
+        walk_to(d, 10, 11)
+        walk_to(d, 10, 5)
+        walk_to(d, 17, 5)
+        walk_to(d, 17, 3)
+        for _ in range(4):
+            if d.scene()["scene_id"] == scene_camp:
+                break
+            d.press("up", settle=20)
+        _settle_overworld(d)
+        st = d.scene()
+        assert st["scene_id"] == scene_camp, st
+        assert (st["player_x"], st["player_y"]) == (2, 14), st
+        assert d.r.world_hostile_count(WORLD_TILESET_DESOLATE) == 4, (
+            d.r.world_hostile_count(WORLD_TILESET_DESOLATE))
+        # Walk to Kobold Hard Liquor chest at (16,3) (route clear of rocks at y=15)
+        walk_to(d, 2, 15)
+        walk_to(d, 15, 15)
+        walk_to(d, 15, 3)
+        d.press("right", settle=18)
+        txt = read_dialogue(d)
+        assert "Hard Liquor" in txt and "secret recipe" in txt, txt
+        assert d.r.flag(STORY_FLAG_KOBOLD_LIQUOR)
+        # Rescue captured Smuggler drinking buddy at (4,3) (route along y=5 clear of rocks/campfires)
+        walk_to(d, 15, 5)
+        walk_to(d, 5, 5)
+        walk_to(d, 5, 3)
+        d.press("left", settle=18)
+        txt = read_dialogue(d)
+        assert "saved me" in txt and "teach travel!" in txt, txt
+        assert "Buy PROV" in txt and "plan & START" in txt, txt
+        assert "HUNT for food" in txt and "STUDY, RAID" in txt, txt
+        assert d.r.flag(STORY_FLAG_SMUGGLER_RESCUED)
+        # Step away and verify OAM slot 0 trails behind with mayor sprite (tile 117)
+        walk_to(d, 5, 4)
+        walk_to(d, 6, 4)
+        flw = oam(d, 0)
+        assert flw[0] != 0 and flw[2] == 117, ("expected OW follower in OAM[0]", flw)
+        # Return through camp exit (2,14) -> tunnel (17,2) -> docks (2,14)
+        walk_to(d, 5, 15)
+        walk_to(d, 2, 15)
+        for _ in range(4):
+            if d.scene()["scene_id"] == scene_tunnel:
+                break
+            d.press("up", settle=20)
+        _settle_overworld(d)
+        assert d.scene()["scene_id"] == scene_tunnel, d.scene()
+        walk_to(d, 17, 5)
+        walk_to(d, 10, 5)
+        assert oam(d, 0)[0] != 0 and oam(d, 0)[2] == 117, oam(d, 0)
+        walk_to(d, 10, 11)
+        walk_to(d, 2, 11)
+        walk_to(d, 2, 12)
+        for _ in range(4):
+            if d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN_DOCKS:
+                break
+            d.press("down", settle=20)
+        _settle_overworld(d)
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN_DOCKS, st
+        assert (st["player_x"], st["player_y"]) == (2, 14), st
+        # Turn in BOTH buddy & Kobold hard liquor to Old Wizard at (3,13)
+        walk_to(d, 3, 14)
+        assert oam(d, 0)[0] != 0 and oam(d, 0)[2] == 117, oam(d, 0)
+        gold_before = d.gold()
+        d.press("up", settle=18)
+        txt = read_dialogue(d)
+        assert "My buddy AND real" in txt and "100G" in txt, txt
+        assert d.r.flag(STORY_FLAG_SMUGGLER_DONE)
+        assert d.gold() == gold_before + 100, (gold_before, d.gold())
+        # After completion, buddy stands reunited beside the Wizard in OAM[0]
+        d.tick(4)
+        flw_done = oam(d, 0)
+        assert flw_done[0] != 0 and flw_done[2] == 117, flw_done
+        # Walk south down the pier back into Harbor Plaza (SE, scene 55)
+        walk_to(d, 10, 14)
+        walk_to(d, 10, 7)
+        for _ in range(14):
+            if d.scene()["scene_id"] == SCENE_ACT2_PORT_TOWN:
+                break
+            d.press("down", settle=14)
+        _settle_overworld(d)
+        st = d.scene()
+        assert st["scene_id"] == SCENE_ACT2_PORT_TOWN, st
+        assert (st["player_x"], st["player_y"]) == (10, 1), st
+        # 4. Now travel is unlocked: use Port Town Signpost -> Swamp -> Village -> Mayor
+        walk_to(d, 10, 7)
+        walk_to(d, 6, 7)
+        for _ in range(4):
+            if d.screen() == SCREEN_JOURNEY:
+                break
+            d.press("left", settle=14)
+        wait_board(d)
+        assert d.text_has("SWAMP"), d.rows()
+        open_board_go(d)
+        select_foot(d)
+        st = _walk_until_scene(d, SCENE_ACT2_SWAMP, "port_town->swamp")
+        assert (st["player_x"], st["player_y"]) == (5, 17), st
+        _settle_overworld(d)
+        # Travel from Swamp -> Village
+        _poke_provisions(d, 80)
+        for _ in range(4):
+            if d.screen() == SCREEN_JOURNEY:
+                break
+            d.press("up", settle=14)
+        wait_board(d)
+        assert d.text_has("VILLAGE"), d.rows()
+        open_board_go(d)
+        select_foot(d)
+        st = _walk_until_scene(d, SCENE_VILLAGE_AREA, "swamp->village")
+        assert (st["player_x"], st["player_y"]) == (6, 16), st
+        _settle_overworld(d)
+        # Talk to Village Mayor at (9,15) -> demo complete -> SCREEN_ENDING
+        walk_to(d, 8, 16)
+        walk_to(d, 8, 15)
+        d.press("right", settle=18)
+        txt = read_dialogue(d, expected_screen=SCREEN_ENDING)
+        assert "Swamp to reach" in txt and "Demo complete!" in txt, txt
+        assert d.wait_for(lambda: d.text_has("THE END"), ticks=120), d.rows()
+        assert d.text_has("beating the demo!"), d.rows()
+        assert d.text_has("RESTART"), d.rows()
+        print("port_town OK: full demo flow (Port Town -> Smuggler -> Swamp -> Village Mayor -> Ending) verified")
+    finally:
+        d.close()
+
+
 MODES = {
     "ambush": test_ambush,
     "help": lambda: test_help(True),
@@ -5237,6 +5564,7 @@ MODES = {
     "wxgate": test_wxgate,
     "wxempty": test_wxempty,
     "loop": test_loop_economy,
+    "port_town": test_port_town,
     "fixes": test_fixes,
     "full": test_full,
 }

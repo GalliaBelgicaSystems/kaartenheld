@@ -16,5 +16,5 @@
 
 void credits_screen_render(Game *g)
 {
-    slide_screen_render(g, SCREEN_CREDITS, (uint16_t)&credits_content_render, 0, 10);
+    slide_screen_render(g, SCREEN_CREDITS, (uint16_t)&credits_content_render, 0, 13);
 }

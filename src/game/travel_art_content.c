@@ -67,25 +67,25 @@ const uint8_t travel_art_tile_count = 31;
 const uint8_t travel_art_strip_count = 4;
 
 const TravelArtStrip travel_art_strips[] = {
-    /* desolate_to_field: swamp -> forest */
-    { WORLD_TILESET_SWAMP, WORLD_TILESET_FOREST, {
+    /* desolate_to_field: swamp -> village (approximate: needs 4 ramps, slots cycle) */
+    { WORLD_TILESET_SWAMP, WORLD_TILESET_VILLAGE, {
         9, 10, 5, 5, 9, 10,
-        5, 5, 0, 1, 0, 1,
-        0, 1, 0, 1, 11, 12,
+        5, 5, 17, 18, 18, 19,
+        14, 26, 20, 14, 11, 12,
         7, 8, 11, 12, 6, 5,
-        2, 3, 2, 3, 2, 3,
-        2, 3,
+        27, 28, 30, 29, 14, 26,
+        25, 14,
     }, {
         0, 0, 0, 0, 0, 0,
         0, 0, 1, 1, 1, 1,
-        1, 1, 1, 1, 0, 0,
+        2, 2, 1, 2, 0, 0,
         0, 0, 0, 0, 0, 0,
-        2, 2, 2, 2, 2, 2,
-        2, 2,
+        1, 0, 0, 1, 2, 2,
+        1, 2,
     }, {
         0xAE, 0x29, 0x2B, 0x19, 0xE9, 0x14, 0xA7, 0x0C,
-        0xCF, 0x32, 0x25, 0x0D, 0xE3, 0x04, 0xE9, 0x0C,
-        0xCF, 0x32, 0xF2, 0x25, 0x25, 0x0D, 0xE9, 0x0C,
+        0x96, 0x3E, 0x3E, 0x4B, 0xB9, 0x36, 0x4C, 0x19,
+        0x96, 0x3E, 0xD1, 0x25, 0x8F, 0x1D, 0x4C, 0x19,
     },
       { 29, 30, 31 }, /* origin floors: forest_floor_icon_1, forest_floor_icon_2, forest_floor_icon_3 */
       { 29, 30, 31 }, /* destination floors: forest_floor_icon_1, forest_floor_icon_2, forest_floor_icon_3 */

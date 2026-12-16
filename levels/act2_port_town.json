@@ -235,7 +235,7 @@
         "port_city.port_city_blue_sea"
       ],
       [
-        "port_city.port_city_beach_floor_1",
+        "port_city.port_city_beach_right",
         "port_city.port_city_beach_floor_2",
         "port_city.port_city_beach_floor_1",
         "port_city.port_city_beach_floor_2",
@@ -257,7 +257,7 @@
         "port_city.port_city_water_2"
       ],
       [
-        "port_city.port_city_beach_floor_2",
+        "port_city.port_city_beach_right",
         "port_city.port_city_beach_floor_1",
         "port_city.port_city_beach_floor_2",
         "port_city.port_city_beach_floor_1",
@@ -279,7 +279,7 @@
         "port_city.port_city_blue_sea"
       ],
       [
-        "port_city.port_city_beach_floor_1",
+        "port_city.port_city_beach_right",
         "port_city.port_city_beach_floor_2",
         "port_city.port_city_beach_floor_1",
         "port_city.port_city_beach_floor_2",
@@ -301,7 +301,7 @@
         "port_city.port_city_water_1"
       ],
       [
-        "port_city.port_city_beach_floor_2",
+        "port_city.port_city_beach_right",
         "port_city.port_city_beach_floor_1",
         "port_city.port_city_beach_floor_2",
         "port_city.port_city_beach_floor_1",
@@ -323,7 +323,7 @@
         "port_city.port_city_blue_sea"
       ],
       [
-        "port_city.port_city_beach_top_1",
+        "port_city.port_city_beach_top_right_corner",
         "port_city.port_city_beach_top_2",
         "port_city.port_city_beach_top_1",
         "port_city.port_city_beach_top_2",
@@ -421,14 +421,26 @@
         "actors.actors_hero_frame_1",
         "actors.actors_hero_frame_2"
       ]
+    },
+    "entry": {
+      "north": {
+        "x": 10,
+        "y": 1,
+        "facing": "DOWN"
+      },
+      "west": {
+        "x": 1,
+        "y": 6,
+        "facing": "RIGHT"
+      }
     }
   },
   "exits": [],
   "neighbors": {
-    "north": "",
+    "north": "act2_port_town_docks",
     "south": "",
     "east": "",
-    "west": ""
+    "west": "act2_port_town_west"
   },
   "objects": [
     {
@@ -478,6 +490,31 @@
         "gold_reward": 0,
         "ai": "AI_NONE",
         "enemy_type": "npc_merchant"
+      }
+    },
+    {
+      "id": "port_pier_watch",
+      "type": "npc",
+      "position": {
+        "x": 11,
+        "y": 6
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_NPC_GUARD",
+        "display_name": "GUARD",
+        "dialogue": "DIALOGUE_ID_PORT_PIER_WATCH",
+        "actor_id": 0,
+        "facing": "LEFT",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "G",
+        "hp": 0,
+        "max_hp": 0,
+        "gold_reward": 0,
+        "ai": "AI_NONE",
+        "enemy_type": "npc_guard"
       }
     }
   ],

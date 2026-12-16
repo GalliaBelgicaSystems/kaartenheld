@@ -441,6 +441,13 @@ static const WorldActorDefinition g_village_area_actors[] = {
          SPRITE_KIND_ENEMY, 4, 0
     },
     {
+        0, ENTITY_ID_NPC_MAYOR, 9, 15, DIRECTION_LEFT,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'M', "MAYOR", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_VILLAGE_MAYOR, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 6, 0
+    },
+    {
         0, ENTITY_ID_SIGNPOST, 6, 15, DIRECTION_DOWN,
         ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
         '?', "SIGNPOST", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_VILLAGE_SIGNPOST, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
@@ -1202,6 +1209,13 @@ static const WorldActorDefinition g_act2_port_town_actors[] = {
         0, 0, 0,
          SPRITE_KIND_ENEMY, 7, 0
     },
+    {
+        0, ENTITY_ID_NPC_GUARD, 11, 6, DIRECTION_LEFT,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'G', "GUARD", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_PORT_PIER_WATCH, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 4, 0
+    },
 };
 
 static const WorldActorDefinition g_act2_swamp_actors[] = {
@@ -1218,6 +1232,130 @@ static const WorldActorDefinition g_act2_swamp_actors[] = {
         'C', "MERCHANT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_FIELD_MERCHANT, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
         0, 0, 0,
          SPRITE_KIND_ENEMY, 7, 0
+    },
+};
+
+static const WorldActorDefinition g_act2_port_town_west_actors[] = {
+    {
+        0, ENTITY_ID_NPC_HEAL_MAGE, 4, 3, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'W', "HEAL MAGE", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_PORT_HEALER, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 5, 0
+    },
+    {
+        0, ENTITY_ID_NPC_WIZARD, 14, 3, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'W', "WIZARD", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_PORT_WIZARD, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 8, 0
+    },
+    {
+        0, ENTITY_ID_DOG, 7, 11, DIRECTION_RIGHT,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'D', "DOG", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_PORT_DOG, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 1, 0
+    },
+};
+
+static const WorldActorDefinition g_act2_port_town_gate_actors[] = {
+    {
+        0, ENTITY_ID_NPC_GUARD, 9, 2, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'G', "GUARD", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_PORT_GATE_GUARDS, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 4, 0
+    },
+    {
+        0, ENTITY_ID_NPC_GUARD, 10, 2, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'G', "GUARD", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_PORT_GATE_GUARDS, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 4, 0
+    },
+    {
+        0, ENTITY_ID_NPC_MAYOR, 4, 9, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'M', "MAYOR", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_PORT_MAYOR, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 6, 0
+    },
+};
+
+static const WorldActorDefinition g_act2_port_town_docks_actors[] = {
+    {
+        0, ENTITY_ID_NPC_MERCHANT, 12, 7, DIRECTION_LEFT,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'C', "MERCHANT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_PORT_DOCKMASTER, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 7, 0
+    },
+    {
+        0, ENTITY_ID_NPC_MAYOR, 4, 7, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'M', "MAYOR", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_PORT_DOCKMASTER, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 6, 0
+    },
+    {
+        0, ENTITY_ID_NPC_WIZARD, 3, 13, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'W', "WIZARD", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_SMUGGLER_WIZARD_OFFER, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 8, 0
+    },
+    {
+        0, ENTITY_ID_STAIRS, 2, 14, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        '>', "STAIRS", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_SMUGGLER_STAIRS_LOCKED, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, STORY_FLAG_ID_SMUGGLER_ACCEPTED,
+         SPRITE_KIND_TILE, 0xFF, 0
+    },
+};
+
+static const WorldActorDefinition g_act2_port_kobold_camp_actors[] = {
+    {
+        99, ENTITY_ID_KOBOLD, 8, 12, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_PATROL_CROSS, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+    {
+        100, ENTITY_ID_KOBOLD, 13, 10, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_PATROL_CROSS, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+    {
+        101, ENTITY_ID_KOBOLD, 8, 6, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+    {
+        102, ENTITY_ID_KOBOLD, 13, 6, DIRECTION_DOWN,
+        ACTOR_FLAG_HOSTILE | ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'K', "KOBOLD", INTERACTION_COMBAT, 0, DIALOGUE_ID_NONE, BATTLE_KOBOLD, AI_CHASE, 15, 15, 8, CURRENCY_ID_GOLD,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 2, 0
+    },
+    {
+        0, ENTITY_ID_CHEST, 16, 3, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'T', "CHEST", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_KOBOLD_LIQUOR_FOUND, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_CHEST, 13, 0
+    },
+    {
+        0, ENTITY_ID_NPC_MAYOR, 4, 3, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'M', "SMUGGLER", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_SMUGGLER_BUDDY_JOIN, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, STORY_FLAG_ID_SMUGGLER_RESCUED,
+         SPRITE_KIND_ENEMY, 6, 0
     },
 };
 
@@ -1318,6 +1456,16 @@ const WorldActorTable g_actor_tables[] = {
         (uint8_t)(sizeof(g_act2_port_town_actors) / sizeof(g_act2_port_town_actors[0])), 2 },
     { MAP_ACT2_SWAMP,      g_act2_swamp_actors,
         (uint8_t)(sizeof(g_act2_swamp_actors) / sizeof(g_act2_swamp_actors[0])), 2 },
+    { MAP_ACT2_PORT_TOWN_WEST, g_act2_port_town_west_actors,
+        (uint8_t)(sizeof(g_act2_port_town_west_actors) / sizeof(g_act2_port_town_west_actors[0])), 2 },
+    { MAP_ACT2_PORT_TOWN_GATE, g_act2_port_town_gate_actors,
+        (uint8_t)(sizeof(g_act2_port_town_gate_actors) / sizeof(g_act2_port_town_gate_actors[0])), 2 },
+    { MAP_ACT2_PORT_TOWN_DOCKS, g_act2_port_town_docks_actors,
+        (uint8_t)(sizeof(g_act2_port_town_docks_actors) / sizeof(g_act2_port_town_docks_actors[0])), 2 },
+    { MAP_ACT2_PORT_TUNNEL, 0,
+        0, 2 },
+    { MAP_ACT2_PORT_KOBOLD_CAMP, g_act2_port_kobold_camp_actors,
+        (uint8_t)(sizeof(g_act2_port_kobold_camp_actors) / sizeof(g_act2_port_kobold_camp_actors[0])), 2 },
 };
 
 #include "game.h"
@@ -1348,7 +1496,8 @@ uint8_t chest_is_open_banked(void)
     if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_13 && g_bk_byte_b == 10 && g_bk_byte_c == 8 && (g_game.state.flags.bytes[3] & 16)) return 1;
     if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_15 && g_bk_byte_b == 15 && g_bk_byte_c == 14 && (g_game.state.flags.bytes[3] & 2)) return 1;
     if (g_game.world.map_id == MAP_DUNGEON_EAGLE_ROOM_17 && g_bk_byte_b == 9 && g_bk_byte_c == 8 && (g_game.state.flags.bytes[3] & 32)) return 1;
+    if (g_game.world.map_id == MAP_ACT2_PORT_KOBOLD_CAMP && g_bk_byte_b == 16 && g_bk_byte_c == 3 && (g_game.state.flags.bytes[3] & 128)) return 1;
     return 0;
 }
 
-const uint8_t g_actor_table_count = 48;
+const uint8_t g_actor_table_count = 53;

@@ -1,6 +1,8 @@
 #pragma bank 4
 
 #include <stdint.h>
+#include "game.h"
+#include "game_ids.h"
 #include "world.h"
 #include "actor.h"
 #include "ui.h"
@@ -451,6 +453,90 @@ void ui_actors_sprites_banked(void)
         ((volatile uint8_t *)(0xC000u + ((uint16_t)mark_slot << 2)))[0] = 0;
         ((volatile uint8_t *)(0xC000u + ((uint16_t)mark_slot << 2)))[2] = 0;
         mark_slot++;
+    }
+    /* Overworld party follower (rescued smuggler buddy, OAM slot 0,
+     * mayor sprite = g_enemy_types[6]): smoothly trails 1 tile behind
+     * the hero while RESCUED && !DONE; once DONE, stands reunited beside
+     * the Old Wizard at (4,13) on MAP_ACT2_PORT_TOWN_DOCKS. */
+    {
+        static uint8_t s_flw_active;
+        static uint8_t s_flw_map;
+        static uint8_t s_flw_hx;
+        static uint8_t s_flw_hy;
+        static uint8_t s_flw_x;
+        static uint8_t s_flw_y;
+        volatile uint8_t *fe = (volatile uint8_t *)SHADOW_OAM_BASE;
+        uint8_t rescued = (uint8_t)(g_game.state.flags.bytes[(STORY_FLAG_ID_SMUGGLER_RESCUED - 1) >> 3] &
+                                    (uint8_t)(1u << ((STORY_FLAG_ID_SMUGGLER_RESCUED - 1) & 7)));
+        uint8_t done = (uint8_t)(g_game.state.flags.bytes[(STORY_FLAG_ID_SMUGGLER_DONE - 1) >> 3] &
+                                 (uint8_t)(1u << ((STORY_FLAG_ID_SMUGGLER_DONE - 1) & 7)));
+        const EnemyTypeDef *mt = (6u < g_enemy_type_count) ? g_enemy_types[6] : 0;
+        if (done) {
+            s_flw_active = 0;
+            if (w->map_id == MAP_ACT2_PORT_TOWN_DOCKS && mt && mt->ow_tile != 0xFF) {
+                uint8_t fx = (uint8_t)((uint8_t)(4u << 3) - w->camera_px_x);
+                uint8_t fy = (uint8_t)((uint8_t)(13u << 3) - w->camera_px_y);
+                if (fx < 160 && fy < 136) {
+                    fe[0] = (uint8_t)(fy + 16);
+                    fe[1] = (uint8_t)(fx + 8);
+                    fe[2] = mt->ow_tile;
+                    fe[3] = mt->ow_palette;
+                } else {
+                    fe[0] = 0;
+                }
+            } else {
+                fe[0] = 0;
+            }
+        } else if (!rescued || !mt || mt->ow_tile == 0xFF) {
+            s_flw_active = 0;
+            fe[0] = 0;
+        } else {
+            uint8_t fx;
+            uint8_t fy;
+            if (!s_flw_active || s_flw_map != (uint8_t)w->map_id) {
+                s_flw_active = 1;
+                s_flw_map = (uint8_t)w->map_id;
+                s_flw_hx = w->player.position.x;
+                s_flw_hy = w->player.position.y;
+                if (w->map_id == MAP_ACT2_PORT_KOBOLD_CAMP &&
+                    s_flw_hx <= 5 && s_flw_hy <= 4) {
+                    s_flw_x = 4;
+                    s_flw_y = 3;
+                } else {
+                    s_flw_x = s_flw_hx;
+                    s_flw_y = s_flw_hy;
+                }
+            } else if (w->player.position.x != s_flw_hx ||
+                       w->player.position.y != s_flw_hy) {
+                s_flw_x = s_flw_hx;
+                s_flw_y = s_flw_hy;
+                s_flw_hx = w->player.position.x;
+                s_flw_hy = w->player.position.y;
+            }
+            if (s_flw_x == s_flw_hx && s_flw_y == s_flw_hy && !w->move_state) {
+                fe[0] = 0;
+            } else {
+                fx = (uint8_t)(s_flw_x << 3);
+                fy = (uint8_t)(s_flw_y << 3);
+                if (w->move_state == MOVE_STATE_MOVING &&
+                    w->move_outcome == MOVE_OUTCOME_NORMAL) {
+                    if (s_flw_hx > s_flw_x) fx = (uint8_t)(fx + w->move_progress);
+                    else if (s_flw_hx < s_flw_x) fx = (uint8_t)(fx - w->move_progress);
+                    if (s_flw_hy > s_flw_y) fy = (uint8_t)(fy + w->move_progress);
+                    else if (s_flw_hy < s_flw_y) fy = (uint8_t)(fy - w->move_progress);
+                }
+                fx = (uint8_t)(fx - w->camera_px_x);
+                fy = (uint8_t)(fy - w->camera_px_y);
+                if (fx < 160 && fy < 136) {
+                    fe[0] = (uint8_t)(fy + 16);
+                    fe[1] = (uint8_t)(fx + 8);
+                    fe[2] = mt->ow_tile;
+                    fe[3] = mt->ow_palette;
+                } else {
+                    fe[0] = 0;
+                }
+            }
+        }
     }
     /* Castle boss is drawn directly into the background tilemap as a 2x2
      * block (castle tile indexes 7,8,16,17), not an OAM sprite. */
