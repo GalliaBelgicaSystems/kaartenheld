@@ -1,0 +1,18 @@
+{
+  "id": "smuggler_wizard_offer",
+  "speaker": "WIZARD:",
+  "lines": [
+    "Psst! Need out",
+    "past the siege?",
+    "My floor stairs",
+    "lead to a Kobold",
+    "camp. Two deals:",
+    "1. Bring me their",
+    "hard liquor.",
+    "2. Rescue my",
+    "drinking buddy!",
+    "Help me out?",
+    "> YES   NO"
+  ],
+  "choice": "yes_no"
+}

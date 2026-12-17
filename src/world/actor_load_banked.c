@@ -167,16 +167,17 @@ void actor_load_scene_banked(void)
                 continue;
             }
 
-            /* Spawn-flag gate (WorldActorDefinition.spawn_flag): skip
-             * defs whose flag is already set.  Bit-test replica of
-             * game_flag_get(): flags.bytes[] is 0-indexed by (id-1).
-             * Zone-independent (flags survive zone wipes), so one-shot
-             * presence like unlocked dungeon doors never comes back. */
-            if (def->spawn_flag != 0 &&
-                def->spawn_flag <= MAX_STATE_FLAGS &&
-                state->flags.bytes[(uint8_t)(def->spawn_flag - 1) >> 3] &
-                    (uint8_t)(1u << ((uint8_t)(def->spawn_flag - 1) & 7))) {
-                continue;
+            /* Spawn-flag gate (WorldActorDefinition.spawn_flag): low 7
+             * bits name the story flag; bit 7 (0x80) inverts polarity
+             * (0 = skip while flag SET, 0x80 = skip while flag CLEAR). */
+            if (def->spawn_flag != 0) {
+                uint8_t fid = (uint8_t)(def->spawn_flag & 0x7Fu);
+                uint8_t is_set = (uint8_t)(fid != 0 && fid <= MAX_STATE_FLAGS &&
+                    (state->flags.bytes[(uint8_t)(fid - 1) >> 3] &
+                        (uint8_t)(1u << ((uint8_t)(fid - 1) & 7))) != 0);
+                if ((def->spawn_flag & 0x80u) ? !is_set : is_set) {
+                    continue;
+                }
             }
 
             if (def->flags & ACTOR_FLAG_HOSTILE) {

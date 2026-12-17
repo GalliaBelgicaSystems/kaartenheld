@@ -41,7 +41,7 @@ SRCS = $(BANK5_EARLY_SRCS) $(filter-out $(BANK5_EARLY_SRCS),$(ALL_SRCS))
 TEST_CONTENT_SRCS = $(SRC_DIR)/game/scenes_content_test.c $(SRC_DIR)/game/actors_content_test.c
 CONTENT_SRCS = $(SRC_DIR)/game/scenes_content.c $(SRC_DIR)/game/actors_content.c \
 	$(SRC_DIR)/game/scenes_terrain_b6.c $(SRC_DIR)/game/scenes_terrain_b11.c $(SRC_DIR)/game/scenes_terrain_b9.c \
-	$(SRC_DIR)/game/scenes_terrain_b12.c $(SRC_DIR)/game/scenes_terrain_b8.c
+	$(SRC_DIR)/game/scenes_terrain_b12.c $(SRC_DIR)/game/scenes_terrain_b8.c $(SRC_DIR)/game/scenes_terrain_b15.c
 # Travel-demo-only sources (new ROM, kaartenheld-travel-demo.gb): the
 # journey slice (state, screen, generated tables).  Excluded from the
 # main ROMs so journey content can never affect the main game or its
@@ -304,6 +304,22 @@ gfx: manifest
 	@python3 tools/png2gb.py assets/cryos-dungeon.png --name rpg_cryos_dungeon_tiles \
 		--shade-map generated/tiles/shades/cryos_dungeon.json \
 		--raw -o $(GFX_OUT_DIR)/rpg_cryos_dungeon_tiles.inc
+	# ── Port City tileset (assets/port_city_tile.png, 25 cols × 5 rows) ──
+	# Full 125-tile world sheet (g_tileset_port_city, bank 13): base cells
+	# in scan order, then mirror + right/down/left variants (see
+	# tools/rebuild_port_sheet.py).  VRAM slot == scan index; aliases live
+	# in world.h and the slot tables in tiles_port_city_b13.c.  Artist
+	# palette set (portcity1-6, assets/palette.txt).
+	@python3 tools/png2gb.py assets/port_city_tile.png --name rpg_port_city_tiles \
+		--shade-map generated/tiles/shades/port_city.json \
+		--raw -o $(GFX_OUT_DIR)/rpg_port_city_tiles.inc
+	# ── Swamp tileset (assets/swamp-tile.png, 20 cols × 2 rows) ──
+	# Full 40-tile world sheet (g_tileset_swamp, bank 13): scan order,
+	# VRAM slot == scan index; aliases live in world.h and the slot table
+	# in tiles_swamp_b13.c.  Artist palette set (swamp1/swamp2).
+	@python3 tools/png2gb.py assets/swamp-tile.png --name rpg_swamp_tiles \
+		--shade-map generated/tiles/shades/swamp.json \
+		--raw -o $(GFX_OUT_DIR)/rpg_swamp_tiles.inc
 	# ── Battle hand-card frame (assets/card_frames.png, 3 cols × 10 rows) ──
 	# 9 border/background tiles for the boxed battle-hand cards (TL TM TR /
 	# L C R / BL BM BR); loaded to VRAM at UI_TILE_CARD_FRAME_BASE (118).
@@ -399,20 +415,27 @@ gfx: manifest
 	@mkdir -p tools/level_editor/public/tiles/title
 	@cp assets/title-red.png tools/level_editor/public/tiles/title/logo.png
 	@echo "Title logo: src/gfx/title_logo_tiles.inc + public/tiles/title/logo.png"
-	# ── Travel chrome (assets/travel-tile.png, 20 cols × 3 rows) ────────
+	# ── Travel chrome (assets/travel-tile.png, 20 cols × 5 rows) ────────
 	# Ramps come from assets/palette.txt (TRAVEL set) via
-	# tools/palette_compiler.py (make manifest): box/labels travel1,
-	# floors travel2, brown markers travel3.
+	# tools/palette_compiler.py (make manifest): box/labels/signpost
+	# travel1, floors travel2, brown markers travel3.
 	# Sheet order is row-major = assets/travel-tileset.csv order =
 	# TCHROME_* order.
 	@python3 tools/png2gb.py assets/travel-tile.png --name travel_chrome_tiles \
 		--shade-map generated/tiles/shades/travel_chrome.json --raw \
 		-o $(GFX_OUT_DIR)/travel_chrome_tiles.tmp
-	# Row-2 cols 10-19 are 10 blank sheet cells the loader never reads
-	# (tiles 50-59: bank-14 budget).  The guard fails loudly if art ever
-	# lands there; only the used 50 tiles reach the array.
-	@python3 -c 'import re; p="$(GFX_OUT_DIR)/travel_chrome_tiles.tmp"; s=open(p).read(); blocks=re.split(r"/\* tile \d+ \*/", s); assert len(blocks) == 61, len(blocks); vals=[int(x,16) for x in re.findall(r"0x([0-9A-Fa-f]+)", "".join(blocks[51:]))]; assert len(vals) == 160 and all(v == 0 for v in vals), "travel chrome tiles 50-59 must stay blank"; s = s[:s.index("/* tile 50 */")]; s = s.replace("(60 tiles)", "(50 tiles, blanks trimmed)"); open("$(GFX_OUT_DIR)/travel_chrome_tiles.inc","w").write(s)'
+	# Row-4 cols 4-19 are 16 blank sheet cells the loader never reads
+	# (tiles 84-99).  The guard fails loudly if art ever lands there;
+	# only the used 84 tiles reach the array.
+	@python3 -c 'import re; p="$(GFX_OUT_DIR)/travel_chrome_tiles.tmp"; s=open(p).read(); blocks=re.split(r"/\* tile \d+ \*/", s); assert len(blocks) == 101, len(blocks); vals=[int(x,16) for x in re.findall(r"0x([0-9A-Fa-f]+)", "".join(blocks[85:]))]; assert len(vals) == 256 and all(v == 0 for v in vals), "travel chrome tiles 84-99 must stay blank"; s = s[:s.index("/* tile 84 */")]; s = s.replace("(100 tiles)", "(84 tiles, blanks trimmed)"); open("$(GFX_OUT_DIR)/travel_chrome_tiles.inc","w").write(s)'
 	@rm $(GFX_OUT_DIR)/travel_chrome_tiles.tmp
+	# Travel selector triangle ("arrow hour time", assets/sprites.png cell 8,3)
+	# encoded as shade-1 (travel1 #755930 outlines on white paper) for the
+	# voyage-board TO:/BY: rows.
+	@python3 -c 'from PIL import Image; im=Image.open("assets/sprites.png").convert("RGB"); bs=[]; [bs.extend([sum(((0 if im.getpixel((64+x,24+y))==(241,235,3) else 1)<<(7-x)) for x in range(8)), 0]) for y in range(8)]; assert any(bs), "arrow hour time blank"; open("$(GFX_OUT_DIR)/travel_arrow_tile.inc","w").write("/* Generated from assets/sprites.png (8,3) arrow hour time (1 tile). */\n    " + ", ".join(f"0x{b:02X}" for b in bs[:8]) + ",\n    " + ", ".join(f"0x{b:02X}" for b in bs[8:]) + "\n")'
+	# Travel START button pill (tiles 34-36 of menus_tile_tiles.h, converted
+	# to shade-1 for travel1 #755930 dark brown inside the voyage-board box).
+	@python3 -c 'import re; s=open("$(GFX_OUT_DIR)/menus_tile_tiles.h").read(); blocks=re.split(r"/\* tile \d+ \*/", s); out=["/* Generated from menus_tile_tiles.h tiles 34-36 (START pill, travel1 shade 1). */"]; [out.append("    " + ", ".join(f"0x{int(h,16):02X}, 0x00" for h in re.findall(r"0x([0-9A-Fa-f]+)", blocks[i+1])[::2]) + ",") for i in (34,35,36)]; open("$(GFX_OUT_DIR)/travel_start_tiles.inc","w").write("\n".join(out) + "\n")'
 	# ── Studio splash logo (assets/gallia_belgica_systems.png, 13x5) ──────
 	# Fixed global shade map -> one CGB palette [white, red, blue, black]
 	# rendered by the bank-11 splash body.  LLM-only content (no editor view).
@@ -440,7 +463,7 @@ levels-check:
 	@python3 tools/level_compiler/validate.py levels/*.json
 	@python3 tools/level_compiler/compile.py --all --actors-bank 4 -o src/game/scenes_content.c --check
 
-src/game/scenes_content.c src/game/actors_content.c src/game/scenes_terrain_b6.c src/game/scenes_terrain_b9.c src/game/scenes_terrain_b11.c src/game/scenes_terrain_b12.c src/game/scenes_terrain_b8.c src/world/scene_ids_generated.h &: $(wildcard levels/*.json)
+src/game/scenes_content.c src/game/actors_content.c src/game/scenes_terrain_b6.c src/game/scenes_terrain_b9.c src/game/scenes_terrain_b11.c src/game/scenes_terrain_b12.c src/game/scenes_terrain_b8.c src/game/scenes_terrain_b15.c src/world/scene_ids_generated.h &: $(wildcard levels/*.json)
 	@python3 tools/level_compiler/compile.py --all --actors-bank 4 -o src/game/scenes_content.c
 # ^ Also (re)generates src/world/scene_ids_generated.h (MAP_*/SCENE_* values
 # from levels/registry.json) as a side effect; the wildcard above includes
@@ -626,6 +649,24 @@ extract-tiles:
 		--gb-tileset-kind WORLD_TILESET_VILLAGE \
 		--output-dir tools/level_editor/public/tiles/village \
 		--output-json tools/level_editor/tilesets/village.json
+	@python3 tools/level_editor/import_tileset.py \
+		--sheet assets/port_city_tile.png --csv assets/port-city-tileset-description.csv \
+		--tileset-id port_city --label "Port City" \
+		--gb-tileset-kind WORLD_TILESET_PORT_CITY \
+		--output-dir tools/level_editor/public/tiles/port_city \
+		--output-json tools/level_editor/tilesets/port_city.json
+	@python3 tools/level_editor/import_tileset.py \
+		--sheet assets/swamp-tile.png --csv assets/swamp-tileset-description.csv \
+		--tileset-id swamp --label "Swamp" \
+		--gb-tileset-kind WORLD_TILESET_SWAMP \
+		--output-dir tools/level_editor/public/tiles/swamp \
+		--output-json tools/level_editor/tilesets/swamp.json
+# NOTE: extract-tiles output is the RAW import (flat defs, slug constants).
+# The committed port_city.json and swamp.json are curated on top of it
+# (numeric positional TILE_PORT_CITY_<slot> / TILE_SWAMP_<slot> constants,
+# vram_block, exit marking, palette tags, comma glyphs) -- see
+# tools/level_editor/merge_tileset.py.  Re-running this stanza overwrites
+# that curation; re-apply it or use merge instead.
 # NOTE: no actors stanza: assets/actor-sprites.png was removed (commit
 # "removed unneeded actors"); the actors tileset is curated-source now and
 # its boss cells reload from assets/sprites.png via reload-boss-tiles below.
@@ -661,7 +702,7 @@ tiles-check:
 # Ramps always win (every tile gets an existing artist ramp); wrongness is
 # reported in generated/tiles/ramp_mismatches.json, never a build failure.
 # See tools/palette_compiler.py.
-manifest: tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_editor/tilesets/cryos_dungeon.json tools/palette_parse.py tools/palette_compiler.py tools/palette_slots.json assets/palette.txt screens/combat_art/*.json screens/enemy_types/*.json screens/hero.json screens/cards_skin.json screens/battle_hud.json levels/*.json tools/scenarios/fixtures/levels/*.json | $(GENERATED_TILES_DIR)
+manifest: tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_editor/tilesets/cryos_dungeon.json tools/level_editor/tilesets/port_city.json tools/level_editor/tilesets/swamp.json tools/palette_parse.py tools/palette_compiler.py tools/palette_slots.json assets/palette.txt screens/combat_art/*.json screens/enemy_types/*.json screens/hero.json screens/cards_skin.json screens/battle_hud.json levels/*.json tools/scenarios/fixtures/levels/*.json | $(GENERATED_TILES_DIR)
 	@python3 tools/compose_battle_sprites.py
 	@python3 tools/compose_enemy_sprites.py
 	@python3 tools/compose_hero_sprites.py
@@ -702,7 +743,7 @@ GENERATED_TILE_PALETTE = $(GENERATED_TILES_DIR)/tile_palette.h
 GENERATED_TILE_ANIM = $(GENERATED_TILES_DIR)/anim_pairs.h
 tiles: manifest $(GENERATED_TILE_WALK) $(GENERATED_TILE_GLYPH) $(GENERATED_TILE_PALETTE) $(GENERATED_TILE_ANIM)
 
-$(GENERATED_TILE_WALK) $(GENERATED_TILE_GLYPH) $(GENERATED_TILE_PALETTE) $(GENERATED_TILE_ANIM): manifest tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_compiler/generate_tiles.py | $(GENERATED_TILES_DIR)
+$(GENERATED_TILE_WALK) $(GENERATED_TILE_GLYPH) $(GENERATED_TILE_PALETTE) $(GENERATED_TILE_ANIM): manifest tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_editor/tilesets/port_city.json tools/level_editor/tilesets/swamp.json tools/level_compiler/generate_tiles.py | $(GENERATED_TILES_DIR)
 	python3 tools/level_compiler/generate_tiles.py --out "$(GENERATED_TILES_DIR)"
 
 $(GENERATED_TILES_DIR):
@@ -768,14 +809,13 @@ src/game/travel_content.c src/game/travel_routes_generated.h src/game/travel_lay
 
 # File-timestamp rule for travel strip art so travel_art_content.o only
 # recompiles when routes, biome layouts or the compiler change.
-src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard assets/travels/*.json) $(wildcard $(GFX_OUT_DIR)/rpg_*_world_tiles.inc) $(wildcard $(GENERATED_TILES_DIR)/*.json) tools/screen_compiler/travel_art_compile.py
+src/game/travel_art_content.c &: $(wildcard journeys/routes/*.json) $(wildcard assets/travels/*.json) $(wildcard $(GFX_OUT_DIR)/rpg_*_world_tiles.inc) $(GFX_OUT_DIR)/rpg_swamp_tiles.inc $(wildcard $(GENERATED_TILES_DIR)/*.json) tools/screen_compiler/travel_art_compile.py
 	@python3 tools/screen_compiler/travel_art_compile.py --all -o src/game/travel_art_content.c
 
 $(BUILD_DIR)/travel/game/travel_content.o: src/game/travel_content.c src/game/travel_routes_generated.h src/game/travel_bank14_logic.inc
 $(BUILD_DIR)/travel/game/events_content.o: src/game/travel_routes_generated.h
-$(BUILD_DIR)/travel/game/travel_chrome_content.o: $(GFX_OUT_DIR)/travel_chrome_tiles.inc
 $(BUILD_DIR)/travel/game/travel_supply_banked.o: src/game/gear_shop_generated.h src/game/gear_tiers_generated.h src/game/travel_paint_b16.h
-$(BUILD_DIR)/travel/game/travel_paint_banked.o: src/game/travel_paint_b16.h
+$(BUILD_DIR)/travel/game/travel_paint_banked.o: src/game/travel_paint_b16.h $(GFX_OUT_DIR)/travel_chrome_tiles.inc $(GFX_OUT_DIR)/travel_arrow_tile.inc $(GFX_OUT_DIR)/travel_start_tiles.inc
 $(BUILD_DIR)/travel/game/travel_logic_banked.o: src/game/gear_logic_generated.h src/game/gear_shop_generated.h src/game/gear_tiers_generated.h
 $(BUILD_DIR)/travel/game/travel_gear_status_banked.o: src/game/gear_names_generated.h src/game/gear_tiers_generated.h
 $(BUILD_DIR)/travel/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)

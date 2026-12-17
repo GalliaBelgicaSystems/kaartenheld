@@ -270,6 +270,16 @@ WorldMoveResult world_update_move(World *w, GameState *state)
                                  w->move_exit_x, w->move_exit_y, state);
             }
             return MOVE_RESULT_MAP_CHANGED;
+#ifdef TRAVEL_DEMO
+        } else if (w->move_outcome == MOVE_OUTCOME_RAID_EXIT) {
+            /* Morning-raid arena edge (banked gate staged this above):
+             * resume the journey instead of changing maps.  The gate
+             * already enforced the 80% kill rule, so this always lands
+             * cleanly; BLOCKED (not MAP_CHANGED) skips map-enter,
+             * autosave and encounter handling below. */
+            travel_resume_from_ruins();
+            return MOVE_RESULT_BLOCKED;
+#endif
         } else if (w->move_outcome == MOVE_OUTCOME_ENCOUNTER) {
             /* The player does not occupy the enemy tile; battle starts from
              * the pre-move position (matches the legacy instant behavior).

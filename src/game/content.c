@@ -63,8 +63,8 @@ void game_new_game(GameState *state)
     scene_spawn(MAP_TEST_FIELD);
 #else
 #ifdef TRAVEL_DEMO
-    state->scene.scene_id = SCENE_ACT2_FIELD;
-    scene_spawn(MAP_ACT2_FIELD);
+    state->scene.scene_id = SCENE_ACT2_PORT_TOWN;
+    scene_spawn(MAP_ACT2_PORT_TOWN);
 #else
     state->scene.scene_id = SCENE_WAKE_GROVE;
     scene_spawn(MAP_WAKE_GROVE);
@@ -74,10 +74,10 @@ void game_new_game(GameState *state)
     state->scene.player_y = g_bk_byte_c;
     state->scene.player_facing = g_bk_byte_d;
 #ifdef TRAVEL_DEMO
-    /* Demo start: two steps above the field signpost (5,9), facing it. */
-    state->scene.player_x = 5;
+    /* Demo starts in Port Town Harbor Plaza facing the street/signpost. */
+    state->scene.player_x = 2;
     state->scene.player_y = 7;
-    state->scene.player_facing = DIRECTION_DOWN;
+    state->scene.player_facing = DIRECTION_RIGHT;
 #endif
 
     state->party.count = 1;
@@ -225,7 +225,7 @@ bool game_on_map_changed(Game *g)
 {
 #ifdef TRAVEL_DEMO
     if (game_travel_in_ruins() && g->world.map_id == MAP_ACT2_FIELD) {
-        travel_resume_from_ruins(g);
+        travel_resume_from_ruins();
         return true;
     }
 #else
@@ -236,10 +236,14 @@ bool game_on_map_changed(Game *g)
 
 bool game_on_dialogue_choice(Game *g, uint8_t code)
 {
+    if (code == 13) {
+        game_flag_set(&g->state, STORY_FLAG_ID_SMUGGLER_ACCEPTED);
+        return false;
+    }
 #ifdef TRAVEL_DEMO
     if (code == 12) {
         dialogue_end(&g->dialogue);
-        travel_resume_from_ruins(g);
+        travel_resume_from_ruins();
         return true;
     }
 #else

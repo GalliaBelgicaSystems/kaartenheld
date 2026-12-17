@@ -118,7 +118,14 @@ script: sheet slug `boss_top_left_corner` → `boss_ow_tl`, etc.).
 ## World sheets (background terrain)
 
 - Sources: `assets/forest-tile.png`, `assets/castle-tile.png`,
-  `assets/village-tile.png`, `assets/desolate-tile.png` (+ CSVs).
+  `assets/village-tile.png`, `assets/desolate-tile.png`,
+  `assets/port_city_tile.png` (+ CSVs).
+- Curated via `make extract-tiles` -> `public/tiles/<id>/` +
+  `tilesets/<id>.json` (per-tile `"palette"` ramp tags; palettes via
+  `palette_compiler.py`, `generated/tiles/`).  Port City's committed JSON
+  is curated on top of the raw import (numeric `TILE_PORT_CITY_<slot>`
+  constants, `vram_block`, comma glyphs on sand/puddle defs); re-running
+  the extract stanza overwrites that curation (see Makefile note).
 - Curated via `make extract-tiles` -> `public/tiles/<id>/` +
   `tilesets/<id>.json` (per-tile `"palette"` ramp tags; palettes via
   `palette_compiler.py`, `generated/tiles/`).

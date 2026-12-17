@@ -4,6 +4,17 @@
 #include "banked.h"
 #include "tile_walk.h"
 
+#ifdef TRAVEL_DEMO
+#include "actor.h"
+/* Morning-raid arena exits (travel demo only): game-layer journey state.
+ * Engine files must not include game-layer headers (AGENTS.md 55.1);
+ * the game layer (travel.c, tb_morning_raid) is the sole writer.
+ * 2 = live raid detour (TRAVEL_DETOUR_RAID); max_left is the staged
+ * per-route survivor allowance (floor(20%) of hostile count). */
+extern uint8_t g_travel_in_ruins;
+extern uint8_t g_travel_raid_max_left;
+#endif
+
 /* Bank-15 movement body (src/world/edge_banked.c): pure WRAM/staged
  * arithmetic, moved out of bank 2 (which sits hard against 16 KB). */
 
@@ -43,6 +54,33 @@ void world_gate_check_banked(void)
      * phantom move. */
     if (!w) return;
     w->move_outcome = MOVE_OUTCOME_NONE;
+#ifdef TRAVEL_DEMO
+    /* Raid-arena border gate (cardinal path): any border step of a live
+     * raid detour never walks there.  Counts live hostiles (tutor
+     * excluded); cleared stages RAID_EXIT (fixed commit resumes the
+     * journey), otherwise leaves MOVE_OUTCOME_NONE so the hero stops
+     * cleanly at the wall with no walk-in/push-back animation, just like
+     * any other wall.  Fires before the walkability gate so wall borders
+     * also exit once cleared, and locked doorway art still blocks. */
+    if (g_travel_in_ruins == 2 &&
+        (tx == 0 || ty == 0 || tx >= w->width || ty >= w->height ||
+         tx == (uint8_t)(w->width - 1) || ty == (uint8_t)(w->height - 1))) {
+        uint8_t alive = 0;
+        uint8_t k;
+        for (k = 0; k < MAX_WORLD_ACTORS; k++) {
+            if (w->actors[k].active != 0 &&
+                w->actors[k].ai_type != AI_TUTOR) {
+                alive++;
+            }
+        }
+        if (alive <= g_travel_raid_max_left) {
+            w->move_target_x = tx;
+            w->move_target_y = ty;
+            w->move_outcome = MOVE_OUTCOME_RAID_EXIT;
+        }
+        return;
+    }
+#endif
     if (!nbr || !edge_walkable(w, tx, ty)) return;
     w->move_outcome = MOVE_OUTCOME_NORMAL;
     w->move_target_x = tx;

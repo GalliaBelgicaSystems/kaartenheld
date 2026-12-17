@@ -1,4 +1,4 @@
-#pragma bank 10
+#pragma bank 13
 #pragma disable_warning 110
 
 #include <gb/gb.h>

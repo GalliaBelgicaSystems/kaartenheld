@@ -38,6 +38,8 @@ uint8_t g_tp_n;
 volatile uint8_t *g_tp_dst;
 char *g_tp_buf;
 uint8_t g_travel_in_ruins;
+uint8_t g_travel_raid_max_left; /* hostiles allowed alive on raid exit
+                                 * (staged from s_route.raid_max_left) */
 uint8_t g_travel_ruins_step;
 uint8_t g_travel_amount;
 uint8_t g_travel_noprov;
@@ -52,7 +54,10 @@ uint8_t g_travel_weather;
 uint8_t g_travel_weather_held;
 uint8_t g_travel_weather_shifts;
 uint8_t g_travel_wx_hist[4];
-uint8_t g_travel_wx_future[4];
+uint8_t g_travel_wx_future[TRAVEL_WX_FORECAST_MAX];
+uint8_t g_travel_board_routes[TRAVEL_BOARD_ROUTES_MAX];
+uint8_t g_travel_board_route_count;
+uint8_t g_travel_board_route_idx;
 uint8_t g_travel_mpos[TRAVEL_DOT_MAX];
 uint8_t g_travel_mcount;
 uint8_t g_travel_warn;       /* starving-blink repaint request (paint-armed) */
@@ -157,15 +162,15 @@ static void travel_load_route(uint8_t route)
     banked_copy(14, (uint8_t *)&s_route.methods[1],
                 (const uint8_t *)&g_travel_routes[route].methods[1],
                 (uint8_t)sizeof(TravelMethod));
-    /* Quartermaster bitmask + indicative days + marker range live
-     * past the methods array: stage them on their own (5 bytes, no
-     * offset shift for anything else). */
+    /* Quartermaster bitmask + indicative days + marker range + short
+     * destination label live past the methods array: stage them together. */
     banked_copy(14, (uint8_t *)&s_route.camp_merchants,
                 (const uint8_t *)&g_travel_routes[route].camp_merchants,
                 (uint8_t)(sizeof(s_route.camp_merchants) +
                           sizeof(s_route.est_days) +
                           sizeof(s_route.marker_min) +
-                          sizeof(s_route.marker_max)));
+                          sizeof(s_route.marker_max) +
+                          sizeof(s_route.dest_name)));
     /* Stage the active route's strip cells/pals/ramps in bank 14. */
     g_bk_byte_a = route;
     travel_call14((uint16_t)&travel_stage_strip_banked);
@@ -196,18 +201,6 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     g = &g_game;
     gold = currency_get(&g->state, CURRENCY_ID_GOLD);
     if (gold < m->cost_gold) return;
-    /* Under-provisioned walkers never leave (board already blocks this;
-     * backstop abandons board state cleanly before showing dialogue). */
-    if (m->steps > 0 &&
-        game_variable_get(&g->state, VARIABLE_ID_PROVISIONS) <
-        (int16_t)TRAVEL_MIN_PROVISIONS) {
-        travel_abandon(g);
-        dialogue_start_def(&g->dialogue,
-                           (DialogueId)DIALOGUE_ID_TRAVEL_UNPREPARED);
-        audio_play_sfx(SFX_BACK);
-        screen_change(g, SCREEN_DIALOGUE);
-        return;
-    }
     if (m->cost_gold > 0) {
         currency_add(&g->state, CURRENCY_ID_GOLD,
                      (int16_t)(0 - m->cost_gold));
@@ -246,11 +239,10 @@ static void travel_start_loaded(uint8_t route, uint8_t method)
     if (!g_travel_rng) g_travel_rng = 0xACE1;
     /* markers_gen seeds the weather stream (board continuity) and
      * schedules ruins + strip dots; dawn rolls day 1 (weather +
-     * marker distance).  The opening dawn marches straight off
-     * (no morning menu on day 1); every later dawn opens it. */
+     * marker distance) and opens the morning menu (HUNT / STUDY /
+     * RAID / CONTINUE) before marching starts. */
     g_bk_byte_a = from_board;
     travel_call17((uint16_t)&travel_markers_gen_banked);
-    g_bk_byte_a = 1;
     travel_call17((uint16_t)&travel_dawn_banked);
     g_travel_msg = TRAVEL_MSG_NONE;
     g_travel_active = 1;
@@ -286,16 +278,11 @@ void travel_open_supply(uint8_t route, uint8_t shop)
     travel_load_route(route);
     travel_clear_state();
     g_travel_route = route;
-    g_travel_method = 1;
-    if (g_travel_method >= s_route.method_count) g_travel_method = 0;
-    g_travel_phase = shop ? TRAVEL_PHASE_SHOP : TRAVEL_PHASE_BOARD;
-    g_travel_choice = shop ? TRAVEL_PLAN_PROV : g_travel_method;
-    /* Deterministic board weather seed (bank 17, no shared-RNG draw):
-     * the previewed forecast replays identically until the hero moves
-     * or a day burns, and GO continues g_travel_wxrng 1:1. */
-    if (!shop) {
-        travel_call17((uint16_t)&travel_board_seed_banked);
-    }
+    /* Bank-17 init configures phase/method/choice, seeds the board
+     * route list (single route default, flexible for multi-destination
+     * signposts), and deterministically seeds g_travel_wxrng. */
+    g_bk_byte_a = shop;
+    travel_call17((uint16_t)&travel_board_seed_banked);
     g_travel_active = 1;
     screen_change(&g_game, SCREEN_JOURNEY);
 }
@@ -309,10 +296,9 @@ static void travel_exit_to_overworld(Game *g)
     screen_change(g, SCREEN_OVERWORLD);
 }
 
-/* Voyage-board update (bank-16 body): all board input runs there
+/* Voyage-board update (bank-17 body): all board input runs there
  * (same bank as the buy bodies, so no cross-bank calls); the fixed
- * side only acts on START (go) and EXIT (back out).  Buys, cursor
- * moves, and messages never leave the banked body. */
+ * side only acts on START (go), EXIT (back out), and ROUTE (cycle). */
 static void travel_update_plan(Game *g)
 {
     if (!g) return;
@@ -321,6 +307,10 @@ static void travel_update_plan(Game *g)
         travel_start_loaded(g_travel_route, g_bk_byte_b);
     } else if (g_bk_byte_a == TRAVEL_PLAN_RES_EXIT) {
         travel_exit_to_overworld(g);
+    } else if (g_bk_byte_a == TRAVEL_PLAN_RES_ROUTE) {
+        travel_load_route(g_travel_route);
+        g_bk_byte_a = 2;
+        travel_call17((uint16_t)&travel_board_seed_banked);
     }
 }
 
@@ -402,11 +392,6 @@ void travel_capture(Game *g)
     spawn_y = g_bk_byte_c;
     travel_land(g, SCENE_ACT2_KOBOLD_CAMP, spawn_x, spawn_y,
                 (uint8_t)MUSIC_DESOLATE);
-}
-
-static bool travel_hero_dead(const Game *g)
-{
-    return g->state.party.members[0].hp == 0;
 }
 
 /* Robbery weight bound (no uint8 overflow by construction): the deck
@@ -540,13 +525,15 @@ static void travel_faint_apply(Game *g)
 /* Any road death -- starve_prov_every turns at zero provisions, event
  * hurt, camp mishap, victory-day toll -- faints.  True when a faint
  * started (the caller must return without further processing). */
+/* (travel_hero_dead was folded in here: one caller, and the fixed
+ * bank sits hard against 0x8000, so even a call frame counts.) */
 static bool travel_check_faint(Game *g)
 {
     uint8_t every;
     if (!g) return false;
     every = s_route.starve_prov_every;
     if (every == 0) every = 2;
-    if (g_travel_noprov >= every || travel_hero_dead(g)) {
+    if (g_travel_noprov >= every || g->state.party.members[0].hp == 0) {
         travel_do_faint(g);
         return true;
     }
@@ -811,6 +798,20 @@ static void travel_advance(Game *g)
     g->render_cache.valid = false;
 }
 
+/* Raid entry (morning RAID): load the route's same-biome arena at its
+ * compiled spawn + track.  Journey-state staging runs banked-side
+ * (tb_morning_raid, incl. the entry blip via the SFX mailbox); this
+ * thin fixed tail only performs the window-switching calls.  Arena
+ * fights are ordinary world battles (victory returns to the
+ * overworld); walking off any map edge resumes the journey once the
+ * kill gate opens (banked border check in scene_exit_check_banked). */
+static void travel_enter_raid(Game *g)
+{
+    scene_load(g, s_route.raid_scene, s_route.raid_x, s_route.raid_y);
+    audio_play_music((MusicTrack)s_route.raid_music);
+    screen_change(g, SCREEN_OVERWORLD);
+}
+
 /* Resolve the staged ruins choice. */
 static void travel_resolve_ruins(Game *g, uint8_t explore)
 {
@@ -820,9 +821,9 @@ static void travel_resolve_ruins(Game *g, uint8_t explore)
         g_travel_msg = TRAVEL_MSG_NONE;
         g_travel_event = TRAVEL_EVENT_NONE;
         g_travel_choice = 0;
-        g_travel_in_ruins = 1;
+        g_travel_in_ruins = TRAVEL_DETOUR_RUINS;
         audio_play_sfx(SFX_CONFIRM);
-        scene_load(g, SCENE_DUNGEON_EAGLE_ROOM_1, 7, 9);
+        scene_load(g, SCENE_DUNGEON_EAGLE_ROOM_1, 9, 16);
         audio_play_music(MUSIC_UNDERGROUND);
         screen_change(g, SCREEN_OVERWORLD);
         return;
@@ -830,23 +831,25 @@ static void travel_resolve_ruins(Game *g, uint8_t explore)
     travel_show_msg(g, TRAVEL_MSG_IGNORED, SFX_CONFIRM);
 }
 
-/* Leave the Eagle dungeon back to the journey (defeating the boss burns 1 day;
- * leaving without killing the boss restores the dungeon). */
-void travel_resume_from_ruins(Game *g)
+/* Leave the detour back to the journey.  The Eagle boss burns 1 day on
+ * a kill (leaving early restores the dungeon instead); the morning
+ * raid always burns its 1 day.  A starving party faints on the way
+ * out either way.  Arg-less: the journey is global state. */
+void travel_resume_from_ruins(void)
 {
     uint8_t fainted = 0;
-    if (!g) return;
     if (!g_travel_active) {
-        travel_land(g, SCENE_ACT2_FIELD, 5, 7, (uint8_t)MUSIC_OVERWORLD);
+        travel_land(&g_game, SCENE_ACT2_FIELD, 5, 7, (uint8_t)MUSIC_OVERWORLD);
         return;
     }
-    if (game_flag_is_set(&g->state, (FlagId)STORY_FLAG_ID_EAGLE_BOSS_DEFEATED)) {
-        travel_burn(g, 1);
-        fainted = travel_check_faint(g);
+    if (g_travel_in_ruins == TRAVEL_DETOUR_RAID ||
+        game_flag_is_set(&g_game.state, (FlagId)STORY_FLAG_ID_EAGLE_BOSS_DEFEATED)) {
+        travel_burn(&g_game, 1);
+        fainted = travel_check_faint(&g_game);
     } else {
         travel_call17((uint16_t)&travel_restore_dungeon_banked);
     }
-    g_travel_in_ruins = 0;
+    g_travel_in_ruins = TRAVEL_DETOUR_NONE;
     g_travel_event = TRAVEL_EVENT_NONE;
     g_travel_choice = 0;
     g_travel_failed = 0;
@@ -857,7 +860,7 @@ void travel_resume_from_ruins(Game *g)
         audio_play_sfx(SFX_CONFIRM);
         audio_play_music(MUSIC_OVERWORLD);
     }
-    screen_change(g, SCREEN_JOURNEY);
+    screen_change(&g_game, SCREEN_JOURNEY);
 }
 
 bool game_travel_in_ruins(void)
@@ -1029,6 +1032,10 @@ void travel_update(Game *g)
         }
         if (res == TRAVEL_MENUUI_FAINT) {
             travel_do_faint(g);
+            return;
+        }
+        if (res == TRAVEL_MENUUI_RAID) {
+            travel_enter_raid(g);
             return;
         }
         if (travel_check_faint(g)) {

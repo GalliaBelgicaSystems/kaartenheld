@@ -1,12 +1,18 @@
 {
   "id": "desolate_to_field",
-  "name": "FIELD ROAD",
-  "start": "act2_desolate_field",
-  "destination": "act2_field",
-  "origin_biome": "desolate",
-  "destination_biome": "forest",
-  "dest_x": 5,
-  "dest_y": 7,
+  "name": "VILLAGE ROAD",
+  "destination_name": "VILLAGE",
+  "start": "act2_swamp",
+  "destination": "village_area",
+  "origin_biome": "swamp",
+  "destination_biome": "village",
+  "dest_x": 6,
+  "dest_y": 16,
+  "raid": {
+    "scene": "arena_ashfield",
+    "x": 10,
+    "y": 15
+  },
   "supply": {
     "provisions_price": 8,
     "provisions_per_day": 4,
@@ -115,7 +121,7 @@
     },
     {
       "id": "foot",
-      "name": "WALK",
+      "name": "FOOT",
       "cost_gold": 0,
       "steps": 4,
       "frequency": 16,

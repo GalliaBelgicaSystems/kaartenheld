@@ -1,0 +1,16 @@
+{
+ "act": 1, "name": "dungeon_double_door", "test": true,
+ "description": "Unlock the lower tile by walking into it, then cross the upper tile for the same key.",
+ "initial_state": {"scene":"TEST_DUNGEON_DOOR", "player":{"x":8,"y":9,"facing":"RIGHT"}, "seed":6104, "inventory":{"SMALL_KEY":2}},
+ "actions": [
+  {"type":"press","button":"RIGHT"}, {"type":"wait","frames":12},
+  {"type":"press","button":"A"}, {"type":"wait","frames":20},
+  {"type":"press","button":"UP"}, {"type":"wait","frames":16},
+  {"type":"hold","button":"RIGHT","frames":8}, {"type":"wait","frames":10}
+ ],
+ "assertions": [
+  {"type":"flag","flag":"DUNGEON_DOOR_1","expected":true},
+  {"type":"inventory","item":"SMALL_KEY","expected":1},
+  {"type":"scene","expected":"TEST_FIELD"}
+ ]
+}

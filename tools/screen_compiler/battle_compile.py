@@ -158,8 +158,8 @@ ENEMY_OW_LIMIT = 128
 # append-only.
 OW_ORDER_PINNED = ['bat', 'kobold', 'mimic', 'slime', 'slime_lord', 'spider',
                    'dog', 'npc_guard', 'npc_mayor', 'npc_merchant',
-                   'npc_wizard', 'npc_heal_mage', 'slime_knight',
-                   'treasure_chest']
+                   'npc_wizard', 'npc_heal_mage', 'npc_smuggler_wizard',
+                   'slime_knight', 'treasure_chest']
 
 # Riders stream separately at fixed ids (see build_rider_output), never
 # in the shared OW blob.  Never reorder the pinned list; append-only.

@@ -157,9 +157,10 @@ static void event_execute_actions(Game *g, const EventDefinition *def,
                 g_bk_call_bank = g_event_bank;
                 g_bk_call_target = (uint16_t)&game_static_despawn_banked;
                 g_bk_ptr_a = (void *)actor;
+                g_bk_byte_a = (uint8_t)a0;
+                g_bk_byte_b = (uint8_t)a1;
                 banked_call_run();
             }
-            (void)a0; (void)a1;
         } else if (t == EVENT_ACTION_AUTOSAVE) {
             /* Stage an autosave (game_update flushes once, on canonical
              * state).  Generic mechanism; the game rows decide when. */
@@ -174,28 +175,39 @@ static void event_execute_actions(Game *g, const EventDefinition *def,
     }
 }
 
+#ifdef DEBUG_BUILD
+static bool event_map_matches(MapId def_map, MapId map)
+{
+    if (def_map == EVENT_MAP_ANY || map == EVENT_MAP_ANY) return true;
+    /* Frozen harness-test fixtures run on TEST_* maps (6..11) while the
+     * single event table is written against the real maps (0..5): alias
+     * test maps to their real counterparts so one table drives both worlds. */
+    if (map >= MAP_TEST_FIELD && map < (MapId)(MAP_TEST_FIELD + MAP_TEST_COUNT)) {
+        map = (MapId)(map - MAP_TEST_FIELD);
+    }
+    return def_map == map;
+}
+
+static bool event_world_map_matches(const Game *g, MapId def_map)
+{
+    return event_map_matches(def_map, g->world.map_id);
+}
+#endif
+
 static const EventDefinition *event_first_match(Game *g, EventTriggerType trigger,
                                                 EntityId actor, MapId map)
 {
     uint8_t i;
-    MapId match_map;
     if (!g_events) return NULL;
-    /* Frozen harness-test fixtures run on TEST_* maps (6..11) while the
-     * single event table is written against the real maps (0..5): alias
-     * test maps to their real counterparts so one table drives both
-     * worlds (no duplicated event content to drift).  Release builds
-     * never see the TEST block (guarded at every lookup), so this is a
-     * no-op there. */
-    match_map = map;
-    if (map != EVENT_MAP_ANY && map >= MAP_TEST_FIELD
-        && map < (MapId)(MAP_TEST_FIELD + MAP_TEST_COUNT)) {
-        match_map = (MapId)(map - MAP_TEST_FIELD);
-    }
     for (i = 0; i < g_event_count; i++) {
         const EventDefinition *def = event_get_row(i);
         if (def->trigger != trigger) continue;
         if (actor != ENTITY_ID_NONE && def->actor != ENTITY_ID_NONE && def->actor != actor) continue;
-        if (map != EVENT_MAP_ANY && def->map != EVENT_MAP_ANY && def->map != match_map) continue;
+#ifdef DEBUG_BUILD
+        if (!event_map_matches(def->map, map)) continue;
+#else
+        if (map != EVENT_MAP_ANY && def->map != EVENT_MAP_ANY && def->map != map) continue;
+#endif
         if (!event_conds_met(&g->state, def)) continue;
         return def;
     }
@@ -243,6 +255,9 @@ void event_resolve_actor_defeated(Game *g, ActorId actor_id, EntityId entity_id)
 {
     uint8_t i;
     bool dialogue_started = false;
+#ifndef DEBUG_BUILD
+    MapId world_map;
+#endif
 
     /* Runs for EVERY hostile defeat, including non-persistent actors
      * (actor_id 0), so their kills count toward quest progress.  Unlike
@@ -251,11 +266,19 @@ void event_resolve_actor_defeated(Game *g, ActorId actor_id, EntityId entity_id)
      * the generic fallback counter. */
     if (!g || !g_events) return;
     (void)actor_id;
+#ifndef DEBUG_BUILD
+    world_map = g->world.map_id;
+#endif
 
     for (i = 0; i < g_event_count; i++) {
         const EventDefinition *def = event_get_row(i);
         if (def->trigger != EVENT_TRIGGER_ACTOR_DEFEATED) continue;
         if (def->actor != ENTITY_ID_NONE && def->actor != entity_id) continue;
+#ifdef DEBUG_BUILD
+        if (def->map != EVENT_MAP_ANY && !event_world_map_matches(g, def->map)) continue;
+#else
+        if (def->map != EVENT_MAP_ANY && def->map != world_map) continue;
+#endif
         if (!event_conds_met(&g->state, def)) continue;
 
         telemetry_emit(EVENT_SCRIPT_TRIGGERED, (uint8_t)def->id, 0, 0, 0);

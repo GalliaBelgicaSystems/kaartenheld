@@ -46,10 +46,14 @@ under_lightshade2: #dbaf6c
 under_bones: #ffffff
 
 DUNGEON
-dungeon_light: #30C1DB
-dungeon_cyan: #0993C2
-dungeon_deep: #13628C
-dungeon_navy: #011E2B
+dungeon_light: #00E8D8
+dungeon_cyan: #008088
+dungeon_deep: #183C5C
+dungeon_navy: #000000
+dungeon_water: #2038EC
+dungeon_white: #FCFCFC
+dungeon_gray_light: #BCBCBC
+dungeon_gray_dark: #747474
 
 TOWN
 ground: #b6a27e
@@ -64,6 +68,21 @@ fire_dark: #d7a726
 fire_light: #edc214
 fire_base: #26232e
 holes: #000000
+
+PORTCITY
+water: #519bf7
+waves: #2672d0
+sand_light: #efde52
+sand_dark: #efde52
+dark_wood: #41341d
+brown_wood: #645233
+light_wood: #99793d
+bright_wood: #b29154
+shadow_wood: #79643e
+silver_rock: #b6b6b6
+dark_rock: #a5a19b
+black: #000000
+white: #ffffff
 
 SPRITES
 background: #f1eb03
@@ -84,6 +103,7 @@ boss_eyes_scepter: #c34e1b
 merchant_coin: #8f591f
 poison_icon: #7136c1
 ice_icon: #7ae3f3
+indicator: #755930
 
 COMBAT
 background: #ffffff
@@ -141,6 +161,15 @@ dirt_ground: #a98655
 dirt_rubble: #906e3f
 
 
+SWAMP
+ground: #756855
+mud: #5d4e37
+mud_border: #4c3e2a
+dark_wood: #3b2e1a
+rock_light: #706c65
+rock_dark: #4c4841
+
+
 field1: FOREST/grass, FOREST/tree_leaves_terrain_outline_big_grass, FOREST/tree_ladder_and_dirt, FOREST/void_holes
 field2: FOREST/grass, FOREST/tree_leaves_terrain_outline_big_grass, FOREST/dark_tree_leaves, FOREST/tree_ladder_and_dirt
 field3: FOREST/grass, FOREST/tree_stump_light, FOREST/tree_stump_dark, FOREST/tree_ladder_and_dirt
@@ -159,6 +188,9 @@ castle4: CASTLE/ground, CASTLE/wall_light, CASTLE/wall_dark, CASTLE/window_frame
 underground1: UNDERGROUND/under_void, UNDERGROUND/under_ground, UNDERGROUND/under_border, UNDERGROUND/under_bones
 underground2: UNDERGROUND/under_lightshade2, UNDERGROUND/under_lightshade1, UNDERGROUND/under_ground, UNDERGROUND/under_border
 dungeon1: DUNGEON/dungeon_light, DUNGEON/dungeon_cyan, DUNGEON/dungeon_deep, DUNGEON/dungeon_navy
+dungeon2: DUNGEON/dungeon_light, DUNGEON/dungeon_cyan, DUNGEON/dungeon_water, DUNGEON/dungeon_deep
+dungeon3: DUNGEON/dungeon_white, DUNGEON/dungeon_gray_light, DUNGEON/dungeon_gray_dark, DUNGEON/dungeon_navy
+dungeon4: DUNGEON/dungeon_light, DUNGEON/dungeon_cyan, DUNGEON/dungeon_water, DUNGEON/dungeon_navy
 town1: TOWN/ground, TOWN/barrel_wood_fence, TOWN/fence_light, TOWN/wood_outlines_rubble
 town2: TOWN/ground, TOWN/house_wall, TOWN/house_roof_shade, TOWN/wood_outlines_rubble
 town3: TOWN/ground, TOWN/fire_light, TOWN/fire_dark, TOWN/fire_base
@@ -166,6 +198,13 @@ town4: TOWN/ground, TOWN/puddle_stone, TOWN/stone_dark, TOWN/holes
 town5: TOWN/ground, TOWN/puddle_stone, TOWN/stone_dark, TOWN/wood_outlines_rubble
 town6: TOWN/ground, TOWN/puddle_stone, TOWN/barrel_wood_fence, TOWN/wood_outlines_rubble
 town7: TOWN/house_wall, TOWN/barrel_wood_fence, TOWN/wood_outlines_rubble, TOWN/holes
+portcity1: PORTCITY/sand_light, PORTCITY/sand_dark, PORTCITY/water, UNUSED
+portcity2: PORTCITY/water, PORTCITY/waves, PORTCITY/bright_wood, PORTCITY/light_wood
+portcity3: PORTCITY/silver_rock, PORTCITY/bright_wood, PORTCITY/light_wood, PORTCITY/brown_wood
+portcity4: PORTCITY/shadow_wood, PORTCITY/brown_wood, PORTCITY/dark_wood, PORTCITY/black
+portcity5: PORTCITY/sand_light, PORTCITY/brown_wood, PORTCITY/dark_wood, PORTCITY/black
+portcity6: PORTCITY/silver_rock, PORTCITY/dark_rock, PORTCITY/water, PORTCITY/sand_light
+portcity7: PORTCITY/white, PORTCITY/water, PORTCITY/shadow_wood, PORTCITY/brown_wood
 sprites: SPRITES/background, SPRITES/enemy, SPRITES/spider_boss_light, SPRITES/character_main_outline_bat
 sprites2: SPRITES/background, SPRITES/boss_eyes_scepter, SPRITES/spider_boss_light, SPRITES/character_main_outline_bat
 sprites5: SPRITES/background, SPRITES/chest_lock, SPRITES/wood_dog, SPRITES/chest_outline
@@ -173,7 +212,7 @@ sprites6: SPRITES/background, SPRITES/wood_dog, SPRITES/chest_outline, SPRITES/n
 sprites7: SPRITES/background, SPRITES/white, SPRITES/mage_cloth, SPRITES/npc
 sprites8: SPRITES/background, SPRITES/npc_beard, SPRITES/boss_eyes_scepter, SPRITES/npc
 sprites9: SPRITES/background, SPRITES/wood_dog, SPRITES/merchant_coin, SPRITES/npc
-sprites10: SPRITES/background, SPRITES/wood_dog, SPRITES/boss_eyes_scepter, UNUSED
+sprites10: SPRITES/background, SPRITES/wood_dog, SPRITES/boss_eyes_scepter, SPRITES/indicator
 sprites11: SPRITES/background, SPRITES/slime_light, SPRITES/slime_outline, SPRITES/slime_dark
 sprites12: SPRITES/background, SPRITES/npc_beard, SPRITES/ice_icon, SPRITES/poison_icon
 fight1: COMBAT/background, COMBAT/card_background, COMBAT/card_gold, COMBAT/card_outline
@@ -200,6 +239,8 @@ inventory2: COMBAT/background, COMBAT/iron_light, COMBAT/iron_dark, UNUSED
 inventory3: COMBAT/background, COMBAT/mithril_light, COMBAT/mithril_dark, UNUSED
 inventory4: COMBAT/background, COMBAT/wood_light, COMBAT/wood_mid, COMBAT/wood_dark
 inventory5: COMBAT/background, COMBAT/steel_light, COMBAT/steel_dark, UNUSED
-travel1: TRAVEL/background, TRAVEL/outlines, TRAVEL/cards_bg, UNUSED
+travel1: TRAVEL/background, TRAVEL/outlines, TRAVEL/dirt_rubble, TRAVEL/cards_bg
 travel2: TRAVEL/dirt_ground, TRAVEL/dirt_rubble, UNUSED, UNUSED
 travel3: TRAVEL/background, TRAVEL/flag, TRAVEL/black, UNUSED
+swamp1: SWAMP/ground, SWAMP/mud, SWAMP/mud_border, SWAMP/dark_wood
+swamp2: SWAMP/ground, SWAMP/rock_light, SWAMP/rock_dark, UNUSED

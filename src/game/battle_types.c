@@ -209,6 +209,31 @@ static const EnemyTypeDef g_enemy_type_npc_merchant = {
     0
 };
 
+static const EnemyTypeDef g_enemy_type_npc_smuggler_wizard = {
+    "npc_smuggler_wizard",
+    "Smuggler Wizard OW",
+    0,
+    "SMUGGLER",
+    1,
+    1,
+    "BATTLE_NONE",
+    0,
+    CURRENCY_ID_GOLD,
+    255,
+    0,
+    0,
+    0,
+    0,
+    0,
+    119,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0
+};
+
 static const EnemyTypeDef g_enemy_type_npc_wizard = {
     "npc_wizard",
     "Wizard OW",
@@ -359,7 +384,7 @@ static const EnemyTypeDef g_enemy_type_treasure_chest = {
     0
 };
 
-const EnemyTypeDef* const g_enemy_types[14] = {
+const EnemyTypeDef* const g_enemy_types[15] = {
     &g_enemy_type_bat,
     &g_enemy_type_dog,
     &g_enemy_type_kobold,
@@ -368,6 +393,7 @@ const EnemyTypeDef* const g_enemy_types[14] = {
     &g_enemy_type_npc_heal_mage,
     &g_enemy_type_npc_mayor,
     &g_enemy_type_npc_merchant,
+    &g_enemy_type_npc_smuggler_wizard,
     &g_enemy_type_npc_wizard,
     &g_enemy_type_slime,
     &g_enemy_type_slime_knight,
@@ -375,4 +401,4 @@ const EnemyTypeDef* const g_enemy_types[14] = {
     &g_enemy_type_spider,
     &g_enemy_type_treasure_chest,
 };
-const uint8_t g_enemy_type_count = 14;
+const uint8_t g_enemy_type_count = 15;

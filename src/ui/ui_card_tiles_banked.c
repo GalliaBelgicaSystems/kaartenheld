@@ -82,6 +82,7 @@ void ui_card_tiles_load_banked(void)
     volatile uint8_t *dst;
     const uint8_t *src;
 
+    /* LCD off at boot. OBJ and signed BG slots are separate. */
     for (i = 0; i < 33; i++) {
         /* Signed BG tile addressing (LCDC.4 = 0, set in ui_init and never
          * restored): BG tile ids < 128 are fetched by the PPU from
@@ -103,4 +104,3 @@ void ui_card_tiles_load_banked(void)
         dst[j] = s_dialogue_continue_tile[j];
     }
 }
-

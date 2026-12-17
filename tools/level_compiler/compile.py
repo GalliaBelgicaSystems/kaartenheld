@@ -157,6 +157,8 @@ TILESET_KIND_MAP = {
     "castle": "WORLD_TILESET_CASTLE",
     "underground": "WORLD_TILESET_UNDERGROUND",
     "cryos_dungeon": "WORLD_TILESET_DUNGEON",
+    "port_city": "WORLD_TILESET_PORT_CITY",
+    "swamp": "WORLD_TILESET_SWAMP",
 }
 
 def rom_tile_const(gb_const, t_info):
@@ -485,19 +487,26 @@ OVERFLOW_TERRAIN_BANK = {
     # Act-2 wake network side rooms (hall + cache): small square boxes,
     # same overflow bank as the wake opener.
     "act2_wake_hall": 12,
-    "act2_wake_cache": 12,
+    "act2_wake_cache": 11,
     # Travel-demo field copy (same 24x18 footprint as field, ~1325 B):
     # bank 12 is the release spill bank with room to spare, and its
     # stamp body already exists (no scene.c dispatch change needed).
     "act2_field": 12,
     # Travel-demo town copy (same 20x18 footprint as town, ~950 B):
     # alongside village_area in bank 11 for the same reason.
-    "act2_town": 11,
-    # Travel-demo desolate copy (same 26x20 footprint as desolate_field,
-    # ~690 B): bank 6 (with desolate_field) overflowed, so it rides the
-    # bank-12 release spill bank, whose stamp body already exists (no
-    # scene.c dispatch change needed).
-    "act2_desolate_field": 12,
+    "act2_port_town": 11,
+    # Extended Port Town (2x2 harbor town + smuggler tunnel + kobold camp):
+    # terrain rides roomy overflow banks whose stamp bodies already exist.
+    "act2_port_town_west": 8,
+    "act2_port_town_gate": 8,
+    "act2_port_town_docks": 12,
+    "act2_port_tunnel": 9,
+    "act2_port_kobold_camp": 11,
+    # Travel-demo swamp copy (same 26x20 footprint as desolate_field,
+    # ~690 B): bank 6 (with desolate_field) and bank 12 are full in
+    # travel-demo, so it rides the bank-8 spill bank (stamp body already
+    # exists, no scene.c dispatch change needed).
+    "act2_swamp": 12,
     # Finale wake scene (teleport-only like the Act 2 opener): bank 9
     # overflowed in the merge (act-2 rooms + repaint growth), and the
     # travel-demo ROM's bank 12 is tight (travel event table), so it
@@ -515,19 +524,19 @@ OVERFLOW_TERRAIN_BANK = {
     # plus a scene.c dispatch branch (release-only, like b6/b9/b11/b12).
     # Bank 12 was tried first but the travel-demo ROM's bank 12 is tight
     # (travel event table) and overflowed.
-    "dungeon_eagle_room_1": 8,
-    "dungeon_eagle_room_2": 8,
-    "dungeon_eagle_room_3": 8,
-    "dungeon_eagle_room_4": 8,
-    "dungeon_eagle_room_5": 8,
-    "dungeon_eagle_room_6": 8,
-    "dungeon_eagle_room_7": 8,
-    "dungeon_eagle_room_8": 8,
-    "dungeon_eagle_room_9": 8,
-    "dungeon_eagle_room_10": 8,
-    "dungeon_eagle_room_11": 8,
-    "dungeon_eagle_room_12": 8,
-    "dungeon_eagle_room_13": 8,
+    "dungeon_eagle_room_1": 15,
+    "dungeon_eagle_room_2": 15,
+    "dungeon_eagle_room_3": 15,
+    "dungeon_eagle_room_4": 15,
+    "dungeon_eagle_room_5": 15,
+    "dungeon_eagle_room_6": 15,
+    "dungeon_eagle_room_7": 15,
+    "dungeon_eagle_room_8": 15,
+    "dungeon_eagle_room_9": 12,
+    "dungeon_eagle_room_10": 12,
+    "dungeon_eagle_room_11": 12,
+    "dungeon_eagle_room_12": 12,
+    "dungeon_eagle_room_13": 12,
     "dungeon_eagle_room_14": 8,
     "dungeon_eagle_room_15": 8,
     "dungeon_eagle_room_16": 8,
@@ -1134,12 +1143,21 @@ def emit_actor_row(obj, enemy_ids, entity_types):
     svar = props.get("quest_var", "0")
     sval = props.get("quest_val", 0)
     sflag = props.get("spawn_flag", "0")
-    if sflag and sflag != "0":
+    rflag = props.get("require_flag", "")
+    if rflag and rflag != "0":
+        sflags, _ = load_game_ids()
+        if rflag not in sflags:
+            raise ValueError(
+                f"actor '{obj.get('id')}': unknown require_flag '{rflag}'")
+        sflag = f"({rflag} | 0x80)"
+    elif sflag and sflag != "0":
         sflags, _ = load_game_ids()
         if sflag not in sflags:
             raise ValueError(
                 f"actor '{obj.get('id')}': unknown spawn_flag '{sflag}'")
     spk = resolve_sprite_kind(obj, entity_types)
+    if obj.get('type') == 'locked_exit':
+        spk = 'SPRITE_KIND_LOCK'
     ow_idx = resolve_enemy_ow(obj, enemy_ids)
     if ow_idx is not None:
         # Type-owned art wins over per-instance sprite names: one shared
@@ -1196,8 +1214,33 @@ def emit_actors_code(levels_by_id, bank=2, registry=None,
     out.append(" * recorded in the zone defeat bitmask and survive scene reloads.")
     out.append(" */\n")
     empty_sids = set()
+    locks = {}
     for sid in ordered:
         rows = []
+        # Lower exit locks to persistent blockers on the exact transition cell.
+        for ex in levels_by_id[sid].get('exits', []):
+            if 'lock_id' not in ex:
+                continue
+            n = ex['lock_id']
+            if type(n) is not int or not 1 <= n <= 6:
+                raise ValueError(f'{sid}: expected lock_id 1..6, got {n}')
+            if n in locks:
+                owner, first = locks[n]
+                axis = 'x' if ex['direction'] in ('NORTH', 'SOUTH') else 'y'
+                if (owner != sid or abs(first[axis] - ex[axis]) != 1 or
+                        any(first[k] != ex[k] for k in ('direction', 'target_scene',
+                            'y' if axis == 'x' else 'x'))):
+                    raise ValueError(f'{sid}: lock {n} must span adjacent exits to the same room')
+                locks[n] = (None, first)  # reject a third tile
+            else:
+                locks[n] = (sid, ex)
+            door = dict(id=f'lock_{n}', type='locked_exit', position=ex, properties={
+                'entity_id': f'ENTITY_ID_DUNGEON_DOOR_{n}',
+                'spawn_flag': f'STORY_FLAG_ID_DUNGEON_DOOR_{n}',
+                'display_name': 'DOOR', 'visual': '+',
+                'flags': ['BLOCKING', 'INTERACTABLE'],
+            })
+            rows.append(emit_actor_row(door, enemy_ids, entity_types))
         for obj in levels_by_id[sid].get("objects", []):
             props = obj.get("properties", {}) or {}
             if not props.get("entity_id"):

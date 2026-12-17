@@ -29,7 +29,11 @@
 #define TRAVEL_TEXT_LEN 20
 #define TRAVEL_NAME_LEN 11
 #define TRAVEL_OPT_LEN 8
+#define TRAVEL_DEST_LEN 8
 #define TRAVEL_METHODS_MAX 2
+#define TRAVEL_DANGER_MAX 4
+#define TRAVEL_WX_FORECAST_MAX 5
+#define TRAVEL_BOARD_ROUTES_MAX 4
 
 /* Fixed weather vocabulary (shared by route tables and event
  * interactions; the compiler resolves names to these ids). */
@@ -87,11 +91,6 @@
 #define TRAVEL_FAINT_ORIGIN_ROLL 218u
 #define TRAVEL_FAINT_BAD_HP 5u
 #define TRAVEL_FAINT_ROB_COUNT 3u
-/* Walking the road with fewer provisions refuses to start (the
- * signpost turns the hero away with a dialogue box).  The gate sits
- * at 8: an empty pack cannot walk, a near-empty one walks hungry.
- * Preparation before travel: stock up at the merchant first. */
-#define TRAVEL_MIN_PROVISIONS 8u
 
 /* Pending faint outcome (g_travel_faint, NONE when no faint waits).
  * BSS boots 0 (SAFE), never NONE: only read when
@@ -134,13 +133,16 @@
 #define TRAVEL_MENUUI_QTY 5
 #define TRAVEL_MENUUI_BUY 6
 #define TRAVEL_MENUUI_FAINT 7
+#define TRAVEL_MENUUI_RAID 8
 
 /* Morning menu (MORNING view, g_travel_choice order).  Every dawn
- * opens it: HUNT and STUDY cost ticks, SLEEP passes one tick, MARCH
- * (or B anywhere in the menu) resumes walking. */
+ * opens it: HUNT (+6 ticks, +3 progress, forage) and STUDY (+4 ticks,
+ * shortcut) cost ticks; RAID storms the route's same-biome
+ * arena detour (ruins-like suspend/resume, +1 travel day burned on
+ * exit: the raid costs exactly one day); MARCH (or B anywhere in the menu) resumes walking. */
 #define TRAVEL_MORNING_HUNT 0
 #define TRAVEL_MORNING_STUDY 1
-#define TRAVEL_MORNING_SLEEP 2
+#define TRAVEL_MORNING_RAID 2
 #define TRAVEL_MORNING_MARCH 3
 #define TRAVEL_MORNING_MAX 3
 /* Morning action tick costs (docs/new-travel-experiment.md §3). */
@@ -148,7 +150,7 @@
 #define TRAVEL_MORNING_HUNT_PROGRESS 3u
 #define TRAVEL_MORNING_HUNT_PROV_COST 2
 #define TRAVEL_MORNING_STUDY_TICKS 4u
-#define TRAVEL_MORNING_SLEEP_TICKS 1u
+/* RAID costs no ticks: the whole raid is the +1 day burned on exit. */
 
 /* ── Supply-shop travel gear (travel-demo merchant) ──────────────
  * Ownership is one GameState variable bitmask (VARIABLE_ID_TRAVEL_GEAR,
@@ -209,22 +211,19 @@
 #define TRAVEL_LANTERN_KEEPMASK 0xE7u
 #define TRAVEL_LANTERN_PACK(keep, t, d) ((int16_t)(((int16_t)((uint8_t)(keep) & TRAVEL_LANTERN_KEEPMASK)) | ((int16_t)((uint8_t)(((uint8_t)(t) & TRAVEL_GEAR_LANTERN_TIER_MASK) << TRAVEL_GEAR_LANTERN_TIER_SHIFT))) | ((int16_t)(((uint16_t)(d)) << 8))))
 
-/* Voyage-plan board rows (g_travel_choice order).  The signpost
- * opens the overview: rows 0/1 pick the voyage method (carriage
- * instant, walk slog -- carriage stays a peer row), the detail
- * block previews it, row 6 leaves.  The roadside merchant opens the
- * same screen in shop mode (g_travel_shop): the voyage rows hide and
- * the cursor cycles rows 2..6 (PROV/BOOTS/UMBRELLA/LANTERN/LEAVE).
- * The detail block follows g_travel_method (the previewed method),
- * set whenever the cursor sits on a voyage row. */
-#define TRAVEL_PLAN_CARRIAGE 0
-#define TRAVEL_PLAN_WALK     1
+/* Voyage-plan board & shop rows (g_travel_choice order).
+ * Signpost board (TRAVEL_PHASE_BOARD) cycles DEST (TO: selector),
+ * METHOD (BY: selector), and GO ([START] TRAVEL); B exits.
+ * Roadside merchant shop (TRAVEL_PHASE_SHOP) keeps PROV..LEAVE (2..6). */
+#define TRAVEL_PLAN_DEST     0
+#define TRAVEL_PLAN_METHOD   1
 #define TRAVEL_PLAN_PROV     2
 #define TRAVEL_PLAN_BOOTS    3
 #define TRAVEL_PLAN_UMBRELLA 4
 #define TRAVEL_PLAN_LANTERN  5
 #define TRAVEL_PLAN_LEAVE    6
-#define TRAVEL_PLAN_MAX      6
+#define TRAVEL_PLAN_GO       7
+#define TRAVEL_PLAN_MAX      7
 
 /* Voyage-shop message (g_travel_shop_msg, row 17 like the main shop). */
 #define TRAVEL_SHOP_MSG_NONE    0
@@ -232,7 +231,6 @@
 #define TRAVEL_SHOP_MSG_POOR    2
 #define TRAVEL_SHOP_MSG_OWNED   3
 #define TRAVEL_SHOP_MSG_FULL    4
-#define TRAVEL_SHOP_MSG_NEEDPROV 5
 
 /* Auto-march cadence (frames per micro-step) and contextual
  * open-road roll odds (out of 256 per micro-step tick). */
@@ -271,6 +269,7 @@ typedef struct {
     uint8_t surprise_count; /* surprise pool (rare rolls) */
     uint8_t surprise_event[TRAVEL_SURPRISE_MAX];
     uint8_t surprise_weight[TRAVEL_SURPRISE_MAX];
+    uint8_t danger;         /* compile-time danger rating (0..TRAVEL_DANGER_MAX skulls) */
 } TravelMethod;
 
 typedef struct {
@@ -279,6 +278,13 @@ typedef struct {
     uint8_t act;         /* road act (pools admit only matching events) */
     uint8_t dest_x;
     uint8_t dest_y;
+    uint8_t raid_scene;  /* morning-RAID arena (same biome as origin) */
+    uint8_t raid_x;      /* arena spawn (compiled from the route JSON) */
+    uint8_t raid_y;
+    uint8_t raid_music;  /* arena track (MUSIC_*, from the arena level) */
+    uint8_t raid_max_left; /* hostiles allowed alive on raid exit
+                            * (floor(20%) of the arena's hostile count;
+                            * the gate counts live hostiles against this) */
     uint8_t provisions_price;  /* gold per provision (supply merchant) */
     uint8_t provisions_per_day;   /* provisions burned per travel day */
     uint8_t hunt_prov_min;  /* forage yield range (provisions found) */
@@ -343,6 +349,8 @@ typedef struct {
      * strand the march outdoors. */
     uint8_t marker_min;
     uint8_t marker_max;
+    /* Short destination label for the voyage-board TO: selector. */
+    char dest_name[TRAVEL_DEST_LEN + 1];
 } TravelRoute;
 
 /* One choice outcome branch (shared by success and failure paths). */
@@ -435,7 +443,19 @@ extern uint8_t g_travel_wrate; /* effective provisions/day, baked by the
                                 * forecast peek every frame (bank 17) for
                                 * the journey HUD row -- one source of
                                 * truth with the burn path. */
-extern uint8_t g_travel_in_ruins; /* suspended in ruins (1=boss alive, 2=boss dead) */
+/* Detour flag values (g_travel_in_ruins): which suspended zone the
+ * journey is parked in, if any.  Victory/defeat paths treat every
+ * non-zero value as "in a detour" (ordinary world battles, return to
+ * the overworld); only the resume path branches on the kind. */
+#define TRAVEL_DETOUR_NONE 0
+#define TRAVEL_DETOUR_RUINS 1
+#define TRAVEL_DETOUR_RAID 2
+extern uint8_t g_travel_in_ruins; /* suspended in a detour zone: 0 none,
+ * 1 Eagle ruins, 2 morning-raid arena (ruins-like suspend/resume;
+ * victory/defeat paths treat both as "in ruins"). */
+extern uint8_t g_travel_raid_max_left; /* staged raid survivor allowance
+ * (tb_morning_raid copies s_route.raid_max_left; read by the banked
+ * border gate in scene_load.c) */
 extern uint8_t g_travel_ruins_step; /* step (g_travel_left) to offer ruins, or 0 */
 extern uint8_t g_travel_amount;  /* camp result size (provisions/heal/steps saved) */
 extern uint8_t g_travel_noprov;  /* consecutive zero-provision days (faint at 2) */
@@ -512,7 +532,13 @@ extern uint8_t g_travel_weather_shifts;
  * The strip re-derives from live state every paint, so no
  * explicit recompute runs on length changes. */
 extern uint8_t g_travel_wx_hist[4];
-extern uint8_t g_travel_wx_future[4];
+extern uint8_t g_travel_wx_future[TRAVEL_WX_FORECAST_MAX];
+/* Multi-destination signpost route list (WRAM BSS, travel.c): populated
+ * on board open (default 1 route; signposts with multiple destinations
+ * populate up to TRAVEL_BOARD_ROUTES_MAX entries for TO: cycling). */
+extern uint8_t g_travel_board_routes[TRAVEL_BOARD_ROUTES_MAX];
+extern uint8_t g_travel_board_route_count;
+extern uint8_t g_travel_board_route_idx;
 
 /* Staged table rows (travel.c WRAM, copied from bank 14 on stage,
  * read by logic and render from WRAM -- never map a ROM window
@@ -556,6 +582,7 @@ void travel_board_seed_banked(void);
 #define TRAVEL_PLAN_RES_NONE  0
 #define TRAVEL_PLAN_RES_START 3
 #define TRAVEL_PLAN_RES_EXIT  4
+#define TRAVEL_PLAN_RES_ROUTE 5
 
 /* Shared paint scratch (WRAM BSS, defined once in travel.c).  Both
  * journey paint (travel_paint_banked.c) and voyage-board/shop paint
@@ -634,6 +661,21 @@ extern uint8_t g_travel_strip_valid;
 #define UI_TILE_TRAVEL_LABEL_BASE 198u
 #define UI_TILE_TRAVEL_LABEL_COUNT 10u
 
+/* Voyage-board chrome windows (travel-tile.png rows 2..4, tiles 50..83)
+ * streamed into the free 158..195 gap (clear of strip art 128..157,
+ * START pill 178..180, labels 198..207, and chrome 208..247). */
+#define UI_TILE_TRAVEL_BOARD_BASE 158u
+#define UI_TILE_TRAVEL_BOARD_COUNT 20u
+#define UI_TILE_TRAVEL_SIGN_BASE  181u
+#define UI_TILE_TRAVEL_SIGN_COUNT 14u
+#define UI_TILE_TRAVEL_ARROW      195u
+#define UI_TILE_TRAVEL_ARROW_OBJ  196u
+/* Sliding time-of-day indicator OAM entry (37, right before hero 38 and
+ * spinner 39) and CGB OBJ palette slot 6 (sprites10: shade 3 = #755930
+ * SPRITES/indicator, restored on overworld return by ui_restore_ow_oam). */
+#define TRAVEL_CLOCK_SPRITE_NUM   37u
+#define TRAVEL_CLOCK_OBJ_PAL      6u
+
 /* Boot-loaded combat HP (heart) icon: streamed by the bank-3 card-tile
  * loader at boot and never clobbered on the journey screen (world and
  * battle art live at 128+, UI chrome at 96-127 is boot-stable). The
@@ -692,6 +734,41 @@ extern uint8_t g_travel_strip_valid;
 #define TCHROME_YS_ICON 47u
 #define TCHROME_SLASH_D_ICON 48u
 #define TCHROME_AY_ICON 49u
+#define TCHROME_BOX_TL 50u
+#define TCHROME_BOX_T 51u
+#define TCHROME_BOX_TR 52u
+#define TCHROME_BOX_L 53u
+#define TCHROME_BOX_R 54u
+#define TCHROME_BOX_BL 55u
+#define TCHROME_BOX_B 56u
+#define TCHROME_BOX_BR 57u
+#define TCHROME_SKULL 58u
+#define TCHROME_MID_POLE 59u
+#define TCHROME_FO_ICON 60u
+#define TCHROME_RE_ICON 61u
+#define TCHROME_CAS_ICON 62u
+#define TCHROME_T_ICON 63u
+#define TCHROME_DA_DANGER_ICON 64u
+#define TCHROME_NG_ICON 65u
+#define TCHROME_ER_ICON 66u
+#define TCHROME_SIGN_1 67u
+#define TCHROME_SIGN_2 68u
+#define TCHROME_SIGN_3 69u
+#define TCHROME_SIGN_4 70u
+#define TCHROME_SIGN_5 71u
+#define TCHROME_SIGN_6 72u
+#define TCHROME_SIGN_7 73u
+#define TCHROME_SIGN_8 74u
+#define TCHROME_SIGN_9 75u
+#define TCHROME_SIGN_10 76u
+#define TCHROME_SIGN_11 77u
+#define TCHROME_SIGN_12 78u
+#define TCHROME_BOTTOM_POLE 79u
+#define TCHROME_SIGN_13 80u
+#define TCHROME_SIGN_14 81u
+#define TCHROME_SIGN_15 82u
+#define TCHROME_MOON_ICON 83u
+#define TCHROME_TOTAL_COUNT 84u
 
 /* Journey scenery strip VRAM window (shared tile pool streamed by the
  * bank-14 chrome loader; per-route CRAM ramps painted by bank 13). */

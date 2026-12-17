@@ -49,6 +49,14 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
+        DIALOGUE_ID_DEMO_COMPLETE,
+        "MAYOR:",
+        6,
+        {"You escaped Port", "Town and braved", "the Swamp to reach", "our Village!", "Well done, hero!", "Demo complete!"},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_DESOLATE_SIGNPOST,
         "",
         4,
@@ -94,6 +102,22 @@ const DialogueDefinition g_dialogues[] = {
         2,
         {"Bark! You got", "the OLD KEY!"},
         STORY_FLAG_ID_DOG_KEY,
+        0
+    },
+    {
+        DIALOGUE_ID_DUNGEON_AP_CHEST,
+        "CHEST:",
+        3,
+        {"EAGLE RELIC! +1 AP", "Your energy pool", "grows stronger."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_DUNGEON_BOW_CHEST,
+        "CHEST:",
+        3,
+        {"MYTHRIL ICE BOW!", "Frost arrows chill", "any foe it hits."},
+        0,
         0
     },
     {
@@ -273,6 +297,14 @@ const DialogueDefinition g_dialogues[] = {
         1
     },
     {
+        DIALOGUE_ID_KOBOLD_LIQUOR_FOUND,
+        "TREASURE:",
+        4,
+        {"Found the Kobold", "Hard Liquor! Only", "they know the", "secret recipe!"},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_KOBOLD_PRIZE,
         "Nis:",
         4,
@@ -341,6 +373,70 @@ const DialogueDefinition g_dialogues[] = {
         "",
         4,
         {"You have killed", "many monsters,", "return to the", "mayor!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_DOCKMASTER,
+        "SAILOR:",
+        3,
+        {"Ships still sneak", "food past the", "siege every night."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_DOG,
+        "DOG:",
+        3,
+        {"Woof! Woof!", "(Chasing crabs on", "the warm sand.)"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_GATE_GUARDS,
+        "GUARD:",
+        7,
+        {"We cannot let you", "pass. The town is", "under siege by the", "Kobold", "Revolutionary", "Guard, it's too", "dangerous."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_HEALER,
+        "HEAL MAGE:",
+        3,
+        {"Rest easy here.", "Our sea walls hold", "back the Kobolds."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_MAYOR,
+        "MAYOR:",
+        4,
+        {"Welcome to Port", "Town! The north", "gate stays shut,", "so travel south."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_PIER_WATCH,
+        "GUARD:",
+        4,
+        {"Explore west and", "north up the pier!", "The Main Gate is", "sealed for now."},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_SIGNPOST_LOCKED,
+        "SIGNPOST:",
+        6,
+        {"Roads are sealed", "by the siege!", "Bring the smuggler", "safely back to the", "Docks wizard to", "learn travel!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_PORT_WIZARD,
+        "WIZARD:",
+        3,
+        {"The Kobold siege", "stopped my ink", "shipments! Bah!"},
         0,
         0
     },
@@ -457,18 +553,58 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
-        DIALOGUE_ID_STRANGE_WAKE,
-        "",
-        2,
-        {"Where am I?", "What happened?"},
+        DIALOGUE_ID_SMUGGLER_BUDDY_JOIN,
+        "SMUGGLER:",
+        5,
+        {"You saved me! My", "wizard buddy sent", "you? Get us back", "through the tunnel", "to town safely!"},
         0,
         0
     },
     {
-        DIALOGUE_ID_TRAVEL_UNPREPARED,
-        "SIGNPOST",
+        DIALOGUE_ID_SMUGGLER_TEACH_TRAVEL,
+        "SMUGGLER:",
+        11,
+        {"Now we're safe", "back in town, let", "me teach you", "how to travel!", "1. Buy PROV and", "gear at shops.", "2. Check Harbor", "Signpost & START.", "3. HUNT for food,", "STUDY, RAID, and", "camp before dark!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_SMUGGLER_WIZARD_COMPLETE,
+        "WIZARD:",
+        4,
+        {"My buddy AND real", "Kobold hard", "liquor! Cheers!", "Take 100G, friend!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_SMUGGLER_WIZARD_DONE,
+        "WIZARD:",
         3,
-        {"You are unprepared", "for this trip!", "Buy provisions!"},
+        {"Cheers! Best drink", "with my old buddy", "back at my side!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_SMUGGLER_WIZARD_OFFER,
+        "WIZARD:",
+        11,
+        {"Psst! Need out", "past the siege?", "My floor stairs", "lead to a Kobold", "camp. Two deals:", "1. Bring me their", "hard liquor.", "2. Rescue my", "drinking buddy!", "Help me out?", "> YES   NO"},
+        0,
+        1
+    },
+    {
+        DIALOGUE_ID_SMUGGLER_WIZARD_REMIND,
+        "WIZARD:",
+        4,
+        {"Bring BOTH the", "Kobold hard liquor", "AND my drinking", "buddy back!"},
+        0,
+        0
+    },
+    {
+        DIALOGUE_ID_STRANGE_WAKE,
+        "",
+        2,
+        {"Where am I?", "What happened?"},
         0,
         0
     },
@@ -577,6 +713,14 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
+        DIALOGUE_ID_VILLAGE_MAYOR,
+        "MAYOR:",
+        2,
+        {"Welcome to the", "East Gate plaza!"},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_VILLAGE_SIGNPOST,
         "",
         8,
@@ -588,7 +732,7 @@ const DialogueDefinition g_dialogues[] = {
         DIALOGUE_ID_VILLAGE_SIGNPOST_TRAVEL,
         "",
         9,
-        {"South: Qorim", "desert, 2 days", "travel.", "East: Tagavorate", "of Kavasar, 1 day", "travel.", "With right prep,", "I could travel.", "< DESOLATE ROAD >"},
+        {"South: Qorim", "desert, 2 days", "travel.", "East: Tagavorate", "of Kavasar, 1 day", "travel.", "With right prep,", "I could travel.", "< SWAMP ROAD >"},
         0,
         2
     },
