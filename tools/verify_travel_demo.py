@@ -5370,14 +5370,26 @@ def test_port_town():
         d.press("right", settle=18)
         txt = read_dialogue(d)
         assert "Ships still sneak" in txt, txt
-        # Part B: Smuggler Wizard stands on top of floor stairs (2,14) until talked to
+        # Part B: Smuggler Wizard stands on top of floor stairs (2,14) until YES accepted
         walk_to(d, 10, 14)
         walk_to(d, 3, 14)
         assert not d.r.flag(STORY_FLAG_SMUGGLER_ACCEPTED)
-        # Bumping (2,14) talks to Old Wizard on the stairs and moves him to (3,13)
+        # Bumping (2,14) and choosing NO leaves him on the stairs
+        d.press("left", settle=18)
+        assert d.wait_for(lambda: d.screen() == SCREEN_DIALOGUE, ticks=120)
+        for _ in range(8):
+            if d.text_has("Help me out?"):
+                break
+            d.press("a", settle=18)
+        assert d.text_has("Help me out?"), d.rows()
+        d.press("right", settle=14)
+        d.press("a", settle=18)
+        assert d.wait_for(lambda: d.screen() == SCREEN_OVERWORLD, ticks=120)
+        assert not d.r.flag(STORY_FLAG_SMUGGLER_ACCEPTED)
+        # Bumping (2,14) again and choosing YES moves him to (3,13)
         d.press("left", settle=18)
         txt = read_dialogue(d)
-        assert "Kobold" in txt and "liquor" in txt and "smuggler" in txt, txt
+        assert "Kobold" in txt and "liquor" in txt and "Help me out?" in txt, txt
         assert d.r.flag(STORY_FLAG_SMUGGLER_ACCEPTED)
         # Enter uncovered floor stairs at (2,14) -> Smuggler Tunnel (scene 60)
         scene_tunnel = _scene_id("act2_port_tunnel")
@@ -5423,11 +5435,12 @@ def test_port_town():
         assert "saved me" in txt and "to town safely!" in txt, txt
         assert d.r.flag(STORY_FLAG_SMUGGLER_RESCUED)
         assert not d.r.flag(STORY_FLAG_SMUGGLER_DONE)
-        # Step away and verify OAM slot 0 trails behind with mayor sprite (tile 117)
+        # Step away and verify OAM slot 0 trails behind with yellow wizard sprite (tile 119, pal 1)
         walk_to(d, 5, 4)
         walk_to(d, 6, 4)
         flw = oam(d, 0)
-        assert flw[0] != 0 and flw[2] == 117, ("expected OW follower in OAM[0]", flw)
+        assert flw[0] != 0 and flw[2] == 119 and (flw[3] & 7) == 1, (
+            "expected yellow wizard OW follower in OAM[0]", flw)
         # Return through camp exit (2,14) -> tunnel (17,2) -> docks (2,14)
         walk_to(d, 5, 15)
         walk_to(d, 2, 15)
@@ -5439,7 +5452,7 @@ def test_port_town():
         assert d.scene()["scene_id"] == scene_tunnel, d.scene()
         walk_to(d, 17, 5)
         walk_to(d, 10, 5)
-        assert oam(d, 0)[0] != 0 and oam(d, 0)[2] == 117, oam(d, 0)
+        assert oam(d, 0)[0] != 0 and oam(d, 0)[2] == 119 and (oam(d, 0)[3] & 7) == 1, oam(d, 0)
         walk_to(d, 10, 11)
         walk_to(d, 2, 11)
         walk_to(d, 2, 12)
@@ -5453,7 +5466,7 @@ def test_port_town():
         assert (st["player_x"], st["player_y"]) == (2, 14), st
         # Turn in BOTH buddy & Kobold hard liquor to Old Wizard at (3,13)
         walk_to(d, 3, 14)
-        assert oam(d, 0)[0] != 0 and oam(d, 0)[2] == 117, oam(d, 0)
+        assert oam(d, 0)[0] != 0 and oam(d, 0)[2] == 119 and (oam(d, 0)[3] & 7) == 1, oam(d, 0)
         gold_before = d.gold()
         d.press("up", settle=18)
         txt = read_dialogue(d)
@@ -5467,7 +5480,7 @@ def test_port_town():
         # After completion, buddy stands reunited beside the Wizard in OAM[0]
         d.tick(4)
         flw_done = oam(d, 0)
-        assert flw_done[0] != 0 and flw_done[2] == 117, flw_done
+        assert flw_done[0] != 0 and flw_done[2] == 119 and (flw_done[3] & 7) == 1, flw_done
         # Walk south down the pier back into Harbor Plaza (SE, scene 55)
         walk_to(d, 10, 14)
         walk_to(d, 10, 7)

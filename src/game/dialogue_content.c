@@ -588,9 +588,9 @@ const DialogueDefinition g_dialogues[] = {
         DIALOGUE_ID_SMUGGLER_WIZARD_OFFER,
         "WIZARD:",
         11,
-        {"Psst! Need out", "past the siege?", "My floor stairs", "lead to a Kobold", "camp. Two deals:", "1. Bring me their", "secret-recipe", "hard liquor.", "2. Rescue my", "drinking buddy,", "the smuggler!"},
+        {"Psst! Need out", "past the siege?", "My floor stairs", "lead to a Kobold", "camp. Two deals:", "1. Bring me their", "hard liquor.", "2. Rescue my", "drinking buddy!", "Help me out?", "> YES   NO"},
         0,
-        0
+        1
     },
     {
         DIALOGUE_ID_SMUGGLER_WIZARD_REMIND,

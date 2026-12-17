@@ -487,7 +487,7 @@ OVERFLOW_TERRAIN_BANK = {
     # Act-2 wake network side rooms (hall + cache): small square boxes,
     # same overflow bank as the wake opener.
     "act2_wake_hall": 12,
-    "act2_wake_cache": 12,
+    "act2_wake_cache": 11,
     # Travel-demo field copy (same 24x18 footprint as field, ~1325 B):
     # bank 12 is the release spill bank with room to spare, and its
     # stamp body already exists (no scene.c dispatch change needed).
@@ -503,9 +503,9 @@ OVERFLOW_TERRAIN_BANK = {
     "act2_port_tunnel": 9,
     "act2_port_kobold_camp": 11,
     # Travel-demo swamp copy (same 26x20 footprint as desolate_field,
-    # ~690 B): bank 6 (with desolate_field) overflowed, so it rides the
-    # bank-12 release spill bank, whose stamp body already exists (no
-    # scene.c dispatch change needed).
+    # ~690 B): bank 6 (with desolate_field) and bank 12 are full in
+    # travel-demo, so it rides the bank-8 spill bank (stamp body already
+    # exists, no scene.c dispatch change needed).
     "act2_swamp": 12,
     # Finale wake scene (teleport-only like the Act 2 opener): bank 9
     # overflowed in the merge (act-2 rooms + repaint growth), and the

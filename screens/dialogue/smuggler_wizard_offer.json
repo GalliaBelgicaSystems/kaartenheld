@@ -8,10 +8,11 @@
     "lead to a Kobold",
     "camp. Two deals:",
     "1. Bring me their",
-    "secret-recipe",
     "hard liquor.",
     "2. Rescue my",
-    "drinking buddy,",
-    "the smuggler!"
-  ]
+    "drinking buddy!",
+    "Help me out?",
+    "> YES   NO"
+  ],
+  "choice": "yes_no"
 }

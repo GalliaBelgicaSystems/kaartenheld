@@ -454,10 +454,10 @@ void ui_actors_sprites_banked(void)
         ((volatile uint8_t *)(0xC000u + ((uint16_t)mark_slot << 2)))[2] = 0;
         mark_slot++;
     }
-    /* Overworld party follower (rescued smuggler buddy, OAM slot 0,
-     * mayor sprite = g_enemy_types[6]): smoothly trails 1 tile behind
-     * the hero while RESCUED && !DONE; once DONE, stands reunited beside
-     * the Old Wizard at (4,13) on MAP_ACT2_PORT_TOWN_DOCKS. */
+    /* Overworld party follower (rescued smuggler wizard buddy, OAM slot 0,
+     * npc_smuggler_wizard sprite = g_enemy_types[8]): smoothly trails
+     * 1 tile behind the hero while RESCUED && !DONE; once DONE, stands
+     * reunited beside the Old Wizard at (4,13) on MAP_ACT2_PORT_TOWN_DOCKS. */
     {
         static uint8_t s_flw_active;
         static uint8_t s_flw_map;
@@ -470,7 +470,7 @@ void ui_actors_sprites_banked(void)
                                     (uint8_t)(1u << ((STORY_FLAG_ID_SMUGGLER_RESCUED - 1) & 7)));
         uint8_t done = (uint8_t)(g_game.state.flags.bytes[(STORY_FLAG_ID_SMUGGLER_DONE - 1) >> 3] &
                                  (uint8_t)(1u << ((STORY_FLAG_ID_SMUGGLER_DONE - 1) & 7)));
-        const EnemyTypeDef *mt = (6u < g_enemy_type_count) ? g_enemy_types[6] : 0;
+        const EnemyTypeDef *mt = (8u < g_enemy_type_count) ? g_enemy_types[8] : 0;
         if (done) {
             s_flw_active = 0;
             if (w->map_id == MAP_ACT2_PORT_TOWN_DOCKS && mt && mt->ow_tile != 0xFF) {

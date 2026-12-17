@@ -581,7 +581,7 @@
       },
       "properties": {
         "entity_id": "ENTITY_ID_NPC_MAYOR",
-        "enemy_type": "npc_mayor",
+        "enemy_type": "npc_smuggler_wizard",
         "display_name": "SMUGGLER",
         "dialogue": "DIALOGUE_ID_SMUGGLER_BUDDY_JOIN",
         "spawn_flag": "STORY_FLAG_ID_SMUGGLER_RESCUED",

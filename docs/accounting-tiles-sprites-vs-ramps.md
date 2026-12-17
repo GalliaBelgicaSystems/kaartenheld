@@ -128,6 +128,7 @@
 | npc_heal_mage | npc_wizard | sprites8 (7) | ≈ #b6b6b6 |
 | npc_mayor | npc_mayor | sprites8 (7) | ✓ |
 | npc_merchant | npc_merchant | sprites9 (6) | ✓ |
+| npc_smuggler_wizard | npc_wizard | sprites5 (1) | ≈ #b6b6b6 |
 | npc_wizard | npc_wizard | sprites7 (5) | ≈ #b6b6b6 |
 | slime | slime_f0, slime_f1 | sprites11 (3) | ✓ |
 | slime_knight | slime_knight_frame1, slime_knight_frame2 | sprites11 (3) | ✓ |

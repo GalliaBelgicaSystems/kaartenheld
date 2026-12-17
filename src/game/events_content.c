@@ -229,11 +229,9 @@ const EventDefinition g_events[] = {
         EVENT_ID_SMUGGLER_OFFER, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_WIZARD, MAP_ACT2_PORT_TOWN_DOCKS,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
-        3,
+        1,
         {
-            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_WIZARD_OFFER, 0, 0 },
-            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_SMUGGLER_ACCEPTED, 0, 0 },
-            { EVENT_ACTION_DESPAWN_ACTOR, 3, 13, 0 }
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_WIZARD_OFFER, 0, 0 }
         }
     },
     {
@@ -704,7 +702,7 @@ const EventDefinition g_events[] = {
         2,
         {
             { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_KNIGHT_SPLIT, 0, 0 },
-            { EVENT_ACTION_SPAWN_SLIME_TRIO, 9, 0, 0 }
+            { EVENT_ACTION_SPAWN_SLIME_TRIO, 10, 0, 0 }
         }
     },
     /* ── Village Heal Mage (one free heal, YES/NO ask) ───────────────

@@ -236,6 +236,10 @@ bool game_on_map_changed(Game *g)
 
 bool game_on_dialogue_choice(Game *g, uint8_t code)
 {
+    if (code == 13) {
+        game_flag_set(&g->state, STORY_FLAG_ID_SMUGGLER_ACCEPTED);
+        return false;
+    }
 #ifdef TRAVEL_DEMO
     if (code == 12) {
         dialogue_end(&g->dialogue);
