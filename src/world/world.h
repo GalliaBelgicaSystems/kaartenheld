@@ -25,7 +25,11 @@ typedef enum {
     /* Swamp tileset (swamp-tile.png, 20x2).  Art lives in ROM bank 13
      * (bank 13 also hosts the port-city sheet); the loader populates the
      * shared g_tile_slot_wram window (see tiles_swamp_b13.c). */
-    WORLD_TILESET_SWAMP = 20
+    WORLD_TILESET_SWAMP = 20,
+    /* House interior tileset (house-tile.png, 16x3).  Art lives in ROM
+     * bank 14 (bank 13 is tight); the loader populates the shared
+     * g_tile_slot_wram + g_port_slot_hi windows (see tiles_house_b14.c). */
+    WORLD_TILESET_HOUSE = 21
 } WorldTilesetKind;
 
 /* Hard caps for the tile buffer: a scene may be any size up to these.
@@ -753,6 +757,59 @@ typedef enum {
     TILE_SWAMP_37 = 109, /* plain floor */
     TILE_SWAMP_38 = 123, /* plain floor */
     TILE_SWAMP_39 = 124, /* plain floor */
+    /* House interior tiles (48-tile sheet, VRAM slots 0..47, aliased like
+     * DUNGEON/PORT_CITY/SWAMP: each TILE_HOUSE_<slot> reuses a live value
+     * whose (walkable, glyph) matches exactly; 44 donors sit in 8..131
+     * (g_tile_slot_wram) and 4 walkable donors sit in 144..145 + 208..209
+     * (g_port_slot_hi).  Artist palette set (house1/4/8/7/2/12/5). */
+    TILE_HOUSE_00 = 8,   /* wall */
+    TILE_HOUSE_01 = 9,   /* outside */
+    TILE_HOUSE_02 = 70,  /* wooden floor staggered */
+    TILE_HOUSE_03 = 86,  /* wooden floor horizontal */
+    TILE_HOUSE_04 = 10,  /* fireplace frame 1 */
+    TILE_HOUSE_05 = 11,  /* fireplace frame 2 */
+    TILE_HOUSE_06 = 94,  /* floor light top horizontal */
+    TILE_HOUSE_07 = 108, /* floor light top staggered */
+    TILE_HOUSE_08 = 12,  /* wall sword and shield */
+    TILE_HOUSE_09 = 13,  /* wall deer antlers */
+    TILE_HOUSE_10 = 14,  /* soup cauldron */
+    TILE_HOUSE_11 = 15,  /* window */
+    TILE_HOUSE_12 = 109, /* window light top */
+    TILE_HOUSE_13 = 16,  /* bookshelf top */
+    TILE_HOUSE_14 = 17,  /* grandfather clock top */
+    TILE_HOUSE_15 = 18,  /* wooden barrel */
+    TILE_HOUSE_16 = 19,  /* cat on red rug */
+    TILE_HOUSE_17 = 24,  /* chair facing right */
+    TILE_HOUSE_18 = 25,  /* chair facing left */
+    TILE_HOUSE_19 = 26,  /* table with plate 1 */
+    TILE_HOUSE_20 = 27,  /* table with plate 2 */
+    TILE_HOUSE_21 = 28,  /* table bottom left */
+    TILE_HOUSE_22 = 33,  /* table bottom right */
+    TILE_HOUSE_23 = 34,  /* table top empty */
+    TILE_HOUSE_24 = 123, /* floor light diagonal left */
+    TILE_HOUSE_25 = 124, /* floor light diagonal right */
+    TILE_HOUSE_26 = 127, /* red rug top left corner */
+    TILE_HOUSE_27 = 131, /* red rug top edge */
+    TILE_HOUSE_28 = 144, /* red rug top right corner */
+    TILE_HOUSE_29 = 35,  /* bookshelf bottom */
+    TILE_HOUSE_30 = 41,  /* grandfather clock bottom */
+    TILE_HOUSE_31 = 42,  /* potted flower */
+    TILE_HOUSE_32 = 145, /* red rug left edge */
+    TILE_HOUSE_33 = 29,  /* red rug center */
+    TILE_HOUSE_34 = 30,  /* red rug right edge */
+    TILE_HOUSE_35 = 31,  /* red rug bottom left corner */
+    TILE_HOUSE_36 = 32,  /* red rug bottom edge */
+    TILE_HOUSE_37 = 208, /* red rug bottom right corner */
+    TILE_HOUSE_38 = 43,  /* wooden stool */
+    TILE_HOUSE_39 = 48,  /* exit doorway light */
+    TILE_HOUSE_40 = 209, /* doorway light top */
+    TILE_HOUSE_41 = 44,  /* bed top left */
+    TILE_HOUSE_42 = 47,  /* bed top right */
+    TILE_HOUSE_43 = 49,  /* bed bottom left */
+    TILE_HOUSE_44 = 50,  /* bed bottom right */
+    TILE_HOUSE_45 = 51,  /* empty 1 */
+    TILE_HOUSE_46 = 52,  /* empty 2 */
+    TILE_HOUSE_47 = 53,  /* empty 3 */
 } TileType;
 
 /* Tile ids live in uint8_t map arrays with 0xFF reserved as a sentinel

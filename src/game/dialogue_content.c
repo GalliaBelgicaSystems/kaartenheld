@@ -377,6 +377,14 @@ const DialogueDefinition g_dialogues[] = {
         0
     },
     {
+        DIALOGUE_ID_PORT_BIG_HOUSE_OWNER,
+        "OWNER:",
+        4,
+        {"The house really", "seemed so big from", "the outside when", "I bought it."},
+        0,
+        0
+    },
+    {
         DIALOGUE_ID_PORT_DOCKMASTER,
         "SAILOR:",
         3,

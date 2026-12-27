@@ -58,6 +58,7 @@
 #define MAP_ACT2_PORT_TOWN_DOCKS 59
 #define MAP_ACT2_PORT_TUNNEL 60
 #define MAP_ACT2_PORT_KOBOLD_CAMP 61
+#define MAP_ACT2_PORT_HOUSE 62
 
 /* No neighbor on an edge (SceneDefinition neighbor_n/s/e/w). */
 #define MAP_NONE 0xFF
@@ -67,7 +68,7 @@
  * count: after a delete, ids are sparse and the old len(scenes)
  * would reject the highest live id at runtime (NULL scene def).
  * Engine guards MUST use this, never a named max id. */
-#define MAP_REAL_COUNT 62
+#define MAP_REAL_COUNT 63
 
 #define SCENE_FIELD 0
 #define SCENE_TOWN 1
@@ -122,6 +123,7 @@
 #define SCENE_ACT2_PORT_TOWN_DOCKS 59
 #define SCENE_ACT2_PORT_TUNNEL 60
 #define SCENE_ACT2_PORT_KOBOLD_CAMP 61
+#define SCENE_ACT2_PORT_HOUSE 62
 
 /* Frozen harness-test fixtures (debug build only). Fixed block,
  * never moves: real ids grow upward from 0 and can never reach it. */

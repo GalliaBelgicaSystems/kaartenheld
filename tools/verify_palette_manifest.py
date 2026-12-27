@@ -60,6 +60,7 @@ WORLD = {
     "cryos_dungeon": ("cryos-dungeon.png", "dungeon", None),
     "port_city": ("port_city_tile.png", "port_city", None),
     "swamp": ("swamp-tile.png", "swamp", None),
+    "house": ("house-tile.png", "house", None),
 }
 
 

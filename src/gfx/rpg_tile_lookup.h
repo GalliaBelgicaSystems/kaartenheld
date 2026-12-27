@@ -14,6 +14,7 @@ extern const uint8_t g_tileset_underground[576];
 extern const uint8_t g_tileset_dungeon[1024];
 extern const uint8_t g_tileset_port_city[2000];
 extern const uint8_t g_tileset_swamp[640];
+extern const uint8_t g_tileset_house[768];
 extern const uint8_t g_intrepid_font_tiles[1536];
 extern const uint8_t g_tile_pal_forest[80];
 extern const uint8_t g_tile_pal_desolate[64];
@@ -23,6 +24,7 @@ extern const uint8_t g_tile_pal_underground[36];
 extern const uint8_t g_tile_pal_dungeon[64];
 extern const uint8_t g_tile_pal_port_city[125];
 extern const uint8_t g_tile_pal_swamp[40];
+extern const uint8_t g_tile_pal_house[48];
 
 static inline uint8_t rpg_lookup_tile_id(uint8_t tileset_kind, char glyph)
 {

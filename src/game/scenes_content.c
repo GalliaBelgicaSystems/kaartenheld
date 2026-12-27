@@ -48,10 +48,12 @@ const SceneExit g_all_exits[] = {
     {  5,  0, 10, 10, SCENE_DUNGEON_EAGLE_ROOM_12, '^' },
     {  9,  0,  9, 16, SCENE_DUNGEON_EAGLE_ROOM_16, '^' },
     { 10,  0, 10, 16, SCENE_DUNGEON_EAGLE_ROOM_16, '^' },
+    {  4,  4,  9,  9, SCENE_ACT2_PORT_HOUSE, '^' },
     {  2, 14,  2, 13, SCENE_ACT2_PORT_TUNNEL, '>' },
     {  2, 13,  2, 14, SCENE_ACT2_PORT_TOWN_DOCKS, '<' },
     { 17,  2,  2, 14, SCENE_ACT2_PORT_KOBOLD_CAMP, '>' },
-    {  2, 14, 17,  2, SCENE_ACT2_PORT_TUNNEL, '<' }
+    {  2, 14, 17,  2, SCENE_ACT2_PORT_TUNNEL, '<' },
+    {  9, 10,  4,  5, SCENE_ACT2_PORT_TOWN, 'v' }
 };
 
 static const SceneTerrainBlock s_town_terrain[] = {
@@ -586,25 +588,6 @@ static const SceneTerrainBlock s_act2_ruins_terrain[] = {
     { 0, 0, 0, 0, 0 }
 };
 
-static const SceneTerrainBlock s_act2_kobold_camp_terrain[] = {
-    { 0, 0, 1, 1, TILE_DESOLATE_LANDSCAPE_00 },
-    { 1, 0, 18, 1, TILE_DESOLATE_LANDSCAPE_01 },
-    { 19, 0, 1, 1, TILE_DESOLATE_LANDSCAPE_05 },
-    { 0, 1, 1, 12, TILE_DESOLATE_LANDSCAPE_09 },
-    { 19, 1, 1, 12, TILE_DESOLATE_LANDSCAPE_06 },
-    { 5, 3, 1, 1, TILE_DESOLATE_LANDSCAPE_14 },
-    { 6, 3, 1, 1, TILE_DESOLATE_LANDSCAPE_15 },
-    { 9, 4, 1, 1, TILE_DESOLATE_LANDSCAPE_37 },
-    { 10, 4, 1, 1, TILE_DESOLATE_LANDSCAPE_38 },
-    { 14, 9, 1, 1, TILE_DESOLATE_LANDSCAPE_14 },
-    { 15, 9, 1, 1, TILE_DESOLATE_LANDSCAPE_15 },
-    { 10, 12, 1, 1, TILE_DESOLATE_LANDSCAPE_40 },
-    { 0, 13, 1, 1, TILE_DESOLATE_LANDSCAPE_16 },
-    { 1, 13, 18, 1, TILE_DESOLATE_LANDSCAPE_17 },
-    { 19, 13, 1, 1, TILE_DESOLATE_LANDSCAPE_26 },
-    { 0, 0, 0, 0, 0 }
-};
-
 extern const SceneTerrainBlock s_desolate_field_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_14_terrain[];
 extern const SceneTerrainBlock s_dungeon_eagle_room_15_terrain[];
@@ -628,8 +611,10 @@ extern const SceneTerrainBlock s_south_field_terrain[];
 extern const SceneTerrainBlock s_village_area_terrain[];
 extern const SceneTerrainBlock s_act2_wake_cache_terrain[];
 extern const SceneTerrainBlock s_end_wake_scene_terrain[];
+extern const SceneTerrainBlock s_act2_kobold_camp_terrain[];
 extern const SceneTerrainBlock s_act2_port_town_terrain[];
 extern const SceneTerrainBlock s_act2_port_kobold_camp_terrain[];
+extern const SceneTerrainBlock s_act2_port_house_terrain[];
 extern const SceneTerrainBlock s_castle_terrain[];
 extern const SceneTerrainBlock s_castle_entry_terrain[];
 extern const SceneTerrainBlock s_castle_hall_terrain[];
@@ -684,7 +669,7 @@ const SceneDefinition g_scenes[] = {
     { MAP_ACT2_WAKE_CACHE, MUSIC_UNDERGROUND, 14, 14, &g_all_exits[12],    1, WORLD_TILESET_UNDERGROUND, s_act2_wake_cache_terrain, 6, 8, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { 0, MUSIC_NONE,  0,  0, 0, 0, WORLD_TILESET_FOREST, 0,  0,  0, DIRECTION_DOWN, TILE_FLOOR, MAP_NONE, MAP_NONE, MAP_NONE, MAP_NONE, 0, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_END_WAKE_SCENE,  MUSIC_UNDERGROUND, 24, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_end_wake_scene_terrain, 12, 10, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_ACT2_KOBOLD_CAMP, MUSIC_DESOLATE,    20, 14, &g_all_exits[13],    1, WORLD_TILESET_DESOLATE,  s_act2_kobold_camp_terrain, 10, 7, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 5, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ACT2_KOBOLD_CAMP, MUSIC_DESOLATE,    20, 14, &g_all_exits[13],    1, WORLD_TILESET_DESOLATE,  s_act2_kobold_camp_terrain, 10, 7, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_DUNGEON_EAGLE_ROOM_1, MUSIC_UNDERGROUND, 20, 18, &g_all_exits[14],    4, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_1_terrain, 9, 16, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_DUNGEON_EAGLE_ROOM_4, MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_3, MAP_DUNGEON_EAGLE_ROOM_2, 15, 9, 1, DIRECTION_DOWN, 0, 0, 0xFF, 18, 8, DIRECTION_LEFT, 1, 8, DIRECTION_RIGHT },
     { MAP_DUNGEON_EAGLE_ROOM_2, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_2_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_1, MAP_NONE, 15, 0, 0, 0xFF, 0, 0, 0xFF, 18, 8, DIRECTION_LEFT, 0, 0, 0xFF },
     { MAP_DUNGEON_EAGLE_ROOM_3, MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_DUNGEON,   s_dungeon_eagle_room_3_terrain, 9, 14, DIRECTION_UP,    TILE_CRYOS_DUNGEON_CHECKER_FLOOR_TILE, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_DUNGEON_EAGLE_ROOM_1, 15, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 1, 8, DIRECTION_RIGHT },
@@ -708,11 +693,12 @@ const SceneDefinition g_scenes[] = {
     { MAP_ARENA_ASHFIELD,  MUSIC_DESOLATE,    20, 18, 0,                   0, WORLD_TILESET_DESOLATE,  s_arena_ashfield_terrain, 10, 15, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ARENA_CRAG,      MUSIC_DESOLATE,    20, 18, 0,                   0, WORLD_TILESET_DESOLATE,  s_arena_crag_terrain, 10, 15, DIRECTION_UP,    TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ARENA_DEPTHS,    MUSIC_UNDERGROUND, 20, 18, 0,                   0, WORLD_TILESET_UNDERGROUND, s_arena_depths_terrain, 10, 15, DIRECTION_UP,    TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 8, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_ACT2_PORT_TOWN,  MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_PORT_CITY, s_act2_port_town_terrain, 2, 7, DIRECTION_RIGHT, TILE_PORT_CITY_00, MAP_ACT2_PORT_TOWN_DOCKS, MAP_NONE,            MAP_NONE,            MAP_ACT2_PORT_TOWN_WEST, 11, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 1, 6, DIRECTION_RIGHT },
+    { MAP_ACT2_PORT_TOWN,  MUSIC_TOWN,        20, 18, &g_all_exits[32],    1, WORLD_TILESET_PORT_CITY, s_act2_port_town_terrain, 2, 7, DIRECTION_RIGHT, TILE_PORT_CITY_00, MAP_ACT2_PORT_TOWN_DOCKS, MAP_NONE,            MAP_NONE,            MAP_ACT2_PORT_TOWN_WEST, 11, 10, 1, DIRECTION_DOWN, 0, 0, 0xFF, 0, 0, 0xFF, 1, 6, DIRECTION_RIGHT },
     { MAP_ACT2_SWAMP,      MUSIC_DESOLATE,    26, 20, 0,                   0, WORLD_TILESET_SWAMP,     s_act2_swamp_terrain, 5, 17, DIRECTION_UP,    TILE_SWAMP_19, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 12, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
     { MAP_ACT2_PORT_TOWN_WEST, MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_PORT_CITY, s_act2_port_town_west_terrain, 18, 6, DIRECTION_LEFT,  TILE_PORT_CITY_00, MAP_ACT2_PORT_TOWN_GATE, MAP_NONE,            MAP_ACT2_PORT_TOWN,  MAP_NONE, 8, 8, 1, DIRECTION_DOWN, 0, 0, 0xFF, 18, 6, DIRECTION_LEFT, 0, 0, 0xFF },
     { MAP_ACT2_PORT_TOWN_GATE, MUSIC_TOWN,        20, 18, 0,                   0, WORLD_TILESET_PORT_CITY, s_act2_port_town_gate_terrain, 8, 16, DIRECTION_UP,    TILE_PORT_CITY_00, MAP_NONE,            MAP_ACT2_PORT_TOWN_WEST, MAP_ACT2_PORT_TOWN_DOCKS, MAP_NONE, 8, 0, 0, 0xFF, 8, 16, DIRECTION_UP, 18, 9, DIRECTION_LEFT, 0, 0, 0xFF },
-    { MAP_ACT2_PORT_TOWN_DOCKS, MUSIC_TOWN,        20, 18, &g_all_exits[32],    1, WORLD_TILESET_PORT_CITY, s_act2_port_town_docks_terrain, 10, 16, DIRECTION_UP,    TILE_PORT_CITY_00, MAP_NONE,            MAP_ACT2_PORT_TOWN,  MAP_NONE,            MAP_ACT2_PORT_TOWN_GATE, 12, 0, 0, 0xFF, 10, 16, DIRECTION_UP, 0, 0, 0xFF, 1, 9, DIRECTION_RIGHT },
-    { MAP_ACT2_PORT_TUNNEL, MUSIC_UNDERGROUND, 20, 16, &g_all_exits[33],    2, WORLD_TILESET_UNDERGROUND, s_act2_port_tunnel_terrain, 3, 13, DIRECTION_RIGHT, TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 9, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
-    { MAP_ACT2_PORT_KOBOLD_CAMP, MUSIC_DESOLATE,    20, 18, &g_all_exits[35],    1, WORLD_TILESET_DESOLATE,  s_act2_port_kobold_camp_terrain, 3, 14, DIRECTION_RIGHT, TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
+    { MAP_ACT2_PORT_TOWN_DOCKS, MUSIC_TOWN,        20, 18, &g_all_exits[33],    1, WORLD_TILESET_PORT_CITY, s_act2_port_town_docks_terrain, 10, 16, DIRECTION_UP,    TILE_PORT_CITY_00, MAP_NONE,            MAP_ACT2_PORT_TOWN,  MAP_NONE,            MAP_ACT2_PORT_TOWN_GATE, 12, 0, 0, 0xFF, 10, 16, DIRECTION_UP, 0, 0, 0xFF, 1, 9, DIRECTION_RIGHT },
+    { MAP_ACT2_PORT_TUNNEL, MUSIC_UNDERGROUND, 20, 16, &g_all_exits[34],    2, WORLD_TILESET_UNDERGROUND, s_act2_port_tunnel_terrain, 3, 13, DIRECTION_RIGHT, TILE_UNDERGROUND_20, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 9, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ACT2_PORT_KOBOLD_CAMP, MUSIC_DESOLATE,    20, 18, &g_all_exits[36],    1, WORLD_TILESET_DESOLATE,  s_act2_port_kobold_camp_terrain, 3, 14, DIRECTION_RIGHT, TILE_DESOLATE_LANDSCAPE_39, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF },
+    { MAP_ACT2_PORT_HOUSE, MUSIC_TOWN,        20, 18, &g_all_exits[37],    1, WORLD_TILESET_HOUSE,     s_act2_port_house_terrain, 9, 9, DIRECTION_UP,    TILE_HOUSE_02, MAP_NONE,            MAP_NONE,            MAP_NONE,            MAP_NONE, 11, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF, 0, 0, 0xFF }
 };

@@ -602,6 +602,231 @@
     "menu:6"
    ]
   },
+  "house1": {
+   "colors": [
+    "#463007",
+    "#332408",
+    "#000000",
+    "#000000"
+   ],
+   "refs": [
+    "HOUSE/light_brown",
+    "HOUSE/wall",
+    "HOUSE/outside",
+    "HOUSE/outside"
+   ],
+   "slots": [
+    "house:0",
+    "house:4"
+   ]
+  },
+  "house10": {
+   "colors": [
+    "#858585",
+    "#463007",
+    "#332408",
+    "#6f0020"
+   ],
+   "refs": [
+    "HOUSE/grey_cat",
+    "HOUSE/light_brown",
+    "HOUSE/wall",
+    "HOUSE/light_red"
+   ],
+   "slots": []
+  },
+  "house11": {
+   "colors": [
+    "#86682f",
+    "#463007",
+    "#6f0020",
+    "#251a05"
+   ],
+   "refs": [
+    "HOUSE/lit_brown",
+    "HOUSE/light_brown",
+    "HOUSE/light_red",
+    "HOUSE/almost_black"
+   ],
+   "slots": []
+  },
+  "house12": {
+   "colors": [
+    "#edc214",
+    "#d7a726",
+    "#86682f",
+    "#332408"
+   ],
+   "refs": [
+    "HOUSE/light_fire",
+    "HOUSE/golden_fire",
+    "HOUSE/lit_brown",
+    "HOUSE/wall"
+   ],
+   "slots": [
+    "house:6"
+   ]
+  },
+  "house13": {
+   "colors": [
+    "#d7a726",
+    "#ae7c4a",
+    "#86682f",
+    "#332408"
+   ],
+   "refs": [
+    "HOUSE/golden_fire",
+    "HOUSE/soup",
+    "HOUSE/lit_brown",
+    "HOUSE/wall"
+   ],
+   "slots": []
+  },
+  "house14": {
+   "colors": [
+    "#b46b2f",
+    "#154d15",
+    "#463007",
+    "#332408"
+   ],
+   "refs": [
+    "HOUSE/flower_orange",
+    "HOUSE/flower_green",
+    "HOUSE/light_brown",
+    "HOUSE/wall"
+   ],
+   "slots": []
+  },
+  "house2": {
+   "colors": [
+    "#b9944f",
+    "#86682f",
+    "#463007",
+    "#332408"
+   ],
+   "refs": [
+    "HOUSE/emitted_light",
+    "HOUSE/lit_brown",
+    "HOUSE/light_brown",
+    "HOUSE/wall"
+   ],
+   "slots": [
+    "house:5"
+   ]
+  },
+  "house3": {
+   "colors": [
+    "#b9944f",
+    "#5c4418",
+    "#463007",
+    "#332408"
+   ],
+   "refs": [
+    "HOUSE/emitted_light",
+    "HOUSE/light_window",
+    "HOUSE/light_brown",
+    "HOUSE/wall"
+   ],
+   "slots": []
+  },
+  "house4": {
+   "colors": [
+    "#d7a726",
+    "#463007",
+    "#6f0020",
+    "#540119"
+   ],
+   "refs": [
+    "HOUSE/golden_fire",
+    "HOUSE/light_brown",
+    "HOUSE/light_red",
+    "HOUSE/dark_red"
+   ],
+   "slots": [
+    "house:1"
+   ]
+  },
+  "house5": {
+   "colors": [
+    "#cccccc",
+    "#463007",
+    "#332408",
+    "#1e1504"
+   ],
+   "refs": [
+    "HOUSE/light_grey",
+    "HOUSE/light_brown",
+    "HOUSE/wall",
+    "HOUSE/dark_brown"
+   ],
+   "slots": [
+    "house:7"
+   ]
+  },
+  "house6": {
+   "colors": [
+    "#86682f",
+    "#463007",
+    "#332408",
+    "#251a05"
+   ],
+   "refs": [
+    "HOUSE/lit_brown",
+    "HOUSE/light_brown",
+    "HOUSE/wall",
+    "HOUSE/almost_black"
+   ],
+   "slots": []
+  },
+  "house7": {
+   "colors": [
+    "#b9944f",
+    "#86682f",
+    "#5c4418",
+    "#463007"
+   ],
+   "refs": [
+    "HOUSE/emitted_light",
+    "HOUSE/lit_brown",
+    "HOUSE/light_window",
+    "HOUSE/light_brown"
+   ],
+   "slots": [
+    "house:3"
+   ]
+  },
+  "house8": {
+   "colors": [
+    "#ffffff",
+    "#5c4418",
+    "#463007",
+    "#6f0020"
+   ],
+   "refs": [
+    "HOUSE/white",
+    "HOUSE/light_window",
+    "HOUSE/light_brown",
+    "HOUSE/light_red"
+   ],
+   "slots": [
+    "house:2"
+   ]
+  },
+  "house9": {
+   "colors": [
+    "#cccccc",
+    "#86682f",
+    "#5c4418",
+    "#5c4418"
+   ],
+   "refs": [
+    "HOUSE/light_grey",
+    "HOUSE/lit_brown",
+    "HOUSE/light_window",
+    "HOUSE/light_window"
+   ],
+   "slots": []
+  },
   "inventory1": {
    "colors": [
     "#ffffff",
@@ -1331,6 +1556,16 @@
    "5": "field3",
    "6": "field4",
    "7": "field5"
+  },
+  "house": {
+   "0": "house1",
+   "1": "house4",
+   "2": "house8",
+   "3": "house7",
+   "4": "house1",
+   "5": "house2",
+   "6": "house12",
+   "7": "house5"
   },
   "menu": {
    "0": "fight1",

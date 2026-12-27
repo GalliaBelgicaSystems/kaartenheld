@@ -358,10 +358,10 @@ def emit_palette():
     kind_id_map = {"forest": "FOREST", "desolate_landscape": "DESOLATE",
                    "castle": "CASTLE", "village": "VILLAGE",
                    "underground": "UNDERGROUND", "cryos_dungeon": "DUNGEON",
-                   "port_city": "PORT_CITY", "swamp": "SWAMP"}
+                   "port_city": "PORT_CITY", "swamp": "SWAMP", "house": "HOUSE"}
 
     for ts_id in ("forest", "desolate_landscape", "castle", "village",
-                    "underground", "cryos_dungeon", "port_city", "swamp"):
+                    "underground", "cryos_dungeon", "port_city", "swamp", "house"):
         kind = kind_id_map.get(ts_id, ts_id.upper())
 
         manifest = load_palette_manifest(ts_id)
@@ -432,14 +432,14 @@ def main(argv):
     kind_of = {"forest": "FOREST", "desolate_landscape": "DESOLATE",
                "castle": "CASTLE", "village": "VILLAGE",
                "underground": "UNDERGROUND", "cryos_dungeon": "DUNGEON",
-               "port_city": "PORT_CITY", "swamp": "SWAMP"}
+               "port_city": "PORT_CITY", "swamp": "SWAMP", "house": "HOUSE"}
     exit_idx = {}
     for ts_id, kind in kind_of.items():
         ts = tilesets.get(ts_id, {})
         for e in ts.get("vram_block", {}).get("tiles", []):
             if e.get("exit"):
                 exit_idx[kind] = e["index"]
-    for kind in ("FOREST", "DESOLATE", "CASTLE", "VILLAGE", "UNDERGROUND", "PORT_CITY", "SWAMP"):
+    for kind in ("FOREST", "DESOLATE", "CASTLE", "VILLAGE", "UNDERGROUND", "PORT_CITY", "SWAMP", "HOUSE"):
         if kind not in exit_idx:
             print(f"generate_tiles: no exit marked for {kind}", file=sys.stderr)
             return 1

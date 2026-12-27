@@ -1,0 +1,838 @@
+{
+  "id": "house",
+  "label": "House",
+  "gb_tileset_kind": "WORLD_TILESET_HOUSE",
+  "tiles": [
+    {
+      "id": "house_wall",
+      "label": "wall",
+      "gb_constant": "TILE_HOUSE_00",
+      "walkable": false,
+      "color": "#332408",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_wall.png",
+      "category": "wall",
+      "palette": "house1"
+    },
+    {
+      "id": "house_outside",
+      "label": "outside",
+      "gb_constant": "TILE_HOUSE_01",
+      "walkable": false,
+      "color": "#000000",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_outside.png",
+      "category": "wall",
+      "palette": "house1"
+    },
+    {
+      "id": "house_wooden_floor_staggered",
+      "label": "wooden floor staggered",
+      "gb_constant": "TILE_HOUSE_02",
+      "walkable": true,
+      "color": "#3f2b07",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_wooden_floor_staggered.png",
+      "category": "terrain",
+      "palette": "house1"
+    },
+    {
+      "id": "house_wooden_floor_horizontal",
+      "label": "wooden floor horizontal",
+      "gb_constant": "TILE_HOUSE_03",
+      "walkable": true,
+      "color": "#412d07",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_wooden_floor_horizontal.png",
+      "category": "terrain",
+      "palette": "house1"
+    },
+    {
+      "id": "house_fireplace_frame_1",
+      "label": "fireplace frame 1",
+      "gb_constant": "TILE_HOUSE_04",
+      "walkable": false,
+      "color": "#81641d",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_fireplace_frame_1.png",
+      "category": "prop",
+      "palette": "house12"
+    },
+    {
+      "id": "house_fireplace_frame_2",
+      "label": "fireplace frame 2",
+      "gb_constant": "TILE_HOUSE_05",
+      "walkable": false,
+      "color": "#81641d",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_fireplace_frame_2.png",
+      "category": "prop",
+      "palette": "house12"
+    },
+    {
+      "id": "house_floor_light_top_horizontal",
+      "label": "floor light top horizontal",
+      "gb_constant": "TILE_HOUSE_06",
+      "walkable": true,
+      "color": "#49340b",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_floor_light_top_horizontal.png",
+      "category": "terrain",
+      "palette": "house2"
+    },
+    {
+      "id": "house_floor_light_top_staggered",
+      "label": "floor light top staggered",
+      "gb_constant": "TILE_HOUSE_07",
+      "walkable": true,
+      "color": "#47330c",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_floor_light_top_staggered.png",
+      "category": "terrain",
+      "palette": "house2"
+    },
+    {
+      "id": "house_wall_sword_and_shield",
+      "label": "wall sword and shield",
+      "gb_constant": "TILE_HOUSE_08",
+      "walkable": false,
+      "color": "#2e2007",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_wall_sword_and_shield.png",
+      "category": "wall",
+      "palette": "house5"
+    },
+    {
+      "id": "house_wall_deer_antlers",
+      "label": "wall deer antlers",
+      "gb_constant": "TILE_HOUSE_09",
+      "walkable": false,
+      "color": "#2d2007",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_wall_deer_antlers.png",
+      "category": "wall",
+      "palette": "house5"
+    },
+    {
+      "id": "house_soup_cauldron",
+      "label": "soup cauldron",
+      "gb_constant": "TILE_HOUSE_10",
+      "walkable": false,
+      "color": "#62481b",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_soup_cauldron.png",
+      "category": "prop",
+      "palette": "house12"
+    },
+    {
+      "id": "house_window",
+      "label": "window",
+      "gb_constant": "TILE_HOUSE_11",
+      "walkable": false,
+      "color": "#45381f",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_window.png",
+      "category": "wall",
+      "palette": "house5"
+    },
+    {
+      "id": "house_window_light_top",
+      "label": "window light top",
+      "gb_constant": "TILE_HOUSE_12",
+      "walkable": true,
+      "color": "#4a340d",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_window_light_top.png",
+      "category": "terrain",
+      "palette": "house2"
+    },
+    {
+      "id": "house_bookshelf_top",
+      "label": "bookshelf top",
+      "gb_constant": "TILE_HOUSE_13",
+      "walkable": false,
+      "color": "#382708",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_bookshelf_top.png",
+      "category": "prop",
+      "palette": "house2"
+    },
+    {
+      "id": "house_grandfather_clock_top",
+      "label": "grandfather clock top",
+      "gb_constant": "TILE_HOUSE_14",
+      "walkable": false,
+      "color": "#3f3219",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_grandfather_clock_top.png",
+      "category": "prop",
+      "palette": "house5"
+    },
+    {
+      "id": "house_wooden_barrel",
+      "label": "wooden barrel",
+      "gb_constant": "TILE_HOUSE_15",
+      "walkable": false,
+      "color": "#5d4417",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_wooden_barrel.png",
+      "category": "prop",
+      "palette": "house2"
+    },
+    {
+      "id": "house_cat_on_red_rug",
+      "label": "cat on red rug",
+      "gb_constant": "TILE_HOUSE_16",
+      "walkable": false,
+      "color": "#60352e",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_cat_on_red_rug.png",
+      "category": "prop",
+      "palette": "house4"
+    },
+    {
+      "id": "house_chair_facing_right",
+      "label": "chair facing right",
+      "gb_constant": "TILE_HOUSE_17",
+      "walkable": false,
+      "color": "#4b360e",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_chair_facing_right.png",
+      "category": "prop",
+      "palette": "house2"
+    },
+    {
+      "id": "house_chair_facing_left",
+      "label": "chair facing left",
+      "gb_constant": "TILE_HOUSE_18",
+      "walkable": false,
+      "color": "#4c360e",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_chair_facing_left.png",
+      "category": "prop",
+      "palette": "house2"
+    },
+    {
+      "id": "house_table_with_plate_1",
+      "label": "table with plate 1",
+      "gb_constant": "TILE_HOUSE_19",
+      "walkable": false,
+      "color": "#89703f",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_table_with_plate_1.png",
+      "category": "prop",
+      "palette": "house5"
+    },
+    {
+      "id": "house_table_with_plate_2",
+      "label": "table with plate 2",
+      "gb_constant": "TILE_HOUSE_20",
+      "walkable": false,
+      "color": "#89703f",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_table_with_plate_2.png",
+      "category": "prop",
+      "palette": "house5"
+    },
+    {
+      "id": "house_table_bottom_left",
+      "label": "table bottom left",
+      "gb_constant": "TILE_HOUSE_21",
+      "walkable": false,
+      "color": "#6f5422",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_table_bottom_left.png",
+      "category": "prop",
+      "palette": "house2"
+    },
+    {
+      "id": "house_table_bottom_right",
+      "label": "table bottom right",
+      "gb_constant": "TILE_HOUSE_22",
+      "walkable": false,
+      "color": "#6f5422",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_table_bottom_right.png",
+      "category": "prop",
+      "palette": "house2"
+    },
+    {
+      "id": "house_table_top_empty",
+      "label": "table top empty",
+      "gb_constant": "TILE_HOUSE_23",
+      "walkable": false,
+      "color": "#86682f",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_table_top_empty.png",
+      "category": "prop",
+      "palette": "house2"
+    },
+    {
+      "id": "house_floor_light_diagonal_left",
+      "label": "floor light diagonal left",
+      "gb_constant": "TILE_HOUSE_24",
+      "walkable": true,
+      "color": "#4c360e",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_floor_light_diagonal_left.png",
+      "category": "terrain",
+      "palette": "house2"
+    },
+    {
+      "id": "house_floor_light_diagonal_right",
+      "label": "floor light diagonal right",
+      "gb_constant": "TILE_HOUSE_25",
+      "walkable": true,
+      "color": "#4b360e",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_floor_light_diagonal_right.png",
+      "category": "terrain",
+      "palette": "house2"
+    },
+    {
+      "id": "house_red_rug_top_left_corner",
+      "label": "red rug top left corner",
+      "gb_constant": "TILE_HOUSE_26",
+      "walkable": true,
+      "color": "#6c2817",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_red_rug_top_left_corner.png",
+      "category": "terrain",
+      "palette": "house4"
+    },
+    {
+      "id": "house_red_rug_top_edge",
+      "label": "red rug top edge",
+      "gb_constant": "TILE_HOUSE_27",
+      "walkable": true,
+      "color": "#701e1b",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_red_rug_top_edge.png",
+      "category": "terrain",
+      "palette": "house4"
+    },
+    {
+      "id": "house_red_rug_top_right_corner",
+      "label": "red rug top right corner",
+      "gb_constant": "TILE_HOUSE_28",
+      "walkable": true,
+      "color": "#6c2817",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_red_rug_top_right_corner.png",
+      "category": "terrain",
+      "palette": "house4"
+    },
+    {
+      "id": "house_bookshelf_bottom",
+      "label": "bookshelf bottom",
+      "gb_constant": "TILE_HOUSE_29",
+      "walkable": false,
+      "color": "#452a0d",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_bookshelf_bottom.png",
+      "category": "prop",
+      "palette": "house4"
+    },
+    {
+      "id": "house_grandfather_clock_bottom",
+      "label": "grandfather clock bottom",
+      "gb_constant": "TILE_HOUSE_30",
+      "walkable": false,
+      "color": "#3b2a0a",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_grandfather_clock_bottom.png",
+      "category": "prop",
+      "palette": "house2"
+    },
+    {
+      "id": "house_potted_flower",
+      "label": "potted flower",
+      "gb_constant": "TILE_HOUSE_31",
+      "walkable": false,
+      "color": "#563c11",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_potted_flower.png",
+      "category": "prop",
+      "palette": "house2"
+    },
+    {
+      "id": "house_red_rug_left_edge",
+      "label": "red rug left edge",
+      "gb_constant": "TILE_HOUSE_32",
+      "walkable": true,
+      "color": "#701e1b",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_red_rug_left_edge.png",
+      "category": "terrain",
+      "palette": "house4"
+    },
+    {
+      "id": "house_red_rug_center",
+      "label": "red rug center",
+      "gb_constant": "TILE_HOUSE_33",
+      "walkable": true,
+      "color": "#6f0020",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_red_rug_center.png",
+      "category": "terrain",
+      "palette": "house4",
+      "glyph": ","
+    },
+    {
+      "id": "house_red_rug_right_edge",
+      "label": "red rug right edge",
+      "gb_constant": "TILE_HOUSE_34",
+      "walkable": true,
+      "color": "#701e1b",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_red_rug_right_edge.png",
+      "category": "terrain",
+      "palette": "house4",
+      "glyph": ","
+    },
+    {
+      "id": "house_red_rug_bottom_left_corner",
+      "label": "red rug bottom left corner",
+      "gb_constant": "TILE_HOUSE_35",
+      "walkable": true,
+      "color": "#6c2817",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_red_rug_bottom_left_corner.png",
+      "category": "terrain",
+      "palette": "house4",
+      "glyph": ","
+    },
+    {
+      "id": "house_red_rug_bottom_edge",
+      "label": "red rug bottom edge",
+      "gb_constant": "TILE_HOUSE_36",
+      "walkable": true,
+      "color": "#701e1b",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_red_rug_bottom_edge.png",
+      "category": "terrain",
+      "palette": "house4",
+      "glyph": ","
+    },
+    {
+      "id": "house_red_rug_bottom_right_corner",
+      "label": "red rug bottom right corner",
+      "gb_constant": "TILE_HOUSE_37",
+      "walkable": true,
+      "color": "#6c2817",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_red_rug_bottom_right_corner.png",
+      "category": "terrain",
+      "palette": "house4",
+      "glyph": ","
+    },
+    {
+      "id": "house_wooden_stool",
+      "label": "wooden stool",
+      "gb_constant": "TILE_HOUSE_38",
+      "walkable": false,
+      "color": "#5d4417",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_wooden_stool.png",
+      "category": "prop",
+      "palette": "house2"
+    },
+    {
+      "id": "house_exit_doorway_light",
+      "label": "exit doorway light",
+      "gb_constant": "TILE_HOUSE_39",
+      "walkable": true,
+      "color": "#6b511f",
+      "ascii": ">",
+      "image_url": "/tiles/house/house_exit_doorway_light.png",
+      "category": "exit",
+      "palette": "house7",
+      "glyph": ">"
+    },
+    {
+      "id": "house_doorway_light_top",
+      "label": "doorway light top",
+      "gb_constant": "TILE_HOUSE_40",
+      "walkable": true,
+      "color": "#4a340d",
+      "ascii": ".",
+      "image_url": "/tiles/house/house_doorway_light_top.png",
+      "category": "terrain",
+      "palette": "house2",
+      "glyph": ","
+    },
+    {
+      "id": "house_bed_top_left",
+      "label": "bed top left",
+      "gb_constant": "TILE_HOUSE_41",
+      "walkable": false,
+      "color": "#7f554a",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_bed_top_left.png",
+      "category": "prop",
+      "palette": "house8"
+    },
+    {
+      "id": "house_bed_top_right",
+      "label": "bed top right",
+      "gb_constant": "TILE_HOUSE_42",
+      "walkable": false,
+      "color": "#5e1716",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_bed_top_right.png",
+      "category": "prop",
+      "palette": "house8"
+    },
+    {
+      "id": "house_bed_bottom_left",
+      "label": "bed bottom left",
+      "gb_constant": "TILE_HOUSE_43",
+      "walkable": false,
+      "color": "#815b4c",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_bed_bottom_left.png",
+      "category": "prop",
+      "palette": "house8"
+    },
+    {
+      "id": "house_bed_bottom_right",
+      "label": "bed bottom right",
+      "gb_constant": "TILE_HOUSE_44",
+      "walkable": false,
+      "color": "#733832",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_bed_bottom_right.png",
+      "category": "prop",
+      "palette": "house8"
+    },
+    {
+      "id": "house_black_emptyness_1",
+      "label": "empty",
+      "gb_constant": "TILE_HOUSE_45",
+      "walkable": false,
+      "color": "#000000",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_black_emptyness_1.png",
+      "category": "wall",
+      "palette": "house1"
+    },
+    {
+      "id": "house_black_emptyness_2",
+      "label": "empty",
+      "gb_constant": "TILE_HOUSE_46",
+      "walkable": false,
+      "color": "#000000",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_black_emptyness_2.png",
+      "category": "wall",
+      "palette": "house1"
+    },
+    {
+      "id": "house_black_emptyness_3",
+      "label": "empty",
+      "gb_constant": "TILE_HOUSE_47",
+      "walkable": false,
+      "color": "#000000",
+      "ascii": "#",
+      "image_url": "/tiles/house/house_black_emptyness_3.png",
+      "category": "wall",
+      "palette": "house1"
+    }
+  ],
+  "indexed": true,
+  "vram_block": {
+    "palette": "auto",
+    "source_sheet": "assets/house-tile.png",
+    "tiles": [
+      {
+        "x": 0,
+        "y": 0,
+        "index": 0,
+        "tile": "house_wall"
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "index": 1,
+        "tile": "house_outside"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "index": 2,
+        "tile": "house_wooden_floor_staggered"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "index": 3,
+        "tile": "house_wooden_floor_horizontal"
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "index": 4,
+        "tile": "house_fireplace_frame_1"
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "index": 5,
+        "tile": "house_fireplace_frame_2"
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "index": 6,
+        "tile": "house_floor_light_top_horizontal"
+      },
+      {
+        "x": 7,
+        "y": 0,
+        "index": 7,
+        "tile": "house_floor_light_top_staggered"
+      },
+      {
+        "x": 8,
+        "y": 0,
+        "index": 8,
+        "tile": "house_wall_sword_and_shield"
+      },
+      {
+        "x": 9,
+        "y": 0,
+        "index": 9,
+        "tile": "house_wall_deer_antlers"
+      },
+      {
+        "x": 10,
+        "y": 0,
+        "index": 10,
+        "tile": "house_soup_cauldron"
+      },
+      {
+        "x": 11,
+        "y": 0,
+        "index": 11,
+        "tile": "house_window"
+      },
+      {
+        "x": 12,
+        "y": 0,
+        "index": 12,
+        "tile": "house_window_light_top"
+      },
+      {
+        "x": 13,
+        "y": 0,
+        "index": 13,
+        "tile": "house_bookshelf_top"
+      },
+      {
+        "x": 14,
+        "y": 0,
+        "index": 14,
+        "tile": "house_grandfather_clock_top"
+      },
+      {
+        "x": 15,
+        "y": 0,
+        "index": 15,
+        "tile": "house_wooden_barrel"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "index": 16,
+        "tile": "house_cat_on_red_rug"
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "index": 17,
+        "tile": "house_chair_facing_right"
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "index": 18,
+        "tile": "house_chair_facing_left"
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "index": 19,
+        "tile": "house_table_with_plate_1"
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "index": 20,
+        "tile": "house_table_with_plate_2"
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "index": 21,
+        "tile": "house_table_bottom_left"
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "index": 22,
+        "tile": "house_table_bottom_right"
+      },
+      {
+        "x": 7,
+        "y": 1,
+        "index": 23,
+        "tile": "house_table_top_empty"
+      },
+      {
+        "x": 8,
+        "y": 1,
+        "index": 24,
+        "tile": "house_floor_light_diagonal_left"
+      },
+      {
+        "x": 9,
+        "y": 1,
+        "index": 25,
+        "tile": "house_floor_light_diagonal_right"
+      },
+      {
+        "x": 10,
+        "y": 1,
+        "index": 26,
+        "tile": "house_red_rug_top_left_corner"
+      },
+      {
+        "x": 11,
+        "y": 1,
+        "index": 27,
+        "tile": "house_red_rug_top_edge"
+      },
+      {
+        "x": 12,
+        "y": 1,
+        "index": 28,
+        "tile": "house_red_rug_top_right_corner"
+      },
+      {
+        "x": 13,
+        "y": 1,
+        "index": 29,
+        "tile": "house_bookshelf_bottom"
+      },
+      {
+        "x": 14,
+        "y": 1,
+        "index": 30,
+        "tile": "house_grandfather_clock_bottom"
+      },
+      {
+        "x": 15,
+        "y": 1,
+        "index": 31,
+        "tile": "house_potted_flower"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "index": 32,
+        "tile": "house_red_rug_left_edge"
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "index": 33,
+        "tile": "house_red_rug_center"
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "index": 34,
+        "tile": "house_red_rug_right_edge"
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "index": 35,
+        "tile": "house_red_rug_bottom_left_corner"
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "index": 36,
+        "tile": "house_red_rug_bottom_edge"
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "index": 37,
+        "tile": "house_red_rug_bottom_right_corner"
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "index": 38,
+        "tile": "house_wooden_stool"
+      },
+      {
+        "x": 7,
+        "y": 2,
+        "index": 39,
+        "tile": "house_exit_doorway_light",
+        "exit": true
+      },
+      {
+        "x": 8,
+        "y": 2,
+        "index": 40,
+        "tile": "house_doorway_light_top"
+      },
+      {
+        "x": 9,
+        "y": 2,
+        "index": 41,
+        "tile": "house_bed_top_left"
+      },
+      {
+        "x": 10,
+        "y": 2,
+        "index": 42,
+        "tile": "house_bed_top_right"
+      },
+      {
+        "x": 11,
+        "y": 2,
+        "index": 43,
+        "tile": "house_bed_bottom_left"
+      },
+      {
+        "x": 12,
+        "y": 2,
+        "index": 44,
+        "tile": "house_bed_bottom_right"
+      },
+      {
+        "x": 13,
+        "y": 2,
+        "index": 45,
+        "tile": "house_black_emptyness_1"
+      },
+      {
+        "x": 14,
+        "y": 2,
+        "index": 46,
+        "tile": "house_black_emptyness_2"
+      },
+      {
+        "x": 15,
+        "y": 2,
+        "index": 47,
+        "tile": "house_black_emptyness_3"
+      }
+    ]
+  }
+}

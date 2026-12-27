@@ -654,23 +654,19 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
                    (t >= TILE_CASTLE_09 && t <= TILE_CASTLE_16)) {
             /* Row-1 walls/furniture + debris (VRAM slots 9..16). */
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + 9 + (t - TILE_CASTLE_09));
-        } else if (world->tileset_kind == WORLD_TILESET_DUNGEON ||
-                   world->tileset_kind == WORLD_TILESET_PORT_CITY ||
-                   world->tileset_kind == WORLD_TILESET_SWAMP) {
-            /* Slot-table artist rendering (dungeon + port city + swamp
-             * alias live values, so VRAM slots ride tables, not
-             * arithmetic): runs BEFORE the gateless castle extension
-             * range below because port city aliases 142..147 inside
-             * 141..156.  The 8..131 donor window shares
+        } else if ((uint8_t)(world->tileset_kind - WORLD_TILESET_DUNGEON) <= 3) {
+            /* Slot-table artist rendering (dungeon=18, port city=19,
+             * swamp=20, house=21 alias live values, so VRAM slots ride
+             * tables, not arithmetic): runs BEFORE the gateless castle
+             * extension range below because port city / house alias
+             * 142..147 inside 141..156.  The 8..131 donor window shares
              * g_tile_slot_wram (repopulated per tileset load, so sharing
              * is safe); values outside it are per-kind extras below.
-             * Dungeon hardcodes 219/226 (never port/swamp values); port
-             * reads g_port_slot_hi for 142..147 + 206..211 (never
-             * dungeon/swamp values; base set and boat/sail variants share
-             * the wider windows); swamp keeps all donors in 8..131.  The
-             * shared 37 default (void art) only fires for values no map of
-             * these kinds can contain, so sharing it changes no reachable
-             * render. */
+             * Dungeon hardcodes 219/226 (never port/swamp/house values);
+             * port & house read g_port_slot_hi for 142..147 + 206..211
+             * (never dungeon/swamp values); swamp keeps all donors in
+             * 8..131.  The shared 37 default (void art) only fires for
+             * values no map of these kinds can contain. */
             uint8_t slot = 37;
             if ((uint8_t)(t - TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT) <= 123) {
                 slot = g_tile_slot_wram[(uint8_t)(t - TILE_CRYOS_DUNGEON_FLOOR_PANEL_TOP_LEFT)];
@@ -678,12 +674,10 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
                 slot = 23;
             } else if (t == TILE_CRYOS_DUNGEON_STONE_FLOOR_TOP_RIGHT) {
                 slot = 46;
-            } else if (world->tileset_kind == WORLD_TILESET_PORT_CITY) {
-                if ((uint8_t)(t - 142) <= 5) {
-                    slot = g_port_slot_hi[(uint8_t)(t - 142)];
-                } else if ((uint8_t)(t - 206) <= 5) {
-                    slot = g_port_slot_hi[(uint8_t)(6 + (t - 206))];
-                }
+            } else if ((uint8_t)(t - 142) <= 5) {
+                slot = g_port_slot_hi[(uint8_t)(t - 142)];
+            } else if ((uint8_t)(t - 206) <= 5) {
+                slot = g_port_slot_hi[(uint8_t)(6 + (t - 206))];
             }
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + slot);
         } else if ((uint8_t)(t - TILE_CASTLE_26) <= (uint8_t)(TILE_CASTLE_37 - TILE_CASTLE_26)) {

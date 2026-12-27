@@ -1359,6 +1359,16 @@ static const WorldActorDefinition g_act2_port_kobold_camp_actors[] = {
     },
 };
 
+static const WorldActorDefinition g_act2_port_house_actors[] = {
+    {
+        0, ENTITY_ID_NPC_MAYOR, 9, 7, DIRECTION_DOWN,
+        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
+        'M', "OWNER", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_PORT_BIG_HOUSE_OWNER, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
+        0, 0, 0,
+         SPRITE_KIND_ENEMY, 6, 0
+    },
+};
+
 const WorldActorTable g_actor_tables[] = {
     { MAP_FIELD,           g_field_actors,
         (uint8_t)(sizeof(g_field_actors) / sizeof(g_field_actors[0])), 1 },
@@ -1466,6 +1476,8 @@ const WorldActorTable g_actor_tables[] = {
         0, 2 },
     { MAP_ACT2_PORT_KOBOLD_CAMP, g_act2_port_kobold_camp_actors,
         (uint8_t)(sizeof(g_act2_port_kobold_camp_actors) / sizeof(g_act2_port_kobold_camp_actors[0])), 2 },
+    { MAP_ACT2_PORT_HOUSE, g_act2_port_house_actors,
+        (uint8_t)(sizeof(g_act2_port_house_actors) / sizeof(g_act2_port_house_actors[0])), 2 },
 };
 
 #include "game.h"
@@ -1500,4 +1512,4 @@ uint8_t chest_is_open_banked(void)
     return 0;
 }
 
-const uint8_t g_actor_table_count = 53;
+const uint8_t g_actor_table_count = 54;

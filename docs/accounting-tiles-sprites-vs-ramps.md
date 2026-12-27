@@ -19,6 +19,7 @@
 | dungeon | dungeon1 | dungeon2 | dungeon3 | dungeon4 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
 | port_city | portcity6 | portcity2 | portcity3 | portcity1 | portcity1 | portcity4 | portcity7 | portcity5 |
 | swamp | swamp1 | swamp2 | swamp1 | swamp1 | swamp1 | swamp1 | swamp1 | swamp1 |
+| house | house1 | house4 | house8 | house7 | house1 | house2 | house12 | house5 |
 | travel | fight3 | travel1 | travel2 | travel3 | travel3 | fight4 | travel1 | travel1 |
 | base | fight1 | fight4 | fight6 | fight3 | fight5 | fight2 | fightspider | fightboss |
 | obj | sprites | sprites5 | sprites12 | sprites11 | sprites2 | sprites7 | sprites9 | sprites8 |
@@ -101,6 +102,18 @@
 |---|---|
 | swamp1 (0) | swamp_bottom_left_treetrunk, swamp_bottom_right_tree_trunk, swamp_exit, swamp_floor_with_puddle_walkable, swamp_floor_with_stuff_walkable_1, swamp_left_log, swamp_plain_floor_1, swamp_plain_floor_2, swamp_plain_floor_3, swamp_plain_floor_4, swamp_plain_water, swamp_right_log, swamp_signpost, swamp_top_left_treetop, swamp_top_right_tree_top, swamp_water_bottom_left_corner_wall, swamp_water_bottom_right_corner_wall, swamp_water_bottom_wall_1, swamp_water_bottom_wall_2, swamp_water_bottom_wall_3, swamp_water_frame_1, swamp_water_frame_2, swamp_water_left_wall_1, swamp_water_left_wall_2, swamp_water_left_wall_3, swamp_water_right_wall_1, swamp_water_right_wall_2, swamp_water_right_wall_3, swamp_water_top_left_corner_wall, swamp_water_top_right_corner_wall, swamp_water_top_wall_1, swamp_water_top_wall_2, swamp_water_top_wall_3, swamp_water_with_stuff_1, swamp_water_with_stuff_2, swamp_water_with_stuff_3 |
 | swamp2 (1) | swamp_crumbled_wall_1, swamp_crumbled_wall_2, swamp_floor_with_stuff_walkable_2, swamp_rock |
+
+### house (set `house`)
+
+| ramp (slot) | tiles |
+|---|---|
+| house1 (0) | house_black_emptyness_1, house_black_emptyness_2, house_black_emptyness_3, house_outside, house_wall, house_wooden_floor_horizontal, house_wooden_floor_staggered |
+| house12 (6) | house_fireplace_frame_1, house_fireplace_frame_2, house_soup_cauldron (≈ #ae7c4a) |
+| house2 (5) | house_bookshelf_top (≈ #251a05), house_chair_facing_left (≈ #5c4418), house_chair_facing_right (≈ #5c4418), house_doorway_light_top (≈ #5c4418), house_floor_light_diagonal_left (≈ #5c4418), house_floor_light_diagonal_right (≈ #5c4418), house_floor_light_top_horizontal, house_floor_light_top_staggered, house_grandfather_clock_bottom (≈ #251a05), house_potted_flower (≈ #154d15, #b46b2f), house_table_bottom_left (≈ #5c4418), house_table_bottom_right (≈ #5c4418), house_table_top_empty, house_window_light_top (≈ #5c4418), house_wooden_barrel (≈ #5c4418), house_wooden_stool (≈ #5c4418) |
+| house4 (1) | house_bookshelf_bottom (≈ #251a05, #86682f), house_cat_on_red_rug (≈ #332408, #858585), house_red_rug_bottom_edge, house_red_rug_bottom_left_corner, house_red_rug_bottom_right_corner, house_red_rug_center, house_red_rug_left_edge, house_red_rug_right_edge, house_red_rug_top_edge, house_red_rug_top_left_corner, house_red_rug_top_right_corner |
+| house5 (7) | house_grandfather_clock_top (≈ #251a05), house_table_with_plate_1 (≈ #5c4418, #86682f), house_table_with_plate_2 (≈ #5c4418, #86682f), house_wall_deer_antlers, house_wall_sword_and_shield, house_window (≈ #251a05) |
+| house7 (3) | house_exit_doorway_light |
+| house8 (2) | house_bed_bottom_left, house_bed_bottom_right, house_bed_top_left, house_bed_top_right |
 
 ## Battle sprites (display ramp + draw path)
 
@@ -220,6 +233,26 @@ Frame borders use slot 0 (fight1); the select arrow slot 3 (fight3).  Weapon + u
 | port_city | [23, 1] | portcity1 | #dccc43 |
 | port_city | [24, 1] | portcity1 | #dccc43 |
 | port_city | [24, 3] | portcity7 | #2672d0 |
+| house | [0, 1] | house4 | #332408, #858585 |
+| house | [1, 1] | house2 | #5c4418 |
+| house | [2, 1] | house2 | #5c4418 |
+| house | [3, 1] | house5 | #5c4418, #86682f |
+| house | [4, 1] | house5 | #5c4418, #86682f |
+| house | [5, 1] | house2 | #5c4418 |
+| house | [6, 1] | house2 | #5c4418 |
+| house | [6, 2] | house2 | #5c4418 |
+| house | [8, 1] | house2 | #5c4418 |
+| house | [8, 2] | house2 | #5c4418 |
+| house | [9, 1] | house2 | #5c4418 |
+| house | [10, 0] | house12 | #ae7c4a |
+| house | [11, 0] | house5 | #251a05 |
+| house | [12, 0] | house2 | #5c4418 |
+| house | [13, 0] | house2 | #251a05 |
+| house | [13, 1] | house4 | #251a05, #86682f |
+| house | [14, 0] | house5 | #251a05 |
+| house | [14, 1] | house2 | #251a05 |
+| house | [15, 0] | house2 | #5c4418 |
+| house | [15, 1] | house2 | #154d15, #b46b2f |
 | enemy_ow | [0, 10] | sprites7 | #000000 |
 | enemy_ow | [1, 10] | sprites7 | #000000 |
 | enemy_ow | [3, 5] | sprites7 | #b6b6b6 |
@@ -269,4 +302,4 @@ Frame borders use slot 0 (fight1); the select arrow slot 3 (fight3).  Weapon + u
 | materials | [2, 0] | inventory2 | #967139, #b09266 |
 | materials | [3, 0] | inventory3 | #967139, #b09266 |
 
-Unslotted ramps (parsed, no hardware slot, info only): fight7, fightbat, fightboss2, fightboss3, fightgoblin, fightmimic, fightslime, fightslime_knight, sprites6.
+Unslotted ramps (parsed, no hardware slot, info only): fight7, fightbat, fightboss2, fightboss3, fightgoblin, fightmimic, fightslime, fightslime_knight, house10, house11, house13, house14, house3, house6, house9, sprites6.

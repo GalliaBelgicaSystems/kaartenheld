@@ -27,6 +27,7 @@
     "act2_port_town_docks": 59,
     "act2_port_tunnel": 60,
     "act2_port_kobold_camp": 61,
+    "act2_port_house": 62,
     "act2_ruins": 26,
     "act2_swamp": 56,
     "end_wake_scene": 30,

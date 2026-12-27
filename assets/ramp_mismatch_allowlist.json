@@ -1706,6 +1706,271 @@
       "off_colors": [
         "#8d754a"
       ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        0,
+        1
+      ],
+      "declared": "house4",
+      "used_ramp": "house4",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#332408",
+        "#858585"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        1,
+        1
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        2,
+        1
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        3,
+        1
+      ],
+      "declared": "house5",
+      "used_ramp": "house5",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418",
+        "#86682f"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        4,
+        1
+      ],
+      "declared": "house5",
+      "used_ramp": "house5",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418",
+        "#86682f"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        5,
+        1
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        6,
+        1
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        6,
+        2
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        8,
+        1
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        8,
+        2
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        9,
+        1
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        10,
+        0
+      ],
+      "declared": "house12",
+      "used_ramp": "house12",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#ae7c4a"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        11,
+        0
+      ],
+      "declared": "house5",
+      "used_ramp": "house5",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#251a05"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        12,
+        0
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        13,
+        0
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#251a05"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        13,
+        1
+      ],
+      "declared": "house4",
+      "used_ramp": "house4",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#251a05",
+        "#86682f"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        14,
+        0
+      ],
+      "declared": "house5",
+      "used_ramp": "house5",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#251a05"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        14,
+        1
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#251a05"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        15,
+        0
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#5c4418"
+      ]
+    },
+    {
+      "sheet": "house",
+      "tile": [
+        15,
+        1
+      ],
+      "declared": "house2",
+      "used_ramp": "house2",
+      "reason": "tagged ramp stands; off-ramp pixels use nearest shade",
+      "off_colors": [
+        "#154d15",
+        "#b46b2f"
+      ]
     }
   ]
 }

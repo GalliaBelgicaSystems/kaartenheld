@@ -159,6 +159,7 @@ TILESET_KIND_MAP = {
     "cryos_dungeon": "WORLD_TILESET_DUNGEON",
     "port_city": "WORLD_TILESET_PORT_CITY",
     "swamp": "WORLD_TILESET_SWAMP",
+    "house": "WORLD_TILESET_HOUSE",
 }
 
 def rom_tile_const(gb_const, t_info):
@@ -502,6 +503,10 @@ OVERFLOW_TERRAIN_BANK = {
     "act2_port_town_docks": 12,
     "act2_port_tunnel": 9,
     "act2_port_kobold_camp": 11,
+    "act2_port_house": 11,
+    # Spill act2_kobold_camp into bank 11 so bank 5 keeps headroom for the
+    # house tileset CGB palette/table + new scene definition.
+    "act2_kobold_camp": 11,
     # Travel-demo swamp copy (same 26x20 footprint as desolate_field,
     # ~690 B): bank 6 (with desolate_field) and bank 12 are full in
     # travel-demo, so it rides the bank-8 spill bank (stamp body already

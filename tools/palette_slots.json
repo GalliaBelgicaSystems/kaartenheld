@@ -89,6 +89,17 @@
    "7": "swamp1",
    "_why": "Swamp artist set: 0 mud/water/wood=swamp1 (ground/mud/mud_border/dark_wood); 1 rock/ruin=swamp2 (ground/rock_light/rock_dark); 2/3/5/6/7 unused swamp1 duplicates (nothing stamps them); 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it (enforced by tools/verify_palette_manifest.py); it holds swamp1 as an inert placeholder"
   },
+  "house": {
+   "0": "house1",
+   "1": "house4",
+   "2": "house8",
+   "3": "house7",
+   "4": "house1",
+   "5": "house2",
+   "6": "house12",
+   "7": "house5",
+   "_why": "House interior artist set: 0 walls/outside/floor=house1; 1 red-rug=house4; 2 bed=house8; 3 exit-light=house7; 5 top-light/furniture=house2; 6 fireplace=house12; 7 wall-decor/window=house5; 4 = PAPER slot (UI_COLOR_PAPER): ui_draw_dialogue re-programs it to a white/black ramp, so NO world tile may use it (enforced by tools/verify_palette_manifest.py); it holds house1 as an inert placeholder"
+  },
   "base": {
    "0": "fight1",
    "1": "fight4",

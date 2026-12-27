@@ -169,6 +169,26 @@ dark_wood: #3b2e1a
 rock_light: #706c65
 rock_dark: #4c4841
 
+HOUSE
+outside: #000000
+wall: #332408
+light_brown: #463007
+dark_brown: #1e1504
+lit_brown: #86682f
+emitted_light: #b9944f
+light_window: #5c4418
+light_red: #6f0020
+dark_red: #540119
+golden_fire: #d7a726
+light_fire: #edc214
+light_grey: #cccccc
+white: #ffffff
+flower_green: #154d15
+flower_orange: #b46b2f
+grey_cat: #858585
+almost_black: #251a05
+soup: #ae7c4a
+
 
 field1: FOREST/grass, FOREST/tree_leaves_terrain_outline_big_grass, FOREST/tree_ladder_and_dirt, FOREST/void_holes
 field2: FOREST/grass, FOREST/tree_leaves_terrain_outline_big_grass, FOREST/dark_tree_leaves, FOREST/tree_ladder_and_dirt
@@ -244,3 +264,17 @@ travel2: TRAVEL/dirt_ground, TRAVEL/dirt_rubble, UNUSED, UNUSED
 travel3: TRAVEL/background, TRAVEL/flag, TRAVEL/black, UNUSED
 swamp1: SWAMP/ground, SWAMP/mud, SWAMP/mud_border, SWAMP/dark_wood
 swamp2: SWAMP/ground, SWAMP/rock_light, SWAMP/rock_dark, UNUSED
+house1: HOUSE/light_brown, HOUSE/wall, HOUSE/outside, UNUSED
+house2: HOUSE/emitted_light, HOUSE/lit_brown, HOUSE/light_brown, HOUSE/wall
+house3: HOUSE/emitted_light, HOUSE/light_window, HOUSE/light_brown, HOUSE/wall
+house4: HOUSE/golden_fire, HOUSE/light_brown, HOUSE/light_red, HOUSE/dark_red
+house5: HOUSE/light_grey, HOUSE/light_brown, HOUSE/wall, HOUSE/dark_brown
+house6: HOUSE/lit_brown, HOUSE/light_brown, HOUSE/wall, HOUSE/almost_black
+house7: HOUSE/emitted_light, HOUSE/lit_brown, HOUSE/light_window, HOUSE/light_brown
+house8: HOUSE/white, HOUSE/light_window, HOUSE/light_brown, HOUSE/light_red
+house9: HOUSE/light_grey, HOUSE/lit_brown, HOUSE/light_window, UNUSED
+house10: HOUSE/grey_cat, HOUSE/light_brown, HOUSE/wall, HOUSE/light_red
+house11: HOUSE/lit_brown, HOUSE/light_brown, HOUSE/light_red, HOUSE/almost_black
+house12: HOUSE/light_fire, HOUSE/golden_fire, HOUSE/lit_brown, HOUSE/wall
+house13: HOUSE/golden_fire, HOUSE/soup, HOUSE/lit_brown, HOUSE/wall
+house14: HOUSE/flower_orange, HOUSE/flower_green, HOUSE/light_brown, HOUSE/wall
