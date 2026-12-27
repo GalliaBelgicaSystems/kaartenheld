@@ -1,12 +1,13 @@
 {
   "act": 2,
   "id": "act2_port_town_west",
-  "name": "Port Town \u2014 West Quarter",
+  "name": "Port Town — West Quarter",
   "map": {
     "width": 20,
     "height": 18,
     "tileset": "port_city",
     "music": "MUSIC_TOWN",
+    "map_id": "MAP_ACT2_PORT_TOWN_WEST",
     "obj_palettes": {
       "6": "sprites10"
     }
@@ -16,25 +17,25 @@
     "terrain": [
       [
         "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
         "port_city.port_city_barrel",
         "port_city.port_city_ground_floor_1",
         "port_city.port_city_ground_floor_1",
         "port_city.port_city_ground_floor_1",
         "port_city.port_city_ground_floor_1",
         "port_city.port_city_barrel",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall"
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2"
       ],
       [
         "port_city.port_city_house_wall",
@@ -104,10 +105,10 @@
       ],
       [
         "port_city.port_city_house_wall",
-        "port_city.port_city_ground_floor_1",
-        "port_city.port_city_ground_floor_1",
-        "port_city.port_city_ground_floor_1",
-        "port_city.port_city_ground_floor_1",
+        "port_city.port_city_barrel",
+        "port_city.port_city_house_wall",
+        "port_city.port_city_house_wall",
+        "port_city.port_city_house_wall",
         "port_city.port_city_ground_floor_1",
         "port_city.port_city_ground_floor_1",
         "port_city.port_city_ground_floor_1",
@@ -126,10 +127,10 @@
       ],
       [
         "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
+        "port_city.port_city_barrel",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
+        "port_city.port_city_wooden_pier_floor_2",
         "port_city.port_city_barrel",
         "port_city.port_city_ground_floor_1",
         "port_city.port_city_ground_floor_1",
@@ -148,10 +149,10 @@
       ],
       [
         "port_city.port_city_house_wall",
-        "port_city.port_city_house_wall",
+        "port_city.port_city_piss_puddle_floor",
         "port_city.port_city_window_with_white_dot",
         "port_city.port_city_door",
-        "port_city.port_city_house_wall",
+        "port_city.port_city_window",
         "port_city.port_city_ground_floor_1",
         "port_city.port_city_ground_floor_1",
         "port_city.port_city_ground_floor_1",
@@ -423,15 +424,15 @@
       ]
     },
     "entry": {
-      "east": {
-        "x": 18,
-        "y": 6,
-        "facing": "LEFT"
-      },
       "north": {
         "x": 8,
         "y": 1,
         "facing": "DOWN"
+      },
+      "east": {
+        "x": 18,
+        "y": 6,
+        "facing": "LEFT"
       }
     }
   },
