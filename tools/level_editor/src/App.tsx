@@ -16,6 +16,7 @@ import { promptLoadLevelFile } from './io/loadLevel';
 import { BUILTIN_TILESETS, getTileset, TileDefinition } from './model/Tileset';
 import { TilesetReviewer } from './TilesetReviewer';
 import { CombatArtStudio } from './CombatArtStudio';
+import { TravelArtStudio } from './TravelArtStudio';
 import { EnemyManager } from './EnemyManager';
 import { HeroManager } from './HeroManager';
 import { BattleManager } from './BattleManager';
@@ -113,6 +114,7 @@ export const App: React.FC = () => {
   const [showSoundTestModal, setShowSoundTestModal] = useState<boolean>(false);
   const [showTilesetReviewer, setShowTilesetReviewer] = useState<boolean>(false);
   const [showCombatArt, setShowCombatArt] = useState<boolean>(false);
+  const [showTravelArt, setShowTravelArt] = useState<boolean>(false);
   // Enemies view (art-only): dropdown value 'enemy:<id>' swaps the main
   // area to the EnemyManager; the level underneath is left untouched.
   const [enemyView, setEnemyView] = useState<string | null>(null);
@@ -1313,6 +1315,8 @@ export const App: React.FC = () => {
           onToggleTilesetReviewer={() => setShowTilesetReviewer((prev) => !prev)}
           isCombatArtOpen={showCombatArt}
           onToggleCombatArt={() => setShowCombatArt((prev) => !prev)}
+          isTravelArtOpen={showTravelArt}
+          onToggleTravelArt={() => setShowTravelArt((prev) => !prev)}
         />
 
         {/* Notification Toast */}
@@ -1618,6 +1622,11 @@ export const App: React.FC = () => {
         <CombatArtStudio
           onClose={() => setShowCombatArt(false)}
           onEditRamp={openPaletteEditor}
+        />
+      )}
+      {showTravelArt && (
+        <TravelArtStudio
+          onClose={() => setShowTravelArt(false)}
         />
       )}
     </div>
