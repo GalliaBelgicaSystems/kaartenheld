@@ -258,6 +258,7 @@ Frame borders use slot 0 (fight1); the select arrow slot 3 (fight3).  Weapon + u
 | enemy_ow | [1, 4] | sprites10 | #8f591f |
 | enemy_ow | [1, 8] | sprites11 | #565656 |
 | enemy_ow | [1, 10] | sprites7 | #000000, #b6b6b6 |
+| enemy_ow | [1, 12] | sprites7 | #b6b6b6 |
 | enemy_ow | [2, 6] | sprites12 | #475ca8 |
 | enemy_ow | [3, 5] | sprites7 | #b6b6b6 |
 | menu_riders | [1, 0] | fight6 | #b6b6b6 |

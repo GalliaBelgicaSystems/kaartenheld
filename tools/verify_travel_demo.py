@@ -5436,6 +5436,26 @@ def test_port_town():
         assert d.r.flag(STORY_FLAG_SMUGGLER_RESCUED)
         assert not d.r.flag(STORY_FLAG_SMUGGLER_DONE)
         # Step away and verify OAM slot 0 trails behind with yellow wizard sprite (tile 119, pal 1)
+        # and alternates with the 1px-lower bob frame (tile 95) while walking.
+        import re as _re
+        _ww_text = open(os.path.join(os.path.dirname(__file__), "..", "src", "gfx", "wizard_walk_tile.h")).read()
+        _ww_want = [int(x, 16) for x in _re.findall(r"0x([0-9A-Fa-f]{2})", _ww_text)]
+        assert len(_ww_want) == 16, f"unexpected wizard_walk_tile.h len={len(_ww_want)}"
+        _ww_got = [d.pb.memory[0x8000 + 95 * 16 + i] for i in range(16)]
+        assert _ww_got == _ww_want, (_ww_got, _ww_want)
+        seen_flw_tiles = set()
+        for _btn in ("down", "right", "right", "right", "left", "left", "left", "up"):
+            d.pb.button(_btn)
+            for _ in range(10):
+                d.pb.tick(1)
+                _f = oam(d, 0)
+                if _f[0] != 0:
+                    assert (_f[3] & 7) == 1, ("expected pal 1 on wizard follower", _f)
+                    seen_flw_tiles.add(_f[2])
+            d.pb.button_release(_btn)
+            d.tick(2)
+        assert {119, 95} <= seen_flw_tiles, (
+            "expected wizard follower to alternate tiles 119 and 95 while walking", seen_flw_tiles)
         walk_to(d, 5, 4)
         walk_to(d, 6, 4)
         flw = oam(d, 0)

@@ -2361,6 +2361,18 @@
     {
       "sheet": "enemy_ow",
       "tile": [
+        1,
+        12
+      ],
+      "declared": "sprites7",
+      "used_ramp": "sprites7",
+      "off_colors": [
+        "#b6b6b6"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
         2,
         6
       ],

@@ -272,6 +272,15 @@ gfx: manifest
 	python3 tools/png2gb.py assets/enemy_sprites.png --name rider_tiles \
 		--shade-map generated/tiles/shades/enemy_ow.json --tile-coords "$$RIDER_COORDS" \
 		-o $(GFX_OUT_DIR)/rider_tiles.h
+	# ── Wizard walk bob frame (assets/enemy_sprites.png cell npc_wizard_walk) ──
+	# Second walk frame (assets/sprites.png cell 9,3, 1px-lower bobbing pose):
+	# streamed to OAM tile 95 (WIZARD_WALK_SPRITE_TILE_ID, unused OAM copy of
+	# font tile 95; BG tile 95 untouched), leaving the 26-tile enemy_ow_tiles
+	# blob contract (OAM 100-125) intact.
+	@WIZARD_WALK_COORD=$$(python3 -c 'import sys; sys.path.insert(0, "tools"); from compose_enemy_sprites import TILE_COORDS; x, y = TILE_COORDS["npc_wizard_walk"]; print(f"{x},{y}")') || { echo "FATAL: npc_wizard_walk coord lookup failed" >&2; exit 1; }; \
+	python3 tools/png2gb.py assets/enemy_sprites.png --name wizard_walk_tile \
+		--shade-map generated/tiles/shades/enemy_ow.json --tile-coords "$$WIZARD_WALK_COORD" \
+		-o $(GFX_OUT_DIR)/wizard_walk_tile.h
 	# ── Desolate landscape (assets/desolate-tile.png) ──
 	# Full world sheet (g_tileset_desolate)
 	@python3 tools/png2gb.py assets/desolate-tile.png --name rpg_desolate_world_tiles \
@@ -853,7 +862,7 @@ build/travel/world/actor_load_banked.o: src/world/actor_load_banked.c | $(BUILD_
 # Ensure UI modules rebuild when generated sprite headers change
 $(BUILD_DIR)/ui/ui_world_sprite_banked.o $(BUILD_DIR)/debug/ui/ui_world_sprite_banked.o $(BUILD_DIR)/travel/ui/ui_world_sprite_banked.o: $(GFX_OUT_DIR)/enemy_ow_tiles.h
 $(BUILD_DIR)/ui/ui.o $(BUILD_DIR)/debug/ui/ui.o $(BUILD_DIR)/travel/ui/ui.o: $(GFX_OUT_DIR)/hero_desolate_sprite_tile.h
-$(BUILD_DIR)/game/marks_banked.o $(BUILD_DIR)/debug/game/marks_banked.o $(BUILD_DIR)/travel/game/marks_banked.o: $(GFX_OUT_DIR)/rider_tiles.h $(GFX_OUT_DIR)/ap_tiles.h
+$(BUILD_DIR)/game/marks_banked.o $(BUILD_DIR)/debug/game/marks_banked.o $(BUILD_DIR)/travel/game/marks_banked.o: $(GFX_OUT_DIR)/rider_tiles.h $(GFX_OUT_DIR)/ap_tiles.h $(GFX_OUT_DIR)/wizard_walk_tile.h
 $(BUILD_DIR)/screens/menu_chrome_banked.o $(BUILD_DIR)/debug/screens/menu_chrome_banked.o $(BUILD_DIR)/travel/screens/menu_chrome_banked.o: $(GFX_OUT_DIR)/menus_tile_tiles.h
 $(BUILD_DIR)/game/gamble_content.o $(BUILD_DIR)/debug/game/gamble_content.o $(BUILD_DIR)/travel/game/gamble_content.o: $(GFX_OUT_DIR)/menus_button_tiles.h
 

@@ -207,6 +207,7 @@ void ui_sprite_init(void)
 {
     extern const uint8_t enemy_ow_tiles[];
     extern const uint8_t hero_desolate_sprite_tile[];
+    extern const uint8_t wizard_walk_tile[];
     extern const uint8_t g_enemy_ow_tile_count;
     uint8_t ow_n, t, c;
 
@@ -221,6 +222,10 @@ void ui_sprite_init(void)
                     (const uint8_t *)g_ui_screen_buf);
     set_sprite_data(HERO_IDLE_SPRITE_TILE_ID, 2,
                     ((const uint8_t *)g_ui_screen_buf) + 32);
+    banked_copy(8, (void *)g_ui_screen_buf,
+                (const void *)&wizard_walk_tile[0], 16);
+    set_sprite_data(WIZARD_WALK_SPRITE_TILE_ID, 1,
+                    (const uint8_t *)g_ui_screen_buf);
     /* Shared per-enemy overworld sprites (bank-8 blob, see
      * src/game/enemy_ow_content.c, with its size in bank-8
      * src/game/enemy_ow_count.c): stream into OAM at ENEMY_OW_BASE in

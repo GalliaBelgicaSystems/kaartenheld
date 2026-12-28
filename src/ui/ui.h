@@ -258,6 +258,10 @@ void ic_menu_riders_load(void);
  * Walk frames at 98-99 time-share the same way with AP pips 3-4.
  * Battle never needs hero art (hero hidden), overworld never needs
  * pips. */
+/* Second wizard walk frame (1px-lower bobbing pose, assets/sprites.png
+ * cell 9,3): occupies the unused OAM copy of font tile 95 (BG tile 95 at
+ * 0x95F0 is untouched; no battle/item/travel OAM stream overwrites 95). */
+#define WIZARD_WALK_SPRITE_TILE_ID 95u
 #define HERO_IDLE_SPRITE_TILE_ID 96u
 /* Pickup-chest OAM sprite art (shared overworld blob, base + open frame;
  * owned by screens/enemy_types/treasure_chest.json).  Collision rules:

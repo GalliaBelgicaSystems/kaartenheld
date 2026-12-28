@@ -493,6 +493,7 @@ void ui_actors_sprites_banked(void)
         } else {
             uint8_t fx;
             uint8_t fy;
+            uint8_t flw_tile = mt->ow_tile;
             if (!s_flw_active || s_flw_map != (uint8_t)w->map_id) {
                 s_flw_active = 1;
                 s_flw_map = (uint8_t)w->map_id;
@@ -524,13 +525,16 @@ void ui_actors_sprites_banked(void)
                     else if (s_flw_hx < s_flw_x) fx = (uint8_t)(fx - w->move_progress);
                     if (s_flw_hy > s_flw_y) fy = (uint8_t)(fy + w->move_progress);
                     else if (s_flw_hy < s_flw_y) fy = (uint8_t)(fy - w->move_progress);
+                    if ((s_flw_hx != s_flw_x || s_flw_hy != s_flw_y) && anim) {
+                        flw_tile = WIZARD_WALK_SPRITE_TILE_ID;
+                    }
                 }
                 fx = (uint8_t)(fx - w->camera_px_x);
                 fy = (uint8_t)(fy - w->camera_px_y);
                 if (fx < 160 && fy < 136) {
                     fe[0] = (uint8_t)(fy + 16);
                     fe[1] = (uint8_t)(fx + 8);
-                    fe[2] = mt->ow_tile;
+                    fe[2] = flw_tile;
                     fe[3] = mt->ow_palette;
                 } else {
                     fe[0] = 0;

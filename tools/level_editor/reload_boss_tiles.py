@@ -115,9 +115,10 @@ MARK_MAP = [
     (2, 3, "actors_question_mark"),
 ]
 
-# (col, row, actors tile id). Town wizard (cell 1, 1).
+# (col, row, actors tile id). Town wizard (cell 1, 1) + walk bob frame (cell 9, 3).
 WIZARD_MAP = [
     (1, 1, "actors_wizard"),
+    (9, 3, "actors_wizard_walk"),
 ]
 
 # (col, row, combat tile id). Card-cursor arrows: the single

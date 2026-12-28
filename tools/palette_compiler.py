@@ -511,6 +511,9 @@ def main():
         # Standing poses ride the same ramp as their walk cells.
         for cell in ow.get("idle_cells", []) or []:
             ow_declared[cell] = ramp
+    # Wizard walk bob frame shares npc_wizard's OBJ ramp (identical 4 colors).
+    if "npc_wizard" in ow_declared:
+        ow_declared["npc_wizard_walk"] = ow_declared["npc_wizard"]
     hero_data = json.loads((REPO_ROOT / "screens" / "hero.json").read_text())
     hero_pal = (hero_data.get("overworld") or {}).get("palette", 0)
     hero_ramp = hero_pal if isinstance(hero_pal, str) else None
