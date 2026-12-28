@@ -52,7 +52,7 @@ SHEETS = {
     "village": ("village-tile.png", "village"),
     "underground": ("underground.png", "underground"),
     "cryos_dungeon": ("cryos-dungeon.png", "dungeon"),
-    "port_city": ("port_city_tile.png", "port_city"),
+    "port_city": ("port_city_composed.png", "port_city"),
     "swamp": ("swamp-tile.png", "swamp"),
     "house": ("house-tile.png", "house"),
     "battle": ("battle_sprites.png", "base"),
@@ -794,8 +794,8 @@ def main():
             ids = []
             cells = []
             n = {"forest": 80, "desolate_landscape": 64, "village": 48,
-                 "underground": 36, "cryos_dungeon": 64, "port_city": 125,
-                 "swamp": 40, "house": 48}[ts]
+                 "underground": 36, "cryos_dungeon": 64, "port_city": 96,
+                 "swamp": 60, "house": 48}[ts]
             for i in range(n):
                 coord = (i % w, i // w)
                 cells.append(coord)

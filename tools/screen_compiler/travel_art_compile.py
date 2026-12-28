@@ -178,7 +178,7 @@ TILESET_GFX = {
     "forest": ("rpg_forest_world_tiles.inc", 80),
     "village": ("rpg_village_world_tiles.inc", 48),
     "desolate_landscape": ("rpg_desolate_world_tiles.inc", 64),
-    "swamp": ("rpg_swamp_tiles.inc", 40),
+    "swamp": ("rpg_swamp_tiles.inc", 60),
 }
 
 # Max distinct world ramps one strip may need.  The journey screen

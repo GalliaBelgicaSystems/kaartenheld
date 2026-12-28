@@ -108,7 +108,7 @@
       "label": "boss top left corner",
       "gb_constant": "TILE_ACTORS_BOSS_TOP_LEFT_CORNER",
       "walkable": false,
-      "color": "#140e0b",
+      "color": "#110e0c",
       "ascii": "#",
       "image_url": "/tiles/actors/actors_boss_top_left_corner.png",
       "category": "enemy"
@@ -118,7 +118,7 @@
       "label": "boss top right corner",
       "gb_constant": "TILE_ACTORS_BOSS_TOP_RIGHT_CORNER",
       "walkable": false,
-      "color": "#27130a",
+      "color": "#1e150b",
       "ascii": "#",
       "image_url": "/tiles/actors/actors_boss_top_right_corner.png",
       "category": "enemy"
@@ -208,7 +208,7 @@
       "label": "boss top left corner 2",
       "gb_constant": "TILE_ACTORS_BOSS_TOP_LEFT_CORNER_2",
       "walkable": false,
-      "color": "#16110f",
+      "color": "#16100d",
       "ascii": "#",
       "image_url": "/tiles/actors/actors_boss_top_left_corner_2.png",
       "category": "enemy"
@@ -218,7 +218,7 @@
       "label": "boss top right corner 2",
       "gb_constant": "TILE_ACTORS_BOSS_TOP_RIGHT_CORNER_2",
       "walkable": false,
-      "color": "#312018",
+      "color": "#30190f",
       "ascii": "#",
       "image_url": "/tiles/actors/actors_boss_top_right_corner_2.png",
       "category": "enemy"
@@ -278,7 +278,7 @@
       "label": "rider fire",
       "gb_constant": "TILE_ACTORS_RIDER_FIRE",
       "walkable": false,
-      "color": "#c34e1b",
+      "color": "#8f591f",
       "ascii": "#",
       "image_url": "/tiles/actors/actors_rider_fire.png",
       "category": "object"
@@ -288,7 +288,7 @@
       "label": "rider ice",
       "gb_constant": "TILE_ACTORS_RIDER_ICE",
       "walkable": false,
-      "color": "#86dae6",
+      "color": "#b6b6b6",
       "ascii": "#",
       "image_url": "/tiles/actors/actors_rider_ice.png",
       "category": "object"
@@ -298,7 +298,7 @@
       "label": "rider poison",
       "gb_constant": "TILE_ACTORS_RIDER_POISON",
       "walkable": false,
-      "color": "#7136c1",
+      "color": "#475ca8",
       "ascii": "#",
       "image_url": "/tiles/actors/actors_rider_poison.png",
       "category": "object"
@@ -448,7 +448,7 @@
       "label": "exclamation point",
       "gb_constant": "TILE_ACTORS_EXCLAMATION_POINT",
       "walkable": false,
-      "color": "#dbdbdb",
+      "color": "#9c9c9c",
       "ascii": "#",
       "image_url": "/tiles/actors/actors_exclamation_point.png",
       "category": "object"
@@ -458,7 +458,7 @@
       "label": "question mark",
       "gb_constant": "TILE_ACTORS_QUESTION_MARK",
       "walkable": false,
-      "color": "#dbdbdb",
+      "color": "#9c9c9c",
       "ascii": "#",
       "image_url": "/tiles/actors/actors_question_mark.png",
       "category": "object"

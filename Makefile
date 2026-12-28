@@ -304,17 +304,19 @@ gfx: manifest
 	@python3 tools/png2gb.py assets/cryos-dungeon.png --name rpg_cryos_dungeon_tiles \
 		--shade-map generated/tiles/shades/cryos_dungeon.json \
 		--raw -o $(GFX_OUT_DIR)/rpg_cryos_dungeon_tiles.inc
-	# ── Port City tileset (assets/port_city_tile.png, 25 cols × 5 rows) ──
-	# Full 125-tile world sheet (g_tileset_port_city, bank 13): base cells
-	# in scan order, then mirror + right/down/left variants (see
-	# tools/rebuild_port_sheet.py).  VRAM slot == scan index; aliases live
-	# in world.h and the slot tables in tiles_port_city_b13.c.  Artist
-	# palette set (portcity1-6, assets/palette.txt).
-	@python3 tools/png2gb.py assets/port_city_tile.png --name rpg_port_city_tiles \
+	# ── Port City tileset (assets/port_city_composed.png, 16 cols × 6 rows) ──
+	# 96-tile composed sheet (g_tileset_port_city, bank 13) built from the
+	# artist's 16x5 source assets/port_city_tile.png by
+	# tools/compose_port_city_sheet.py: base 0..70, 6 new tiles 71..76,
+	# ground spares 77..83 (80..83 reserved for UI_TILE_STATUS_* VRAM
+	# 208..211), 7 mirrored boat/sail variants 84..90, ground spares 91..95.
+	# VRAM slot == scan index; aliases live in world.h and the slot tables
+	# in tiles_port_city_b13.c.  Artist palette set (portcity1-7).
+	@python3 tools/png2gb.py assets/port_city_composed.png --name rpg_port_city_tiles \
 		--shade-map generated/tiles/shades/port_city.json \
 		--raw -o $(GFX_OUT_DIR)/rpg_port_city_tiles.inc
-	# ── Swamp tileset (assets/swamp-tile.png, 20 cols × 2 rows) ──
-	# Full 40-tile world sheet (g_tileset_swamp, bank 13): scan order,
+	# ── Swamp tileset (assets/swamp-tile.png, 20 cols × 3 rows) ──
+	# Full 60-tile world sheet (g_tileset_swamp, bank 13): scan order,
 	# VRAM slot == scan index; aliases live in world.h and the slot table
 	# in tiles_swamp_b13.c.  Artist palette set (swamp1/swamp2).
 	@python3 tools/png2gb.py assets/swamp-tile.png --name rpg_swamp_tiles \
@@ -715,7 +717,7 @@ tiles-check:
 # Ramps always win (every tile gets an existing artist ramp); wrongness is
 # reported in generated/tiles/ramp_mismatches.json, never a build failure.
 # See tools/palette_compiler.py.
-manifest: tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_editor/tilesets/cryos_dungeon.json tools/level_editor/tilesets/port_city.json tools/level_editor/tilesets/swamp.json tools/level_editor/tilesets/house.json tools/palette_parse.py tools/palette_compiler.py tools/palette_slots.json assets/palette.txt screens/combat_art/*.json screens/enemy_types/*.json screens/hero.json screens/cards_skin.json screens/battle_hud.json levels/*.json tools/scenarios/fixtures/levels/*.json | $(GENERATED_TILES_DIR)
+manifest: assets/port_city_tile.png tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/castle.json tools/level_editor/tilesets/desolate_landscape.json tools/level_editor/tilesets/village.json tools/level_editor/tilesets/underground.json tools/level_editor/tilesets/cryos_dungeon.json tools/level_editor/tilesets/port_city.json tools/level_editor/tilesets/swamp.json tools/level_editor/tilesets/house.json tools/palette_parse.py tools/palette_compiler.py tools/palette_slots.json assets/palette.txt screens/combat_art/*.json screens/enemy_types/*.json screens/hero.json screens/cards_skin.json screens/battle_hud.json levels/*.json tools/scenarios/fixtures/levels/*.json | $(GENERATED_TILES_DIR)
 	@python3 tools/compose_battle_sprites.py
 	@python3 tools/compose_enemy_sprites.py
 	@python3 tools/compose_hero_sprites.py
@@ -725,6 +727,7 @@ manifest: tools/level_editor/tilesets/forest.json tools/level_editor/tilesets/ca
 	@python3 tools/compose_ap_pips.py
 	@python3 tools/compose_menu_icons.py
 	@python3 tools/compose_material_tiles.py
+	@python3 tools/compose_port_city_sheet.py
 	@python3 tools/palette_compiler.py
 	@python3 tools/verify_palette_manifest.py
 

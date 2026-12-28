@@ -6,11 +6,13 @@
 #include "gfx/rpg_tile_lookup.h"
 #include "ui/ui.h"
 
-/* 125 Port City tiles (2000 bytes) in 25x5 sheet scan order (slot == scan
- * index, VRAM slots 0..124).  Lives in bank 13 (bank 10, home of the
- * dungeon sheet, is full in all three ROMs).  Artist palette set
- * (portcity1-6, assets/palette.txt). */
-const uint8_t g_tileset_port_city[2000] = {
+/* 96 Port City tiles (1536 bytes) in 16x6 composed sheet scan order
+ * (slot == scan index, VRAM slots 0..95; composed from the artist's 16x5
+ * source by tools/compose_port_city_sheet.py).  Slots 80..83 are reserved
+ * ground spares because VRAM 208..211 time-share with UI_TILE_STATUS_*.
+ * Lives in bank 13 (bank 10, home of the dungeon sheet, is full in all
+ * three ROMs).  Artist palette set (portcity1-7, assets/palette.txt). */
+const uint8_t g_tileset_port_city[1536] = {
 #include "gfx/rpg_port_city_tiles.inc"
 };
 
@@ -30,25 +32,25 @@ static const uint8_t s_port_slot_b13[124] = {
     0, 49, 50, 51, 52, 53, 54, 55,
     56, 57, 58, 59, 60, 61, 62, 63,
     64, 65, 66, 67, 68, 69, 0, 70,
-    71, 72, 73, 74, 75, 76, 77, 78,
-    79, 80, 81, 82, 83, 84, 5, 85,
-    86, 87, 88, 89, 90, 91, 10, 92,
-    93, 0, 94, 95, 96, 97, 98, 99,
-    100, 101, 102, 103, 11, 14, 104, 105,
-    106, 0, 107, 108, 109, 110, 111, 112,
-    0, 113, 114, 15, 16, 0, 0, 20,
-    28, 115, 116, 21,
+    71, 72, 73, 74, 75, 76, 0, 0,
+    0, 0, 0, 0, 0, 84, 5, 85,
+    86, 87, 88, 89, 90, 0, 10, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 11, 14, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 15, 16, 0, 0, 20,
+    28, 0, 0, 21,
 };
 
 static const uint8_t s_port_hi_b13[12] = {
-    117, 118, 26, 30, 119, 120, 121, 122, 24, 42, 43, 44,
+    0, 0, 26, 30, 0, 0, 0, 0, 24, 42, 43, 44,
 };
 
 void ui_load_port_city_tileset_banked(void)
 {
     const uint8_t *src = g_tileset_port_city;
     volatile uint8_t *dst = (volatile uint8_t *)(0x8000u + ((uint16_t)RPG_TILE_BASE_WORLD << 4));
-    uint16_t n = 2000u;
+    uint16_t n = 1536u;
     uint8_t val;
     uint8_t i;
 

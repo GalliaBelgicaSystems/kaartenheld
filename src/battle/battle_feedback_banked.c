@@ -1,4 +1,4 @@
-#pragma bank 9
+#pragma bank 14
 #pragma disable_warning 110
 
 #include "battle.h"
@@ -15,7 +15,7 @@
  * spent-use dimmed cards (DIM) and the boss stamp (DIM/fightboss) keep their own
  * ramps the whole time, so only the hero HP block -- the flash's one
  * GOLD user -- ever flashes green.  The restore twin below is a
- * hardcoded copy because bank 9 cannot read the bank-5 ROM table --
+ * hardcoded copy because bank 14 cannot read the bank-5 ROM table --
  * keep in sync with generated/tiles/base.json slot 6 (fightspider)
  * if the artist ramp moves. */
 static const uint8_t s_heal_flash_ramp[8] = { 0xFF, 0x7F, 0x31, 0x46, 0x2B, 0x1D, 0x8E, 0x1B };
@@ -59,7 +59,7 @@ static void battle_heal_cram(uint8_t flash_on)
  * otherwise see a static Battle.  Timer countdown re-arms the
  * matching dirty bits so the bank-3/bank-5 painters re-run each frame
  * (battle_update's delay branch sets no dirty flags of its own).
- * Lives in bank 9 (release bank 5 cannot hold it); dispatched every
+ * Lives in bank 14 (release bank 5 cannot hold it); dispatched every
  * frame from game_update under the same non-terminal gate as the
  * frame tick. */
 void battle_feedback_tick_banked(void)

@@ -572,16 +572,18 @@ typedef enum {
     TILE_CRYOS_DUNGEON_SOLID_72 = 72,
     TILE_CRYOS_DUNGEON_SOLID_73 = 73,
     TILE_CRYOS_DUNGEON_SOLID_74 = 74,
-    /* Port City tiles (80-tile sheet, VRAM slots 0..79, aliased like
-     * UNDERGROUND/DUNGEON: the u8 TileType space is spent, so each
-     * TILE_PORT_CITY_<slot> reuses a live value whose tile matches
-     * exactly (walkable + glyph; see generate_tiles.py).  Walkable
-     * sand/puddle/deck-edge defs carry an explicit comma glyph to
+    /* Port City tiles (96-tile composed sheet, VRAM slots 0..95, built
+     * from the artist's 16x5 source by tools/compose_port_city_sheet.py;
+     * slots 80..83 are reserved ground spares overlapping UI_TILE_STATUS_*
+     * VRAM 208..211).  Aliased like UNDERGROUND/DUNGEON: the u8 TileType
+     * space is spent, so each TILE_PORT_CITY_<slot> reuses a live value
+     * whose tile matches exactly (walkable + glyph; see generate_tiles.py).
+     * Walkable sand/puddle/deck-edge defs carry an explicit comma glyph to
      * reach the walkable-comma donor pool (the 19 walkable-dot values
      * are all spent).  Rendering maps values to VRAM slots through
      * g_tile_slot_wram (window 8..131) plus g_port_slot_hi (144,145
      * + 208..211); see ui_load_port_city_tileset_banked (bank 13).
-     * Artist palette set (portcity1-6, assets/palette.txt). */
+     * Artist palette set (portcity1-7, assets/palette.txt). */
     TILE_PORT_CITY_00 = 70,
     TILE_PORT_CITY_03 = 29,
     TILE_PORT_CITY_04 = 8,
@@ -635,13 +637,10 @@ typedef enum {
     TILE_PORT_CITY_52 = 52,
     TILE_PORT_CITY_53 = 53,
     TILE_PORT_CITY_54 = 54,
-    /* Port City boat/sail variants (mirror + right/down/left rotations,
-     * sheet slots 71..122): same alias rule as the base set -- each
-     * reuses a live solid-terrain value with exact (walkable, glyph)
-     * match.  62 donors sit in the 8..131 window (shared
-     * g_tile_slot_wram); 6 ride the extended g_port_slot_hi windows
-     * 142..147 + 206..211 (same shape as the base 144,145/208..211
-     * pair, just wider -- no new fixed-bank branches). */
+    /* Port City new artist tiles (71..76) + 7 mirrored boat/sail variants
+     * (84..90; slots 77..83 and 91..95 are ground spares).  All reuse live
+     * solid-terrain values with exact (walkable, glyph) match in the 8..131
+     * g_tile_slot_wram window. */
     TILE_PORT_CITY_55 = 55,
     TILE_PORT_CITY_56 = 56,
     TILE_PORT_CITY_57 = 57,
@@ -664,13 +663,6 @@ typedef enum {
     TILE_PORT_CITY_74 = 75,
     TILE_PORT_CITY_75 = 76,
     TILE_PORT_CITY_76 = 77,
-    TILE_PORT_CITY_77 = 78,
-    TILE_PORT_CITY_78 = 79,
-    TILE_PORT_CITY_79 = 80,
-    TILE_PORT_CITY_80 = 81,
-    TILE_PORT_CITY_81 = 82,
-    TILE_PORT_CITY_82 = 83,
-    TILE_PORT_CITY_83 = 84,
     TILE_PORT_CITY_84 = 85,
     TILE_PORT_CITY_85 = 87,
     TILE_PORT_CITY_86 = 88,
@@ -678,39 +670,7 @@ typedef enum {
     TILE_PORT_CITY_88 = 90,
     TILE_PORT_CITY_89 = 91,
     TILE_PORT_CITY_90 = 92,
-    TILE_PORT_CITY_91 = 93,
-    TILE_PORT_CITY_92 = 95,
-    TILE_PORT_CITY_93 = 96,
-    TILE_PORT_CITY_94 = 98,
-    TILE_PORT_CITY_95 = 99,
-    TILE_PORT_CITY_96 = 100,
-    TILE_PORT_CITY_97 = 101,
-    TILE_PORT_CITY_98 = 102,
-    TILE_PORT_CITY_99 = 103,
-    TILE_PORT_CITY_100 = 104,
-    TILE_PORT_CITY_101 = 105,
-    TILE_PORT_CITY_102 = 106,
-    TILE_PORT_CITY_103 = 107,
-    TILE_PORT_CITY_104 = 110,
-    TILE_PORT_CITY_105 = 111,
-    TILE_PORT_CITY_106 = 112,
-    TILE_PORT_CITY_107 = 114,
-    TILE_PORT_CITY_108 = 115,
-    TILE_PORT_CITY_109 = 116,
-    TILE_PORT_CITY_110 = 117,
-    TILE_PORT_CITY_111 = 118,
-    TILE_PORT_CITY_112 = 119,
-    TILE_PORT_CITY_113 = 121,
-    TILE_PORT_CITY_114 = 122,
-    TILE_PORT_CITY_115 = 129,
-    TILE_PORT_CITY_116 = 130,
-    TILE_PORT_CITY_117 = 142,
-    TILE_PORT_CITY_118 = 143,
-    TILE_PORT_CITY_119 = 146,
-    TILE_PORT_CITY_120 = 147,
-    TILE_PORT_CITY_121 = 206,
-    TILE_PORT_CITY_122 = 207,
-    /* Swamp tiles (40-tile sheet, VRAM slots 0..39, aliased like
+    /* Swamp tiles (60-tile sheet, VRAM slots 0..59, aliased like
      * UNDERGROUND/DUNGEON/PORT_CITY: the u8 TileType space is spent, so
      * each TILE_SWAMP_<slot> reuses a live value whose tile matches
      * exactly (walkable + glyph; see generate_tiles.py).  Every donor sits
@@ -754,9 +714,10 @@ typedef enum {
     TILE_SWAMP_34 = 53, /* top right tree top */
     TILE_SWAMP_35 = 54, /* bottom left treetrunk */
     TILE_SWAMP_36 = 55, /* bottom right tree trunk */
-    TILE_SWAMP_37 = 109, /* plain floor */
-    TILE_SWAMP_38 = 123, /* plain floor */
-    TILE_SWAMP_39 = 124, /* plain floor */
+    TILE_SWAMP_37 = 56, /* mud bank corner 1 */
+    TILE_SWAMP_38 = 57, /* mud bank corner 2 */
+    TILE_SWAMP_39 = 58, /* mud bank corner 3 */
+    TILE_SWAMP_40 = 59, /* mud bank corner 4 */
     /* House interior tiles (48-tile sheet, VRAM slots 0..47, aliased like
      * DUNGEON/PORT_CITY/SWAMP: each TILE_HOUSE_<slot> reuses a live value
      * whose (walkable, glyph) matches exactly; 44 donors sit in 8..131

@@ -8,7 +8,7 @@
       "label": "Dog frame 0",
       "gb_constant": "TILE_ENEMIES_DOG_F0",
       "walkable": false,
-      "color": "#8f7347",
+      "color": "#8d7348",
       "ascii": "D",
       "image_url": "/tiles/enemies/dog_f0.png",
       "category": "npc"
@@ -18,7 +18,7 @@
       "label": "Dog frame 1",
       "gb_constant": "TILE_ENEMIES_DOG_F1",
       "walkable": false,
-      "color": "#917146",
+      "color": "#8d7246",
       "ascii": "D",
       "image_url": "/tiles/enemies/dog_f1.png",
       "category": "npc"
@@ -68,7 +68,7 @@
       "label": "Boss overworld top-left",
       "gb_constant": "TILE_ENEMIES_BOSS_OW_TL",
       "walkable": false,
-      "color": "#140e0b",
+      "color": "#110e0c",
       "ascii": "B",
       "image_url": "/tiles/enemies/boss_ow_tl.png",
       "category": "enemy"
@@ -78,7 +78,7 @@
       "label": "Boss overworld top-right",
       "gb_constant": "TILE_ENEMIES_BOSS_OW_TR",
       "walkable": false,
-      "color": "#27130a",
+      "color": "#1e150b",
       "ascii": "B",
       "image_url": "/tiles/enemies/boss_ow_tr.png",
       "category": "enemy"
@@ -178,7 +178,7 @@
       "label": "Slime knight frame1",
       "gb_constant": "TILE_ENEMIES_SLIME_KNIGHT_FRAME1",
       "walkable": false,
-      "color": "#3d6027",
+      "color": "#565954",
       "ascii": "N",
       "image_url": "/tiles/enemies/slime_knight_frame1.png",
       "category": "enemy"
@@ -188,7 +188,7 @@
       "label": "Slime knight frame2",
       "gb_constant": "TILE_ENEMIES_SLIME_KNIGHT_FRAME2",
       "walkable": false,
-      "color": "#3d6027",
+      "color": "#565954",
       "ascii": "N",
       "image_url": "/tiles/enemies/slime_knight_frame2.png",
       "category": "enemy"
@@ -198,7 +198,7 @@
       "label": "Slime knight idle",
       "gb_constant": "TILE_ENEMIES_SLIME_KNIGHT_IDLE",
       "walkable": false,
-      "color": "#3d6027",
+      "color": "#565854",
       "ascii": "N",
       "image_url": "/tiles/enemies/slime_knight_idle.png",
       "category": "enemy"

@@ -412,37 +412,48 @@
       "category": "nature"
     },
     {
-      "id": "swamp_plain_floor_2",
-      "palette": "swamp1",
-      "label": "plain floor",
+      "id": "swamp_mud_bank_corner_1",
+      "label": "mud bank corner 1",
       "gb_constant": "TILE_SWAMP_37",
-      "walkable": true,
-      "color": "#756855",
-      "ascii": ".",
-      "image_url": "/tiles/swamp/swamp_plain_floor_2.png",
-      "category": "terrain"
+      "walkable": false,
+      "color": "#5e4f39",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_mud_bank_corner_1.png",
+      "category": "terrain",
+      "palette": "swamp1"
     },
     {
-      "id": "swamp_plain_floor_3",
-      "palette": "swamp1",
-      "label": "plain floor",
+      "id": "swamp_mud_bank_corner_2",
+      "label": "mud bank corner 2",
       "gb_constant": "TILE_SWAMP_38",
-      "walkable": true,
-      "color": "#756855",
-      "ascii": ".",
-      "image_url": "/tiles/swamp/swamp_plain_floor_3.png",
-      "category": "terrain"
+      "walkable": false,
+      "color": "#5e4f39",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_mud_bank_corner_2.png",
+      "category": "terrain",
+      "palette": "swamp1"
     },
     {
-      "id": "swamp_plain_floor_4",
-      "palette": "swamp1",
-      "label": "plain floor",
+      "id": "swamp_mud_bank_corner_3",
+      "label": "mud bank corner 3",
       "gb_constant": "TILE_SWAMP_39",
-      "walkable": true,
-      "color": "#756855",
-      "ascii": ".",
-      "image_url": "/tiles/swamp/swamp_plain_floor_4.png",
-      "category": "terrain"
+      "walkable": false,
+      "color": "#5e4f39",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_mud_bank_corner_3.png",
+      "category": "terrain",
+      "palette": "swamp1"
+    },
+    {
+      "id": "swamp_mud_bank_corner_4",
+      "label": "mud bank corner 4",
+      "gb_constant": "TILE_SWAMP_40",
+      "walkable": false,
+      "color": "#5e4f39",
+      "ascii": "#",
+      "image_url": "/tiles/swamp/swamp_mud_bank_corner_4.png",
+      "category": "terrain",
+      "palette": "swamp1"
     }
   ],
   "vram_block": {
@@ -676,19 +687,139 @@
         "x": 17,
         "y": 1,
         "index": 37,
-        "tile": "swamp_plain_floor_2"
+        "tile": "swamp_mud_bank_corner_1"
       },
       {
         "x": 18,
         "y": 1,
         "index": 38,
-        "tile": "swamp_plain_floor_3"
+        "tile": "swamp_mud_bank_corner_2"
       },
       {
         "x": 19,
         "y": 1,
         "index": 39,
-        "tile": "swamp_plain_floor_4"
+        "tile": "swamp_mud_bank_corner_3"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "index": 40,
+        "tile": "swamp_mud_bank_corner_4"
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "index": 41,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "index": 42,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "index": 43,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "index": 44,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "index": 45,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "index": 46,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 7,
+        "y": 2,
+        "index": 47,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 8,
+        "y": 2,
+        "index": 48,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 9,
+        "y": 2,
+        "index": 49,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 10,
+        "y": 2,
+        "index": 50,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 11,
+        "y": 2,
+        "index": 51,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 12,
+        "y": 2,
+        "index": 52,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 13,
+        "y": 2,
+        "index": 53,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 14,
+        "y": 2,
+        "index": 54,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 15,
+        "y": 2,
+        "index": 55,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 16,
+        "y": 2,
+        "index": 56,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 17,
+        "y": 2,
+        "index": 57,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 18,
+        "y": 2,
+        "index": 58,
+        "tile": "swamp_plain_floor_1"
+      },
+      {
+        "x": 19,
+        "y": 2,
+        "index": 59,
+        "tile": "swamp_plain_floor_1"
       }
     ]
   }

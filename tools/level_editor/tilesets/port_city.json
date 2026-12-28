@@ -33,7 +33,7 @@
       "label": "barrel",
       "gb_constant": "TILE_PORT_CITY_04",
       "walkable": false,
-      "color": "#8a7e68",
+      "color": "#8c7e66",
       "ascii": "#",
       "image_url": "/tiles/port_city/port_city_barrel.png",
       "category": "terrain"
@@ -44,7 +44,7 @@
       "label": "ladder floor",
       "gb_constant": "TILE_PORT_CITY_05",
       "walkable": true,
-      "color": "#a29b8e",
+      "color": "#a59c8b",
       "ascii": ".",
       "image_url": "/tiles/port_city/port_city_ladder_floor.png",
       "category": "terrain"
@@ -245,7 +245,7 @@
       "label": "barrel wooden background",
       "gb_constant": "TILE_PORT_CITY_23",
       "walkable": false,
-      "color": "#887655",
+      "color": "#8b7752",
       "ascii": "#",
       "image_url": "/tiles/port_city/port_city_barrel_wooden_background.png",
       "category": "terrain"
@@ -772,9 +772,75 @@
       "palette": "portcity7"
     },
     {
+      "id": "port_city_wall_fill",
+      "label": "wall fill",
+      "gb_constant": "TILE_PORT_CITY_71",
+      "walkable": false,
+      "color": "#645233",
+      "ascii": "#",
+      "image_url": "/tiles/port_city/port_city_wall_fill.png",
+      "category": "terrain",
+      "palette": "portcity4"
+    },
+    {
+      "id": "port_city_pier_arch_left",
+      "label": "pier arch left",
+      "gb_constant": "TILE_PORT_CITY_72",
+      "walkable": false,
+      "color": "#9e8b61",
+      "ascii": "#",
+      "image_url": "/tiles/port_city/port_city_pier_arch_left.png",
+      "category": "terrain",
+      "palette": "portcity2"
+    },
+    {
+      "id": "port_city_pier_arch_right",
+      "label": "pier arch right",
+      "gb_constant": "TILE_PORT_CITY_73",
+      "walkable": false,
+      "color": "#a48a57",
+      "ascii": "#",
+      "image_url": "/tiles/port_city/port_city_pier_arch_right.png",
+      "category": "terrain",
+      "palette": "portcity2"
+    },
+    {
+      "id": "port_city_stairs_stone",
+      "label": "stairs stone",
+      "gb_constant": "TILE_PORT_CITY_74",
+      "walkable": false,
+      "color": "#adaba8",
+      "ascii": "#",
+      "image_url": "/tiles/port_city/port_city_stairs_stone.png",
+      "category": "terrain",
+      "palette": "portcity6"
+    },
+    {
+      "id": "port_city_stairs_sand",
+      "label": "stairs sand",
+      "gb_constant": "TILE_PORT_CITY_75",
+      "walkable": false,
+      "color": "#c5bd80",
+      "ascii": "#",
+      "image_url": "/tiles/port_city/port_city_stairs_sand.png",
+      "category": "terrain",
+      "palette": "portcity6"
+    },
+    {
+      "id": "port_city_stairs_water",
+      "label": "stairs water",
+      "gb_constant": "TILE_PORT_CITY_76",
+      "walkable": false,
+      "color": "#7999c1",
+      "ascii": "#",
+      "image_url": "/tiles/port_city/port_city_stairs_water.png",
+      "category": "terrain",
+      "palette": "portcity6"
+    },
+    {
       "id": "port_city_boat_up_left_mirrored",
       "label": "boat up left mirrored",
-      "gb_constant": "TILE_PORT_CITY_71",
+      "gb_constant": "TILE_PORT_CITY_84",
       "walkable": false,
       "color": "#5199f3",
       "ascii": "#",
@@ -783,75 +849,9 @@
       "palette": "portcity7"
     },
     {
-      "id": "port_city_boat_right_left_original",
-      "label": "boat right left original",
-      "gb_constant": "TILE_PORT_CITY_72",
-      "walkable": false,
-      "color": "#5199f3",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_right_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_down_left_original",
-      "label": "boat down left original",
-      "gb_constant": "TILE_PORT_CITY_73",
-      "walkable": false,
-      "color": "#5199f3",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_down_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_left_left_original",
-      "label": "boat left left original",
-      "gb_constant": "TILE_PORT_CITY_74",
-      "walkable": false,
-      "color": "#5199f3",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_left_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_right_center",
-      "label": "boat right center",
-      "gb_constant": "TILE_PORT_CITY_75",
-      "walkable": false,
-      "color": "#60758b",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_right_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_down_center",
-      "label": "boat down center",
-      "gb_constant": "TILE_PORT_CITY_76",
-      "walkable": false,
-      "color": "#60758b",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_down_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_left_center",
-      "label": "boat left center",
-      "gb_constant": "TILE_PORT_CITY_77",
-      "walkable": false,
-      "color": "#60758b",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_left_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
       "id": "port_city_sail_up_mirrored",
       "label": "sail up mirrored",
-      "gb_constant": "TILE_PORT_CITY_78",
+      "gb_constant": "TILE_PORT_CITY_85",
       "walkable": false,
       "color": "#d4e4f7",
       "ascii": "#",
@@ -860,75 +860,9 @@
       "palette": "portcity7"
     },
     {
-      "id": "port_city_sail_right_original",
-      "label": "sail right original",
-      "gb_constant": "TILE_PORT_CITY_79",
-      "walkable": false,
-      "color": "#d4e4f7",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_right_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_down_original",
-      "label": "sail down original",
-      "gb_constant": "TILE_PORT_CITY_80",
-      "walkable": false,
-      "color": "#d4e4f7",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_down_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_left_original",
-      "label": "sail left original",
-      "gb_constant": "TILE_PORT_CITY_81",
-      "walkable": false,
-      "color": "#d4e4f7",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_right_center",
-      "label": "sail right center",
-      "gb_constant": "TILE_PORT_CITY_82",
-      "walkable": false,
-      "color": "#d4cec4",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_right_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_down_center",
-      "label": "sail down center",
-      "gb_constant": "TILE_PORT_CITY_83",
-      "walkable": false,
-      "color": "#d4cec4",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_down_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_left_center",
-      "label": "sail left center",
-      "gb_constant": "TILE_PORT_CITY_84",
-      "walkable": false,
-      "color": "#d4cec4",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_left_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
       "id": "port_city_sail_up_bottom_mirrored",
       "label": "sail up bottom mirrored",
-      "gb_constant": "TILE_PORT_CITY_85",
+      "gb_constant": "TILE_PORT_CITY_86",
       "walkable": false,
       "color": "#8ba3bd",
       "ascii": "#",
@@ -937,75 +871,9 @@
       "palette": "portcity7"
     },
     {
-      "id": "port_city_sail_right_bottom_original",
-      "label": "sail right bottom original",
-      "gb_constant": "TILE_PORT_CITY_86",
-      "walkable": false,
-      "color": "#8ba3bd",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_right_bottom_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_down_bottom_original",
-      "label": "sail down bottom original",
-      "gb_constant": "TILE_PORT_CITY_87",
-      "walkable": false,
-      "color": "#8ba3bd",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_down_bottom_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_left_bottom_original",
-      "label": "sail left bottom original",
-      "gb_constant": "TILE_PORT_CITY_88",
-      "walkable": false,
-      "color": "#8ba3bd",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_left_bottom_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_right_bottom_center",
-      "label": "sail right bottom center",
-      "gb_constant": "TILE_PORT_CITY_89",
-      "walkable": false,
-      "color": "#b1a591",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_right_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_down_bottom_center",
-      "label": "sail down bottom center",
-      "gb_constant": "TILE_PORT_CITY_90",
-      "walkable": false,
-      "color": "#b1a591",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_down_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_left_bottom_center",
-      "label": "sail left bottom center",
-      "gb_constant": "TILE_PORT_CITY_91",
-      "walkable": false,
-      "color": "#b1a591",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_left_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
       "id": "port_city_boat_up_bottom_left_mirrored",
       "label": "boat up bottom left mirrored",
-      "gb_constant": "TILE_PORT_CITY_92",
+      "gb_constant": "TILE_PORT_CITY_87",
       "walkable": false,
       "color": "#656f74",
       "ascii": "#",
@@ -1014,75 +882,9 @@
       "palette": "portcity7"
     },
     {
-      "id": "port_city_boat_right_bottom_left_original",
-      "label": "boat right bottom left original",
-      "gb_constant": "TILE_PORT_CITY_93",
-      "walkable": false,
-      "color": "#656f74",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_right_bottom_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_down_bottom_left_original",
-      "label": "boat down bottom left original",
-      "gb_constant": "TILE_PORT_CITY_94",
-      "walkable": false,
-      "color": "#656f74",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_down_bottom_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_left_bottom_left_original",
-      "label": "boat left bottom left original",
-      "gb_constant": "TILE_PORT_CITY_95",
-      "walkable": false,
-      "color": "#656f74",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_left_bottom_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_right_bottom_center",
-      "label": "boat right bottom center",
-      "gb_constant": "TILE_PORT_CITY_96",
-      "walkable": false,
-      "color": "#715d3a",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_right_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity4"
-    },
-    {
-      "id": "port_city_boat_down_bottom_center",
-      "label": "boat down bottom center",
-      "gb_constant": "TILE_PORT_CITY_97",
-      "walkable": false,
-      "color": "#715d3a",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_down_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity4"
-    },
-    {
-      "id": "port_city_boat_left_bottom_center",
-      "label": "boat left bottom center",
-      "gb_constant": "TILE_PORT_CITY_98",
-      "walkable": false,
-      "color": "#715d3a",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_left_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity4"
-    },
-    {
       "id": "port_city_boat_up_bottom2_left_mirrored",
       "label": "boat up bottom2 left mirrored",
-      "gb_constant": "TILE_PORT_CITY_99",
+      "gb_constant": "TILE_PORT_CITY_88",
       "walkable": false,
       "color": "#5a81ae",
       "ascii": "#",
@@ -1091,75 +893,9 @@
       "palette": "portcity7"
     },
     {
-      "id": "port_city_boat_right_bottom2_left_original",
-      "label": "boat right bottom2 left original",
-      "gb_constant": "TILE_PORT_CITY_100",
-      "walkable": false,
-      "color": "#5a81ae",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_right_bottom2_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_down_bottom2_left_original",
-      "label": "boat down bottom2 left original",
-      "gb_constant": "TILE_PORT_CITY_101",
-      "walkable": false,
-      "color": "#5a81ae",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_down_bottom2_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_left_bottom2_left_original",
-      "label": "boat left bottom2 left original",
-      "gb_constant": "TILE_PORT_CITY_102",
-      "walkable": false,
-      "color": "#5a81ae",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_left_bottom2_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_right_bottom2_center",
-      "label": "boat right bottom2 center",
-      "gb_constant": "TILE_PORT_CITY_103",
-      "walkable": false,
-      "color": "#646864",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_right_bottom2_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_down_bottom2_center",
-      "label": "boat down bottom2 center",
-      "gb_constant": "TILE_PORT_CITY_104",
-      "walkable": false,
-      "color": "#646864",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_down_bottom2_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_boat_left_bottom2_center",
-      "label": "boat left bottom2 center",
-      "gb_constant": "TILE_PORT_CITY_105",
-      "walkable": false,
-      "color": "#646864",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_boat_left_bottom2_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
       "id": "port_city_sail_closed_up_mirrored",
       "label": "sail-closed up mirrored",
-      "gb_constant": "TILE_PORT_CITY_106",
+      "gb_constant": "TILE_PORT_CITY_89",
       "walkable": false,
       "color": "#5a80ab",
       "ascii": "#",
@@ -1168,185 +904,20 @@
       "palette": "portcity7"
     },
     {
-      "id": "port_city_sail_closed_right_original",
-      "label": "sail-closed right original",
-      "gb_constant": "TILE_PORT_CITY_107",
-      "walkable": false,
-      "color": "#5a80ab",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_right_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_down_original",
-      "label": "sail-closed down original",
-      "gb_constant": "TILE_PORT_CITY_108",
-      "walkable": false,
-      "color": "#5a80ab",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_down_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_left_original",
-      "label": "sail-closed left original",
-      "gb_constant": "TILE_PORT_CITY_109",
-      "walkable": false,
-      "color": "#5a80ab",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_left_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_right_center",
-      "label": "sail-closed right center",
-      "gb_constant": "TILE_PORT_CITY_110",
-      "walkable": false,
-      "color": "#93856a",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_right_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_down_center",
-      "label": "sail-closed down center",
-      "gb_constant": "TILE_PORT_CITY_111",
-      "walkable": false,
-      "color": "#93856a",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_down_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_left_center",
-      "label": "sail-closed left center",
-      "gb_constant": "TILE_PORT_CITY_112",
-      "walkable": false,
-      "color": "#93856a",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_left_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
       "id": "port_city_sail_closed_up_bottom_mirrored",
       "label": "sail-closed up bottom mirrored",
-      "gb_constant": "TILE_PORT_CITY_113",
+      "gb_constant": "TILE_PORT_CITY_90",
       "walkable": false,
       "color": "#5e7b9a",
       "ascii": "#",
       "image_url": "/tiles/port_city/port_city_sail_closed_up_bottom_mirrored.png",
       "category": "terrain",
       "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_right_bottom_original",
-      "label": "sail-closed right bottom original",
-      "gb_constant": "TILE_PORT_CITY_114",
-      "walkable": false,
-      "color": "#5e7b9a",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_right_bottom_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_down_bottom_original",
-      "label": "sail-closed down bottom original",
-      "gb_constant": "TILE_PORT_CITY_115",
-      "walkable": false,
-      "color": "#5e7b9a",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_down_bottom_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_left_bottom_original",
-      "label": "sail-closed left bottom original",
-      "gb_constant": "TILE_PORT_CITY_116",
-      "walkable": false,
-      "color": "#5e7b9a",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_left_bottom_original.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_right_bottom_center",
-      "label": "sail-closed right bottom center",
-      "gb_constant": "TILE_PORT_CITY_117",
-      "walkable": false,
-      "color": "#9a8b72",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_right_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_down_bottom_center",
-      "label": "sail-closed down bottom center",
-      "gb_constant": "TILE_PORT_CITY_118",
-      "walkable": false,
-      "color": "#9a8b72",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_down_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_left_bottom_center",
-      "label": "sail-closed left bottom center",
-      "gb_constant": "TILE_PORT_CITY_119",
-      "walkable": false,
-      "color": "#9a8b72",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_left_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_boat_right_bottom_center",
-      "label": "sail-closed boat right bottom center",
-      "gb_constant": "TILE_PORT_CITY_120",
-      "walkable": false,
-      "color": "#786543",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_boat_right_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_boat_down_bottom_center",
-      "label": "sail-closed boat down bottom center",
-      "gb_constant": "TILE_PORT_CITY_121",
-      "walkable": false,
-      "color": "#786543",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_boat_down_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
-    },
-    {
-      "id": "port_city_sail_closed_boat_left_bottom_center",
-      "label": "sail-closed boat left bottom center",
-      "gb_constant": "TILE_PORT_CITY_122",
-      "walkable": false,
-      "color": "#786543",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_sail_closed_boat_left_bottom_center.png",
-      "category": "terrain",
-      "palette": "portcity7"
     }
   ],
   "vram_block": {
     "palette": "auto",
-    "source_sheet": "assets/port_city_tile.png",
+    "source_sheet": "assets/port_city_composed.png",
     "tiles": [
       {
         "x": 0,
@@ -1445,658 +1016,484 @@
         "tile": "port_city_wooden_pier_floor_water_right_2"
       },
       {
-        "x": 16,
-        "y": 0,
+        "x": 0,
+        "y": 1,
         "index": 16,
         "tile": "port_city_wooden_pier_floor_water_right_3"
       },
       {
-        "x": 17,
-        "y": 0,
+        "x": 1,
+        "y": 1,
         "index": 17,
         "tile": "port_city_wooden_pier_leg"
       },
       {
-        "x": 18,
-        "y": 0,
+        "x": 2,
+        "y": 1,
         "index": 18,
         "tile": "port_city_water_1"
       },
       {
-        "x": 19,
-        "y": 0,
+        "x": 3,
+        "y": 1,
         "index": 19,
         "tile": "port_city_water_2"
       },
       {
-        "x": 20,
-        "y": 0,
+        "x": 4,
+        "y": 1,
         "index": 20,
         "tile": "port_city_wooden_pier_floor_water_top_1"
       },
       {
-        "x": 21,
-        "y": 0,
+        "x": 5,
+        "y": 1,
         "index": 21,
         "tile": "port_city_wooden_pier_floor_water_top_2"
       },
       {
-        "x": 22,
-        "y": 0,
+        "x": 6,
+        "y": 1,
         "index": 22,
         "tile": "port_city_signpost_wooden_background"
       },
       {
-        "x": 23,
-        "y": 0,
+        "x": 7,
+        "y": 1,
         "index": 23,
         "tile": "port_city_barrel_wooden_background"
       },
       {
-        "x": 24,
-        "y": 0,
+        "x": 8,
+        "y": 1,
         "index": 24,
         "tile": "port_city_wooden_pier_floor_dirt_puddle"
       },
       {
-        "x": 0,
+        "x": 9,
         "y": 1,
         "index": 25,
         "tile": "port_city_window_with_white_dot"
       },
       {
-        "x": 1,
+        "x": 10,
         "y": 1,
         "index": 26,
         "tile": "port_city_saloon_door_floor"
       },
       {
-        "x": 2,
+        "x": 11,
         "y": 1,
         "index": 27,
         "tile": "port_city_window"
       },
       {
-        "x": 3,
+        "x": 12,
         "y": 1,
         "index": 28,
         "tile": "port_city_door",
         "exit": true
       },
       {
-        "x": 4,
+        "x": 13,
         "y": 1,
         "index": 29,
         "tile": "port_city_bollard_1"
       },
       {
-        "x": 5,
+        "x": 14,
         "y": 1,
         "index": 30,
         "tile": "port_city_wooden_pier_floor_2"
       },
       {
-        "x": 6,
+        "x": 15,
         "y": 1,
         "index": 31,
         "tile": "port_city_bollard_2"
       },
       {
-        "x": 7,
-        "y": 1,
+        "x": 0,
+        "y": 2,
         "index": 32,
         "tile": "port_city_house_wall"
       },
       {
-        "x": 8,
-        "y": 1,
+        "x": 1,
+        "y": 2,
         "index": 33,
         "tile": "port_city_beach_bottom_right_corner"
       },
       {
-        "x": 9,
-        "y": 1,
+        "x": 2,
+        "y": 2,
         "index": 34,
         "tile": "port_city_beach_bottom_1"
       },
       {
-        "x": 10,
-        "y": 1,
+        "x": 3,
+        "y": 2,
         "index": 35,
         "tile": "port_city_beach_bottom_2"
       },
       {
-        "x": 11,
-        "y": 1,
+        "x": 4,
+        "y": 2,
         "index": 36,
         "tile": "port_city_beach_bottom_left_corner"
       },
       {
-        "x": 12,
-        "y": 1,
+        "x": 5,
+        "y": 2,
         "index": 37,
         "tile": "port_city_beach_top_right_corner"
       },
       {
-        "x": 13,
-        "y": 1,
+        "x": 6,
+        "y": 2,
         "index": 38,
         "tile": "port_city_beach_top_1"
       },
       {
-        "x": 14,
-        "y": 1,
+        "x": 7,
+        "y": 2,
         "index": 39,
         "tile": "port_city_beach_top_2"
       },
       {
-        "x": 15,
-        "y": 1,
+        "x": 8,
+        "y": 2,
         "index": 40,
         "tile": "port_city_beach_top_left_corner"
       },
       {
-        "x": 16,
-        "y": 1,
+        "x": 9,
+        "y": 2,
         "index": 41,
         "tile": "port_city_beach_right"
       },
       {
-        "x": 17,
-        "y": 1,
+        "x": 10,
+        "y": 2,
         "index": 42,
         "tile": "port_city_ladder_beach_floor"
       },
       {
-        "x": 18,
-        "y": 1,
+        "x": 11,
+        "y": 2,
         "index": 43,
         "tile": "port_city_beach_floor_1"
       },
       {
-        "x": 19,
-        "y": 1,
+        "x": 12,
+        "y": 2,
         "index": 44,
         "tile": "port_city_beach_floor_2"
       },
       {
-        "x": 20,
-        "y": 1,
+        "x": 13,
+        "y": 2,
         "index": 45,
         "tile": "port_city_beach_left"
       },
       {
-        "x": 21,
-        "y": 1,
+        "x": 14,
+        "y": 2,
         "index": 46,
         "tile": "port_city_beach_right_2"
       },
       {
-        "x": 22,
-        "y": 1,
+        "x": 15,
+        "y": 2,
         "index": 47,
         "tile": "port_city_beach_left_2"
       },
       {
-        "x": 23,
-        "y": 1,
+        "x": 0,
+        "y": 3,
         "index": 48,
         "tile": "port_city_beach_bottom_left_sea"
       },
       {
-        "x": 24,
-        "y": 1,
+        "x": 1,
+        "y": 3,
         "index": 49,
         "tile": "port_city_beach_right_3"
       },
       {
-        "x": 0,
-        "y": 2,
+        "x": 2,
+        "y": 3,
         "index": 50,
         "tile": "port_city_beach_top_left_sea"
       },
       {
-        "x": 1,
-        "y": 2,
+        "x": 3,
+        "y": 3,
         "index": 51,
         "tile": "port_city_beach_bottom_right_sea"
       },
       {
-        "x": 2,
-        "y": 2,
+        "x": 4,
+        "y": 3,
         "index": 52,
         "tile": "port_city_beach_left_3"
       },
       {
-        "x": 3,
-        "y": 2,
+        "x": 5,
+        "y": 3,
         "index": 53,
         "tile": "port_city_beach_left_4"
       },
       {
-        "x": 4,
-        "y": 2,
+        "x": 6,
+        "y": 3,
         "index": 54,
         "tile": "port_city_beach_top_right_sea"
       },
       {
-        "x": 5,
-        "y": 2,
+        "x": 7,
+        "y": 3,
         "index": 55,
         "tile": "port_city_blue_sea"
       },
       {
-        "x": 6,
-        "y": 2,
+        "x": 8,
+        "y": 3,
         "index": 56,
         "tile": "port_city_boat_up_left_original"
       },
       {
-        "x": 7,
-        "y": 2,
+        "x": 9,
+        "y": 3,
         "index": 57,
         "tile": "port_city_boat_up_center"
       },
       {
-        "x": 8,
-        "y": 2,
+        "x": 10,
+        "y": 3,
         "index": 58,
         "tile": "port_city_sail_up_original"
       },
       {
-        "x": 9,
-        "y": 2,
+        "x": 11,
+        "y": 3,
         "index": 59,
         "tile": "port_city_sail_up_center"
       },
       {
-        "x": 10,
-        "y": 2,
+        "x": 12,
+        "y": 3,
         "index": 60,
         "tile": "port_city_sail_up_bottom_original"
       },
       {
-        "x": 11,
-        "y": 2,
+        "x": 13,
+        "y": 3,
         "index": 61,
         "tile": "port_city_sail_up_bottom_center"
       },
       {
-        "x": 12,
-        "y": 2,
+        "x": 14,
+        "y": 3,
         "index": 62,
         "tile": "port_city_boat_up_bottom_left_original"
       },
       {
-        "x": 13,
-        "y": 2,
+        "x": 15,
+        "y": 3,
         "index": 63,
         "tile": "port_city_boat_up_bottom_center"
       },
       {
-        "x": 14,
-        "y": 2,
+        "x": 0,
+        "y": 4,
         "index": 64,
         "tile": "port_city_boat_up_bottom2_left_original"
       },
       {
-        "x": 15,
-        "y": 2,
+        "x": 1,
+        "y": 4,
         "index": 65,
         "tile": "port_city_boat_up_bottom2_center"
       },
       {
-        "x": 16,
-        "y": 2,
+        "x": 2,
+        "y": 4,
         "index": 66,
         "tile": "port_city_sail_closed_up_original"
       },
       {
-        "x": 17,
-        "y": 2,
+        "x": 3,
+        "y": 4,
         "index": 67,
         "tile": "port_city_sail_closed_up_center"
       },
       {
-        "x": 18,
-        "y": 2,
+        "x": 4,
+        "y": 4,
         "index": 68,
         "tile": "port_city_sail_closed_up_bottom_original"
       },
       {
-        "x": 19,
-        "y": 2,
+        "x": 5,
+        "y": 4,
         "index": 69,
         "tile": "port_city_sail_closed_up_bottom_center"
       },
       {
-        "x": 20,
-        "y": 2,
+        "x": 6,
+        "y": 4,
         "index": 70,
         "tile": "port_city_sail_closed_boat_up_bottom_center"
       },
       {
-        "x": 21,
-        "y": 2,
+        "x": 7,
+        "y": 4,
         "index": 71,
-        "tile": "port_city_boat_up_left_mirrored"
+        "tile": "port_city_wall_fill"
       },
       {
-        "x": 22,
-        "y": 2,
+        "x": 8,
+        "y": 4,
         "index": 72,
-        "tile": "port_city_boat_right_left_original"
+        "tile": "port_city_pier_arch_left"
       },
       {
-        "x": 23,
-        "y": 2,
+        "x": 9,
+        "y": 4,
         "index": 73,
-        "tile": "port_city_boat_down_left_original"
+        "tile": "port_city_pier_arch_right"
       },
       {
-        "x": 24,
-        "y": 2,
+        "x": 10,
+        "y": 4,
         "index": 74,
-        "tile": "port_city_boat_left_left_original"
+        "tile": "port_city_stairs_stone"
       },
       {
-        "x": 0,
-        "y": 3,
+        "x": 11,
+        "y": 4,
         "index": 75,
-        "tile": "port_city_boat_right_center"
+        "tile": "port_city_stairs_sand"
       },
       {
-        "x": 1,
-        "y": 3,
+        "x": 12,
+        "y": 4,
         "index": 76,
-        "tile": "port_city_boat_down_center"
+        "tile": "port_city_stairs_water"
       },
       {
-        "x": 2,
-        "y": 3,
+        "x": 13,
+        "y": 4,
         "index": 77,
-        "tile": "port_city_boat_left_center"
-      },
-      {
-        "x": 3,
-        "y": 3,
-        "index": 78,
-        "tile": "port_city_sail_up_mirrored"
-      },
-      {
-        "x": 4,
-        "y": 3,
-        "index": 79,
-        "tile": "port_city_sail_right_original"
-      },
-      {
-        "x": 5,
-        "y": 3,
-        "index": 80,
-        "tile": "port_city_sail_down_original"
-      },
-      {
-        "x": 6,
-        "y": 3,
-        "index": 81,
-        "tile": "port_city_sail_left_original"
-      },
-      {
-        "x": 7,
-        "y": 3,
-        "index": 82,
-        "tile": "port_city_sail_right_center"
-      },
-      {
-        "x": 8,
-        "y": 3,
-        "index": 83,
-        "tile": "port_city_sail_down_center"
-      },
-      {
-        "x": 9,
-        "y": 3,
-        "index": 84,
-        "tile": "port_city_sail_left_center"
-      },
-      {
-        "x": 10,
-        "y": 3,
-        "index": 85,
-        "tile": "port_city_sail_up_bottom_mirrored"
-      },
-      {
-        "x": 11,
-        "y": 3,
-        "index": 86,
-        "tile": "port_city_sail_right_bottom_original"
-      },
-      {
-        "x": 12,
-        "y": 3,
-        "index": 87,
-        "tile": "port_city_sail_down_bottom_original"
-      },
-      {
-        "x": 13,
-        "y": 3,
-        "index": 88,
-        "tile": "port_city_sail_left_bottom_original"
-      },
-      {
-        "x": 14,
-        "y": 3,
-        "index": 89,
-        "tile": "port_city_sail_right_bottom_center"
-      },
-      {
-        "x": 15,
-        "y": 3,
-        "index": 90,
-        "tile": "port_city_sail_down_bottom_center"
-      },
-      {
-        "x": 16,
-        "y": 3,
-        "index": 91,
-        "tile": "port_city_sail_left_bottom_center"
-      },
-      {
-        "x": 17,
-        "y": 3,
-        "index": 92,
-        "tile": "port_city_boat_up_bottom_left_mirrored"
-      },
-      {
-        "x": 18,
-        "y": 3,
-        "index": 93,
-        "tile": "port_city_boat_right_bottom_left_original"
-      },
-      {
-        "x": 19,
-        "y": 3,
-        "index": 94,
-        "tile": "port_city_boat_down_bottom_left_original"
-      },
-      {
-        "x": 20,
-        "y": 3,
-        "index": 95,
-        "tile": "port_city_boat_left_bottom_left_original"
-      },
-      {
-        "x": 21,
-        "y": 3,
-        "index": 96,
-        "tile": "port_city_boat_right_bottom_center"
-      },
-      {
-        "x": 22,
-        "y": 3,
-        "index": 97,
-        "tile": "port_city_boat_down_bottom_center"
-      },
-      {
-        "x": 23,
-        "y": 3,
-        "index": 98,
-        "tile": "port_city_boat_left_bottom_center"
-      },
-      {
-        "x": 24,
-        "y": 3,
-        "index": 99,
-        "tile": "port_city_boat_up_bottom2_left_mirrored"
-      },
-      {
-        "x": 0,
-        "y": 4,
-        "index": 100,
-        "tile": "port_city_boat_right_bottom2_left_original"
-      },
-      {
-        "x": 1,
-        "y": 4,
-        "index": 101,
-        "tile": "port_city_boat_down_bottom2_left_original"
-      },
-      {
-        "x": 2,
-        "y": 4,
-        "index": 102,
-        "tile": "port_city_boat_left_bottom2_left_original"
-      },
-      {
-        "x": 3,
-        "y": 4,
-        "index": 103,
-        "tile": "port_city_boat_right_bottom2_center"
-      },
-      {
-        "x": 4,
-        "y": 4,
-        "index": 104,
-        "tile": "port_city_boat_down_bottom2_center"
-      },
-      {
-        "x": 5,
-        "y": 4,
-        "index": 105,
-        "tile": "port_city_boat_left_bottom2_center"
-      },
-      {
-        "x": 6,
-        "y": 4,
-        "index": 106,
-        "tile": "port_city_sail_closed_up_mirrored"
-      },
-      {
-        "x": 7,
-        "y": 4,
-        "index": 107,
-        "tile": "port_city_sail_closed_right_original"
-      },
-      {
-        "x": 8,
-        "y": 4,
-        "index": 108,
-        "tile": "port_city_sail_closed_down_original"
-      },
-      {
-        "x": 9,
-        "y": 4,
-        "index": 109,
-        "tile": "port_city_sail_closed_left_original"
-      },
-      {
-        "x": 10,
-        "y": 4,
-        "index": 110,
-        "tile": "port_city_sail_closed_right_center"
-      },
-      {
-        "x": 11,
-        "y": 4,
-        "index": 111,
-        "tile": "port_city_sail_closed_down_center"
-      },
-      {
-        "x": 12,
-        "y": 4,
-        "index": 112,
-        "tile": "port_city_sail_closed_left_center"
-      },
-      {
-        "x": 13,
-        "y": 4,
-        "index": 113,
-        "tile": "port_city_sail_closed_up_bottom_mirrored"
-      },
-      {
-        "x": 14,
-        "y": 4,
-        "index": 114,
-        "tile": "port_city_sail_closed_right_bottom_original"
-      },
-      {
-        "x": 15,
-        "y": 4,
-        "index": 115,
-        "tile": "port_city_sail_closed_down_bottom_original"
-      },
-      {
-        "x": 16,
-        "y": 4,
-        "index": 116,
-        "tile": "port_city_sail_closed_left_bottom_original"
-      },
-      {
-        "x": 17,
-        "y": 4,
-        "index": 117,
-        "tile": "port_city_sail_closed_right_bottom_center"
-      },
-      {
-        "x": 18,
-        "y": 4,
-        "index": 118,
-        "tile": "port_city_sail_closed_down_bottom_center"
-      },
-      {
-        "x": 19,
-        "y": 4,
-        "index": 119,
-        "tile": "port_city_sail_closed_left_bottom_center"
-      },
-      {
-        "x": 20,
-        "y": 4,
-        "index": 120,
-        "tile": "port_city_sail_closed_boat_right_bottom_center"
-      },
-      {
-        "x": 21,
-        "y": 4,
-        "index": 121,
-        "tile": "port_city_sail_closed_boat_down_bottom_center"
-      },
-      {
-        "x": 22,
-        "y": 4,
-        "index": 122,
-        "tile": "port_city_sail_closed_boat_left_bottom_center"
-      },
-      {
-        "x": 23,
-        "y": 4,
-        "index": 123,
         "tile": "port_city_ground_floor_1"
       },
       {
-        "x": 24,
+        "x": 14,
         "y": 4,
-        "index": 124,
+        "index": 78,
+        "tile": "port_city_ground_floor_1"
+      },
+      {
+        "x": 15,
+        "y": 4,
+        "index": 79,
+        "tile": "port_city_ground_floor_1"
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "index": 80,
+        "tile": "port_city_ground_floor_1"
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "index": 81,
+        "tile": "port_city_ground_floor_1"
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "index": 82,
+        "tile": "port_city_ground_floor_1"
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "index": 83,
+        "tile": "port_city_ground_floor_1"
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "index": 84,
+        "tile": "port_city_boat_up_left_mirrored"
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "index": 85,
+        "tile": "port_city_sail_up_mirrored"
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "index": 86,
+        "tile": "port_city_sail_up_bottom_mirrored"
+      },
+      {
+        "x": 7,
+        "y": 5,
+        "index": 87,
+        "tile": "port_city_boat_up_bottom_left_mirrored"
+      },
+      {
+        "x": 8,
+        "y": 5,
+        "index": 88,
+        "tile": "port_city_boat_up_bottom2_left_mirrored"
+      },
+      {
+        "x": 9,
+        "y": 5,
+        "index": 89,
+        "tile": "port_city_sail_closed_up_mirrored"
+      },
+      {
+        "x": 10,
+        "y": 5,
+        "index": 90,
+        "tile": "port_city_sail_closed_up_bottom_mirrored"
+      },
+      {
+        "x": 11,
+        "y": 5,
+        "index": 91,
+        "tile": "port_city_ground_floor_1"
+      },
+      {
+        "x": 12,
+        "y": 5,
+        "index": 92,
+        "tile": "port_city_ground_floor_1"
+      },
+      {
+        "x": 13,
+        "y": 5,
+        "index": 93,
+        "tile": "port_city_ground_floor_1"
+      },
+      {
+        "x": 14,
+        "y": 5,
+        "index": 94,
+        "tile": "port_city_ground_floor_1"
+      },
+      {
+        "x": 15,
+        "y": 5,
+        "index": 95,
         "tile": "port_city_ground_floor_1"
       }
     ]

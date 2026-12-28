@@ -1971,6 +1971,404 @@
         "#154d15",
         "#b46b2f"
       ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        0,
+        3
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        1,
+        0
+      ],
+      "declared": "portcity3",
+      "used_ramp": "portcity3",
+      "off_colors": [
+        "#a5a19b"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        1,
+        3
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        2,
+        0
+      ],
+      "declared": "portcity3",
+      "used_ramp": "portcity3",
+      "off_colors": [
+        "#a5a19b"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        2,
+        3
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        3,
+        3
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        4,
+        3
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        5,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        5,
+        3
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        6,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        6,
+        3
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        7,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        8,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        8,
+        5
+      ],
+      "declared": "portcity7",
+      "used_ramp": "portcity7",
+      "off_colors": [
+        "#2672d0"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        9,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        11,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        11,
+        4
+      ],
+      "declared": "portcity6",
+      "used_ramp": "portcity6",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        12,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        12,
+        4
+      ],
+      "declared": "portcity6",
+      "used_ramp": "portcity6",
+      "off_colors": [
+        "#2672d0"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        13,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        14,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "port_city",
+      "tile": [
+        15,
+        2
+      ],
+      "declared": "portcity1",
+      "used_ramp": "portcity1",
+      "off_colors": [
+        "#dccc43"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        0,
+        1
+      ],
+      "declared": "sprites2",
+      "used_ramp": "sprites2",
+      "off_colors": [
+        "#8f591f"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        0,
+        4
+      ],
+      "declared": "sprites10",
+      "used_ramp": "sprites10",
+      "off_colors": [
+        "#8f591f"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        0,
+        6
+      ],
+      "declared": "sprites2",
+      "used_ramp": "sprites2",
+      "off_colors": [
+        "#8f591f"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        0,
+        8
+      ],
+      "declared": "sprites11",
+      "used_ramp": "sprites11",
+      "off_colors": [
+        "#565656"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        0,
+        10
+      ],
+      "declared": "sprites7",
+      "used_ramp": "sprites7",
+      "off_colors": [
+        "#000000",
+        "#b6b6b6"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        0,
+        11
+      ],
+      "declared": "sprites11",
+      "used_ramp": "sprites11",
+      "off_colors": [
+        "#565656"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        1,
+        1
+      ],
+      "declared": "sprites2",
+      "used_ramp": "sprites2",
+      "off_colors": [
+        "#8f591f"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        1,
+        4
+      ],
+      "declared": "sprites10",
+      "used_ramp": "sprites10",
+      "off_colors": [
+        "#8f591f"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        1,
+        8
+      ],
+      "declared": "sprites11",
+      "used_ramp": "sprites11",
+      "off_colors": [
+        "#565656"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        1,
+        10
+      ],
+      "declared": "sprites7",
+      "used_ramp": "sprites7",
+      "off_colors": [
+        "#000000",
+        "#b6b6b6"
+      ]
+    },
+    {
+      "sheet": "enemy_ow",
+      "tile": [
+        2,
+        6
+      ],
+      "declared": "sprites12",
+      "used_ramp": "sprites12",
+      "off_colors": [
+        "#475ca8"
+      ]
     }
   ]
 }
