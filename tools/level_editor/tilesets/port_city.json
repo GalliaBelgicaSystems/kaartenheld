@@ -16,6 +16,28 @@
       "category": "terrain"
     },
     {
+      "id": "port_city_ground_floor_with_rock",
+      "palette": "portcity6",
+      "label": "ground floor with rock",
+      "gb_constant": "TILE_PORT_CITY_01",
+      "walkable": true,
+      "color": "#b3b2b1",
+      "ascii": ".",
+      "image_url": "/tiles/port_city/port_city_ground_floor_with_rock.png",
+      "category": "terrain"
+    },
+    {
+      "id": "port_city_ground_floor_with_rubble",
+      "palette": "portcity6",
+      "label": "ground floor with rubble",
+      "gb_constant": "TILE_PORT_CITY_02",
+      "walkable": true,
+      "color": "#b5b5b4",
+      "ascii": ".",
+      "image_url": "/tiles/port_city/port_city_ground_floor_with_rubble.png",
+      "category": "terrain"
+    },
+    {
       "id": "port_city_ground_floor_with_water_puddle",
       "palette": "portcity6",
       "label": "ground floor with water puddle",
@@ -762,7 +784,7 @@
     },
     {
       "id": "port_city_sail_closed_boat_up_bottom_center",
-      "label": "sail-closed boat up bottom center",
+      "label": "sail-closed up bottom center",
       "gb_constant": "TILE_PORT_CITY_70",
       "walkable": false,
       "color": "#786543",
@@ -772,68 +794,68 @@
       "palette": "portcity7"
     },
     {
-      "id": "port_city_wall_fill",
-      "label": "wall fill",
+      "id": "port_city_house_wall_2",
+      "label": "house wall",
       "gb_constant": "TILE_PORT_CITY_71",
       "walkable": false,
       "color": "#645233",
       "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_wall_fill.png",
-      "category": "terrain",
+      "image_url": "/tiles/port_city/port_city_house_wall_2.png",
+      "category": "wall",
       "palette": "portcity4"
     },
     {
-      "id": "port_city_pier_arch_left",
-      "label": "pier arch left",
+      "id": "port_city_wooden_pier_junction_down",
+      "label": "wooden pier junction down",
       "gb_constant": "TILE_PORT_CITY_72",
-      "walkable": false,
+      "walkable": true,
       "color": "#9e8b61",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_pier_arch_left.png",
+      "ascii": ".",
+      "image_url": "/tiles/port_city/port_city_wooden_pier_junction_down.png",
       "category": "terrain",
       "palette": "portcity2"
     },
     {
-      "id": "port_city_pier_arch_right",
-      "label": "pier arch right",
+      "id": "port_city_wooden_pier_junction_up",
+      "label": "wooden pier junction up",
       "gb_constant": "TILE_PORT_CITY_73",
-      "walkable": false,
+      "walkable": true,
       "color": "#a48a57",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_pier_arch_right.png",
+      "ascii": ".",
+      "image_url": "/tiles/port_city/port_city_wooden_pier_junction_up.png",
       "category": "terrain",
       "palette": "portcity2"
     },
     {
-      "id": "port_city_stairs_stone",
-      "label": "stairs stone",
+      "id": "port_city_concrete_stairs",
+      "label": "concrete stairs",
       "gb_constant": "TILE_PORT_CITY_74",
-      "walkable": false,
+      "walkable": true,
       "color": "#adaba8",
-      "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_stairs_stone.png",
+      "ascii": ".",
+      "image_url": "/tiles/port_city/port_city_concrete_stairs.png",
       "category": "terrain",
       "palette": "portcity6"
     },
     {
-      "id": "port_city_stairs_sand",
-      "label": "stairs sand",
+      "id": "port_city_platform_on_sand",
+      "label": "platform on sand",
       "gb_constant": "TILE_PORT_CITY_75",
       "walkable": false,
       "color": "#c5bd80",
       "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_stairs_sand.png",
+      "image_url": "/tiles/port_city/port_city_platform_on_sand.png",
       "category": "terrain",
       "palette": "portcity6"
     },
     {
-      "id": "port_city_stairs_water",
-      "label": "stairs water",
+      "id": "port_city_platform_on_sea",
+      "label": "platform on sea",
       "gb_constant": "TILE_PORT_CITY_76",
       "walkable": false,
       "color": "#7999c1",
       "ascii": "#",
-      "image_url": "/tiles/port_city/port_city_stairs_water.png",
+      "image_url": "/tiles/port_city/port_city_platform_on_sea.png",
       "category": "terrain",
       "palette": "portcity6"
     },
@@ -929,13 +951,13 @@
         "x": 1,
         "y": 0,
         "index": 1,
-        "tile": "port_city_ground_floor_1"
+        "tile": "port_city_ground_floor_with_rock"
       },
       {
         "x": 2,
         "y": 0,
         "index": 2,
-        "tile": "port_city_ground_floor_1"
+        "tile": "port_city_ground_floor_with_rubble"
       },
       {
         "x": 3,
@@ -1350,37 +1372,37 @@
         "x": 7,
         "y": 4,
         "index": 71,
-        "tile": "port_city_wall_fill"
+        "tile": "port_city_house_wall_2"
       },
       {
         "x": 8,
         "y": 4,
         "index": 72,
-        "tile": "port_city_pier_arch_left"
+        "tile": "port_city_wooden_pier_junction_down"
       },
       {
         "x": 9,
         "y": 4,
         "index": 73,
-        "tile": "port_city_pier_arch_right"
+        "tile": "port_city_wooden_pier_junction_up"
       },
       {
         "x": 10,
         "y": 4,
         "index": 74,
-        "tile": "port_city_stairs_stone"
+        "tile": "port_city_concrete_stairs"
       },
       {
         "x": 11,
         "y": 4,
         "index": 75,
-        "tile": "port_city_stairs_sand"
+        "tile": "port_city_platform_on_sand"
       },
       {
         "x": 12,
         "y": 4,
         "index": 76,
-        "tile": "port_city_stairs_water"
+        "tile": "port_city_platform_on_sea"
       },
       {
         "x": 13,

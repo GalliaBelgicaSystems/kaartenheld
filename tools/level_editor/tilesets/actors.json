@@ -472,6 +472,126 @@
       "ascii": "#",
       "image_url": "/tiles/actors/actors_wizard_walk.png",
       "category": "npc"
+    },
+    {
+      "id": "actors_slime_knight_frame1",
+      "label": "slime knight frame1",
+      "gb_constant": "TILE_ACTORS_SLIME_KNIGHT_FRAME1",
+      "walkable": false,
+      "color": "#565954",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_slime_knight_frame1.png",
+      "category": "enemy"
+    },
+    {
+      "id": "actors_slime_knight_frame2",
+      "label": "slime knight frame2",
+      "gb_constant": "TILE_ACTORS_SLIME_KNIGHT_FRAME2",
+      "walkable": false,
+      "color": "#565954",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_slime_knight_frame2.png",
+      "category": "enemy"
+    },
+    {
+      "id": "actors_rider_health",
+      "label": "rider health",
+      "gb_constant": "TILE_ACTORS_RIDER_HEALTH",
+      "walkable": false,
+      "color": "#77e331",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_rider_health.png",
+      "category": "object"
+    },
+    {
+      "id": "actors_slime_knight_idle",
+      "label": "slime knight idle",
+      "gb_constant": "TILE_ACTORS_SLIME_KNIGHT_IDLE",
+      "walkable": false,
+      "color": "#565854",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_slime_knight_idle.png",
+      "category": "enemy"
+    },
+    {
+      "id": "actors_hero_idle_2",
+      "label": "hero idle 2",
+      "gb_constant": "TILE_ACTORS_HERO_IDLE_2",
+      "walkable": false,
+      "color": "#020202",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_hero_idle_2.png",
+      "category": "hero"
+    },
+    {
+      "id": "actors_arrow_hour_time",
+      "label": "arrow hour time",
+      "gb_constant": "TILE_ACTORS_ARROW_HOUR_TIME",
+      "walkable": false,
+      "color": "#6f5a34",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_arrow_hour_time.png",
+      "category": "object"
+    },
+    {
+      "id": "actors_guy_with_wooden_leg",
+      "label": "guy with wooden leg",
+      "gb_constant": "TILE_ACTORS_GUY_WITH_WOODEN_LEG",
+      "walkable": false,
+      "color": "#47371c",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_guy_with_wooden_leg.png",
+      "category": "npc"
+    },
+    {
+      "id": "actors_woman_long_dress",
+      "label": "woman long dress",
+      "gb_constant": "TILE_ACTORS_WOMAN_LONG_DRESS",
+      "walkable": false,
+      "color": "#a66235",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_woman_long_dress.png",
+      "category": "npc"
+    },
+    {
+      "id": "actors_kid",
+      "label": "kid",
+      "gb_constant": "TILE_ACTORS_KID",
+      "walkable": false,
+      "color": "#3f3017",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_kid.png",
+      "category": "npc"
+    },
+    {
+      "id": "actors_kid_girl",
+      "label": "kid girl",
+      "gb_constant": "TILE_ACTORS_KID_GIRL",
+      "walkable": false,
+      "color": "#6f571d",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_kid_girl.png",
+      "category": "npc"
+    },
+    {
+      "id": "actors_whore",
+      "label": "whore",
+      "gb_constant": "TILE_ACTORS_WHORE",
+      "walkable": false,
+      "color": "#5e585b",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_whore.png",
+      "category": "npc"
+    },
+    {
+      "id": "actors_guy_2",
+      "label": "guy 2",
+      "gb_constant": "TILE_ACTORS_GUY_2",
+      "walkable": false,
+      "color": "#3f3017",
+      "ascii": "#",
+      "image_url": "/tiles/actors/actors_guy_2.png",
+      "category": "npc"
     }
   ]
 }

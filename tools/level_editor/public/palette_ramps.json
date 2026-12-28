@@ -1032,6 +1032,36 @@
     "port_city:6"
    ]
   },
+  "portcity8": {
+   "colors": [
+    "#b6b6b6",
+    "#a5a19b",
+    "#efde52",
+    "#efde52"
+   ],
+   "refs": [
+    "PORTCITY/silver_rock",
+    "PORTCITY/dark_rock",
+    "PORTCITY/sand_dark",
+    "PORTCITY/sand_light"
+   ],
+   "slots": []
+  },
+  "portcity9": {
+   "colors": [
+    "#b6b6b6",
+    "#a5a19b",
+    "#519bf7",
+    "#2672d0"
+   ],
+   "refs": [
+    "PORTCITY/silver_rock",
+    "PORTCITY/dark_rock",
+    "PORTCITY/water",
+    "PORTCITY/waves"
+   ],
+   "slots": []
+  },
   "sprites": {
    "colors": [
     "#f1eb03",
@@ -1099,6 +1129,36 @@
    "slots": [
     "obj:2"
    ]
+  },
+  "sprites13": {
+   "colors": [
+    "#f1eb03",
+    "#565656",
+    "#8d754a",
+    "#3f3017"
+   ],
+   "refs": [
+    "SPRITES/background",
+    "SPRITES/spider_boss_light",
+    "SPRITES/wood_dog",
+    "SPRITES/npc"
+   ],
+   "slots": []
+  },
+  "sprites14": {
+   "colors": [
+    "#f1eb03",
+    "#475ca8",
+    "#8d754a",
+    "#3f3017"
+   ],
+   "refs": [
+    "SPRITES/background",
+    "SPRITES/mage_cloth",
+    "SPRITES/wood_dog",
+    "SPRITES/npc"
+   ],
+   "slots": []
   },
   "sprites2": {
    "colors": [

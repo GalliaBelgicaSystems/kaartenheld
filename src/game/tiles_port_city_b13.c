@@ -20,7 +20,7 @@ const uint8_t g_tileset_port_city[1536] = {
  * donor windows (19 walkable-dot values are all spent, so sand/puddle
  * deck-edge defs alias walkable-comma donors): the main 124-entry table
  * covers values 8..131 (indexed t - 8, shared-buffer layout like the
- * dungeon table) and g_port_slot_hi covers 144 + 208..211.  Values
+ * dungeon table) and g_port_slot_hi covers 144..155 + 208..211.  Values
  * outside all windows share the dungeon branch default (slot 37, void
  * art); no map of this tileset can contain them, so it never renders. */
 static const uint8_t s_port_slot_b13[124] = {
@@ -32,18 +32,18 @@ static const uint8_t s_port_slot_b13[124] = {
     0, 49, 50, 51, 52, 53, 54, 55,
     56, 57, 58, 59, 60, 61, 62, 63,
     64, 65, 66, 67, 68, 69, 0, 70,
-    71, 72, 73, 74, 75, 76, 14, 15,
+    71, 0, 0, 0, 75, 76, 14, 15,
     16, 30, 0, 0, 0, 84, 5, 85,
     86, 87, 88, 89, 90, 0, 10, 0,
     0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 11, 0, 0, 0,
+    0, 0, 0, 0, 11, 1, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 20,
+    0, 0, 0, 2, 74, 0, 0, 20,
     28, 0, 0, 21,
 };
 
-static const uint8_t s_port_hi_b13[12] = {
-    0, 0, 26, 0, 0, 0, 0, 0, 24, 42, 43, 44,
+static const uint8_t s_port_hi_b13[16] = {
+    26, 72, 0, 0, 0, 0, 0, 0, 0, 73, 0, 0, 24, 42, 43, 44,
 };
 
 void ui_load_port_city_tileset_banked(void)
@@ -57,7 +57,7 @@ void ui_load_port_city_tileset_banked(void)
     for (i = 0; i < 124; i++) {
         g_tile_slot_wram[i] = s_port_slot_b13[i];
     }
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < 16; i++) {
         g_port_slot_hi[i] = s_port_hi_b13[i];
     }
     VBK_REG = 0;

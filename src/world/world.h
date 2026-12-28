@@ -581,10 +581,12 @@ typedef enum {
      * Walkable sand/puddle/deck-edge defs carry an explicit comma glyph to
      * reach the walkable-comma donor pool (the 19 walkable-dot values
      * are all spent).  Rendering maps values to VRAM slots through
-     * g_tile_slot_wram (window 8..131) plus g_port_slot_hi (144
+     * g_tile_slot_wram (window 8..131) plus g_port_slot_hi (144..155
      * + 208..211); see ui_load_port_city_tileset_banked (bank 13).
      * Artist palette set (portcity1-7, assets/palette.txt). */
     TILE_PORT_CITY_00 = 70,
+    TILE_PORT_CITY_01 = 109,
+    TILE_PORT_CITY_02 = 123,
     TILE_PORT_CITY_03 = 29,
     TILE_PORT_CITY_04 = 8,
     TILE_PORT_CITY_05 = 86,
@@ -658,9 +660,9 @@ typedef enum {
     TILE_PORT_CITY_69 = 69,
     TILE_PORT_CITY_70 = 71,
     TILE_PORT_CITY_71 = 72,
-    TILE_PORT_CITY_72 = 73,
-    TILE_PORT_CITY_73 = 74,
-    TILE_PORT_CITY_74 = 75,
+    TILE_PORT_CITY_72 = 145,
+    TILE_PORT_CITY_73 = 153,
+    TILE_PORT_CITY_74 = 124,
     TILE_PORT_CITY_75 = 76,
     TILE_PORT_CITY_76 = 77,
     TILE_PORT_CITY_84 = 85,

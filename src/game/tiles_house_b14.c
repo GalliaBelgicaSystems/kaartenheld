@@ -38,9 +38,9 @@ static const uint8_t s_house_slot_b14[124] = {
 };
 
 /* House high-donor slot table (4 walkable donors in 144..145 + 208..209). */
-static const uint8_t s_house_hi_b14[12] = {
-     0,  0, 28, 32,  0,  0,
-     0,  0, 37, 40,  0,  0,
+static const uint8_t s_house_hi_b14[16] = {
+    28, 32,  0,  0,  0,  0,  0,  0,
+     0,  0,  0,  0, 37, 40,  0,  0,
 };
 
 void ui_load_house_tileset_banked(void)
@@ -54,7 +54,7 @@ void ui_load_house_tileset_banked(void)
     for (i = 0; i < 124; i++) {
         g_tile_slot_wram[i] = s_house_slot_b14[i];
     }
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < 16; i++) {
         g_port_slot_hi[i] = s_house_hi_b14[i];
     }
     VBK_REG = 0;

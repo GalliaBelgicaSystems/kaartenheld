@@ -572,8 +572,8 @@ static const uint8_t s_castle_ext_slot[16] = {
 /* Shared WRAM slot-lookup buffer populated by ui_load_tileset_banked (UG, 47 B)
  * or ui_load_dungeon_tileset_banked (DUNGEON, 124 B) so _CODE stays under 32 KB. */
 uint8_t g_tile_slot_wram[124];
-/* Port City high-donor slots (144,145 + 208..211); see ui.h. */
-uint8_t g_port_slot_hi[12];
+/* Port City high-donor slots (144..155 + 208..211); see ui.h. */
+uint8_t g_port_slot_hi[16];
 
 /* Commit one resolved cell to the tilemap ring, the CGB attribute ring,
  * the DEBUG mirrors, and the semantic screen buffer.  Shared tail of the
@@ -668,7 +668,7 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
              * g_tile_slot_wram (repopulated per tileset load, so sharing
              * is safe); values outside it are per-kind extras below.
              * Dungeon hardcodes 219/226 (never port/swamp/house values);
-             * port & house read g_port_slot_hi for 142..147 + 206..211
+             * port & house read g_port_slot_hi for 144..155 + 208..211
              * (never dungeon/swamp values); swamp keeps all donors in
              * 8..131.  The shared 37 default (void art) only fires for
              * values no map of these kinds can contain. */
@@ -679,10 +679,10 @@ static void ui_draw_terrain_cell(const World *world, uint8_t col, uint8_t row)
                 slot = 23;
             } else if (t == TILE_CRYOS_DUNGEON_STONE_FLOOR_TOP_RIGHT) {
                 slot = 46;
-            } else if ((uint8_t)(t - 142) <= 5) {
-                slot = g_port_slot_hi[(uint8_t)(t - 142)];
-            } else if ((uint8_t)(t - 206) <= 5) {
-                slot = g_port_slot_hi[(uint8_t)(6 + (t - 206))];
+            } else if ((uint8_t)(t - 144) <= 11) {
+                slot = g_port_slot_hi[(uint8_t)(t - 144)];
+            } else if ((uint8_t)(t - 208) <= 3) {
+                slot = g_port_slot_hi[(uint8_t)(12 + (t - 208))];
             }
             tile_idx = (uint8_t)(RPG_TILE_BASE_WORLD + slot);
         } else if ((uint8_t)(t - TILE_CASTLE_26) <= (uint8_t)(TILE_CASTLE_37 - TILE_CASTLE_26)) {

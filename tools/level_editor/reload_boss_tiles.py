@@ -121,6 +121,23 @@ WIZARD_MAP = [
     (9, 3, "actors_wizard_walk"),
 ]
 
+# (col, row, actors tile id). Additional editor actors/NPCs/objects imported
+# from assets/sprites.png matching assets/sprites-tileset-description.csv.
+EXTRA_ACTORS_MAP = [
+    (6, 2, "actors_slime_knight_frame1"),
+    (7, 2, "actors_slime_knight_frame2"),
+    (3, 3, "actors_rider_health"),
+    (4, 3, "actors_slime_knight_idle"),
+    (5, 3, "actors_hero_idle_2"),
+    (8, 3, "actors_arrow_hour_time"),
+    (10, 3, "actors_guy_with_wooden_leg"),
+    (11, 3, "actors_woman_long_dress"),
+    (0, 4, "actors_kid"),
+    (1, 4, "actors_kid_girl"),
+    (2, 4, "actors_whore"),
+    (3, 4, "actors_guy_2"),
+]
+
 # (col, row, combat tile id). Card-cursor arrows: the single
 # combat_arrow_pointing_up split into light (unselected cursor) and dark
 # (cursor sitting on an already-selected card).  The X icon (col 8, row 5)
@@ -204,6 +221,9 @@ for _tid in [t for _, _, t in MARK_MAP]:
     TILESET_OF[_tid] = ("tools/level_editor/tilesets/actors.json",
                         "tools/level_editor/public/tiles/actors")
 for _tid in [t for _, _, t in WIZARD_MAP]:
+    TILESET_OF[_tid] = ("tools/level_editor/tilesets/actors.json",
+                        "tools/level_editor/public/tiles/actors")
+for _tid in [t for _, _, t in EXTRA_ACTORS_MAP]:
     TILESET_OF[_tid] = ("tools/level_editor/tilesets/actors.json",
                         "tools/level_editor/public/tiles/actors")
 for _tid in [t for _, _, t in DOG_MAP]:
@@ -291,6 +311,11 @@ def main():
             "sprites (%d,%d) label %r does not slug to %s" % (col, row, label, tid)
         jobs.append((sprites_img, col, row, tid))
     for col, row, tid in WIZARD_MAP:
+        label = sprites_csv[row][col].strip()
+        assert "actors_" + slugify(label) == tid, \
+            "sprites (%d,%d) label %r does not slug to %s" % (col, row, label, tid)
+        jobs.append((sprites_img, col, row, tid))
+    for col, row, tid in EXTRA_ACTORS_MAP:
         label = sprites_csv[row][col].strip()
         assert "actors_" + slugify(label) == tid, \
             "sprites (%d,%d) label %r does not slug to %s" % (col, row, label, tid)
