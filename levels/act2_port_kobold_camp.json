@@ -6,7 +6,8 @@
     "width": 20,
     "height": 18,
     "tileset": "desolate_landscape",
-    "music": "MUSIC_DESOLATE"
+    "music": "MUSIC_DESOLATE",
+    "map_id": "MAP_ACT2_PORT_KOBOLD_CAMP"
   },
   "default_walkable": "desolate_landscape.desolate_landscape_plain_floor_1",
   "layers": {
