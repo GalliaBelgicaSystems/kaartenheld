@@ -6,7 +6,7 @@ no new pixel art is compiled here; the tiles already live in the ROM's
 tilesets and the generated strip is just TileType ids the paint code
 stamps verbatim.
 
-Current biomes: `forest`, `village`, `desolate` (plus `snow`, which has
+Current biomes: `forest`, `village`, `desolate`, `swamp` (plus `snow`, which has
 no routes yet and needs no layout file until one does).  Add a new
 `<biome>.json` here to support a new journey biome; the compiler
 (`tools/screen_compiler/travel_art_compile.py`) picks it up automatically

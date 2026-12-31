@@ -1,7 +1,7 @@
 {
   "act": 2,
   "id": "act2_field",
-  "name": "Act 2 \u2014 Emerald Plains",
+  "name": "Act 2 — Emerald Plains",
   "map": {
     "width": 24,
     "height": 18,
@@ -313,7 +313,7 @@
         "forest.forest_top_right_tree_top",
         "forest.forest_plain_floor_2",
         "forest.forest_plain_floor_2",
-        "forest.forest_plain_floor_2",
+        "forest.forest_postsign",
         "forest.forest_plain_floor_2",
         "forest.forest_plain_floor_2",
         "forest.forest_plain_floor_2",
@@ -572,6 +572,18 @@
         "gold_reward": 0,
         "ai": "AI_NONE",
         "enemy_type": "npc_merchant"
+      }
+    },
+    {
+      "id": "obj_8855",
+      "type": "signpost",
+      "position": {
+        "x": 14,
+        "y": 11
+      },
+      "properties": {
+        "display_name": "SIGNPOST",
+        "dialogue": ""
       }
     }
   ],

@@ -7,6 +7,18 @@
 #include "input.h"
 #include "tile_walk.h"
 
+#ifdef TRAVEL_DEMO
+extern uint8_t g_travel_in_ruins;
+extern uint8_t g_travel_raid_max_left;
+
+static uint8_t d_is_raid_border(const World *w, uint8_t x, uint8_t y)
+{
+    return (uint8_t)(x == 0 || y == 0 || x >= w->width || y >= w->height ||
+                     x == (uint8_t)(w->width - 1) ||
+                     y == (uint8_t)(w->height - 1));
+}
+#endif
+
 /* Combined diagonal gate check (bank 12: bank 2, bank 5, and bank 11
  * are tight, fixed is over budget -- AGENTS.md 52.18). Replaces
  * the bank-2 gate check + wall-hug fallback for diagonal moves;
@@ -45,6 +57,9 @@ static uint8_t d_edge_walkable(const World *w, uint8_t x, uint8_t y)
 static uint8_t d_orth_free(const World *w, uint8_t x, uint8_t y)
 {
     uint8_t k;
+#ifdef TRAVEL_DEMO
+    if (g_travel_in_ruins == 2 && d_is_raid_border(w, x, y)) return 0;
+#endif
     if (!d_edge_walkable(w, x, y)) return 0;
     for (k = 0; k < MAX_WORLD_ACTORS; k++) {
         const WorldActorRuntime *a = &w->actors[k];
@@ -81,6 +96,31 @@ void diagonal_gate_check_banked(void)
     g_bk_byte_c = 0;
     if (!w) return;
     w->move_outcome = MOVE_OUTCOME_NONE;
+#ifdef TRAVEL_DEMO
+    /* Raid-arena border gate (diagonal path): when cleared, any border
+     * step stages RAID_EXIT immediately (before the thumb-roll guard so
+     * diagonal exits always work).  While locked, fall through to the
+     * normal diagonal wall-hug slide logic (with d_orth_free treating
+     * raid borders as walls): pressing diagonally into a locked border
+     * slides along the wall or stops cleanly at a corner with no
+     * walk-in/push-back animation, identical to any other wall. */
+    if (g_travel_in_ruins == 2 && d_is_raid_border(w, tx, ty)) {
+        uint8_t alive = 0;
+        uint8_t k;
+        for (k = 0; k < MAX_WORLD_ACTORS; k++) {
+            if (w->actors[k].active != 0 &&
+                w->actors[k].ai_type != AI_TUTOR) {
+                alive++;
+            }
+        }
+        if (alive <= g_travel_raid_max_left) {
+            w->move_target_x = tx;
+            w->move_target_y = ty;
+            w->move_outcome = MOVE_OUTCOME_RAID_EXIT;
+            return;
+        }
+    }
+#endif
     px = w->player.position.x;
     py = w->player.position.y;
     if (tx == px || ty == py) return;

@@ -16,8 +16,8 @@ Usage (inside nix develop for Pillow):
       --output-dir tools/level_editor/public/tiles/forest \
       --output-json tools/level_editor/tilesets/forest.json
 
-NOTE: world tilesets only (forest, desolate_landscape, castle, village).
-The actors sheet (assets/actor-sprites.png) was removed; the actors tileset
+NOTE: world tilesets only (forest, desolate_landscape, castle, village,
+port_city).  The actors sheet (assets/actor-sprites.png) was removed; the actors tileset
 is curated-source now and its boss cells reload from assets/sprites.png via
 tools/level_editor/reload_boss_tiles.py. Combat/enemy tilesets were never
 covered by this importer (hand-curated, same reload script).

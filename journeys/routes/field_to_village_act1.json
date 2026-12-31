@@ -1,12 +1,18 @@
 {
   "id": "field_to_village_act1",
   "name": "FIELD ROAD",
+  "destination_name": "VILLAGE",
   "start": "field",
-  "destination": "act2_town",
+  "destination": "act2_port_town",
   "origin_biome": "forest",
   "destination_biome": "village",
   "dest_x": 2,
   "dest_y": 7,
+  "raid": {
+    "scene": "arena_meadow",
+    "x": 10,
+    "y": 15
+  },
   "supply": {
     "provisions_price": 8,
     "provisions_per_day": 4,
@@ -115,7 +121,7 @@
     },
     {
       "id": "foot",
-      "name": "WALK",
+      "name": "FOOT",
       "cost_gold": 0,
       "steps": 2,
       "frequency": 16,

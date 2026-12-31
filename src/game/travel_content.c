@@ -8,6 +8,7 @@
 #include "banked.h"
 #include "game.h"
 #include "game_ids.h"
+#include "audio.h"
 #include <stddef.h>
 
 #pragma bank 14
@@ -21,37 +22,43 @@ typedef char travel_layout_ck_TravelRoute_dest_scene[offsetof(TravelRoute, dest_
 typedef char travel_layout_ck_TravelRoute_act[offsetof(TravelRoute, act) == 22 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_dest_x[offsetof(TravelRoute, dest_x) == 23 ? 1 : -1];
 typedef char travel_layout_ck_TravelRoute_dest_y[offsetof(TravelRoute, dest_y) == 24 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_provisions_price[offsetof(TravelRoute, provisions_price) == 25 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_provisions_per_day[offsetof(TravelRoute, provisions_per_day) == 26 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_hunt_prov_min[offsetof(TravelRoute, hunt_prov_min) == 27 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_hunt_prov_max[offsetof(TravelRoute, hunt_prov_max) == 28 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_hunt_jackpot_min[offsetof(TravelRoute, hunt_jackpot_min) == 29 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_hunt_jackpot_max[offsetof(TravelRoute, hunt_jackpot_max) == 30 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_hunt_jackpot_chance[offsetof(TravelRoute, hunt_jackpot_chance) == 31 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_starve_prov_hp[offsetof(TravelRoute, starve_prov_hp) == 32 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_starve_prov_every[offsetof(TravelRoute, starve_prov_every) == 33 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_hunt_delay_min[offsetof(TravelRoute, hunt_delay_min) == 34 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_hunt_delay_max[offsetof(TravelRoute, hunt_delay_max) == 35 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_rest_heal[offsetof(TravelRoute, rest_heal) == 36 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_rest_delay[offsetof(TravelRoute, rest_delay) == 37 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_study_save_min[offsetof(TravelRoute, study_save_min) == 38 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_study_save_max[offsetof(TravelRoute, study_save_max) == 39 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_study_lost_min[offsetof(TravelRoute, study_lost_min) == 40 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_study_lost_max[offsetof(TravelRoute, study_lost_max) == 41 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_study_prov[offsetof(TravelRoute, study_prov) == 42 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_weather_weight[offsetof(TravelRoute, weather_weight) == 43 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_weather_stay[offsetof(TravelRoute, weather_stay) == 51 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_weather_decay[offsetof(TravelRoute, weather_decay) == 59 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_weather_prov[offsetof(TravelRoute, weather_prov) == 67 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_weather_hunt[offsetof(TravelRoute, weather_hunt) == 75 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_weather_max_shifts[offsetof(TravelRoute, weather_max_shifts) == 83 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_method_count[offsetof(TravelRoute, method_count) == 84 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_gear_tier[offsetof(TravelRoute, gear_tier) == 85 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_methods[offsetof(TravelRoute, methods) == 86 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_camp_merchants[offsetof(TravelRoute, camp_merchants) == 506 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_est_days[offsetof(TravelRoute, est_days) == 508 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_marker_min[offsetof(TravelRoute, marker_min) == 509 ? 1 : -1];
-typedef char travel_layout_ck_TravelRoute_marker_max[offsetof(TravelRoute, marker_max) == 510 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_raid_scene[offsetof(TravelRoute, raid_scene) == 25 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_raid_x[offsetof(TravelRoute, raid_x) == 26 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_raid_y[offsetof(TravelRoute, raid_y) == 27 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_raid_music[offsetof(TravelRoute, raid_music) == 28 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_raid_max_left[offsetof(TravelRoute, raid_max_left) == 29 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_provisions_price[offsetof(TravelRoute, provisions_price) == 30 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_provisions_per_day[offsetof(TravelRoute, provisions_per_day) == 31 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_prov_min[offsetof(TravelRoute, hunt_prov_min) == 32 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_prov_max[offsetof(TravelRoute, hunt_prov_max) == 33 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_jackpot_min[offsetof(TravelRoute, hunt_jackpot_min) == 34 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_jackpot_max[offsetof(TravelRoute, hunt_jackpot_max) == 35 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_jackpot_chance[offsetof(TravelRoute, hunt_jackpot_chance) == 36 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_starve_prov_hp[offsetof(TravelRoute, starve_prov_hp) == 37 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_starve_prov_every[offsetof(TravelRoute, starve_prov_every) == 38 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_delay_min[offsetof(TravelRoute, hunt_delay_min) == 39 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_hunt_delay_max[offsetof(TravelRoute, hunt_delay_max) == 40 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_rest_heal[offsetof(TravelRoute, rest_heal) == 41 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_rest_delay[offsetof(TravelRoute, rest_delay) == 42 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_study_save_min[offsetof(TravelRoute, study_save_min) == 43 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_study_save_max[offsetof(TravelRoute, study_save_max) == 44 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_study_lost_min[offsetof(TravelRoute, study_lost_min) == 45 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_study_lost_max[offsetof(TravelRoute, study_lost_max) == 46 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_study_prov[offsetof(TravelRoute, study_prov) == 47 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_weight[offsetof(TravelRoute, weather_weight) == 48 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_stay[offsetof(TravelRoute, weather_stay) == 56 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_decay[offsetof(TravelRoute, weather_decay) == 64 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_prov[offsetof(TravelRoute, weather_prov) == 72 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_hunt[offsetof(TravelRoute, weather_hunt) == 80 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_weather_max_shifts[offsetof(TravelRoute, weather_max_shifts) == 88 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_method_count[offsetof(TravelRoute, method_count) == 89 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_gear_tier[offsetof(TravelRoute, gear_tier) == 90 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_methods[offsetof(TravelRoute, methods) == 91 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_camp_merchants[offsetof(TravelRoute, camp_merchants) == 513 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_est_days[offsetof(TravelRoute, est_days) == 515 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_marker_min[offsetof(TravelRoute, marker_min) == 516 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_marker_max[offsetof(TravelRoute, marker_max) == 517 ? 1 : -1];
+typedef char travel_layout_ck_TravelRoute_dest_name[offsetof(TravelRoute, dest_name) == 518 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_name[offsetof(TravelMethod, name) == 0 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_cost_gold[offsetof(TravelMethod, cost_gold) == 12 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_steps[offsetof(TravelMethod, steps) == 14 ? 1 : -1];
@@ -62,6 +69,7 @@ typedef char travel_layout_ck_TravelMethod_pool_weight[offsetof(TravelMethod, po
 typedef char travel_layout_ck_TravelMethod_surprise_count[offsetof(TravelMethod, surprise_count) == 145 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_surprise_event[offsetof(TravelMethod, surprise_event) == 146 ? 1 : -1];
 typedef char travel_layout_ck_TravelMethod_surprise_weight[offsetof(TravelMethod, surprise_weight) == 178 ? 1 : -1];
+typedef char travel_layout_ck_TravelMethod_danger[offsetof(TravelMethod, danger) == 210 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_kind[offsetof(TravelEvent, kind) == 0 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_battle[offsetof(TravelEvent, battle) == 1 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_enemy_name[offsetof(TravelEvent, enemy_name) == 2 ? 1 : -1];
@@ -75,18 +83,23 @@ typedef char travel_layout_ck_TravelEvent_weather_mask[offsetof(TravelEvent, wea
 typedef char travel_layout_ck_TravelEvent_opt_label[offsetof(TravelEvent, opt_label) == 42 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_risk[offsetof(TravelEvent, opt_risk) == 60 ? 1 : -1];
 typedef char travel_layout_ck_TravelEvent_opt_ok[offsetof(TravelEvent, opt_ok) == 62 ? 1 : -1];
-typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 511 ? 1 : -1];
-typedef char travel_layout_ck_sizeof_TravelMethod[sizeof(TravelMethod) == 210 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelRoute[sizeof(TravelRoute) == 527 ? 1 : -1];
+typedef char travel_layout_ck_sizeof_TravelMethod[sizeof(TravelMethod) == 211 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelEvent[sizeof(TravelEvent) == 122 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelOutcome[sizeof(TravelOutcome) == 30 ? 1 : -1];
 typedef char travel_layout_ck_sizeof_TravelWxMod[sizeof(TravelWxMod) == 8 ? 1 : -1];
 
 const TravelRoute g_travel_routes[] = {
     { /* desolate_to_field */
-        "FIELD ROAD", /* name */
-        24, /* dest_scene (act2_field) */
+        "VILLAGE ROAD", /* name */
+        17, /* dest_scene (village_area) */
         2, /* act (road act) */
-        5, 7, /* dest_x, dest_y */
+        6, 16, /* dest_x, dest_y */
+        52, /* raid_scene (arena_ashfield) */
+        10, /* raid_x */
+        15, /* raid_y */
+        MUSIC_DESOLATE, /* raid_music (arena track) */
+        0, /* raid_max_left (hostiles allowed alive) */
         8, /* provisions_price */
         4, /* provisions_per_day */
         3, /* hunt_prov_min */
@@ -125,9 +138,10 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                0, /* danger (0..4 skulls, compiled) */
             },
             { /* foot */
-                "WALK", /* name */
+                "FOOT", /* name */
                 0, /* cost_gold */
                 4, /* steps (0 = instant) */
                 16, /* frequency (open-road event rolls) */
@@ -137,18 +151,25 @@ const TravelRoute g_travel_routes[] = {
                 14, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 47, 17, 3, 38, 0, 45, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                3, /* danger (0..4 skulls, compiled) */
             },
         },
         0x0002, /* camp_merchants bitmask */
         4, /* est_days (indicative board estimate) */
         10, /* marker_min (dawn roll range) */
         18, /* marker_max (dawn roll range) */
+        "VILLAGE", /* dest_name (voyage-board TO: label) */
     },
     { /* field_to_village */
         "FIELD ROAD", /* name */
-        25, /* dest_scene (act2_town) */
+        55, /* dest_scene (act2_port_town) */
         2, /* act (road act) */
         2, 7, /* dest_x, dest_y */
+        49, /* raid_scene (arena_meadow) */
+        10, /* raid_x */
+        15, /* raid_y */
+        MUSIC_OVERWORLD, /* raid_music (arena track) */
+        0, /* raid_max_left (hostiles allowed alive) */
         8, /* provisions_price */
         4, /* provisions_per_day */
         2, /* hunt_prov_min */
@@ -187,9 +208,10 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                0, /* danger (0..4 skulls, compiled) */
             },
             { /* foot */
-                "WALK", /* name */
+                "FOOT", /* name */
                 0, /* cost_gold */
                 10, /* steps (0 = instant) */
                 16, /* frequency (open-road event rolls) */
@@ -199,18 +221,25 @@ const TravelRoute g_travel_routes[] = {
                 15, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 47, 44, 17, 3, 38, 0, 45, 31, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 6, 6, 6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                2, /* danger (0..4 skulls, compiled) */
             },
         },
         0x0010, /* camp_merchants bitmask */
         5, /* est_days (indicative board estimate) */
         5, /* marker_min (dawn roll range) */
         12, /* marker_max (dawn roll range) */
+        "VILLAGE", /* dest_name (voyage-board TO: label) */
     },
     { /* field_to_village_act1 */
         "FIELD ROAD", /* name */
-        25, /* dest_scene (act2_town) */
+        55, /* dest_scene (act2_port_town) */
         1, /* act (road act) */
         2, 7, /* dest_x, dest_y */
+        49, /* raid_scene (arena_meadow) */
+        10, /* raid_x */
+        15, /* raid_y */
+        MUSIC_OVERWORLD, /* raid_music (arena track) */
+        0, /* raid_max_left (hostiles allowed alive) */
         8, /* provisions_price */
         4, /* provisions_per_day */
         2, /* hunt_prov_min */
@@ -249,9 +278,10 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                0, /* danger (0..4 skulls, compiled) */
             },
             { /* foot */
-                "WALK", /* name */
+                "FOOT", /* name */
                 0, /* cost_gold */
                 2, /* steps (0 = instant) */
                 16, /* frequency (open-road event rolls) */
@@ -261,18 +291,25 @@ const TravelRoute g_travel_routes[] = {
                 9, /* surprise_count */
                 { 2, 40, 47, 44, 17, 3, 38, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 6, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                1, /* danger (0..4 skulls, compiled) */
             },
         },
         0x0001, /* camp_merchants bitmask */
         2, /* est_days (indicative board estimate) */
         10, /* marker_min (dawn roll range) */
         18, /* marker_max (dawn roll range) */
+        "VILLAGE", /* dest_name (voyage-board TO: label) */
     },
     { /* town_to_desolate */
-        "DESOLATE ROAD", /* name */
-        29, /* dest_scene (act2_desolate_field) */
+        "SWAMP ROAD", /* name */
+        56, /* dest_scene (act2_swamp) */
         2, /* act (road act) */
         5, 17, /* dest_x, dest_y */
+        51, /* raid_scene (arena_ruins) */
+        10, /* raid_x */
+        15, /* raid_y */
+        MUSIC_TOWN, /* raid_music (arena track) */
+        0, /* raid_max_left (hostiles allowed alive) */
         8, /* provisions_price */
         4, /* provisions_per_day */
         3, /* hunt_prov_min */
@@ -311,9 +348,10 @@ const TravelRoute g_travel_routes[] = {
                 0, /* surprise_count */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                0, /* danger (0..4 skulls, compiled) */
             },
             { /* foot */
-                "WALK", /* name */
+                "FOOT", /* name */
                 0, /* cost_gold */
                 2, /* steps (0 = instant) */
                 16, /* frequency (open-road event rolls) */
@@ -323,12 +361,14 @@ const TravelRoute g_travel_routes[] = {
                 11, /* surprise_count */
                 { 2, 28, 29, 32, 46, 40, 17, 3, 38, 0, 45, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_event */
                 { 9, 9, 9, 9, 9, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, /* surprise_weight */
+                4, /* danger (0..4 skulls, compiled) */
             },
         },
         0x0001, /* camp_merchants bitmask */
         3, /* est_days (indicative board estimate) */
         12, /* marker_min (dawn roll range) */
         20, /* marker_max (dawn roll range) */
+        "SWAMP", /* dest_name (voyage-board TO: label) */
     },
 };
 

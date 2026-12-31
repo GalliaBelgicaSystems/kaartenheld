@@ -1,4 +1,4 @@
-#pragma bank 4
+#pragma bank 3
 #pragma disable_warning 110
 
 #include "ui.h"

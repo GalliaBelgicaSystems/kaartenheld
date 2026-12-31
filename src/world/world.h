@@ -17,7 +17,19 @@ typedef enum {
     /* Journey chrome (travel-demo ROM only): box/labels/markers/floors.
      * Never a map tileset; only the journey screen programs it. */
     WORLD_TILESET_TRAVEL   = 17,
-    WORLD_TILESET_DUNGEON  = 18
+    WORLD_TILESET_DUNGEON  = 18,
+    /* Port City tileset (port_city_tile.png, 16x5).  Art lives in ROM
+     * bank 13 (bank 10, home of the dungeon sheet, is full); the loader
+     * populates the shared slot tables (see tiles_port_city_b13.c). */
+    WORLD_TILESET_PORT_CITY = 19,
+    /* Swamp tileset (swamp-tile.png, 20x2).  Art lives in ROM bank 13
+     * (bank 13 also hosts the port-city sheet); the loader populates the
+     * shared g_tile_slot_wram window (see tiles_swamp_b13.c). */
+    WORLD_TILESET_SWAMP = 20,
+    /* House interior tileset (house-tile.png, 16x3).  Art lives in ROM
+     * bank 14 (bank 13 is tight); the loader populates the shared
+     * g_tile_slot_wram + g_port_slot_hi windows (see tiles_house_b14.c). */
+    WORLD_TILESET_HOUSE = 21
 } WorldTilesetKind;
 
 /* Hard caps for the tile buffer: a scene may be any size up to these.
@@ -80,7 +92,8 @@ typedef enum {
     MOVE_OUTCOME_NORMAL    = 1,
     MOVE_OUTCOME_EXIT      = 2,
     MOVE_OUTCOME_ENCOUNTER = 3,
-    MOVE_OUTCOME_EDGE      = 4
+    MOVE_OUTCOME_EDGE      = 4,
+    MOVE_OUTCOME_RAID_EXIT = 5
 } MoveOutcome;
 
 typedef enum {
@@ -548,6 +561,218 @@ typedef enum {
     TILE_CRYOS_DUNGEON_DARK_VOID_RIGHT = 61,
     TILE_CRYOS_DUNGEON_DARK_PIT_FRAMED = 62,
     TILE_CRYOS_DUNGEON_METAL_GRATE_DOOR = 63,
+    TILE_CRYOS_DUNGEON_BRICK_FLOOR = 29,
+    TILE_CRYOS_DUNGEON_SOLID_64 = 64,
+    TILE_CRYOS_DUNGEON_SOLID_65 = 65,
+    TILE_CRYOS_DUNGEON_SOLID_66 = 66,
+    TILE_CRYOS_DUNGEON_SOLID_67 = 67,
+    TILE_CRYOS_DUNGEON_SOLID_68 = 68,
+    TILE_CRYOS_DUNGEON_SOLID_69 = 69,
+    TILE_CRYOS_DUNGEON_SOLID_71 = 71,
+    TILE_CRYOS_DUNGEON_SOLID_72 = 72,
+    TILE_CRYOS_DUNGEON_SOLID_73 = 73,
+    TILE_CRYOS_DUNGEON_SOLID_74 = 74,
+    /* Port City tiles (96-tile composed sheet, VRAM slots 0..95, built
+     * from the artist's 16x5 source by tools/compose_port_city_sheet.py;
+     * slots 80..83 are reserved ground spares overlapping UI_TILE_STATUS_*
+     * VRAM 208..211).  Aliased like UNDERGROUND/DUNGEON: the u8 TileType
+     * space is spent, so each TILE_PORT_CITY_<slot> reuses a live value
+     * whose tile matches exactly (walkable + glyph; see generate_tiles.py).
+     * Walkable sand/puddle/deck-edge defs carry an explicit comma glyph to
+     * reach the walkable-comma donor pool (the 19 walkable-dot values
+     * are all spent).  Rendering maps values to VRAM slots through
+     * g_tile_slot_wram (window 8..131) plus g_port_slot_hi (144..155
+     * + 208..211); see ui_load_port_city_tileset_banked (bank 13).
+     * Artist palette set (portcity1-7, assets/palette.txt). */
+    TILE_PORT_CITY_00 = 70,
+    TILE_PORT_CITY_01 = 109,
+    TILE_PORT_CITY_02 = 123,
+    TILE_PORT_CITY_03 = 29,
+    TILE_PORT_CITY_04 = 8,
+    TILE_PORT_CITY_05 = 86,
+    TILE_PORT_CITY_06 = 9,
+    TILE_PORT_CITY_07 = 30,
+    TILE_PORT_CITY_08 = 40,
+    TILE_PORT_CITY_09 = 45,
+    TILE_PORT_CITY_10 = 94,
+    TILE_PORT_CITY_11 = 108,
+    TILE_PORT_CITY_12 = 31,
+    TILE_PORT_CITY_13 = 32,
+    TILE_PORT_CITY_14 = 78,
+    TILE_PORT_CITY_15 = 79,
+    TILE_PORT_CITY_16 = 80,
+    TILE_PORT_CITY_17 = 10,
+    TILE_PORT_CITY_18 = 11,
+    TILE_PORT_CITY_19 = 12,
+    TILE_PORT_CITY_20 = 127,
+    TILE_PORT_CITY_21 = 131,
+    TILE_PORT_CITY_22 = 13,
+    TILE_PORT_CITY_23 = 14,
+    TILE_PORT_CITY_24 = 208,
+    TILE_PORT_CITY_25 = 15,
+    TILE_PORT_CITY_26 = 144,
+    TILE_PORT_CITY_27 = 16,
+    TILE_PORT_CITY_28 = 128,
+    TILE_PORT_CITY_29 = 17,
+    TILE_PORT_CITY_30 = 81,
+    TILE_PORT_CITY_31 = 18,
+    TILE_PORT_CITY_32 = 19,
+    TILE_PORT_CITY_33 = 24,
+    TILE_PORT_CITY_34 = 25,
+    TILE_PORT_CITY_35 = 26,
+    TILE_PORT_CITY_36 = 27,
+    TILE_PORT_CITY_37 = 28,
+    TILE_PORT_CITY_38 = 33,
+    TILE_PORT_CITY_39 = 34,
+    TILE_PORT_CITY_40 = 35,
+    TILE_PORT_CITY_41 = 41,
+    TILE_PORT_CITY_42 = 209,
+    TILE_PORT_CITY_43 = 210,
+    TILE_PORT_CITY_44 = 211,
+    TILE_PORT_CITY_45 = 42,
+    TILE_PORT_CITY_46 = 43,
+    TILE_PORT_CITY_47 = 44,
+    TILE_PORT_CITY_48 = 47,
+    TILE_PORT_CITY_49 = 49,
+    TILE_PORT_CITY_50 = 50,
+    TILE_PORT_CITY_51 = 51,
+    TILE_PORT_CITY_52 = 52,
+    TILE_PORT_CITY_53 = 53,
+    TILE_PORT_CITY_54 = 54,
+    /* Port City new artist tiles (71..76) + 7 mirrored boat/sail variants
+     * (84..90; slots 77..83 and 91..95 are ground spares).  All reuse live
+     * solid-terrain values with exact (walkable, glyph) match in the 8..131
+     * g_tile_slot_wram window. */
+    TILE_PORT_CITY_55 = 55,
+    TILE_PORT_CITY_56 = 56,
+    TILE_PORT_CITY_57 = 57,
+    TILE_PORT_CITY_58 = 58,
+    TILE_PORT_CITY_59 = 59,
+    TILE_PORT_CITY_60 = 60,
+    TILE_PORT_CITY_61 = 61,
+    TILE_PORT_CITY_62 = 62,
+    TILE_PORT_CITY_63 = 63,
+    TILE_PORT_CITY_64 = 64,
+    TILE_PORT_CITY_65 = 65,
+    TILE_PORT_CITY_66 = 66,
+    TILE_PORT_CITY_67 = 67,
+    TILE_PORT_CITY_68 = 68,
+    TILE_PORT_CITY_69 = 69,
+    TILE_PORT_CITY_70 = 71,
+    TILE_PORT_CITY_71 = 72,
+    TILE_PORT_CITY_72 = 145,
+    TILE_PORT_CITY_73 = 153,
+    TILE_PORT_CITY_74 = 124,
+    TILE_PORT_CITY_75 = 76,
+    TILE_PORT_CITY_76 = 77,
+    TILE_PORT_CITY_84 = 85,
+    TILE_PORT_CITY_85 = 87,
+    TILE_PORT_CITY_86 = 88,
+    TILE_PORT_CITY_87 = 89,
+    TILE_PORT_CITY_88 = 90,
+    TILE_PORT_CITY_89 = 91,
+    TILE_PORT_CITY_90 = 92,
+    /* Swamp tiles (60-tile sheet, VRAM slots 0..59, aliased like
+     * UNDERGROUND/DUNGEON/PORT_CITY: the u8 TileType space is spent, so
+     * each TILE_SWAMP_<slot> reuses a live value whose tile matches
+     * exactly (walkable + glyph; see generate_tiles.py).  Every donor sits
+     * in the shared 8..131 g_tile_slot_wram window, so the renderer's
+     * slot-table branch needs no extra high-window handling.  Artist
+     * palette set (swamp1/swamp2, assets/palette.txt). */
+    TILE_SWAMP_00 = 8, /* water top left corner wall */
+    TILE_SWAMP_01 = 9, /* water top wall */
+    TILE_SWAMP_02 = 10, /* water top wall */
+    TILE_SWAMP_03 = 11, /* water top wall */
+    TILE_SWAMP_04 = 12, /* water top right corner wall */
+    TILE_SWAMP_05 = 13, /* water left wall */
+    TILE_SWAMP_06 = 14, /* water frame 1 */
+    TILE_SWAMP_07 = 15, /* water frame 2 */
+    TILE_SWAMP_08 = 16, /* plain water */
+    TILE_SWAMP_09 = 17, /* water right wall */
+    TILE_SWAMP_10 = 18, /* water left wall */
+    TILE_SWAMP_11 = 19, /* water with stuff */
+    TILE_SWAMP_12 = 24, /* water right wall */
+    TILE_SWAMP_13 = 25, /* water left wall */
+    TILE_SWAMP_14 = 26, /* water with stuff */
+    TILE_SWAMP_15 = 27, /* water with stuff */
+    TILE_SWAMP_16 = 28, /* water right wall */
+    TILE_SWAMP_17 = 70, /* floor with stuff walkable */
+    TILE_SWAMP_18 = 86, /* floor with puddle walkable */
+    TILE_SWAMP_19 = 94, /* plain floor */
+    TILE_SWAMP_20 = 33, /* water bottom left corner wall */
+    TILE_SWAMP_21 = 34, /* water bottom wall */
+    TILE_SWAMP_22 = 35, /* water bottom wall */
+    TILE_SWAMP_23 = 41, /* water bottom wall */
+    TILE_SWAMP_24 = 42, /* water bottom right corner wall */
+    TILE_SWAMP_25 = 48, /* exit */
+    TILE_SWAMP_26 = 108, /* floor with stuff walkable */
+    TILE_SWAMP_27 = 43, /* rock */
+    TILE_SWAMP_28 = 44, /* signpost */
+    TILE_SWAMP_29 = 47, /* crumbled wall 1 */
+    TILE_SWAMP_30 = 49, /* crumbled wall 2 */
+    TILE_SWAMP_31 = 50, /* left log */
+    TILE_SWAMP_32 = 51, /* right log */
+    TILE_SWAMP_33 = 52, /* top left treetop */
+    TILE_SWAMP_34 = 53, /* top right tree top */
+    TILE_SWAMP_35 = 54, /* bottom left treetrunk */
+    TILE_SWAMP_36 = 55, /* bottom right tree trunk */
+    TILE_SWAMP_37 = 56, /* mud bank corner 1 */
+    TILE_SWAMP_38 = 57, /* mud bank corner 2 */
+    TILE_SWAMP_39 = 58, /* mud bank corner 3 */
+    TILE_SWAMP_40 = 59, /* mud bank corner 4 */
+    /* House interior tiles (48-tile sheet, VRAM slots 0..47, aliased like
+     * DUNGEON/PORT_CITY/SWAMP: each TILE_HOUSE_<slot> reuses a live value
+     * whose (walkable, glyph) matches exactly; 44 donors sit in 8..131
+     * (g_tile_slot_wram) and 4 walkable donors sit in 144..145 + 208..209
+     * (g_port_slot_hi).  Artist palette set (house1/4/8/7/2/12/5). */
+    TILE_HOUSE_00 = 8,   /* wall */
+    TILE_HOUSE_01 = 9,   /* outside */
+    TILE_HOUSE_02 = 70,  /* wooden floor staggered */
+    TILE_HOUSE_03 = 86,  /* wooden floor horizontal */
+    TILE_HOUSE_04 = 10,  /* fireplace frame 1 */
+    TILE_HOUSE_05 = 11,  /* fireplace frame 2 */
+    TILE_HOUSE_06 = 94,  /* floor light top horizontal */
+    TILE_HOUSE_07 = 108, /* floor light top staggered */
+    TILE_HOUSE_08 = 12,  /* wall sword and shield */
+    TILE_HOUSE_09 = 13,  /* wall deer antlers */
+    TILE_HOUSE_10 = 14,  /* soup cauldron */
+    TILE_HOUSE_11 = 15,  /* window */
+    TILE_HOUSE_12 = 109, /* window light top */
+    TILE_HOUSE_13 = 16,  /* bookshelf top */
+    TILE_HOUSE_14 = 17,  /* grandfather clock top */
+    TILE_HOUSE_15 = 18,  /* wooden barrel */
+    TILE_HOUSE_16 = 19,  /* cat on red rug */
+    TILE_HOUSE_17 = 24,  /* chair facing right */
+    TILE_HOUSE_18 = 25,  /* chair facing left */
+    TILE_HOUSE_19 = 26,  /* table with plate 1 */
+    TILE_HOUSE_20 = 27,  /* table with plate 2 */
+    TILE_HOUSE_21 = 28,  /* table bottom left */
+    TILE_HOUSE_22 = 33,  /* table bottom right */
+    TILE_HOUSE_23 = 34,  /* table top empty */
+    TILE_HOUSE_24 = 123, /* floor light diagonal left */
+    TILE_HOUSE_25 = 124, /* floor light diagonal right */
+    TILE_HOUSE_26 = 127, /* red rug top left corner */
+    TILE_HOUSE_27 = 131, /* red rug top edge */
+    TILE_HOUSE_28 = 144, /* red rug top right corner */
+    TILE_HOUSE_29 = 35,  /* bookshelf bottom */
+    TILE_HOUSE_30 = 41,  /* grandfather clock bottom */
+    TILE_HOUSE_31 = 42,  /* potted flower */
+    TILE_HOUSE_32 = 145, /* red rug left edge */
+    TILE_HOUSE_33 = 29,  /* red rug center */
+    TILE_HOUSE_34 = 30,  /* red rug right edge */
+    TILE_HOUSE_35 = 31,  /* red rug bottom left corner */
+    TILE_HOUSE_36 = 32,  /* red rug bottom edge */
+    TILE_HOUSE_37 = 208, /* red rug bottom right corner */
+    TILE_HOUSE_38 = 43,  /* wooden stool */
+    TILE_HOUSE_39 = 48,  /* exit doorway light */
+    TILE_HOUSE_40 = 209, /* doorway light top */
+    TILE_HOUSE_41 = 44,  /* bed top left */
+    TILE_HOUSE_42 = 47,  /* bed top right */
+    TILE_HOUSE_43 = 49,  /* bed bottom left */
+    TILE_HOUSE_44 = 50,  /* bed bottom right */
+    TILE_HOUSE_45 = 51,  /* empty 1 */
+    TILE_HOUSE_46 = 52,  /* empty 2 */
+    TILE_HOUSE_47 = 53,  /* empty 3 */
 } TileType;
 
 /* Tile ids live in uint8_t map arrays with 0xFF reserved as a sentinel
@@ -578,6 +803,7 @@ typedef enum {
     SPRITE_KIND_CHEST = 4,  /* 1-frame pickup chest OBJ sprite (statics) */
     SPRITE_KIND_TILE = 5,   /* background-art actor: cell shows its tileset
                                map tile (NPC art), no OAM sprite */
+    SPRITE_KIND_LOCK = 7,
     SPRITE_KIND_ENEMY = 6   /* per-enemy-type shared OAM sprite (append-only):
                                art comes from the enemy-type row named by
                                ow_type (0xFF = fall back to ASCII glyph) */

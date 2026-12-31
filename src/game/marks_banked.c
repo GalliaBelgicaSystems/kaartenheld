@@ -40,6 +40,7 @@
  * reads through banked_copy) and the overworld-entry restore below, so
  * the fixed bank carries no hero art (AGENTS.md 52.18). */
 #include "gfx/hero_desolate_sprite_tile.h"
+#include "gfx/wizard_walk_tile.h"
 
 /* Shared overworld blob bytes (enemy_ow_content.c, same bank: extern
  * read for the restore -- never include the header here, it would

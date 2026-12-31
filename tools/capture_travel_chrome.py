@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, os.path.join("tools"))
 from verify_travel_demo import (D, boot_to_signpost, wait_board,
-                                board_goto, board_go_walk,
+                                board_goto, board_go_walk, march_out,
                                 BOARD_BOOTS, BOARD_LEAVE,
                                 SCREEN_OVERWORLD, SCREEN_ITEM)
 
@@ -37,6 +37,7 @@ def main():
         shot(d, "travel-chrome-board.png")
         board_go_walk(d)
         assert d.wait_for(lambda: d.text_has("TRAVELING"), ticks=300), d.rows()
+        march_out(d)
         d.tick(2)  # open road, before the first auto-step (cost row shows)
         shot(d, "travel-chrome-march.png")
         d.tick(150)  # auto-march reaches the first white dot and waits

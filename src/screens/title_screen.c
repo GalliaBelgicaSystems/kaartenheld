@@ -34,7 +34,7 @@ void title_screen_render(Game *g)
 #ifdef DEBUG_BUILD
         g_bk_call_bank = 5;
 #else
-        g_bk_call_bank = 11;
+        g_bk_call_bank = 3;
 #endif
         g_bk_call_target = (uint16_t)&ui_title_logo_load_banked;
         banked_call_run();

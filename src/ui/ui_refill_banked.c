@@ -1,4 +1,9 @@
-#pragma bank 10
+#pragma bank 14
+
+/* Compiled empty in release / travel-demo builds; keep an ISO declaration. */
+typedef int ui_refill_banked_translation_unit_not_empty;
+
+#ifdef DEBUG_BUILD
 
 #include <stdint.h>
 #include "world/world.h"
@@ -6,7 +11,7 @@
 #include "core/banked.h"
 #include "tile_glyph.h"
 
-/* ── Debug semantic-buffer refill (bank 10) ─────────────────────────
+/* ── Debug semantic-buffer refill (bank 14) ─────────────────────────
  * DEBUG-only. Moved out of ui.c so the fixed bank stays under 0x8000
  * (same pattern as scenario_load_apply_banked / debug_action_leaf_banked
  * / combo_content.c). Runs on every full world redraw via the thin fixed
@@ -69,3 +74,5 @@ void ui_refill_semantic_banked(void)
         }
     }
 }
+
+#endif /* DEBUG_BUILD */

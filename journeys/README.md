@@ -13,11 +13,11 @@ Never hand-edit the generated C — edit the JSON here instead.
 
 ## Routes (`routes/*.json`)
 
-The demo loop is field → town → desolate field → field, all act 2:
-`field_to_village` (10 markers), `town_to_desolate` (2 markers),
+The demo loop is field → port town → swamp → field, all act 2:
+`field_to_village` (10 markers), `town_to_desolate` (2 markers, SWAMP ROAD),
 `desolate_to_field` (4 markers), plus the act-1 variant
 `field_to_village_act1` (2 markers, walked while chapter 1).
-Town and desolate signposts start their legs; each map also has a
+Town and swamp signposts start their legs; each map also has a
 supply merchant selling that road's stock (one event row per
 merchant map, priced and tiered by the road ahead).
 
@@ -164,7 +164,8 @@ identical forecast until the hero moves to another area or a day
 burns (the preview seed mixes origin scene, route, and the
 Convergence day counter; opening the board draws no RNG itself).
 `GO` on a voyage row starts it (the board blocks poor carriages
-with `NEED GOLD!` and under-provisioned walks with `NEED PROV!`);
+with `NEED GOLD!`; walks start immediately into the day-1 morning
+menu with no minimum provisions gate);
 `B`/`LEAVE` backs out unmoved.  The board never sells anything.
 
 Each map's merchant opens the roadside shop instead: a `SUPPLY`

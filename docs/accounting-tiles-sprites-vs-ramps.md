@@ -16,8 +16,11 @@
 | castle | castle4 | castle3 | castle1 | castle4 | castle1 | castle2 | castle3 | castle4 |
 | village | town4 | town3 | town5 | town6 | town4 | town1 | town2 | town7 |
 | underground | underground1 | underground2 | underground1 | underground1 | underground1 | underground1 | underground1 | underground1 |
-| dungeon | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
-| travel | fight1 | travel1 | travel2 | travel3 | travel3 | fight4 | travel1 | travel1 |
+| dungeon | dungeon1 | dungeon2 | dungeon3 | dungeon4 | dungeon1 | dungeon1 | dungeon1 | dungeon1 |
+| port_city | portcity6 | portcity2 | portcity3 | portcity1 | portcity1 | portcity4 | portcity7 | portcity5 |
+| swamp | swamp1 | swamp2 | swamp1 | swamp1 | swamp1 | swamp1 | swamp1 | swamp1 |
+| house | house1 | house4 | house8 | house7 | house1 | house2 | house12 | house5 |
+| travel | travel1 | travel2 | travel3 | travel1 | travel1 | travel1 | travel1 | travel1 |
 | base | fight1 | fight4 | fight6 | fight3 | fight5 | fight2 | fightspider | fightboss |
 | obj | sprites | sprites5 | sprites12 | sprites11 | sprites2 | sprites7 | sprites9 | sprites8 |
 | title | title | title_logo | – | – | – | – | – | – |
@@ -76,7 +79,41 @@
 
 | ramp (slot) | tiles |
 |---|---|
-| dungeon1 (0) | cryos_dungeon_alcove_bottom_left, cryos_dungeon_alcove_top_left, cryos_dungeon_alcove_top_right, cryos_dungeon_black_emptyness_1, cryos_dungeon_black_emptyness_2, cryos_dungeon_black_emptyness_3, cryos_dungeon_black_emptyness_4, cryos_dungeon_black_emptyness_5, cryos_dungeon_black_emptyness_6, cryos_dungeon_black_emptyness_7, cryos_dungeon_checker_floor_tile, cryos_dungeon_chest_closed_left, cryos_dungeon_chest_closed_right, cryos_dungeon_chest_open_left, cryos_dungeon_chest_open_right, cryos_dungeon_dark_floor_square, cryos_dungeon_dark_niche_bottom, cryos_dungeon_dark_niche_top, cryos_dungeon_dark_pit_corner, cryos_dungeon_dark_pit_framed, cryos_dungeon_dark_void_1, cryos_dungeon_dark_void_2, cryos_dungeon_dark_void_left, cryos_dungeon_dark_void_right, cryos_dungeon_dirt_floor, cryos_dungeon_floor_panel_bottom, cryos_dungeon_floor_panel_bottom_left, cryos_dungeon_floor_panel_bottom_right, cryos_dungeon_floor_panel_left, cryos_dungeon_floor_panel_orange_center, cryos_dungeon_floor_panel_right, cryos_dungeon_floor_panel_top, cryos_dungeon_floor_panel_top_left, cryos_dungeon_floor_panel_top_right, cryos_dungeon_glowing_plate_bottom_left, cryos_dungeon_glowing_plate_bottom_right, cryos_dungeon_glowing_plate_top_left, cryos_dungeon_glowing_plate_top_right, cryos_dungeon_metal_grate_door, cryos_dungeon_orange_block_frame, cryos_dungeon_orange_floor_circle, cryos_dungeon_pillar_base, cryos_dungeon_pillar_middle, cryos_dungeon_pillar_top, cryos_dungeon_red_gem_band_bottom_left, cryos_dungeon_red_gem_band_bottom_right, cryos_dungeon_red_gem_band_top_left, cryos_dungeon_red_gem_band_top_right, cryos_dungeon_rubble_floor_edge, cryos_dungeon_rune_floor_tile, cryos_dungeon_small_chest_closed, cryos_dungeon_small_chest_open, cryos_dungeon_stone_floor_top_left, cryos_dungeon_stone_floor_top_right, cryos_dungeon_wall_ledge_left, cryos_dungeon_wall_ledge_middle, cryos_dungeon_wall_ledge_right, cryos_dungeon_wall_light_glow, cryos_dungeon_wood_frame_corner, cryos_dungeon_wood_frame_left, cryos_dungeon_wooden_plank_left, cryos_dungeon_wooden_plank_middle_1, cryos_dungeon_wooden_plank_middle_2, cryos_dungeon_wooden_plank_right |
+| dungeon1 (0) | zd_block_bl, zd_block_br, zd_block_tl, zd_block_tr, zd_dark_statue_l_bl, zd_dark_statue_l_br, zd_dark_statue_l_tl, zd_dark_statue_l_tr, zd_dark_statue_r_bl, zd_dark_statue_r_br, zd_dark_statue_r_tl, zd_dark_statue_r_tr, zd_door_threshold, zd_floor_bl, zd_floor_br, zd_floor_plain, zd_floor_tl, zd_floor_tr, zd_jamb_e_b_in, zd_jamb_e_b_out, zd_jamb_e_t_in, zd_jamb_e_t_out, zd_jamb_n_l_in, zd_jamb_n_l_out, zd_jamb_n_r_in, zd_jamb_n_r_out, zd_jamb_s_l_in, zd_jamb_s_l_out, zd_jamb_s_r_in, zd_jamb_s_r_out, zd_jamb_w_b_in, zd_jamb_w_b_out, zd_jamb_w_t_in, zd_jamb_w_t_out, zd_spare_2, zd_spare_3, zd_spare_obj, zd_stairs_bl, zd_stairs_br, zd_stairs_tl, zd_stairs_tr, zd_wall_bl, zd_wall_bottom, zd_wall_br, zd_wall_brick, zd_wall_left, zd_wall_right, zd_wall_tl, zd_wall_top, zd_wall_tr |
+| dungeon2 (1) | zd_floor_sand, zd_water |
+| dungeon3 (2) | zd_brick_floor, zd_brick_wall, zd_ladder, zd_void_black |
+| dungeon4 (3) | zd_statue_l_bl, zd_statue_l_br, zd_statue_l_tl, zd_statue_l_tr, zd_statue_r_bl, zd_statue_r_br, zd_statue_r_tl, zd_statue_r_tr |
+
+### port_city (set `port_city`)
+
+| ramp (slot) | tiles |
+|---|---|
+| portcity1 (3) | port_city_beach_bottom_1 (≈ #dccc43), port_city_beach_bottom_2 (≈ #dccc43), port_city_beach_bottom_left_corner (≈ #dccc43), port_city_beach_bottom_left_sea (≈ #dccc43), port_city_beach_bottom_right_corner (≈ #dccc43), port_city_beach_bottom_right_sea (≈ #dccc43), port_city_beach_floor_1 (≈ #dccc43), port_city_beach_floor_2 (≈ #dccc43), port_city_beach_left (≈ #dccc43), port_city_beach_left_2 (≈ #dccc43), port_city_beach_left_3 (≈ #dccc43), port_city_beach_left_4 (≈ #dccc43), port_city_beach_right (≈ #dccc43), port_city_beach_right_2 (≈ #dccc43), port_city_beach_right_3 (≈ #dccc43), port_city_beach_top_1 (≈ #dccc43), port_city_beach_top_2 (≈ #dccc43), port_city_beach_top_left_corner (≈ #dccc43), port_city_beach_top_left_sea (≈ #dccc43), port_city_beach_top_right_corner (≈ #dccc43), port_city_beach_top_right_sea (≈ #dccc43), port_city_blue_sea |
+| portcity2 (1) | port_city_water_1, port_city_water_2, port_city_wooden_pier_floor_1, port_city_wooden_pier_floor_3, port_city_wooden_pier_floor_water_bottom_1, port_city_wooden_pier_floor_water_bottom_2, port_city_wooden_pier_floor_water_right_1, port_city_wooden_pier_floor_water_right_2, port_city_wooden_pier_floor_water_right_3, port_city_wooden_pier_floor_water_top_1, port_city_wooden_pier_floor_water_top_2, port_city_wooden_pier_junction_down, port_city_wooden_pier_junction_up, port_city_wooden_pier_leg |
+| portcity3 (2) | port_city_barrel, port_city_barrel_wooden_background, port_city_empty_bottle_horizontal, port_city_empty_bottle_vertical, port_city_ground_floor_1, port_city_ladder_floor, port_city_signpost_grey_background, port_city_signpost_wooden_background, port_city_wooden_pier_floor_dirt_puddle |
+| portcity4 (5) | port_city_boat_up_bottom_center, port_city_bollard_1, port_city_bollard_2, port_city_door, port_city_house_wall, port_city_house_wall_2, port_city_saloon_door_floor, port_city_window, port_city_wooden_pier_floor_2 |
+| portcity5 (7) | port_city_ladder_beach_floor, port_city_window_with_white_dot |
+| portcity6 (0) | port_city_concrete_stairs, port_city_ground_floor_with_rock, port_city_ground_floor_with_rubble, port_city_ground_floor_with_water_puddle, port_city_piss_puddle_floor, port_city_platform_on_sand (≈ #dccc43), port_city_platform_on_sea (≈ #2672d0) |
+| portcity7 (6) | port_city_boat_up_bottom2_center (≈ #2672d0), port_city_boat_up_bottom2_left_mirrored (≈ #2672d0), port_city_boat_up_bottom2_left_original (≈ #2672d0), port_city_boat_up_bottom_left_mirrored, port_city_boat_up_bottom_left_original, port_city_boat_up_center, port_city_boat_up_left_mirrored, port_city_boat_up_left_original, port_city_sail_closed_boat_up_bottom_center, port_city_sail_closed_up_bottom_center, port_city_sail_closed_up_bottom_mirrored, port_city_sail_closed_up_bottom_original, port_city_sail_closed_up_center, port_city_sail_closed_up_mirrored, port_city_sail_closed_up_original, port_city_sail_up_bottom_center, port_city_sail_up_bottom_mirrored, port_city_sail_up_bottom_original, port_city_sail_up_center, port_city_sail_up_mirrored, port_city_sail_up_original |
+
+### swamp (set `swamp`)
+
+| ramp (slot) | tiles |
+|---|---|
+| swamp1 (0) | swamp_bottom_left_treetrunk, swamp_bottom_right_tree_trunk, swamp_exit, swamp_floor_with_puddle_walkable, swamp_floor_with_stuff_walkable_1, swamp_left_log, swamp_mud_bank_corner_1, swamp_mud_bank_corner_2, swamp_mud_bank_corner_3, swamp_mud_bank_corner_4, swamp_plain_floor_1, swamp_plain_water, swamp_right_log, swamp_signpost, swamp_top_left_treetop, swamp_top_right_tree_top, swamp_water_bottom_left_corner_wall, swamp_water_bottom_right_corner_wall, swamp_water_bottom_wall_1, swamp_water_bottom_wall_2, swamp_water_bottom_wall_3, swamp_water_frame_1, swamp_water_frame_2, swamp_water_left_wall_1, swamp_water_left_wall_2, swamp_water_left_wall_3, swamp_water_right_wall_1, swamp_water_right_wall_2, swamp_water_right_wall_3, swamp_water_top_left_corner_wall, swamp_water_top_right_corner_wall, swamp_water_top_wall_1, swamp_water_top_wall_2, swamp_water_top_wall_3, swamp_water_with_stuff_1, swamp_water_with_stuff_2, swamp_water_with_stuff_3 |
+| swamp2 (1) | swamp_crumbled_wall_1, swamp_crumbled_wall_2, swamp_floor_with_stuff_walkable_2, swamp_rock |
+
+### house (set `house`)
+
+| ramp (slot) | tiles |
+|---|---|
+| house1 (0) | house_black_emptyness_1, house_black_emptyness_2, house_black_emptyness_3, house_outside, house_wall, house_wooden_floor_horizontal, house_wooden_floor_staggered |
+| house12 (6) | house_fireplace_frame_1, house_fireplace_frame_2, house_soup_cauldron (≈ #ae7c4a) |
+| house2 (5) | house_bookshelf_top (≈ #251a05), house_chair_facing_left (≈ #5c4418), house_chair_facing_right (≈ #5c4418), house_doorway_light_top (≈ #5c4418), house_floor_light_diagonal_left (≈ #5c4418), house_floor_light_diagonal_right (≈ #5c4418), house_floor_light_top_horizontal, house_floor_light_top_staggered, house_grandfather_clock_bottom (≈ #251a05), house_potted_flower (≈ #154d15, #b46b2f), house_table_bottom_left (≈ #5c4418), house_table_bottom_right (≈ #5c4418), house_table_top_empty, house_window_light_top (≈ #5c4418), house_wooden_barrel (≈ #5c4418), house_wooden_stool (≈ #5c4418) |
+| house4 (1) | house_bookshelf_bottom (≈ #251a05, #86682f), house_cat_on_red_rug (≈ #332408, #858585), house_red_rug_bottom_edge, house_red_rug_bottom_left_corner, house_red_rug_bottom_right_corner, house_red_rug_center, house_red_rug_left_edge, house_red_rug_right_edge, house_red_rug_top_edge, house_red_rug_top_left_corner, house_red_rug_top_right_corner |
+| house5 (7) | house_grandfather_clock_top (≈ #251a05), house_table_with_plate_1 (≈ #5c4418, #86682f), house_table_with_plate_2 (≈ #5c4418, #86682f), house_wall_deer_antlers, house_wall_sword_and_shield, house_window (≈ #251a05) |
+| house7 (3) | house_exit_doorway_light |
+| house8 (2) | house_bed_bottom_left, house_bed_bottom_right, house_bed_top_left, house_bed_top_right |
 
 ## Battle sprites (display ramp + draw path)
 
@@ -97,17 +134,18 @@
 | sprite | cells | ramp (slot) | fit |
 |---|---|---|---|
 | bat | bat_f0, bat_f1 | sprites (0) | ✓ |
-| dog | dog_f0, dog_f1 | sprites10 (6) | ✓ |
+| dog | dog_f0, dog_f1 | sprites10 (6) | ≈ #8f591f |
 | kobold | kobold_f0, kobold_f1 | sprites (0) | ✓ |
 | mimic | mimic_f0, mimic_f1 | sprites5 (1) | ✓ |
 | npc_guard | npc_guard | sprites8 (7) | ✓ |
 | npc_heal_mage | npc_wizard | sprites8 (7) | ≈ #b6b6b6 |
 | npc_mayor | npc_mayor | sprites8 (7) | ✓ |
 | npc_merchant | npc_merchant | sprites9 (6) | ✓ |
+| npc_smuggler_wizard | npc_wizard | sprites5 (1) | ≈ #b6b6b6 |
 | npc_wizard | npc_wizard | sprites7 (5) | ≈ #b6b6b6 |
 | slime | slime_f0, slime_f1 | sprites11 (3) | ✓ |
-| slime_knight | slime_knight_frame1, slime_knight_frame2 | sprites11 (3) | ✓ |
-| slime_lord | boss_ow_tl, boss_ow_tr, boss_ow_bl, boss_ow_br | sprites2 (4) | ✓ |
+| slime_knight | slime_knight_frame1, slime_knight_frame2 | sprites11 (3) | ≈ #565656 |
+| slime_lord | boss_ow_tl, boss_ow_tr, boss_ow_bl, boss_ow_br | sprites2 (4) | ≈ #8f591f |
 | spider | spider_f0, spider_f1 | sprites (0) | ✓ |
 | treasure_chest | chest_closed, chest_open | sprites5 (1) | ✓ |
 | hero | hero_f0, hero_f1 | sprites (0) | ✓ |
@@ -162,8 +200,64 @@ Frame borders use slot 0 (fight1); the select arrow slot 3 (fight3).  Weapon + u
 
 | sheet | cell | used ramp | off-ramp colors |
 |---|---|---|---|
-| enemy_ow | [0, 10] | sprites7 | #000000 |
-| enemy_ow | [1, 10] | sprites7 | #000000 |
+| port_city | [0, 3] | portcity1 | #dccc43 |
+| port_city | [0, 4] | portcity7 | #2672d0 |
+| port_city | [1, 2] | portcity1 | #dccc43 |
+| port_city | [1, 3] | portcity1 | #dccc43 |
+| port_city | [1, 4] | portcity7 | #2672d0 |
+| port_city | [2, 2] | portcity1 | #dccc43 |
+| port_city | [2, 3] | portcity1 | #dccc43 |
+| port_city | [3, 2] | portcity1 | #dccc43 |
+| port_city | [3, 3] | portcity1 | #dccc43 |
+| port_city | [4, 2] | portcity1 | #dccc43 |
+| port_city | [4, 3] | portcity1 | #dccc43 |
+| port_city | [5, 2] | portcity1 | #dccc43 |
+| port_city | [5, 3] | portcity1 | #dccc43 |
+| port_city | [6, 2] | portcity1 | #dccc43 |
+| port_city | [6, 3] | portcity1 | #dccc43 |
+| port_city | [7, 2] | portcity1 | #dccc43 |
+| port_city | [8, 2] | portcity1 | #dccc43 |
+| port_city | [8, 5] | portcity7 | #2672d0 |
+| port_city | [9, 2] | portcity1 | #dccc43 |
+| port_city | [11, 2] | portcity1 | #dccc43 |
+| port_city | [11, 4] | portcity6 | #dccc43 |
+| port_city | [12, 2] | portcity1 | #dccc43 |
+| port_city | [12, 4] | portcity6 | #2672d0 |
+| port_city | [13, 2] | portcity1 | #dccc43 |
+| port_city | [14, 2] | portcity1 | #dccc43 |
+| port_city | [15, 2] | portcity1 | #dccc43 |
+| house | [0, 1] | house4 | #332408, #858585 |
+| house | [1, 1] | house2 | #5c4418 |
+| house | [2, 1] | house2 | #5c4418 |
+| house | [3, 1] | house5 | #5c4418, #86682f |
+| house | [4, 1] | house5 | #5c4418, #86682f |
+| house | [5, 1] | house2 | #5c4418 |
+| house | [6, 1] | house2 | #5c4418 |
+| house | [6, 2] | house2 | #5c4418 |
+| house | [8, 1] | house2 | #5c4418 |
+| house | [8, 2] | house2 | #5c4418 |
+| house | [9, 1] | house2 | #5c4418 |
+| house | [10, 0] | house12 | #ae7c4a |
+| house | [11, 0] | house5 | #251a05 |
+| house | [12, 0] | house2 | #5c4418 |
+| house | [13, 0] | house2 | #251a05 |
+| house | [13, 1] | house4 | #251a05, #86682f |
+| house | [14, 0] | house5 | #251a05 |
+| house | [14, 1] | house2 | #251a05 |
+| house | [15, 0] | house2 | #5c4418 |
+| house | [15, 1] | house2 | #154d15, #b46b2f |
+| enemy_ow | [0, 1] | sprites2 | #8f591f |
+| enemy_ow | [0, 4] | sprites10 | #8f591f |
+| enemy_ow | [0, 6] | sprites2 | #8f591f |
+| enemy_ow | [0, 8] | sprites11 | #565656 |
+| enemy_ow | [0, 10] | sprites7 | #000000, #b6b6b6 |
+| enemy_ow | [0, 11] | sprites11 | #565656 |
+| enemy_ow | [1, 1] | sprites2 | #8f591f |
+| enemy_ow | [1, 4] | sprites10 | #8f591f |
+| enemy_ow | [1, 8] | sprites11 | #565656 |
+| enemy_ow | [1, 10] | sprites7 | #000000, #b6b6b6 |
+| enemy_ow | [1, 12] | sprites7 | #b6b6b6 |
+| enemy_ow | [2, 6] | sprites12 | #475ca8 |
 | enemy_ow | [3, 5] | sprites7 | #b6b6b6 |
 | menu_riders | [1, 0] | fight6 | #b6b6b6 |
 | menus_tile | [0, 0] | fight1 | #b59263 |
@@ -211,4 +305,4 @@ Frame borders use slot 0 (fight1); the select arrow slot 3 (fight3).  Weapon + u
 | materials | [2, 0] | inventory2 | #967139, #b09266 |
 | materials | [3, 0] | inventory3 | #967139, #b09266 |
 
-Unslotted ramps (parsed, no hardware slot, info only): fight7, fightbat, fightboss2, fightboss3, fightgoblin, fightmimic, fightslime, fightslime_knight, sprites6.
+Unslotted ramps (parsed, no hardware slot, info only): fight7, fightbat, fightboss2, fightboss3, fightgoblin, fightmimic, fightslime, fightslime_knight, house10, house11, house13, house14, house3, house6, house9, portcity8, portcity9, sprites13, sprites14, sprites6.

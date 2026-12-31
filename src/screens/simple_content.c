@@ -72,7 +72,11 @@ void ending_content_render(void)
         "       THE END",
         "--------------------",
         "Congratulations on",
+#ifdef TRAVEL_DEMO
+        "beating the demo!",
+#else
         "beating Kaartenheld!",
+#endif
         "Thanks for playing!",
         "Follow",
         "@GBelgicaSystems",

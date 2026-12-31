@@ -1,0 +1,9 @@
+{
+  "id": "dungeon_ap_chest",
+  "speaker": "CHEST:",
+  "lines": [
+    "EAGLE RELIC! +1 AP",
+    "Your energy pool",
+    "grows stronger."
+  ]
+}

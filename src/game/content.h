@@ -115,7 +115,7 @@ const char *game_battle_enemy_type_id(uint8_t battle_id);
 void travel_open_supply(uint8_t route, uint8_t shop);
 bool game_travel_active(void);
 void travel_on_victory(void);
-void travel_resume_from_ruins(struct Game *g);
+void travel_resume_from_ruins(void);
 bool game_travel_in_ruins(void);
 /* Captured by kobolds (road-battle defeat, never a game over). */
 void travel_capture(struct Game *g);

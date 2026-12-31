@@ -19,6 +19,7 @@ ACTORS_PUB = 'tools/level_editor/public/tiles/actors'
 NPC_FILES = {
     'npc_guard': 'actors_guard',
     'npc_wizard': 'actors_wizard',
+    'npc_wizard_walk': 'actors_wizard_walk',
     'npc_merchant': 'actors_merchant',
     'npc_mayor': 'actors_mayor',
 }
@@ -109,7 +110,7 @@ LAYOUT = [
     # Fifth AP pip (screens/ap_icons.json ap_5, sprites5): appended very
     # last, after the idle row, so every existing coordinate above stays
     # put (ramp allowlist + shade map key on sheet coords).
-    ['ap_5', None, None, None],
+    ['ap_5', 'npc_wizard_walk', None, None],
 ]
 
 # Tile-name -> sheet (x, y): the single source of truth for enemy

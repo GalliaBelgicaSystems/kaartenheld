@@ -83,7 +83,7 @@ def load_world_enums():
     """Parse TILE_* = N and WORLD_TILESET_* = N out of world.h."""
     text = WORLD_H.read_text(encoding="utf-8")
     tiles = {}
-    for m in re.finditer(r"^\s*(TILE_[A-Z0-9_]+)\s*=\s*(\d+)\s*,?\s*$",
+    for m in re.finditer(r"^\s*(TILE_[A-Z0-9_]+)\s*=\s*(\d+)\s*,?(?:\s*/\*.*\*/)?\s*$",
                          text, re.MULTILINE):
         tiles[m.group(1)] = int(m.group(2))
     if not tiles:
@@ -140,19 +140,18 @@ def load_layout(biome):
 def load_chrome():
     """Map normalized travel-tileset.csv names to sheet indices.
 
-    Row-major over the 20x3 sheet (idx == TCHROME_* in travel.h).
-    Rows 0-1 are fully named; row 2 holds the SUPPLIES/DAYS label
-    slices in cols 0-9 with cols 10-19 blank (unused sheet cells,
-    skipped here but still counted in the row-major index).
+    Row-major over the 20x5 sheet (idx == TCHROME_* in travel.h).
+    Rows 0-1 are fully named; later rows hold label slices, rounded
+    box borders, signpost art, and trailing "empty" cells.
     Names normalize case/space/underscore-insensitively, so the CSV's
     "forest floor icon2" and a layout's "forest_floor_icon_2" meet.
     """
     rows = list(csv.reader(CHROME_CSV.read_text(encoding="utf-8").splitlines()))
-    if (len(rows) != 3 or any(len(r) != 20 for r in rows)
+    if (len(rows) != 5 or any(len(r) != 20 for r in rows)
             or any(not c for c in rows[0])
             or any(not c for c in rows[1])):
-        fail("%s: expected rows 0-1 fully named plus a row-2 tail "
-             "in a 3-row x 20-col grid of tile names"
+        fail("%s: expected rows 0-1 fully named in a 5-row x 20-col grid "
+             "of tile names"
              % CHROME_CSV.name)
 
     def norm(s):
@@ -162,11 +161,10 @@ def load_chrome():
     for y, row in enumerate(rows):
         for x, name in enumerate(row):
             key = norm(name)
-            if not key:
+            if not key or key == "empty":
                 continue
-            if key in mapping:
-                fail("%s: duplicate tile name %r" % (CHROME_CSV.name, name))
-            mapping[key] = y * 20 + x
+            if key not in mapping:
+                mapping[key] = y * 20 + x
     return mapping, norm
 
 
@@ -180,13 +178,14 @@ TILESET_GFX = {
     "forest": ("rpg_forest_world_tiles.inc", 80),
     "village": ("rpg_village_world_tiles.inc", 48),
     "desolate_landscape": ("rpg_desolate_world_tiles.inc", 64),
+    "swamp": ("rpg_swamp_tiles.inc", 60),
 }
 
 # Max distinct world ramps one strip may need.  The journey screen
-# keeps 5 CRAM slots live (text/box/floors/markers/heart); only slots
-# 4/6/7 are free (nothing stamps them), so a strip needing more falls
-# back to the wash with a WARNING (artist trims the layout later).
-STRIP_RAMP_BUDGET = 3
+# keeps 3 CRAM slots live (0 text+chrome, 1 floors, 2 markers+heart);
+# slots 3/4/5/6/7 are free for scenery, so a strip needing more falls
+# back to cycling slots with a WARNING.
+STRIP_RAMP_BUDGET = 5
 
 
 def load_tile_blobs():
@@ -277,6 +276,13 @@ def resolve_slot_and_ramp(ts, tile_id, id_to_const, world_tiles, meta,
         slot = v - world_tiles["TILE_VILLAGE_00"]
     elif ts == "desolate_landscape":
         slot = v - world_tiles["TILE_DESOLATE_LANDSCAPE_00"]
+    elif ts == "swamp":
+        # Aliased TileType values: TILE_SWAMP_<slot> is numbered directly by
+        # VRAM scan-order slot (0..39, matching generated/tiles/swamp.json).
+        m_slot = re.match(r"^TILE_SWAMP_(\d+)$", sym)
+        if not m_slot:
+            fail("%s: %s: unexpected swamp symbol %s" % (biome, where, sym))
+        slot = int(m_slot.group(1))
     else:
         fail("no renderer slot mapping for tileset %r" % ts)
     if not 0 <= slot < TILESET_GFX[ts][1]:
@@ -401,8 +407,8 @@ def emit_c(routes, strips, pool, blob_hex):
     L.append(" * Parallel to g_travel_routes (route declaration order).")
     L.append(" * The emit also carries the used 8x8 tile bytes")
     L.append(" * (travel_art_tiles pool, parsed from the built gfx .inc")
-    L.append(" * files) plus the first 3 ramps' CRAM bytes (ramps, in CRAM")
-    L.append(" * slot order 4/6/7) and per-cell pool + slot indices")
+    L.append(" * files) plus the first 5 ramps' CRAM bytes (ramps, in CRAM")
+    L.append(" * slot order 3/4/5/6/7) and per-cell pool + slot indices")
     L.append(" * (cells/pals; extra ramps share slots cyclically, so")
     L.append(" * those strips render approximately -- a WARNING names")
     L.append(" * them for a later art trim).")
@@ -447,7 +453,7 @@ def emit_c(routes, strips, pool, blob_hex):
             L.append("        " + ", ".join(str(v) for v in chunk) + ",")
         L.append("    }, {")
         rb = s["ramp_bytes"]
-        assert len(rb) == 24, (r["id"], len(rb))
+        assert len(rb) == 8 * STRIP_RAMP_BUDGET, (r["id"], len(rb))
         for i in range(0, len(rb), 8):
             chunk = rb[i:i + 8]
             L.append("        " + ", ".join(chunk) + ",")
@@ -579,11 +585,11 @@ def main():
     for _, s in strips:
         ramp_index = {key: i for i, key in enumerate(s["ramp_list"])}
         s["pool_cells"] = [pool_index[(ts, slot)] for (ts, slot, _) in s["cells"]]
-        s["pal_cells"] = [ramp_index[(ts, ramp)] % 3 for (ts, _, ramp) in s["cells"]]
+        s["pal_cells"] = [ramp_index[(ts, ramp)] % STRIP_RAMP_BUDGET for (ts, _, ramp) in s["cells"]]
         rb = []
         for (ts, ramp) in s["ramp_list"][:STRIP_RAMP_BUDGET]:
             rb.extend("0x%02X" % v for v in resolve_ramp_bytes(ts, ramp, meta))
-        rb.extend(["0x00"] * (24 - len(rb)))
+        rb.extend(["0x00"] * (8 * STRIP_RAMP_BUDGET - len(rb)))
         s["ramp_bytes"] = rb
     text = emit_c(routes, strips, pool, blob_hex)
     out = Path(args.o)

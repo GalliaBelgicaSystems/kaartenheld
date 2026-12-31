@@ -632,6 +632,137 @@ function levelEditorApiPlugin(): Plugin {
           return;
         }
 
+        // Travel journey scenery strips (assets/travels/<biome>.json):
+        // 3×8 origin grove + 3×8 destination vista per biome, composed
+        // by tools/screen_compiler/travel_art_compile.py into
+        // src/game/travel_art_content.c.
+        const TRAVEL_TILESETS = ['forest', 'village', 'desolate_landscape', 'swamp'];
+        const TRAVEL_FLOOR_ICONS = [
+          { ref: 'travel.forest_floor_icon_1', label: 'Floor 1', sheetIndex: 29, x: 9, y: 1 },
+          { ref: 'travel.forest_floor_icon_2', label: 'Floor 2', sheetIndex: 30, x: 10, y: 1 },
+          { ref: 'travel.forest_floor_icon_3', label: 'Floor 3', sheetIndex: 31, x: 11, y: 1 },
+        ];
+        const TRAVEL_FLOOR_REFS = new Set(TRAVEL_FLOOR_ICONS.map((f) => f.ref));
+
+        if (req.method === 'GET' && req.url === '/api/travel-sheet') {
+          try {
+            const sheetPath = path.join(repoRoot, 'assets', 'travel-tile.png');
+            const png = fs.readFileSync(sheetPath);
+            res.writeHead(200, {
+              'Content-Type': 'image/png',
+              'Content-Length': png.length,
+              'Cache-Control': 'no-store',
+            });
+            res.end(png);
+          } catch (err: any) {
+            res.writeHead(404, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: false, error: err.message }));
+          }
+          return;
+        }
+
+        if (req.method === 'GET' && req.url === '/api/travel-art') {
+          try {
+            const travelsDir = path.join(repoRoot, 'assets', 'travels');
+            const layouts = fs.readdirSync(travelsDir)
+              .filter((f) => f.endsWith('.json'))
+              .sort()
+              .map((f) => JSON.parse(fs.readFileSync(path.join(travelsDir, f), 'utf-8')));
+
+            const routesDir = path.join(repoRoot, 'journeys', 'routes');
+            const routes = fs.existsSync(routesDir)
+              ? fs.readdirSync(routesDir)
+                  .filter((f) => f.endsWith('.json'))
+                  .sort()
+                  .map((f) => {
+                    const r = JSON.parse(fs.readFileSync(path.join(routesDir, f), 'utf-8'));
+                    return {
+                      id: r.id,
+                      name: r.name || r.id,
+                      destination_name: r.destination_name || '',
+                      origin_biome: r.origin_biome,
+                      destination_biome: r.destination_biome,
+                    };
+                  })
+              : [];
+
+            sendJson({
+              success: true,
+              layouts,
+              routes,
+              supportedTilesets: TRAVEL_TILESETS,
+              floorIcons: TRAVEL_FLOOR_ICONS,
+              sheetCols: 20,
+              sheetRows: 5,
+            });
+          } catch (err: any) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ success: false, error: err.message }));
+          }
+          return;
+        }
+
+        if (req.method === 'POST' && req.url === '/api/save-travel-art') {
+          let body = '';
+          req.on('data', chunk => { body += chunk; });
+          req.on('end', () => {
+            try {
+              const { data } = JSON.parse(body);
+              if (!data || typeof data.biome !== 'string' || !/^[a-z0-9_]+$/.test(data.biome)) {
+                throw new Error('Invalid biome id (use lowercase letters, digits, underscores)');
+              }
+              if (!TRAVEL_TILESETS.includes(data.tileset)) {
+                throw new Error(`Unsupported tileset "${data.tileset}" (expected ${TRAVEL_TILESETS.join(', ')})`);
+              }
+              const validateHalf = (half: any, halfName: string) => {
+                if (!Array.isArray(half) || half.length !== 3 || half.some((r: any) => !Array.isArray(r) || r.length !== 8)) {
+                  throw new Error(`${halfName} must be 3 rows × 8 cols`);
+                }
+                for (let r = 0; r < 2; r++) {
+                  for (let c = 0; c < 8; c++) {
+                    const ref = half[r][c];
+                    if (typeof ref !== 'string' || !ref.startsWith(`${data.tileset}.`)) {
+                      throw new Error(`${halfName} row ${r} col ${c}: "${ref}" must start with "${data.tileset}."`);
+                    }
+                  }
+                }
+                const distinctFloors = new Set<string>();
+                for (let c = 0; c < 8; c++) {
+                  const ref = half[2][c];
+                  if (!TRAVEL_FLOOR_REFS.has(ref)) {
+                    throw new Error(`${halfName} ground row col ${c}: "${ref}" must be one of travel.forest_floor_icon_1/2/3`);
+                  }
+                  distinctFloors.add(ref);
+                }
+                if (distinctFloors.size !== 3) {
+                  throw new Error(`${halfName} ground row must use all 3 distinct floor icons (got ${distinctFloors.size})`);
+                }
+              };
+              validateHalf(data.grove, 'grove');
+              validateHalf(data.vista, 'vista');
+
+              const fmtRows = (rows: string[][]) =>
+                rows.map((r) => `    [${r.map((cell) => JSON.stringify(cell)).join(', ')}]`).join(',\n');
+              const formatted =
+                `{\n` +
+                `  "biome": ${JSON.stringify(data.biome)},\n` +
+                `  "tileset": ${JSON.stringify(data.tileset)},\n` +
+                `  "grove": [\n${fmtRows(data.grove)}\n  ],\n` +
+                `  "vista": [\n${fmtRows(data.vista)}\n  ]\n` +
+                `}\n`;
+
+              const targetPath = path.join(repoRoot, 'assets', 'travels', `${data.biome}.json`);
+              fs.writeFileSync(targetPath, formatted, 'utf-8');
+              res.writeHead(200, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ success: true, path: targetPath }));
+            } catch (err: any) {
+              res.writeHead(400, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ success: false, error: err.message }));
+            }
+          });
+          return;
+        }
+
         // Sound registry (screens/sfx.json): maps each fixed SFX id to a
         // .uge file.  Curator only — the .uge stays the authored source;
         // tools/transcribe_sfx.py reads this same file to emit the step

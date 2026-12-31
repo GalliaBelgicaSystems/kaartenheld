@@ -147,10 +147,10 @@
   },
   "dungeon1": {
    "colors": [
-    "#30c1db",
-    "#0993c2",
-    "#13628c",
-    "#011e2b"
+    "#00e8d8",
+    "#008088",
+    "#183c5c",
+    "#000000"
    ],
    "refs": [
     "DUNGEON/dungeon_light",
@@ -160,13 +160,61 @@
    ],
    "slots": [
     "dungeon:0",
-    "dungeon:1",
-    "dungeon:2",
-    "dungeon:3",
     "dungeon:4",
     "dungeon:5",
     "dungeon:6",
     "dungeon:7"
+   ]
+  },
+  "dungeon2": {
+   "colors": [
+    "#00e8d8",
+    "#008088",
+    "#2038ec",
+    "#183c5c"
+   ],
+   "refs": [
+    "DUNGEON/dungeon_light",
+    "DUNGEON/dungeon_cyan",
+    "DUNGEON/dungeon_water",
+    "DUNGEON/dungeon_deep"
+   ],
+   "slots": [
+    "dungeon:1"
+   ]
+  },
+  "dungeon3": {
+   "colors": [
+    "#fcfcfc",
+    "#bcbcbc",
+    "#747474",
+    "#000000"
+   ],
+   "refs": [
+    "DUNGEON/dungeon_white",
+    "DUNGEON/dungeon_gray_light",
+    "DUNGEON/dungeon_gray_dark",
+    "DUNGEON/dungeon_navy"
+   ],
+   "slots": [
+    "dungeon:2"
+   ]
+  },
+  "dungeon4": {
+   "colors": [
+    "#00e8d8",
+    "#008088",
+    "#2038ec",
+    "#000000"
+   ],
+   "refs": [
+    "DUNGEON/dungeon_light",
+    "DUNGEON/dungeon_cyan",
+    "DUNGEON/dungeon_water",
+    "DUNGEON/dungeon_navy"
+   ],
+   "slots": [
+    "dungeon:3"
    ]
   },
   "field1": {
@@ -287,8 +335,7 @@
    ],
    "slots": [
     "base:0",
-    "menu:0",
-    "travel:0"
+    "menu:0"
    ]
   },
   "fight2": {
@@ -342,8 +389,7 @@
    ],
    "slots": [
     "base:1",
-    "menu:1",
-    "travel:5"
+    "menu:1"
    ]
   },
   "fight5": {
@@ -554,6 +600,231 @@
     "menu:6"
    ]
   },
+  "house1": {
+   "colors": [
+    "#463007",
+    "#332408",
+    "#000000",
+    "#000000"
+   ],
+   "refs": [
+    "HOUSE/light_brown",
+    "HOUSE/wall",
+    "HOUSE/outside",
+    "HOUSE/outside"
+   ],
+   "slots": [
+    "house:0",
+    "house:4"
+   ]
+  },
+  "house10": {
+   "colors": [
+    "#858585",
+    "#463007",
+    "#332408",
+    "#6f0020"
+   ],
+   "refs": [
+    "HOUSE/grey_cat",
+    "HOUSE/light_brown",
+    "HOUSE/wall",
+    "HOUSE/light_red"
+   ],
+   "slots": []
+  },
+  "house11": {
+   "colors": [
+    "#86682f",
+    "#463007",
+    "#6f0020",
+    "#251a05"
+   ],
+   "refs": [
+    "HOUSE/lit_brown",
+    "HOUSE/light_brown",
+    "HOUSE/light_red",
+    "HOUSE/almost_black"
+   ],
+   "slots": []
+  },
+  "house12": {
+   "colors": [
+    "#edc214",
+    "#d7a726",
+    "#86682f",
+    "#332408"
+   ],
+   "refs": [
+    "HOUSE/light_fire",
+    "HOUSE/golden_fire",
+    "HOUSE/lit_brown",
+    "HOUSE/wall"
+   ],
+   "slots": [
+    "house:6"
+   ]
+  },
+  "house13": {
+   "colors": [
+    "#d7a726",
+    "#ae7c4a",
+    "#86682f",
+    "#332408"
+   ],
+   "refs": [
+    "HOUSE/golden_fire",
+    "HOUSE/soup",
+    "HOUSE/lit_brown",
+    "HOUSE/wall"
+   ],
+   "slots": []
+  },
+  "house14": {
+   "colors": [
+    "#b46b2f",
+    "#154d15",
+    "#463007",
+    "#332408"
+   ],
+   "refs": [
+    "HOUSE/flower_orange",
+    "HOUSE/flower_green",
+    "HOUSE/light_brown",
+    "HOUSE/wall"
+   ],
+   "slots": []
+  },
+  "house2": {
+   "colors": [
+    "#b9944f",
+    "#86682f",
+    "#463007",
+    "#332408"
+   ],
+   "refs": [
+    "HOUSE/emitted_light",
+    "HOUSE/lit_brown",
+    "HOUSE/light_brown",
+    "HOUSE/wall"
+   ],
+   "slots": [
+    "house:5"
+   ]
+  },
+  "house3": {
+   "colors": [
+    "#b9944f",
+    "#5c4418",
+    "#463007",
+    "#332408"
+   ],
+   "refs": [
+    "HOUSE/emitted_light",
+    "HOUSE/light_window",
+    "HOUSE/light_brown",
+    "HOUSE/wall"
+   ],
+   "slots": []
+  },
+  "house4": {
+   "colors": [
+    "#d7a726",
+    "#463007",
+    "#6f0020",
+    "#540119"
+   ],
+   "refs": [
+    "HOUSE/golden_fire",
+    "HOUSE/light_brown",
+    "HOUSE/light_red",
+    "HOUSE/dark_red"
+   ],
+   "slots": [
+    "house:1"
+   ]
+  },
+  "house5": {
+   "colors": [
+    "#cccccc",
+    "#463007",
+    "#332408",
+    "#1e1504"
+   ],
+   "refs": [
+    "HOUSE/light_grey",
+    "HOUSE/light_brown",
+    "HOUSE/wall",
+    "HOUSE/dark_brown"
+   ],
+   "slots": [
+    "house:7"
+   ]
+  },
+  "house6": {
+   "colors": [
+    "#86682f",
+    "#463007",
+    "#332408",
+    "#251a05"
+   ],
+   "refs": [
+    "HOUSE/lit_brown",
+    "HOUSE/light_brown",
+    "HOUSE/wall",
+    "HOUSE/almost_black"
+   ],
+   "slots": []
+  },
+  "house7": {
+   "colors": [
+    "#b9944f",
+    "#86682f",
+    "#5c4418",
+    "#463007"
+   ],
+   "refs": [
+    "HOUSE/emitted_light",
+    "HOUSE/lit_brown",
+    "HOUSE/light_window",
+    "HOUSE/light_brown"
+   ],
+   "slots": [
+    "house:3"
+   ]
+  },
+  "house8": {
+   "colors": [
+    "#ffffff",
+    "#5c4418",
+    "#463007",
+    "#6f0020"
+   ],
+   "refs": [
+    "HOUSE/white",
+    "HOUSE/light_window",
+    "HOUSE/light_brown",
+    "HOUSE/light_red"
+   ],
+   "slots": [
+    "house:2"
+   ]
+  },
+  "house9": {
+   "colors": [
+    "#cccccc",
+    "#86682f",
+    "#5c4418",
+    "#5c4418"
+   ],
+   "refs": [
+    "HOUSE/light_grey",
+    "HOUSE/lit_brown",
+    "HOUSE/light_window",
+    "HOUSE/light_window"
+   ],
+   "slots": []
+  },
   "inventory1": {
    "colors": [
     "#ffffff",
@@ -639,6 +910,156 @@
     "obj:7"
    ]
   },
+  "portcity1": {
+   "colors": [
+    "#efde52",
+    "#efde52",
+    "#519bf7",
+    "#519bf7"
+   ],
+   "refs": [
+    "PORTCITY/sand_light",
+    "PORTCITY/sand_dark",
+    "PORTCITY/water",
+    "PORTCITY/water"
+   ],
+   "slots": [
+    "port_city:3",
+    "port_city:4"
+   ]
+  },
+  "portcity2": {
+   "colors": [
+    "#519bf7",
+    "#2672d0",
+    "#b29154",
+    "#99793d"
+   ],
+   "refs": [
+    "PORTCITY/water",
+    "PORTCITY/waves",
+    "PORTCITY/bright_wood",
+    "PORTCITY/light_wood"
+   ],
+   "slots": [
+    "port_city:1"
+   ]
+  },
+  "portcity3": {
+   "colors": [
+    "#b6b6b6",
+    "#b29154",
+    "#99793d",
+    "#645233"
+   ],
+   "refs": [
+    "PORTCITY/silver_rock",
+    "PORTCITY/bright_wood",
+    "PORTCITY/light_wood",
+    "PORTCITY/brown_wood"
+   ],
+   "slots": [
+    "port_city:2"
+   ]
+  },
+  "portcity4": {
+   "colors": [
+    "#79643e",
+    "#645233",
+    "#41341d",
+    "#000000"
+   ],
+   "refs": [
+    "PORTCITY/shadow_wood",
+    "PORTCITY/brown_wood",
+    "PORTCITY/dark_wood",
+    "PORTCITY/black"
+   ],
+   "slots": [
+    "port_city:5"
+   ]
+  },
+  "portcity5": {
+   "colors": [
+    "#efde52",
+    "#645233",
+    "#41341d",
+    "#000000"
+   ],
+   "refs": [
+    "PORTCITY/sand_light",
+    "PORTCITY/brown_wood",
+    "PORTCITY/dark_wood",
+    "PORTCITY/black"
+   ],
+   "slots": [
+    "port_city:7"
+   ]
+  },
+  "portcity6": {
+   "colors": [
+    "#b6b6b6",
+    "#a5a19b",
+    "#519bf7",
+    "#efde52"
+   ],
+   "refs": [
+    "PORTCITY/silver_rock",
+    "PORTCITY/dark_rock",
+    "PORTCITY/water",
+    "PORTCITY/sand_light"
+   ],
+   "slots": [
+    "port_city:0"
+   ]
+  },
+  "portcity7": {
+   "colors": [
+    "#ffffff",
+    "#519bf7",
+    "#79643e",
+    "#645233"
+   ],
+   "refs": [
+    "PORTCITY/white",
+    "PORTCITY/water",
+    "PORTCITY/shadow_wood",
+    "PORTCITY/brown_wood"
+   ],
+   "slots": [
+    "port_city:6"
+   ]
+  },
+  "portcity8": {
+   "colors": [
+    "#b6b6b6",
+    "#a5a19b",
+    "#efde52",
+    "#efde52"
+   ],
+   "refs": [
+    "PORTCITY/silver_rock",
+    "PORTCITY/dark_rock",
+    "PORTCITY/sand_dark",
+    "PORTCITY/sand_light"
+   ],
+   "slots": []
+  },
+  "portcity9": {
+   "colors": [
+    "#b6b6b6",
+    "#a5a19b",
+    "#519bf7",
+    "#2672d0"
+   ],
+   "refs": [
+    "PORTCITY/silver_rock",
+    "PORTCITY/dark_rock",
+    "PORTCITY/water",
+    "PORTCITY/waves"
+   ],
+   "slots": []
+  },
   "sprites": {
    "colors": [
     "#f1eb03",
@@ -661,13 +1082,13 @@
     "#f1eb03",
     "#8d754a",
     "#c34e1b",
-    "#c34e1b"
+    "#755930"
    ],
    "refs": [
     "SPRITES/background",
     "SPRITES/wood_dog",
     "SPRITES/boss_eyes_scepter",
-    "SPRITES/boss_eyes_scepter"
+    "SPRITES/indicator"
    ],
    "slots": [
     "obj:6"
@@ -706,6 +1127,36 @@
    "slots": [
     "obj:2"
    ]
+  },
+  "sprites13": {
+   "colors": [
+    "#f1eb03",
+    "#565656",
+    "#8d754a",
+    "#3f3017"
+   ],
+   "refs": [
+    "SPRITES/background",
+    "SPRITES/spider_boss_light",
+    "SPRITES/wood_dog",
+    "SPRITES/npc"
+   ],
+   "slots": []
+  },
+  "sprites14": {
+   "colors": [
+    "#f1eb03",
+    "#475ca8",
+    "#8d754a",
+    "#3f3017"
+   ],
+   "refs": [
+    "SPRITES/background",
+    "SPRITES/mage_cloth",
+    "SPRITES/wood_dog",
+    "SPRITES/npc"
+   ],
+   "slots": []
   },
   "sprites2": {
    "colors": [
@@ -805,6 +1256,46 @@
    ],
    "slots": [
     "obj:6"
+   ]
+  },
+  "swamp1": {
+   "colors": [
+    "#756855",
+    "#5d4e37",
+    "#4c3e2a",
+    "#3b2e1a"
+   ],
+   "refs": [
+    "SWAMP/ground",
+    "SWAMP/mud",
+    "SWAMP/mud_border",
+    "SWAMP/dark_wood"
+   ],
+   "slots": [
+    "swamp:0",
+    "swamp:2",
+    "swamp:3",
+    "swamp:4",
+    "swamp:5",
+    "swamp:6",
+    "swamp:7"
+   ]
+  },
+  "swamp2": {
+   "colors": [
+    "#756855",
+    "#706c65",
+    "#4c4841",
+    "#4c4841"
+   ],
+   "refs": [
+    "SWAMP/ground",
+    "SWAMP/rock_light",
+    "SWAMP/rock_dark",
+    "SWAMP/rock_dark"
+   ],
+   "slots": [
+    "swamp:1"
    ]
   },
   "title": {
@@ -964,18 +1455,21 @@
   "travel1": {
    "colors": [
     "#ffffff",
-    "#755930",
     "#dfbd8d",
-    "#dfbd8d"
+    "#906e3f",
+    "#755930"
    ],
    "refs": [
     "TRAVEL/background",
-    "TRAVEL/outlines",
     "TRAVEL/cards_bg",
-    "TRAVEL/cards_bg"
+    "TRAVEL/dirt_rubble",
+    "TRAVEL/outlines"
    ],
    "slots": [
-    "travel:1",
+    "travel:0",
+    "travel:3",
+    "travel:4",
+    "travel:5",
     "travel:6",
     "travel:7"
    ]
@@ -994,7 +1488,7 @@
     "TRAVEL/dirt_rubble"
    ],
    "slots": [
-    "travel:2"
+    "travel:1"
    ]
   },
   "travel3": {
@@ -1002,17 +1496,16 @@
     "#ffffff",
     "#be0000",
     "#000000",
-    "#000000"
+    "#c34e1b"
    ],
    "refs": [
     "TRAVEL/background",
     "TRAVEL/flag",
     "TRAVEL/black",
-    "TRAVEL/black"
+    "COMBAT/heart_fire_enemy_eyes"
    ],
    "slots": [
-    "travel:3",
-    "travel:4"
+    "travel:2"
    ]
   },
   "underground1": {
@@ -1106,9 +1599,9 @@
   },
   "dungeon": {
    "0": "dungeon1",
-   "1": "dungeon1",
-   "2": "dungeon1",
-   "3": "dungeon1",
+   "1": "dungeon2",
+   "2": "dungeon3",
+   "3": "dungeon4",
    "4": "dungeon1",
    "5": "dungeon1",
    "6": "dungeon1",
@@ -1123,6 +1616,16 @@
    "5": "field3",
    "6": "field4",
    "7": "field5"
+  },
+  "house": {
+   "0": "house1",
+   "1": "house4",
+   "2": "house8",
+   "3": "house7",
+   "4": "house1",
+   "5": "house2",
+   "6": "house12",
+   "7": "house5"
   },
   "menu": {
    "0": "fight1",
@@ -1144,17 +1647,37 @@
    "6": "sprites9",
    "7": "sprites8"
   },
+  "port_city": {
+   "0": "portcity6",
+   "1": "portcity2",
+   "2": "portcity3",
+   "3": "portcity1",
+   "4": "portcity1",
+   "5": "portcity4",
+   "6": "portcity7",
+   "7": "portcity5"
+  },
+  "swamp": {
+   "0": "swamp1",
+   "1": "swamp2",
+   "2": "swamp1",
+   "3": "swamp1",
+   "4": "swamp1",
+   "5": "swamp1",
+   "6": "swamp1",
+   "7": "swamp1"
+  },
   "title": {
    "0": "title",
    "1": "title_logo"
   },
   "travel": {
-   "0": "fight1",
-   "1": "travel1",
-   "2": "travel2",
-   "3": "travel3",
-   "4": "travel3",
-   "5": "fight4",
+   "0": "travel1",
+   "1": "travel2",
+   "2": "travel3",
+   "3": "travel1",
+   "4": "travel1",
+   "5": "travel1",
    "6": "travel1",
    "7": "travel1"
   },

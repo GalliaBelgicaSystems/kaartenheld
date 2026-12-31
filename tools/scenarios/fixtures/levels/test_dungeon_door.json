@@ -89,7 +89,13 @@
       "target_x": 17,
       "target_y": 7,
       "direction": "EAST",
-      "tile_char": ">"
+      "tile_char": ">",
+      "lock_id": 1
+    },
+    {
+      "x": 9, "y": 9, "target_scene": "test_field",
+      "target_x": 17, "target_y": 7, "direction": "EAST", "tile_char": ">",
+      "lock_id": 1
     }
   ],
   "neighbors": null,
@@ -112,27 +118,6 @@
         ],
         "visual": "T",
         "open_flag": "STORY_FLAG_ID_DUNGEON_KEY_WEST"
-      }
-    },
-    {
-      "id": "test_dungeon_door_door_1",
-      "type": "npc",
-      "position": {
-        "x": 9,
-        "y": 8
-      },
-      "properties": {
-        "entity_id": "ENTITY_ID_DUNGEON_DOOR_1",
-        "display_name": "DOOR",
-        "actor_id": 0,
-        "facing": "DOWN",
-        "flags": [
-          "BLOCKING",
-          "INTERACTABLE"
-        ],
-        "visual": "D",
-        "dialogue": "DIALOGUE_ID_DUNGEON_DOOR_LOCKED",
-        "spawn_flag": "STORY_FLAG_ID_DUNGEON_DOOR_1"
       }
     }
   ],

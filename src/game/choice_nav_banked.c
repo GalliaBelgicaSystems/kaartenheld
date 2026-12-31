@@ -250,6 +250,25 @@ void dialogue_choice_nav_banked(void)
             g_bk_byte_d = (uint8_t)DIALOGUE_ID_SKELETON_TAKEN;
             return;
         }
+        if (g_game.dialogue.id == DIALOGUE_ID_SMUGGLER_WIZARD_OFFER) {
+            uint8_t si;
+            if (g_game.dialogue.choice_index == DIALOGUE_CHOICE_NO) {
+                g_bk_byte_a = 2;
+                return;
+            }
+            for (si = 0; si < g_static_actor_count; si++) {
+                if (g_static_actors[si].id == ENTITY_ID_NPC_WIZARD &&
+                    g_static_actors[si].x == 2 && g_static_actors[si].y == 14) {
+                    g_static_actors[si].x = 3;
+                    g_static_actors[si].y = 13;
+                    g_oam_tilecache_valid = 0;
+                    break;
+                }
+            }
+            g_autosave_pending = 1;
+            g_bk_byte_a = 13;
+            return;
+        }
         /* Sunken-ruins exit (travel demo): YES resumes the journey
          * through fixed-wrapper code 12 (burns the looted day, if
          * any, and returns to SCREEN_JOURNEY); NO closes plainly. */

@@ -906,9 +906,10 @@ def validate_level(level_data, tilesets=None, all_level_ids=None):
                           f"are OAM sprites, open state comes from "
                           f"open_flag/open_variable only")
             objects_ok = False
-            for key, prefix in (("open_flag", "STORY_FLAG_ID_"),
+        for key, prefix in (("open_flag", "STORY_FLAG_ID_"),
                             ("open_variable", "VARIABLE_ID_"),
-                            ("spawn_flag", "STORY_FLAG_ID_")):
+                            ("spawn_flag", "STORY_FLAG_ID_"),
+                            ("require_flag", "STORY_FLAG_ID_")):
                 if key in props and (not isinstance(props[key], str) or
                                  not props[key].startswith(prefix)):
                     errors.append(f"Object '{oid}' {key} must name a {prefix}* id")

@@ -1,12 +1,18 @@
 {
   "id": "town_to_desolate",
-  "name": "DESOLATE ROAD",
-  "start": "act2_town",
-  "destination": "act2_desolate_field",
+  "name": "SWAMP ROAD",
+  "destination_name": "SWAMP",
+  "start": "act2_port_town",
+  "destination": "act2_swamp",
   "origin_biome": "village",
-  "destination_biome": "desolate",
+  "destination_biome": "swamp",
   "dest_x": 5,
   "dest_y": 17,
+  "raid": {
+    "scene": "arena_ruins",
+    "x": 10,
+    "y": 15
+  },
   "supply": {
     "provisions_price": 8,
     "provisions_per_day": 4,
@@ -115,7 +121,7 @@
     },
     {
       "id": "foot",
-      "name": "WALK",
+      "name": "FOOT",
       "cost_gold": 0,
       "steps": 2,
       "frequency": 16,

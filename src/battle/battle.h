@@ -284,7 +284,7 @@ void battle_art_load_banked(void);
 void battle_oam_draw_banked(void);
 
 /* Banked hit-feedback tick (src/battle/battle_feedback_banked.c, ROM
- * bank 9): no staging, reads the live battle straight from g_game.
+ * bank 14): no staging, reads the live battle straight from g_game.
  * Dispatched every frame from game_update (same non-terminal gate as
  * the frame tick). */
 void battle_feedback_tick_banked(void);

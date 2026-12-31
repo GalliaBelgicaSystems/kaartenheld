@@ -538,6 +538,31 @@
       }
     },
     {
+      "id": "village_mayor",
+      "type": "npc",
+      "position": {
+        "x": 9,
+        "y": 15
+      },
+      "properties": {
+        "entity_id": "ENTITY_ID_NPC_MAYOR",
+        "display_name": "MAYOR",
+        "dialogue": "DIALOGUE_ID_VILLAGE_MAYOR",
+        "actor_id": 0,
+        "facing": "LEFT",
+        "flags": [
+          "BLOCKING",
+          "INTERACTABLE"
+        ],
+        "visual": "M",
+        "hp": 0,
+        "max_hp": 0,
+        "gold_reward": 0,
+        "ai": "AI_NONE",
+        "enemy_type": "npc_mayor"
+      }
+    },
+    {
       "id": "village_signpost",
       "type": "signpost",
       "position": {

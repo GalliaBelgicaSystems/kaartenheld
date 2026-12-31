@@ -34,6 +34,8 @@ interface ToolbarProps {
   onToggleTilesetReviewer?: () => void;
   isCombatArtOpen?: boolean;
   onToggleCombatArt?: () => void;
+  isTravelArtOpen?: boolean;
+  onToggleTravelArt?: () => void;
 }
 
 export const Toolbar: React.FC<ToolbarProps> = ({
@@ -68,6 +70,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onToggleTilesetReviewer,
   isCombatArtOpen,
   onToggleCombatArt,
+  isTravelArtOpen,
+  onToggleTravelArt,
 }) => {
   return (
     <div className="toolbar">
@@ -141,6 +145,22 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             title={isCombatArtOpen ? 'Close Combat Art Studio' : 'Compose enemy combat-art meta-tiles and assign combat sprites'}
           >
             ⚔️ {isCombatArtOpen ? '✕ Close Art' : 'Combat Art'}
+          </button>
+        )}
+        {onToggleTravelArt && (
+          <button
+            className={`btn ${isTravelArtOpen ? 'active' : ''}`}
+            style={{
+              background: isTravelArtOpen ? '#2980b9' : '#2471a3',
+              color: '#ffffff',
+              fontWeight: 'bold',
+              border: isTravelArtOpen ? '1px solid #00f0ff' : '1px solid rgba(255,255,255,0.15)',
+              boxShadow: isTravelArtOpen ? '0 0 10px rgba(0, 240, 255, 0.4)' : 'none',
+            }}
+            onClick={onToggleTravelArt}
+            title={isTravelArtOpen ? 'Close Travel Art Studio' : 'Edit the 16×3 biome background strips shown when traveling'}
+          >
+            🗺️ {isTravelArtOpen ? '✕ Close Travel' : 'Travel Art'}
           </button>
         )}
       </div>

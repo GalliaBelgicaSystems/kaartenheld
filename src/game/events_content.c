@@ -65,14 +65,14 @@ const EventDefinition g_events[] = {
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 1, 0 }}
     },
     {
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_TOWN,
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_PORT_TOWN,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         1,
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_TOWN_TO_DESOLATE, 1, 0 }}
     },
     {
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_DESOLATE_FIELD,
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_MERCHANT, MAP_ACT2_SWAMP,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         1,
@@ -106,18 +106,32 @@ const EventDefinition g_events[] = {
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_FIELD_TO_VILLAGE, 0, 0 }}
     },
     {
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_TOWN,
+        EVENT_ID_PORT_SIGNPOST_LOCKED, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_PORT_TOWN,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_DONE, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_PORT_SIGNPOST_LOCKED, 0, 0 }}
+    },
+    {
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_PORT_TOWN,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         1,
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_TOWN_TO_DESOLATE, 0, 0 }}
     },
     {
-        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_DESOLATE_FIELD,
+        EVENT_ID_TRAVEL_SUPPLY, EVENT_TRIGGER_INTERACT, ENTITY_ID_SIGNPOST, MAP_ACT2_SWAMP,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         1,
         {{ EVENT_ACTION_TRAVEL_SUPPLY, TRAVEL_ROUTE_DESOLATE_TO_FIELD, 0, 0 }}
+    },
+    {
+        EVENT_ID_DEMO_COMPLETE, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_MAYOR, MAP_VILLAGE_AREA,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DEMO_COMPLETE, 0, 0 }}
     },
     /* Signpost picker (travel demo): the SIGNPOST-kind dialogues stay
      * compiled but no travel signpost reaches them anymore (the rows
@@ -178,6 +192,75 @@ const EventDefinition g_events[] = {
             { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_ACT2_WAKE_CHEST, 0, 0 },
             { EVENT_ACTION_ADD_VARIABLE, VARIABLE_ID_ENERGY_POOL, 1, 0 },
             { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_WAKE_CHEST, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    /* ── Port Town Smuggler Wizard & Captured Buddy quest ────────── */
+    {
+        EVENT_ID_SMUGGLER_DONE, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_WIZARD, MAP_ACT2_PORT_TOWN_DOCKS,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_DONE, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_WIZARD_DONE, 0, 0 }}
+    },
+    {
+        EVENT_ID_SMUGGLER_COMPLETE, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_WIZARD, MAP_ACT2_PORT_TOWN_DOCKS,
+        2,
+        {
+            { EVENT_COND_FLAG, STORY_FLAG_ID_KOBOLD_LIQUOR, 0, true, false },
+            { EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_RESCUED, 0, true, false }
+        },
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_WIZARD_COMPLETE, 0, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_SMUGGLER_DONE, 0, 0 },
+            { EVENT_ACTION_ADD_CURRENCY, CURRENCY_ID_GOLD, 100, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_SMUGGLER_REMIND, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_WIZARD, MAP_ACT2_PORT_TOWN_DOCKS,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_ACCEPTED, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_WIZARD_REMIND, 0, 0 }}
+    },
+    {
+        EVENT_ID_SMUGGLER_OFFER, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_WIZARD, MAP_ACT2_PORT_TOWN_DOCKS,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        1,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_WIZARD_OFFER, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_KOBOLD_LIQUOR_EMPTY, EVENT_TRIGGER_INTERACT, ENTITY_ID_CHEST, MAP_ACT2_PORT_KOBOLD_CAMP,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_KOBOLD_LIQUOR, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_CHEST_EMPTY, 0, 0 }}
+    },
+    {
+        EVENT_ID_KOBOLD_LIQUOR_TAKE, EVENT_TRIGGER_INTERACT, ENTITY_ID_CHEST, MAP_ACT2_PORT_KOBOLD_CAMP,
+        0,
+        {{ EVENT_COND_NONE, 0, 0, false, false }},
+        3,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_KOBOLD_LIQUOR_FOUND, 0, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_KOBOLD_LIQUOR, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_SMUGGLER_RESCUE, EVENT_TRIGGER_INTERACT, ENTITY_ID_NPC_MAYOR, MAP_ACT2_PORT_KOBOLD_CAMP,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_SMUGGLER_RESCUED, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_SMUGGLER_BUDDY_JOIN, 0, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_SMUGGLER_RESCUED, 0, 0 },
+            { EVENT_ACTION_DESPAWN_ACTOR, 0, 0, 0 },
             { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
         }
     },
@@ -259,15 +342,16 @@ const EventDefinition g_events[] = {
         {{ EVENT_ACTION_SET_VARIABLE, VARIABLE_ID_ENDING_SHOWN, 1, 0 }}
     },
     /* ── Castle mimic reward ─────────────────────────────────────────
-     * Felling the mimic (a solo miniboss with a persistent actor_id,
-     * so this fires exactly once like the knight split) grants +1
-     * battle AP (ENERGY_POOL), the same uniform ADD 1 as the
+     * Felling the castle mimic (a solo miniboss with a persistent
+     * actor_id, so this fires exactly once like the knight split)
+     * grants +1 battle AP (ENERGY_POOL), the same uniform ADD 1 as the
      * tutorial/chest/Monster Hunt milestones, and narrates the next step
      * (speakerless box, like FOUND SHOP KEYS: the dead mimic gives no
-     * speech).  The grant is observable through VARIABLE_SET plus
-     * the snapshot. */
+     * speech).  Scoped to MAP_CASTLE (which also matches TEST_CASTLE)
+     * so Eagle dungeon's boss (MAP_DUNGEON_EAGLE_ROOM_16) does NOT
+     * grant AP on defeat. */
     {
-        EVENT_ID_MIMIC_REWARD, EVENT_TRIGGER_ACTOR_DEFEATED, ENTITY_ID_MIMIC, EVENT_MAP_ANY,
+        EVENT_ID_MIMIC_REWARD, EVENT_TRIGGER_ACTOR_DEFEATED, ENTITY_ID_MIMIC, MAP_CASTLE,
         0,
         {{ EVENT_COND_NONE, 0, 0, false, false }},
         3,
@@ -618,7 +702,7 @@ const EventDefinition g_events[] = {
         2,
         {
             { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_KNIGHT_SPLIT, 0, 0 },
-            { EVENT_ACTION_SPAWN_SLIME_TRIO, 9, 0, 0 }
+            { EVENT_ACTION_SPAWN_SLIME_TRIO, 10, 0, 0 }
         }
     },
     /* ── Village Heal Mage (one free heal, YES/NO ask) ───────────────
@@ -673,13 +757,16 @@ const EventDefinition g_events[] = {
     /* ── Eagle-dungeon small keys + locked doors ───────────────────
      * The dungeon holds six locked doors (Zelda's full set) and six
      * one-use small keys in two chests (rooms 2 and 3, 3 keys each).
-     * Doors are blocking door-actors (one per door, forward side only:
-     * the far side is unreachable until its door opens, so a single
-     * actor gates each door); each door is its own entity type so the
+     * Doors are blocking door-actors (two tiles per door sharing one
+     * lock -- the gate art is double-wide, so each exit pair carries
+     * the same lock_id and compiles to two actors with one entity id;
+     * forward side only: the far side is unreachable until its door
+     * opens, so no actors gate the return side); each door is its own entity type so the
      * shared table can tell the six instances apart without map
      * scoping -- every row below is EVENT_MAP_ANY, which keeps the
      * whole mechanic harness-testable on fixtures.  An opened door
-     * despawns at once (EVENT_ACTION_DESPAWN_ACTOR) and stays gone
+     * despawns both tiles at once (EVENT_ACTION_DESPAWN_ACTOR clears
+     * every static sharing the engaged actor's id) and stays gone
      * via its spawn_flag (actor_load_banked skips flagged actors,
      * zone-independent so leaving/re-entering the dungeon never
      * re-locks a spent door).  Keyless bumps match the LOCKED
@@ -749,6 +836,44 @@ const EventDefinition g_events[] = {
             { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_KEY_R15, 0, 0 },
             { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
         }
+    },
+    {
+        EVENT_ID_DUNGEON_BOW_CHEST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_13,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_BOW_CHEST, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_BOW_CHEST, 0, 0 },
+            { EVENT_ACTION_ADD_ITEM, 0xFA, 1, 0 }, /* Mythril Ice Bow */
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_BOW_CHEST, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_CHEST_EMPTY, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_13,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_BOW_CHEST, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_CHEST_EMPTY, 0, 0 }}
+    },
+    {
+        EVENT_ID_DUNGEON_AP_CHEST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_17,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_AP_CHEST, 0, false, false }},
+        4,
+        {
+            { EVENT_ACTION_DIALOGUE, DIALOGUE_ID_DUNGEON_AP_CHEST, 0, 0 },
+            { EVENT_ACTION_ADD_VARIABLE, VARIABLE_ID_ENERGY_POOL, 1, 0 },
+            { EVENT_ACTION_SET_FLAG, STORY_FLAG_ID_DUNGEON_AP_CHEST, 0, 0 },
+            { EVENT_ACTION_AUTOSAVE, 0, 0, 0 }
+        }
+    },
+    {
+        EVENT_ID_DUNGEON_CHEST_EMPTY, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, MAP_DUNGEON_EAGLE_ROOM_17,
+        1,
+        {{ EVENT_COND_FLAG, STORY_FLAG_ID_DUNGEON_AP_CHEST, 0, true, false }},
+        1,
+        {{ EVENT_ACTION_DIALOGUE, DIALOGUE_ID_RUINS_CHEST_EMPTY, 0, 0 }}
     },
     {
         EVENT_ID_DUNGEON_KEY_WEST, EVENT_TRIGGER_INTERACT, ENTITY_ID_DUNGEON_CHEST, EVENT_MAP_ANY,

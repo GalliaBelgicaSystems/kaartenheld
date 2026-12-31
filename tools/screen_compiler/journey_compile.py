@@ -72,6 +72,13 @@ REGISTRY = REPO_ROOT / "levels" / "registry.json"
 ACTOR_H = REPO_ROOT / "src" / "world" / "actor.h"
 LEVELS_DIR = REPO_ROOT / "levels"
 
+# Shared level collision (walkability for raid-spawn checks) and the
+# tileset store: same modules the level validator and the walkthrough
+# planner use (single source of truth, never a reimplementation).
+sys.path.insert(0, str(REPO_ROOT / "tools" / "level_compiler"))
+from validate import load_tilesets  # noqa: E402
+from collision import derive_collision  # noqa: E402
+
 OUT_DEFAULT = REPO_ROOT / "src" / "game" / "travel_content.c"
 OUT_IDS_NAME = "travel_routes_generated.h"
 OUT_LAYOUT_NAME = "travel_layout.json"
@@ -81,7 +88,9 @@ TRAVEL_SURPRISE_MAX = 32
 TRAVEL_TEXT_LEN = 20
 TRAVEL_NAME_LEN = 11
 TRAVEL_OPT_LEN = 8
+TRAVEL_DEST_LEN = 8
 TRAVEL_METHODS_MAX = 2
+TRAVEL_DANGER_MAX = 4
 TRAVEL_DOT_MAX = 16
 TRAVEL_MARKER_FLOOR = 3
 TRAVEL_BANK = 14
@@ -91,6 +100,7 @@ _TRAVEL_METHOD_SIZE = (
     (TRAVEL_NAME_LEN + 1) + 2 + 1 + 1 + 1
     + TRAVEL_POOL_MAX + TRAVEL_POOL_MAX
     + 1 + TRAVEL_SURPRISE_MAX + TRAVEL_SURPRISE_MAX
+    + 1
 )
 _TRAVEL_OUTCOME_SIZE = 30
 _TRAVEL_WXMOD_SIZE = 8
@@ -104,6 +114,11 @@ def _pack_layout():
             ("act", 1),
             ("dest_x", 1),
             ("dest_y", 1),
+            ("raid_scene", 1),
+            ("raid_x", 1),
+            ("raid_y", 1),
+            ("raid_music", 1),
+            ("raid_max_left", 1),
             ("provisions_price", 1),
             ("provisions_per_day", 1),
             ("hunt_prov_min", 1),
@@ -135,6 +150,7 @@ def _pack_layout():
             ("est_days", 1),
             ("marker_min", 1),
             ("marker_max", 1),
+            ("dest_name", TRAVEL_DEST_LEN + 1),
         ]),
         ("TravelMethod", [
             ("name", TRAVEL_NAME_LEN + 1),
@@ -147,6 +163,7 @@ def _pack_layout():
             ("surprise_count", 1),
             ("surprise_event", TRAVEL_SURPRISE_MAX),
             ("surprise_weight", TRAVEL_SURPRISE_MAX),
+            ("danger", 1),
         ]),
         ("TravelEvent", [
             ("kind", 1),
@@ -193,7 +210,7 @@ WEATHER_ID = {n: i for i, n in enumerate(WEATHER_NAMES)}
 # Journey scenery biomes.  Each route declares origin_biome/destination_biome
 # from this set; the travel art pipeline fetches assets/travels/<biome>.png
 # for each side (see assets/travel-screen.tiles.json "scenery").
-TRAVEL_BIOMES = {"forest", "village", "desolate", "snow"}
+TRAVEL_BIOMES = {"forest", "village", "desolate", "snow", "swamp"}
 
 WX_MOD_KEYS = ("hurt", "delay", "save", "days", "provisions")
 
@@ -427,6 +444,9 @@ def load_events(battle_ids):
 def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
     routes = []
     seen = set()
+    # Raid-arena level docs, parsed once per compile (not once per route).
+    _arena_docs = {}
+    _tilesets = load_tilesets()
     for path in sorted(ROUTES_DIR.glob("*.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
         rid = doc.get("id")
@@ -449,6 +469,88 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
         if not (0 <= doc["dest_x"] < w and 0 <= doc["dest_y"] < h):
             fail("%s: dest (%d,%d) outside %dx%d level"
                  % (rid, doc["dest_x"], doc["dest_y"], w, h))
+        # Morning RAID detour (same-biome arena): which arena zone the
+        # raid loads, plus its spawn.  Exits need no level data: any
+        # border cell of a live raid detour suspends the journey (the
+        # banked gate in scene_load.c), gated on the kill quota below.
+        # The spawn must be free and walkable, and the arena tileset
+        # must match the route's origin biome (raid never changes biome).
+        raid = doc.get("raid")
+        if not isinstance(raid, dict):
+            fail("%s: raid must be an object with scene/x/y" % rid)
+        if raid.get("scene") not in scenes:
+            fail("%s: unknown raid scene '%s' (not in registry.json)"
+                 % (rid, raid.get("scene")))
+        for key in ("x", "y"):
+            v = raid.get(key)
+            if not isinstance(v, int) or isinstance(v, bool):
+                fail("%s: raid.%s must be an integer" % (rid, key))
+        rw, rh = load_level_size(raid["scene"])
+        if not (0 <= raid["x"] < rw and 0 <= raid["y"] < rh):
+            fail("%s: raid spawn (%d,%d) outside %dx%d level"
+                 % (rid, raid["x"], raid["y"], rw, rh))
+        if raid["scene"] not in _arena_docs:
+            for _p in LEVELS_DIR.glob("*.json"):
+                try:
+                    _d = json.loads(_p.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                if _d.get("id") == raid["scene"]:
+                    _arena_docs[raid["scene"]] = _d
+                    break
+        if raid["scene"] not in _arena_docs:
+            fail("%s: raid arena level file for '%s' not found or "
+                 "unreadable" % (rid, raid["scene"]))
+        _arena = _arena_docs[raid["scene"]]
+        _arena_music = _arena.get("map", {}).get("music")
+        if not isinstance(_arena_music, str) or not _arena_music.startswith("MUSIC_"):
+            fail("%s: raid arena '%s' has no MUSIC_* track (got %r)"
+                 % (rid, raid["scene"], _arena_music))
+        doc["raid_music"] = _arena_music
+        doc["raid_scene"] = scenes[raid["scene"]]
+        doc["raid_x"] = raid["x"]
+        doc["raid_y"] = raid["y"]
+        # Raid kill quota: the gate lets the hero leave once at most
+        # floor(20%) of the arena's hostiles remain standing, i.e. at
+        # least ceil(80%) are defeated.  One byte, computed here so the
+        # ROM never divides (AGENTS.md 52.18).
+        _foes = [o for o in _arena.get("objects", [])
+                 if isinstance(o, dict)
+                 and "HOSTILE" in o.get("properties", {}).get("flags", [])]
+        doc["raid_max_left"] = len(_foes) - (4 * len(_foes) + 4) // 5
+        # The spawn must be free (no actor stacked on it).
+        for _o in _arena.get("objects", []):
+            _pos = _o.get("position", {}) if isinstance(_o, dict) else {}
+            if _pos.get("x") == raid["x"] and _pos.get("y") == raid["y"]:
+                fail("%s: raid spawn (%d,%d) is occupied by '%s'"
+                     % (rid, raid["x"], raid["y"], _o.get("id")))
+        # ... and walkable under the same collision rules as the ROM
+        # (shared derive_collision, not a reimplementation).  An unknown
+        # tileset fails here instead of deriving from an empty table.
+        _tileset_id = _arena.get("map", {}).get("tileset")
+        if _tileset_id not in _tilesets:
+            fail("%s: raid arena '%s' uses unknown tileset '%s'"
+                 % (rid, raid["scene"], _tileset_id))
+        _tileset = _tilesets[_tileset_id]
+        _grid = derive_collision(_arena, _tileset)
+        if not _grid[raid["y"]][raid["x"]]:
+            fail("%s: raid spawn (%d,%d) is not walkable in '%s'"
+                 % (rid, raid["x"], raid["y"], raid["scene"]))
+        # Same-biome check (fail closed: unknown origins fail, never skip).
+        # Swamp shares the desolate raid arena (arena_ashfield) until a
+        # dedicated swamp arena exists.
+        _BIOME_TILESET = {"forest": ("forest",), "village": ("village",),
+                          "desolate": ("desolate_landscape",),
+                          "swamp": ("swamp", "desolate_landscape"),
+                          "snow": ("snow",)}
+        if doc["origin_biome"] not in _BIOME_TILESET:
+            fail("%s: origin_biome '%s' has no raid-biome mapping"
+                 % (rid, doc["origin_biome"]))
+        _want = _BIOME_TILESET[doc["origin_biome"]]
+        _arena_tileset = _arena.get("map", {}).get("tileset")
+        if _arena_tileset not in _want:
+            fail("%s: raid arena '%s' tileset '%s' is not origin biome '%s'"
+                 % (rid, raid["scene"], _arena_tileset, doc["origin_biome"]))
         supply = doc.get("supply")
         if not isinstance(supply, dict):
             fail("%s: supply must be an object with provisions_price"
@@ -560,6 +662,18 @@ def load_routes(scenes, event_ids, event_acts, event_masks, event_kinds):
                  % (rid, mmin, mmax))
         doc["marker_min"] = mmin
         doc["marker_max"] = mmax
+        # Short destination label for the voyage-board TO: row (optional;
+        # defaults to the first word of the route name, <= 8 ASCII chars).
+        dname = doc.get("destination_name", None)
+        if dname is None:
+            dname = doc["name"].split()[0][:TRAVEL_DEST_LEN]
+        if not isinstance(dname, str) or not (1 <= len(dname) <= TRAVEL_DEST_LEN):
+            fail("%s: destination_name must be 1..%d chars (got %r)"
+                 % (rid, TRAVEL_DEST_LEN, dname))
+        if any(ord(ch) < 0x20 or ord(ch) > 0x7E for ch in dname):
+            fail("%s: destination_name must be printable ASCII (got %r)"
+                 % (rid, dname))
+        doc["dest_name"] = dname
         # Ambient weather table (optional; absent = no weather system
         # on this road).  Per-weather roll weight + stay/decay fifths
         # (chance the condition holds tomorrow, minus decay per
@@ -808,8 +922,64 @@ def emit_outcome(lines, indent, label, doc, event_index):
     lines.append("%s}," % indent)
 
 
+def _compute_method_danger(doc, m, events_by_id):
+    """Compile-time danger rating (0..TRAVEL_DANGER_MAX skulls) derived from
+    a method's real gameplay risk: combat rate & enemy HP across pool +
+    surprise_pool, nightfall pressure (marker_min..marker_max), and
+    climate/starvation attrition.  Instant methods (steps == 0) score 0."""
+    steps = m["steps"]
+    freq = m["frequency"]
+    sfreq = m.get("surprise_frequency", 0)
+    if steps == 0 or (freq == 0 and sfreq == 0):
+        return 0
+    pool = m["pool"]
+    tot_w = sum(e["weight"] for e in pool)
+    b_w = 0
+    hp_sum = 0.0
+    for e in pool:
+        ev = events_by_id[e["event"]]
+        if ev["kind"] == "battle":
+            b_w += e["weight"]
+            hp_sum += e["weight"] * ev["enemy_hp"]
+    pool_b_share = (b_w / tot_w) if tot_w > 0 else 0.0
+    sp = m.get("surprise_pool", [])
+    sp_tot = sum(e["weight"] for e in sp)
+    sp_b_w = 0
+    sp_hp_sum = 0.0
+    for e in sp:
+        ev = events_by_id[e["event"]]
+        if ev["kind"] == "battle":
+            sp_b_w += e["weight"]
+            sp_hp_sum += e["weight"] * ev["enemy_hp"]
+    sp_b_share = (sp_b_w / sp_tot) if sp_tot > 0 else 0.0
+    all_b_w = b_w + sp_b_w
+    avg_hp = ((hp_sum + sp_hp_sum) / all_b_w) if all_b_w > 0 else 10.0
+    eff_combat = (freq * pool_b_share + sfreq * sp_b_share) * (avg_hp / 10.0)
+    avg_leg = 0.5 * (doc["marker_min"] + doc["marker_max"])
+    night_risk = max(0.0, (avg_leg - 10.0) / 8.0)
+    wr = doc.get("weather") or {}
+    w_tot = sum(wr.get(n, {}).get("weight", 0) for n in WEATHER_NAMES)
+    avg_wx_prov = (
+        sum(wr.get(n, {}).get("weight", 0) * wr.get(n, {}).get("provisions", 0)
+            for n in WEATHER_NAMES) / w_tot
+        if w_tot > 0 else 0.0
+    )
+    attrition = doc["supply"]["provisions_per_day"] + avg_wx_prov
+    if doc["camp"]["starve"]["provisions_every"] <= 1:
+        attrition += 2.0
+    raw = eff_combat * 0.22 + night_risk * 1.0 + max(0.0, attrition - 3.5) * 0.35
+    if raw < 2.2:
+        return 1
+    if raw < 3.0:
+        return 2
+    if raw < 4.0:
+        return 3
+    return TRAVEL_DANGER_MAX
+
+
 def emit(routes, events, scenes, battle_ids):
     event_index = {e["id"]: i for i, e in enumerate(events)}
+    events_by_id = {e["id"]: e for e in events}
     lines = []
     lines.append("/**")
     lines.append(" * Generated by journey_compile.py.")
@@ -821,6 +991,7 @@ def emit(routes, events, scenes, battle_ids):
     lines.append('#include "banked.h"')
     lines.append('#include "game.h"')
     lines.append('#include "game_ids.h"')
+    lines.append('#include "audio.h"')
     lines.append('#include <stddef.h>')
     lines.append("")
     lines.append("#pragma bank %d" % TRAVEL_BANK)
@@ -847,6 +1018,13 @@ def emit(routes, events, scenes, battle_ids):
         lines.append("        %d, /* act (road act) */" % doc["act"])
         lines.append("        %d, %d, /* dest_x, dest_y */"
                      % (doc["dest_x"], doc["dest_y"]))
+        lines.append("        %d, /* raid_scene (%s) */"
+                     % (doc["raid_scene"], doc["raid"]["scene"]))
+        lines.append("        %d, /* raid_x */" % doc["raid_x"])
+        lines.append("        %d, /* raid_y */" % doc["raid_y"])
+        lines.append("        %s, /* raid_music (arena track) */" % doc["raid_music"])
+        lines.append("        %d, /* raid_max_left (hostiles allowed alive) */"
+                     % doc["raid_max_left"])
         lines.append("        %d, /* provisions_price */" % doc["supply"]["provisions_price"])
         lines.append("        %d, /* provisions_per_day */" % doc["supply"]["provisions_per_day"])
         lines.append("        %d, /* hunt_prov_min */" % doc["camp"]["hunt"]["provisions_min"])
@@ -915,9 +1093,12 @@ def emit(routes, events, scenes, battle_ids):
                          % len(surprise))
             lines.append("                { %s }, /* surprise_event */" % sev)
             lines.append("                { %s }, /* surprise_weight */" % swt)
+            lines.append("                %d, /* danger (0..%d skulls, compiled) */"
+                         % (_compute_method_danger(doc, m, events_by_id),
+                            TRAVEL_DANGER_MAX))
             lines.append("            },")
         for _ in range(TRAVEL_METHODS_MAX - len(doc["methods"])):
-            lines.append('            { "", 0, 0, 0, 0, { 0 }, { 0 }, 0, { 0 }, { 0 } },')
+            lines.append('            { "", 0, 0, 0, 0, { 0 }, { 0 }, 0, { 0 }, { 0 }, 0 },')
         lines.append("        },")
         lines.append("        0x%04X, /* camp_merchants bitmask */"
                      % doc["camp_merchants"])
@@ -927,6 +1108,8 @@ def emit(routes, events, scenes, battle_ids):
                      % doc["marker_min"])
         lines.append("        %d, /* marker_max (dawn roll range) */"
                      % doc["marker_max"])
+        lines.append("        %s, /* dest_name (voyage-board TO: label) */"
+                     % c_str(doc["dest_name"]))
         lines.append("    },")
     lines.append("};")
     lines.append("")
@@ -1215,6 +1398,7 @@ def run_selftest():
                "start": "SC1", "destination": "SC2",
                "origin_biome": "forest", "destination_biome": "village",
                "dest_x": 0, "dest_y": 0,
+               "raid": {"scene": "ARENA", "x": 1, "y": 1},
                "supply": {"provisions_price": 2, "provisions_per_day": 2,
                           "gear_tier": 1},
                "camp": CAMP, "weather": weather,
@@ -1242,13 +1426,36 @@ def run_selftest():
             (tmp / "routes").mkdir()
             (tmp / "events").mkdir()
             (tmp / "registry.json").write_text(
-                json.dumps({"scenes": {"SC1": 0, "SC2": 1}}),
+                json.dumps({"scenes": {"SC1": 0, "SC2": 1, "ARENA": 2,
+                                       "WEIRD": 3, "GHOST": 4}}),
                 encoding="utf-8")
             for sid in ("SC1", "SC2"):
                 (tmp / "levels" / ("%s.json" % sid.lower())).write_text(
                     json.dumps({"id": sid,
                                 "map": {"width": 20, "height": 18}}),
                     encoding="utf-8")
+            # Raid-arena stand-in (forest biome, own track, one hostile
+            # blocker at (5,5)): the raid block points here in every
+            # positive case below.
+            (tmp / "levels" / "arena.json").write_text(
+                json.dumps({"id": "ARENA",
+                            "map": {"width": 20, "height": 18,
+                                    "tileset": "forest",
+                                    "music": "MUSIC_OVERWORLD"},
+                            "objects": [
+                                {"id": "arena_dummy",
+                                 "type": "enemy",
+                                 "position": {"x": 5, "y": 5},
+                                 "properties": {
+                                     "flags": ["HOSTILE"]}}]}),
+                encoding="utf-8")
+            # Unknown tileset (negative case: no silent empty-table walk).
+            (tmp / "levels" / "weird.json").write_text(
+                json.dumps({"id": "WEIRD",
+                            "map": {"width": 20, "height": 18,
+                                    "tileset": "NOPE",
+                                    "music": "MUSIC_OVERWORLD"}}),
+                encoding="utf-8")
             for rid, doc in route_docs.items():
                 (tmp / "routes" / (rid + ".json")).write_text(
                     json.dumps(doc), encoding="utf-8")
@@ -1305,7 +1512,7 @@ def run_selftest():
                                [{"event": "bt_ok", "weight": 3}],
                                {"clear": dict(CLEAR)})},
         {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")})
-    assert '"weather_stay": 51' in layout, layout
+    assert '"weather_stay": 56' in layout, layout
     assert '"foot": 0' in layout, layout
     # 2. Stale duration keys are rejected, not silently ignored.
     attempt(
@@ -1418,6 +1625,95 @@ def run_selftest():
         {"r_ok": r_17},
         {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
         expect="steps must be 0..16")
+    # 14. Morning-raid block missing.
+    attempt(
+        "raid-missing",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                       [{"event": "bt_ok", "weight": 3}],
+                       {"clear": dict(CLEAR)}, extra={"raid": None})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="raid must be an object")
+    # 15. Raid arena not in the registry.
+    attempt(
+        "raid-unknown-scene",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                       [{"event": "bt_ok", "weight": 3}],
+                       {"clear": dict(CLEAR)},
+                       extra={"raid": {"scene": "NOWHERE",
+                                     "x": 1, "y": 1}})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="unknown raid scene")
+    # 16. Raid spawn outside the arena bounds.
+    attempt(
+        "raid-spawn-out-of-bounds",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                       [{"event": "bt_ok", "weight": 3}],
+                       {"clear": dict(CLEAR)},
+                       extra={"raid": {"scene": "ARENA",
+                                     "x": 99, "y": 1}})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="outside")
+    # 17. Raid target without its own track.
+    attempt(
+        "raid-arena-without-track",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                       [{"event": "bt_ok", "weight": 3}],
+                       {"clear": dict(CLEAR)},
+                       extra={"raid": {"scene": "SC2", "x": 0, "y": 0}})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="has no MUSIC_* track")
+    # 18. Raid spawn stacked on another object.
+    attempt(
+        "raid-spawn-occupied",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                       [{"event": "bt_ok", "weight": 3}],
+                       {"clear": dict(CLEAR)},
+                       extra={"raid": {"scene": "ARENA",
+                                     "x": 5, "y": 5}})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="is occupied by")
+    # 19. Raid arena outside the route's origin biome.
+    attempt(
+        "raid-wrong-biome",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                       [{"event": "bt_ok", "weight": 3}],
+                       {"clear": dict(CLEAR)},
+                       extra={"origin_biome": "village",
+                              "raid": {"scene": "ARENA",
+                                       "x": 2, "y": 2}})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="is not origin biome")
+    # 20. Raid arena with an unknown tileset (no silent empty-table
+    # walkability).
+    attempt(
+        "raid-unknown-tileset",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                       [{"event": "bt_ok", "weight": 3}],
+                       {"clear": dict(CLEAR)},
+                       extra={"raid": {"scene": "WEIRD",
+                                     "x": 1, "y": 1}})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="unknown tileset")
+    # 21. Raid scene in the registry but with no level file.
+    attempt(
+        "raid-missing-level-file",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                       [{"event": "bt_ok", "weight": 3}],
+                       {"clear": dict(CLEAR)},
+                       extra={"raid": {"scene": "GHOST",
+                                     "x": 1, "y": 1}})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="not found")
+    # 22. Bool is not an integer coordinate.
+    attempt(
+        "raid-bool-coordinate",
+        {"r_ok": route("r_ok", [{"event": "ev_ok", "weight": 3}],
+                       [{"event": "bt_ok", "weight": 3}],
+                       {"clear": dict(CLEAR)},
+                       extra={"raid": {"scene": "ARENA",
+                                     "x": True, "y": 1}})},
+        {"ev_ok": choice("ev_ok"), "bt_ok": battle("bt_ok")},
+        expect="must be an integer")
     print("journeys self-test: %d cases green" % len(results))
     for line in results:
         print("  %s" % line)
