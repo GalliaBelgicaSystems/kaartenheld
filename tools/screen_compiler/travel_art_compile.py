@@ -182,10 +182,10 @@ TILESET_GFX = {
 }
 
 # Max distinct world ramps one strip may need.  The journey screen
-# keeps 5 CRAM slots live (text/box/floors/markers/heart); only slots
-# 4/6/7 are free (nothing stamps them), so a strip needing more falls
-# back to the wash with a WARNING (artist trims the layout later).
-STRIP_RAMP_BUDGET = 3
+# keeps 3 CRAM slots live (0 text+chrome, 1 floors, 2 markers+heart);
+# slots 3/4/5/6/7 are free for scenery, so a strip needing more falls
+# back to cycling slots with a WARNING.
+STRIP_RAMP_BUDGET = 5
 
 
 def load_tile_blobs():
@@ -407,8 +407,8 @@ def emit_c(routes, strips, pool, blob_hex):
     L.append(" * Parallel to g_travel_routes (route declaration order).")
     L.append(" * The emit also carries the used 8x8 tile bytes")
     L.append(" * (travel_art_tiles pool, parsed from the built gfx .inc")
-    L.append(" * files) plus the first 3 ramps' CRAM bytes (ramps, in CRAM")
-    L.append(" * slot order 4/6/7) and per-cell pool + slot indices")
+    L.append(" * files) plus the first 5 ramps' CRAM bytes (ramps, in CRAM")
+    L.append(" * slot order 3/4/5/6/7) and per-cell pool + slot indices")
     L.append(" * (cells/pals; extra ramps share slots cyclically, so")
     L.append(" * those strips render approximately -- a WARNING names")
     L.append(" * them for a later art trim).")
@@ -453,7 +453,7 @@ def emit_c(routes, strips, pool, blob_hex):
             L.append("        " + ", ".join(str(v) for v in chunk) + ",")
         L.append("    }, {")
         rb = s["ramp_bytes"]
-        assert len(rb) == 24, (r["id"], len(rb))
+        assert len(rb) == 8 * STRIP_RAMP_BUDGET, (r["id"], len(rb))
         for i in range(0, len(rb), 8):
             chunk = rb[i:i + 8]
             L.append("        " + ", ".join(chunk) + ",")
@@ -585,11 +585,11 @@ def main():
     for _, s in strips:
         ramp_index = {key: i for i, key in enumerate(s["ramp_list"])}
         s["pool_cells"] = [pool_index[(ts, slot)] for (ts, slot, _) in s["cells"]]
-        s["pal_cells"] = [ramp_index[(ts, ramp)] % 3 for (ts, _, ramp) in s["cells"]]
+        s["pal_cells"] = [ramp_index[(ts, ramp)] % STRIP_RAMP_BUDGET for (ts, _, ramp) in s["cells"]]
         rb = []
         for (ts, ramp) in s["ramp_list"][:STRIP_RAMP_BUDGET]:
             rb.extend("0x%02X" % v for v in resolve_ramp_bytes(ts, ramp, meta))
-        rb.extend(["0x00"] * (24 - len(rb)))
+        rb.extend(["0x00"] * (8 * STRIP_RAMP_BUDGET - len(rb)))
         s["ramp_bytes"] = rb
     text = emit_c(routes, strips, pool, blob_hex)
     out = Path(args.o)

@@ -371,8 +371,7 @@
    ],
    "slots": [
     "base:3",
-    "menu:3",
-    "travel:0"
+    "menu:3"
    ]
   },
   "fight4": {
@@ -390,8 +389,7 @@
    ],
    "slots": [
     "base:1",
-    "menu:1",
-    "travel:5"
+    "menu:1"
    ]
   },
   "fight5": {
@@ -1457,18 +1455,21 @@
   "travel1": {
    "colors": [
     "#ffffff",
-    "#755930",
+    "#dfbd8d",
     "#906e3f",
-    "#dfbd8d"
+    "#755930"
    ],
    "refs": [
     "TRAVEL/background",
-    "TRAVEL/outlines",
+    "TRAVEL/cards_bg",
     "TRAVEL/dirt_rubble",
-    "TRAVEL/cards_bg"
+    "TRAVEL/outlines"
    ],
    "slots": [
-    "travel:1",
+    "travel:0",
+    "travel:3",
+    "travel:4",
+    "travel:5",
     "travel:6",
     "travel:7"
    ]
@@ -1487,7 +1488,7 @@
     "TRAVEL/dirt_rubble"
    ],
    "slots": [
-    "travel:2"
+    "travel:1"
    ]
   },
   "travel3": {
@@ -1495,17 +1496,16 @@
     "#ffffff",
     "#be0000",
     "#000000",
-    "#000000"
+    "#c34e1b"
    ],
    "refs": [
     "TRAVEL/background",
     "TRAVEL/flag",
     "TRAVEL/black",
-    "TRAVEL/black"
+    "COMBAT/heart_fire_enemy_eyes"
    ],
    "slots": [
-    "travel:3",
-    "travel:4"
+    "travel:2"
    ]
   },
   "underground1": {
@@ -1672,12 +1672,12 @@
    "1": "title_logo"
   },
   "travel": {
-   "0": "fight3",
-   "1": "travel1",
-   "2": "travel2",
-   "3": "travel3",
-   "4": "travel3",
-   "5": "fight4",
+   "0": "travel1",
+   "1": "travel2",
+   "2": "travel3",
+   "3": "travel1",
+   "4": "travel1",
+   "5": "travel1",
    "6": "travel1",
    "7": "travel1"
   },

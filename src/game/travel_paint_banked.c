@@ -113,8 +113,8 @@ void tp_chrome_tiles_load(void)
 /* Shared paint scratch lives in travel.c (g_tp_*, one set for both
  * bank-16 paint TUs). */
 
-/* Journey CRAM slots the scenery strips program (slots 4/6/7). */
-const uint8_t g_tp_strip_slots[3] = { 4, 6, 7 };
+/* Journey CRAM slots the scenery strips program (slots 3/4/5/6/7). */
+const uint8_t g_tp_strip_slots[5] = { 3, 4, 5, 6, 7 };
 
 /* Compact 2D chrome button layouts (TCHROME_* indices, 1 byte/cell).
  * The morning menu stamps HUNT / STUDY / RAID (icon + R/AI/D letter
@@ -208,15 +208,15 @@ void tp_attr_write(volatile uint8_t *dst, uint8_t attr)
     VBK_REG = 0;
 }
 
-/* CRAM slot per chrome tile: 1 box/labels/icons/supplies/weather,
- * 2 floors, 3 markers (supplies/pointer/sun/rain/labels are all
- * travel1 brown-on-white, like the box chrome). */
+/* CRAM slot per chrome tile: 0 box/labels/icons/supplies/weather
+ * (shared with text), 1 floors, 2 markers (supplies/pointer/sun/rain/
+ * labels are all travel1 brown-on-white, like the box chrome). */
 static uint8_t tp_chrome_slot(uint8_t idx)
 {
-    if (idx >= 36) return 1;
-    if (idx >= 32) return 3;
-    if (idx >= 29) return 2;
-    return 1;
+    if (idx >= 36) return 0;
+    if (idx >= 32) return 2;
+    if (idx >= 29) return 1;
+    return 0;
 }
 
 void tp_blank_span(uint8_t x0, uint8_t x1, uint8_t y)
@@ -357,7 +357,7 @@ static void tp_wash_ground(void)
         if (*g_tp_buf != mark) {
             tp_sync_write(g_tp_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
             *g_tp_buf = mark;
-            tp_attr_write(g_tp_dst, 2);
+            tp_attr_write(g_tp_dst, 1);
         }
         g_tp_dst++;
         g_tp_buf++;
@@ -398,7 +398,7 @@ static void tp_markers(void)
         if (*g_tp_buf != mark) {
             tp_sync_write(g_tp_dst, (uint8_t)(UI_TILE_TRAVEL_CHROME_BASE + idx));
             *g_tp_buf = mark;
-            tp_attr_write(g_tp_dst, 3);
+            tp_attr_write(g_tp_dst, 2);
         }
         g_tp_dst++;
         g_tp_buf++;
@@ -413,7 +413,7 @@ void tp_strip_load(void)
     uint8_t i;
     uint8_t c;
     if (!g_travel_strip_valid) return;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < 5; i++) {
         BCPS_REG = (uint8_t)(0x80 | (g_tp_strip_slots[i] << 3));
         for (c = 0; c < 8; c++) {
             tp_sync_write(&BCPD_REG, g_travel_strip_ramps[(uint8_t)((uint8_t)(i << 3) + c)]);
@@ -439,7 +439,7 @@ static void tp_strip_cells(void)
         g_tp_buf = &g_ui_screen_buf[r][2];
         for (c = 0; c < 16; c++) {
             pal = g_travel_strip_pals[i];
-            if (pal <= 2) {
+            if (pal <= 4) {
                 tile = g_travel_strip_cells[i];
                 mark = (char)(0xE0u + tile);
                 if (*g_tp_buf != mark) {
@@ -584,7 +584,7 @@ static void tp_lastrow(void)
     if (*g_tp_buf != TP_HEART_MARK) {
         tp_sync_write(g_tp_dst, UI_TILE_TRAVEL_HEART);
         *g_tp_buf = TP_HEART_MARK;
-        tp_attr_write(g_tp_dst, 5);
+        tp_attr_write(g_tp_dst, 2);
     }
     g_tp_n = 0;
     tp_put_u16(g_game.state.party.members[0].hp);
@@ -599,7 +599,7 @@ static void tp_lastrow(void)
 /* Status strip (row 6): SUPPLIES LEFT NN [crate] DAYS NN.
  * Zero-padded two-digit stock + trip DAYS elapsed (counts up all
  * trip, never the global Convergence counter; "--" before the trip
- * starts).  The stock digits blink red (slot 5) when empty. */
+ * starts).  The stock digits blink red (slot 2) when empty. */
 static void tp_status_icons(void)
 {
     int16_t prov;
@@ -633,9 +633,9 @@ static void tp_status_icons(void)
     tp_blank_span(18, 20, 6);
     warn = (uint8_t)(prov == 0 && (((uint8_t)g_game.frame & 16u) != 0));
     tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)6 << 5) + 8),
-                  (uint8_t)(warn ? 5 : 0));
+                  (uint8_t)(warn ? 2 : 0));
     tp_attr_write((volatile uint8_t *)(0x9800 + ((uint16_t)6 << 5) + 9),
-                  (uint8_t)(warn ? 5 : 0));
+                  (uint8_t)(warn ? 2 : 0));
 }
 
 /* Step cost (row 8): the effective per-day rate, baked by the

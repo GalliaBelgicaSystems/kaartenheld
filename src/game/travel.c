@@ -84,7 +84,7 @@ TravelEventFail s_event_fail;
 /* Active journey strip staging (bank-14 tables -> WRAM at load). */
 uint8_t g_travel_strip_cells[32];
 uint8_t g_travel_strip_pals[32];
-uint8_t g_travel_strip_ramps[24];
+uint8_t g_travel_strip_ramps[40];
 uint8_t g_travel_strip_valid;
 
 static void travel_arrive(Game *g);

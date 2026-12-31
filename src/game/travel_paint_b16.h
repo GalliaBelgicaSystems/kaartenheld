@@ -8,7 +8,7 @@
 
 #include <stdint.h>
 
-extern const uint8_t g_tp_strip_slots[3];
+extern const uint8_t g_tp_strip_slots[5];
 
 void tp_putc(char ch);
 void tp_puts(const char *s);

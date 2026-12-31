@@ -263,9 +263,9 @@ inventory2: COMBAT/background, COMBAT/iron_light, COMBAT/iron_dark, UNUSED
 inventory3: COMBAT/background, COMBAT/mithril_light, COMBAT/mithril_dark, UNUSED
 inventory4: COMBAT/background, COMBAT/wood_light, COMBAT/wood_mid, COMBAT/wood_dark
 inventory5: COMBAT/background, COMBAT/steel_light, COMBAT/steel_dark, UNUSED
-travel1: TRAVEL/background, TRAVEL/outlines, TRAVEL/dirt_rubble, TRAVEL/cards_bg
+travel1: TRAVEL/background, TRAVEL/cards_bg, TRAVEL/dirt_rubble, TRAVEL/outlines
 travel2: TRAVEL/dirt_ground, TRAVEL/dirt_rubble, UNUSED, UNUSED
-travel3: TRAVEL/background, TRAVEL/flag, TRAVEL/black, UNUSED
+travel3: TRAVEL/background, TRAVEL/flag, TRAVEL/black, COMBAT/heart_fire_enemy_eyes
 swamp1: SWAMP/ground, SWAMP/mud, SWAMP/mud_border, SWAMP/dark_wood
 swamp2: SWAMP/ground, SWAMP/rock_light, SWAMP/rock_dark, UNUSED
 house1: HOUSE/light_brown, HOUSE/wall, HOUSE/outside, UNUSED

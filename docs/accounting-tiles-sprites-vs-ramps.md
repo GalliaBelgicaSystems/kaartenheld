@@ -20,7 +20,7 @@
 | port_city | portcity6 | portcity2 | portcity3 | portcity1 | portcity1 | portcity4 | portcity7 | portcity5 |
 | swamp | swamp1 | swamp2 | swamp1 | swamp1 | swamp1 | swamp1 | swamp1 | swamp1 |
 | house | house1 | house4 | house8 | house7 | house1 | house2 | house12 | house5 |
-| travel | fight3 | travel1 | travel2 | travel3 | travel3 | fight4 | travel1 | travel1 |
+| travel | travel1 | travel2 | travel3 | travel1 | travel1 | travel1 | travel1 | travel1 |
 | base | fight1 | fight4 | fight6 | fight3 | fight5 | fight2 | fightspider | fightboss |
 | obj | sprites | sprites5 | sprites12 | sprites11 | sprites2 | sprites7 | sprites9 | sprites8 |
 | title | title | title_logo | – | – | – | – | – | – |

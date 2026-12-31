@@ -13,7 +13,7 @@
 
 export const TRAVEL_STRIP_COLS = 8;
 export const TRAVEL_STRIP_ROWS = 3;
-export const TRAVEL_RAMP_BUDGET = 3;
+export const TRAVEL_RAMP_BUDGET = 5;
 export const TRAVEL_SHEET_URL = '/api/travel-sheet';
 
 export const TRAVEL_SUPPORTED_TILESETS = [

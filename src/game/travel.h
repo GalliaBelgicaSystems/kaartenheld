@@ -608,9 +608,9 @@ void travel_gear_status_banked(void);
 
 /* ── Journey scenery strips (travel_art_content.c, ROM bank 14) ───
  * Per-route 16-wide grove+vista art for rows 2-3 (screen cols 2-17).
- * All strips paint (extra ramps share the free CRAM slots 4/6/7
- * cyclically, so those render approximately -- text/box/floors/
- * markers/heart own 0-3/5). Mirror of the generator's TravelArtStrip
+ * All strips paint (extra ramps share the free CRAM slots 3/4/5/6/7
+ * cyclically, so those render approximately -- text+chrome/floors/
+ * markers+heart own 0/1/2). Mirror of the generator's TravelArtStrip
  * -- keep in sync when the emit changes.
  *
  * Bank-13 paint reads the ACTIVE route's cells/pals/ramps from the
@@ -623,7 +623,7 @@ typedef struct {
     uint8_t dest_tileset;
     uint8_t cells[32];
     uint8_t pals[32];
-    uint8_t ramps[24];
+    uint8_t ramps[40];
     uint8_t floor_o[3];
     uint8_t floor_d[3];
 } TravelArtStrip;
@@ -637,7 +637,7 @@ extern const TravelArtStrip travel_art_strips[];
  * from the bank-14 tables; read by the bank-13 paint every frame). */
 extern uint8_t g_travel_strip_cells[32];
 extern uint8_t g_travel_strip_pals[32];
-extern uint8_t g_travel_strip_ramps[24];
+extern uint8_t g_travel_strip_ramps[40];
 extern uint8_t g_travel_strip_valid;
 
 /* ── Travel chrome tiles (assets/travel-tile.png, 20x3 sheet) ──────

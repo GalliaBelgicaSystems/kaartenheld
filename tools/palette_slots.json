@@ -139,15 +139,15 @@
    "_why": "Title logo encodes with title_logo; the title screen programs the ramp directly (title_content.c). Slot 1 matches the logo image palette."
   },
   "travel": {
-   "0": "fight3",
-   "1": "travel1",
-   "2": "travel2",
-   "3": "travel3",
-   "4": "travel3",
-   "5": "fight4",
+   "0": "travel1",
+   "1": "travel2",
+   "2": "travel3",
+   "3": "travel1",
+   "4": "travel1",
+   "5": "travel1",
    "6": "travel1",
    "7": "travel1",
-   "_why": "Journey screen (travel-demo ROM only): 0 text=fight3 (dark brown #755930 ink on white paper, matching TRAVEL/outlines on chrome labels/icons/box and the menu_cursor encoding); 1 chrome=travel1 (white bg, brown outline, dirt_rubble signpost wood, tan button fill); 2 floors=travel2 (dirt tan + rubble); 3 brown/black markers=travel3 (white glyphs, flag red, black; both halves share it since the grey tops were dropped); 5 HUD heart=fight4 (white bg, exact combat red at index 3: the boot-loaded heart encodes red there, travel3 would show it black); 6-7 unused travel1 duplicates (nothing stamps them). No dialogue on this screen, so slot 4 needs no PAPER reservation."
+   "_why": "Journey screen (travel-demo ROM only): 0 text+chrome=travel1 (white bg, tan fill, dirt_rubble signpost wood, dark brown #755930 ink/outlines at index 3 so ASCII font + travel1 chrome/arrow/START share slot 0); 1 floors=travel2 (dirt tan + rubble); 2 markers+HUD heart/warning=travel3 (white bg, flag red #be0000, black, combat heart red #c34e1b at index 3 so markers + heart + blinking 00 warning share slot 2); 3-7 unused travel1 placeholders (overwritten at journey paint with up to 5 route scenery ramps). No dialogue on this screen, so slot 4 needs no PAPER reservation."
   }
  },
  "aliases": {

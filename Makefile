@@ -448,12 +448,12 @@ gfx: manifest
 	@python3 -c 'import re; p="$(GFX_OUT_DIR)/travel_chrome_tiles.tmp"; s=open(p).read(); blocks=re.split(r"/\* tile \d+ \*/", s); assert len(blocks) == 101, len(blocks); vals=[int(x,16) for x in re.findall(r"0x([0-9A-Fa-f]+)", "".join(blocks[85:]))]; assert len(vals) == 256 and all(v == 0 for v in vals), "travel chrome tiles 84-99 must stay blank"; s = s[:s.index("/* tile 84 */")]; s = s.replace("(100 tiles)", "(84 tiles, blanks trimmed)"); open("$(GFX_OUT_DIR)/travel_chrome_tiles.inc","w").write(s)'
 	@rm $(GFX_OUT_DIR)/travel_chrome_tiles.tmp
 	# Travel selector triangle ("arrow hour time", assets/sprites.png cell 8,3)
-	# encoded as shade-1 (travel1 #755930 outlines on white paper) for the
-	# voyage-board TO:/BY: rows.
-	@python3 -c 'from PIL import Image; im=Image.open("assets/sprites.png").convert("RGB"); bs=[]; [bs.extend([sum(((0 if im.getpixel((64+x,24+y))==(241,235,3) else 1)<<(7-x)) for x in range(8)), 0]) for y in range(8)]; assert any(bs), "arrow hour time blank"; open("$(GFX_OUT_DIR)/travel_arrow_tile.inc","w").write("/* Generated from assets/sprites.png (8,3) arrow hour time (1 tile). */\n    " + ", ".join(f"0x{b:02X}" for b in bs[:8]) + ",\n    " + ", ".join(f"0x{b:02X}" for b in bs[8:]) + "\n")'
+	# encoded as shade-3 (travel1 #755930 outlines on white paper) for the
+	# voyage-board TO:/BY: rows (slot 0 shared with text).
+	@python3 -c 'from PIL import Image; im=Image.open("assets/sprites.png").convert("RGB"); bs=[]; [bs.extend([r, r]) for y in range(8) for r in [sum(((0 if im.getpixel((64+x,24+y))==(241,235,3) else 1)<<(7-x)) for x in range(8))]]; assert any(bs), "arrow hour time blank"; open("$(GFX_OUT_DIR)/travel_arrow_tile.inc","w").write("/* Generated from assets/sprites.png (8,3) arrow hour time (1 tile). */\n    " + ", ".join(f"0x{b:02X}" for b in bs[:8]) + ",\n    " + ", ".join(f"0x{b:02X}" for b in bs[8:]) + "\n")'
 	# Travel START button pill (tiles 34-36 of menus_tile_tiles.h, converted
-	# to shade-1 for travel1 #755930 dark brown inside the voyage-board box).
-	@python3 -c 'import re; s=open("$(GFX_OUT_DIR)/menus_tile_tiles.h").read(); blocks=re.split(r"/\* tile \d+ \*/", s); out=["/* Generated from menus_tile_tiles.h tiles 34-36 (START pill, travel1 shade 1). */"]; [out.append("    " + ", ".join(f"0x{int(h,16):02X}, 0x00" for h in re.findall(r"0x([0-9A-Fa-f]+)", blocks[i+1])[::2]) + ",") for i in (34,35,36)]; open("$(GFX_OUT_DIR)/travel_start_tiles.inc","w").write("\n".join(out) + "\n")'
+	# to shade-3 for travel1 #755930 dark brown inside the voyage-board box).
+	@python3 -c 'import re; s=open("$(GFX_OUT_DIR)/menus_tile_tiles.h").read(); blocks=re.split(r"/\* tile \d+ \*/", s); out=["/* Generated from menus_tile_tiles.h tiles 34-36 (START pill, travel1 shade 3). */"]; [out.append("    " + ", ".join(f"0x{int(h,16):02X}, 0x{int(h,16):02X}" for h in re.findall(r"0x([0-9A-Fa-f]+)", blocks[i+1])[::2]) + ",") for i in (34,35,36)]; open("$(GFX_OUT_DIR)/travel_start_tiles.inc","w").write("\n".join(out) + "\n")'
 	# ── Studio splash logo (assets/gallia_belgica_systems.png, 13x5) ──────
 	# Fixed global shade map -> one CGB palette [white, red, blue, black]
 	# rendered by the bank-11 splash body.  LLM-only content (no editor view).

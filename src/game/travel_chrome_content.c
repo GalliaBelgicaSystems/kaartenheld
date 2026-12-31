@@ -51,6 +51,6 @@ void travel_stage_strip_banked(void)
     src = &src[2];
     for (i = 0; i < 32; i++) g_travel_strip_cells[i] = *src++;
     for (i = 0; i < 32; i++) g_travel_strip_pals[i] = *src++;
-    for (i = 0; i < 24; i++) g_travel_strip_ramps[i] = *src++;
+    for (i = 0; i < 40; i++) g_travel_strip_ramps[i] = *src++;
     g_travel_strip_valid = 1;
 }

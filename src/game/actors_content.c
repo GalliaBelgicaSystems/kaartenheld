@@ -1226,13 +1226,6 @@ static const WorldActorDefinition g_act2_swamp_actors[] = {
         0, 0, 0,
          SPRITE_KIND_TILE, 0xFF, 0
     },
-    {
-        0, ENTITY_ID_MERCHANT, 4, 16, DIRECTION_DOWN,
-        ACTOR_FLAG_BLOCKING | ACTOR_FLAG_INTERACTABLE,
-        'C', "MERCHANT", INTERACTION_DIALOGUE, 0, DIALOGUE_ID_FIELD_MERCHANT, BATTLE_NONE, AI_NONE, 0, 0, 0, 0,
-        0, 0, 0,
-         SPRITE_KIND_ENEMY, 7, 0
-    },
 };
 
 static const WorldActorDefinition g_act2_port_town_west_actors[] = {

@@ -261,7 +261,7 @@ static void sp_board_selector(uint8_t y, uint8_t selected,
         tp_text(10, y, val, len);
     }
     ax = (uint8_t)(10 + len);
-    tp_raw_tile(ax, y, UI_TILE_TRAVEL_ARROW, SP_MARK_ARROW, 1);
+    tp_raw_tile(ax, y, UI_TILE_TRAVEL_ARROW, SP_MARK_ARROW, 0);
     tp_blank_span((uint8_t)(ax + 1), 20, y);
 }
 
@@ -360,9 +360,9 @@ static void sp_board_start_box(void)
     tp_blank_span(3, 5, 11);
     tp_digit(5, 11, (g_travel_choice == TRAVEL_PLAN_GO) ? '>' : ' ');
     tp_cell(6, 11, TCHROME_BOX_L);
-    tp_raw_tile(7, 11, UI_TILE_BUTTON_START_1, SP_MARK_START_1, 1);
-    tp_raw_tile(8, 11, UI_TILE_BUTTON_START_2, SP_MARK_START_2, 1);
-    tp_raw_tile(9, 11, UI_TILE_BUTTON_START_3, SP_MARK_START_3, 1);
+    tp_raw_tile(7, 11, UI_TILE_BUTTON_START_1, SP_MARK_START_1, 0);
+    tp_raw_tile(8, 11, UI_TILE_BUTTON_START_2, SP_MARK_START_2, 0);
+    tp_raw_tile(9, 11, UI_TILE_BUTTON_START_3, SP_MARK_START_3, 0);
     tp_blank_span(10, 11, 11);
     tp_text(11, 11, "TRAVEL", 6);
     tp_blank_span(17, 18, 11);
@@ -388,7 +388,7 @@ static void sp_board_status(void)
     if (prov < 0) prov = 0;
     if (prov > 99) prov = 99;
     tp_blank_span(0, 1, 17);
-    tp_raw_tile(1, 17, UI_TILE_TRAVEL_HEART, SP_MARK_HEART, 5);
+    tp_raw_tile(1, 17, UI_TILE_TRAVEL_HEART, SP_MARK_HEART, 2);
     g_tp_n = 0;
     tp_put_u16((uint16_t)g_game.state.party.members[0].hp);
     g_tp_line[g_tp_n] = '\0';

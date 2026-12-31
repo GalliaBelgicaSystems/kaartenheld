@@ -2283,25 +2283,19 @@ def test_shop_limits():
         wait_board(d)
         # First-entry attribute map is zeroed outside chrome slots:
         # overworld attrs must not leak under board text.
+        # Text + travel1 chrome share slot 0; HUD heart uses slot 2.
         assert d.row_attrs(0) == [0] * 20, d.row_attrs(0)
-        assert d.row_attrs(1) == [0] * 5 + [1] * 4 + [0] * 6 + [1] * 4 + [0], d.row_attrs(1)
+        assert d.row_attrs(1) == [0] * 20, d.row_attrs(1)
         assert d.row_attrs(15) == [0] * 20, d.row_attrs(15)
         assert d.row_attrs(16) == [0] * 20, d.row_attrs(16)
-        # Row 7: signpost pole (col 2, slot 1), FORECAST (cols 8-11, slot 1),
-        # 5-day weather forecast icons (cols 12-16, slot 1), cols 17-19 blank.
-        exp_r7 = [0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0]
-        assert d.row_attrs(7) == exp_r7, d.row_attrs(7)
-        # Row 8: pole (col 2), DANGER (cols 8-10), compiled skulls (0..4, cols 12..15).
-        danger = d.pb.memory[d.r.sym.wram("s_route") + _foot_base(d) + _SMETHOD["danger"]]
-        exp_r8 = [0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0] + [1] * danger + [0] * (8 - danger)
-        assert d.row_attrs(8) == exp_r8, (danger, d.row_attrs(8))
-        # Rows 10-12: pole + [START] TRAVEL rounded box chrome.
-        assert d.row_attrs(10) == [0, 0, 1, 0, 0, 0] + [1] * 13 + [0], d.row_attrs(10)
-        assert d.row_attrs(11) == [0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0], d.row_attrs(11)
-        assert d.row_attrs(12) == [0, 0, 1, 0, 0, 0] + [1] * 13 + [0], d.row_attrs(12)
-        # Row 17: red heart at col 1 (slot 5), supplies bag (slot 1).
+        assert d.row_attrs(7) == [0] * 20, d.row_attrs(7)
+        assert d.row_attrs(8) == [0] * 20, d.row_attrs(8)
+        assert d.row_attrs(10) == [0] * 20, d.row_attrs(10)
+        assert d.row_attrs(11) == [0] * 20, d.row_attrs(11)
+        assert d.row_attrs(12) == [0] * 20, d.row_attrs(12)
+        # Row 17: red heart at col 1 (slot 2), supplies bag (slot 0).
         r17 = d.row_attrs(17)
-        assert r17[0] == 0 and r17[1] == 5, r17
+        assert r17[0] == 0 and r17[1] == 2, r17
         print("limits OK: board attrs zeroed on entry (chrome & icons slotted)")
         # Merchant shop guards: broke purse, quantity clamps, full pack.
         d.press("b", settle=20)  # leave the board
@@ -2477,7 +2471,7 @@ def test_board_forecast():
         d.press("right", settle=20)
         assert d.wait_for(lambda: d.text_has("TO: SWAMP"), ticks=120), d.rows()
         assert int(d.rows()[6][8]) == 3, d.rows()[6]
-        assert d.row_attrs(7)[12:17] == [1] * 5 and d.row_attrs(7)[17:20] == [0] * 3, d.row_attrs(7)
+        assert d.row_attrs(7)[12:20] == [0] * 8, d.row_attrs(7)
         assert [d.pb.memory[0x9800 + 8 * 32 + 12 + i] for i in range(5)] == [166, 166, 166, 166, 0]
         d.press("left", settle=20)
         assert d.wait_for(lambda: d.text_has("TO: VILLAGE"), ticks=120), d.rows()
@@ -2594,7 +2588,7 @@ def test_board_forecast():
         d.pb.memory[est_addr] = 5
         board_set_method(d, BOARD_CARRIAGE)
         board_set_method(d, BOARD_WALK)
-        assert d.row_attrs(7)[12:17] == [1] * 5 and d.row_attrs(7)[17:20] == [0] * 3, d.row_attrs(7)
+        assert d.row_attrs(7)[12:20] == [0] * 8, d.row_attrs(7)
         d.pb.memory[est_addr] = est_saved
         board_set_method(d, BOARD_CARRIAGE)
         board_set_method(d, BOARD_WALK)
